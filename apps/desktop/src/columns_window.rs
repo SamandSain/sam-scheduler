@@ -49,7 +49,7 @@ pub struct Draft {
 pub(crate) fn group_of(column: C) -> &'static str {
     match column {
         C::Start | C::Finish | C::ActualStart | C::ActualFinish | C::EarlyStart | C::EarlyFinish | C::LateStart | C::LateFinish
-        | C::ExpectedFinish => "Dates",
+        | C::ExpectedFinish | C::PrimaryConstraintDate | C::SecondaryConstraintDate => "Dates",
         C::OriginalDurationHours | C::RemainingDurationHours | C::TotalFloatHours | C::FreeFloatHours => "Durations",
         C::EstimateTimeToComplete | C::EtcLaborUnits => "Units",
         _ => "General",

@@ -8,7 +8,7 @@ fn written(ctx: &Ctx) -> Result<Option<crate::risk_compat::Written>, String> {
     if ctx.doc.project_risks.is_empty() {
         return Ok(None);
     }
-    let risks = risk::edit_document(ctx.doc).map_err(|e| format!("XER export cannot carry the project risks: {e}. Use SAM project (.sam.json) to keep them"))?;
+    let risks = risk::edit_document(ctx.doc).map_err(|e| format!("XER export cannot carry the project risks: {e}. Use SAM project (.schd) to keep them"))?;
     let matrix = risk::matrix_of(ctx.doc)?;
     let owner = |id: &str| {
         ctx.resources
@@ -59,7 +59,7 @@ pub(super) fn taskrisk(ctx: &Ctx) -> Result<Vec<Record>, String> {
         return Ok(Vec::new());
     }
     let ids = risk_ids(ctx)?;
-    let risks = risk::edit_document(ctx.doc).map_err(|e| format!("XER export cannot carry the project risks: {e}. Use SAM project (.sam.json) to keep them"))?;
+    let risks = risk::edit_document(ctx.doc).map_err(|e| format!("XER export cannot carry the project risks: {e}. Use SAM project (.schd) to keep them"))?;
     let mut rows = Vec::new();
     for risk in &risks {
         let (Some(risk_id), mut activities) = (ids.get(&risk.id), risk.activity_ids.clone()) else { continue };

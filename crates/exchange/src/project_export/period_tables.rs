@@ -31,7 +31,7 @@ fn read(ctx: &Ctx) -> Result<Vec<Finance>, String> {
     if ctx.doc.finance.is_empty() {
         return Ok(Vec::new());
     }
-    finance::read(ctx.doc).map_err(|e| format!("XER export cannot carry the financial periods: {e}. Use SAM project (.sam.json) to keep them"))
+    finance::read(ctx.doc).map_err(|e| format!("XER export cannot carry the financial periods: {e}. Use SAM project (.schd) to keep them"))
 }
 
 fn periods(records: &[Finance]) -> Periods<'_> {
@@ -117,7 +117,7 @@ pub(super) fn findates(ctx: &Ctx) -> Result<Vec<Record>, String> {
             continue;
         }
         if name.chars().count() > MAX_PERIOD_NAME {
-            return Err(format!("Financial period {id}: XER holds a period name of up to {MAX_PERIOD_NAME} characters; shorten it or use SAM project (.sam.json)"));
+            return Err(format!("Financial period {id}: XER holds a period name of up to {MAX_PERIOD_NAME} characters; shorten it or use SAM project (.schd)"));
         }
         let template = all.calendars.iter().position(|(c, _)| c == calendar).ok_or_else(|| format!("Financial period {id}: its financial calendar {calendar} is missing"))?;
         rows.push(row![
@@ -162,7 +162,7 @@ pub(super) fn trsrcfin(ctx: &Ctx) -> Result<Vec<Record>, String> {
             });
             let (Some(task), Some(assignment)) = (task, assignment) else {
                 return Err(format!(
-                    "Stored performance of period {period}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it",
+                    "Stored performance of period {period}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it",
                     row.activity_id, row.resource_id
 ));
             };

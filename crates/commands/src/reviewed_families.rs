@@ -217,7 +217,7 @@ pub fn families_of(command: &Command) -> FamilySet {
             FamilySet::of(&[Family::ActivityProgress])
         }
         // Schedule Options, saved on their own or staged with a Schedule.
-        Command::Settings { .. } | Command::SaveScheduleOptions { .. } | Command::ConvertToCompatRules => FamilySet::of(&[Family::ScheduleOptions]),
+        Command::Settings { .. } | Command::SaveScheduleOptions { .. } | Command::SetCriticalActivities { .. } | Command::ConvertToCompatRules => FamilySet::of(&[Family::ScheduleOptions]),
         _ => FamilySet::NONE,
     }
 }

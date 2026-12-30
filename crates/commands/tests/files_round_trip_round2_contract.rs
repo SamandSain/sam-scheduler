@@ -58,7 +58,8 @@ fn a_project_read_from_microsoft_project_files_writes_its_assignments_again() {
             assert_eq!(report.assignments, 4, "{name} {format:?}: the second Microsoft Project XML holds the assignments");
             assert_eq!(report.assignments_left_out, 0, "{name} {format:?}: {}", report.assignments_left_out_reason);
             let text = String::from_utf8_lossy(&std::fs::read(&out).unwrap()).into_owned();
-            assert_eq!(text.matches("<Assignment>").count(), 4, "{name} {format:?}");
+            // The pause of a started activity nobody is assigned to stands in a row of nobody, as that program writes it.
+            assert_eq!(text.matches("<Assignment>").count() - text.matches("<ResourceUID>-65535</ResourceUID>").count(), 4, "{name} {format:?}");
             if format == Format::Xml {
                 let tasks = text.split_once("<Tasks>").unwrap().1.split_once("</Tasks>").unwrap().0;
                 assert_eq!(tasks.matches("sam_resource_assignment_v1").count(), 4, "{name}: all four saved records survive a second export");
@@ -403,6 +404,106 @@ fn every_public_fixture_keeps_its_calculated_dates_through_microsoft_project_xml
         "{} failures and {} classes of difference after the Microsoft Project XML round trip ({compared} fixtures compared):\n{}\n{}",
         failures.len(), unexplained.len(), failures.join("\n"), unexplained.join("\n"));
     assert!(compared > 100, "too few fixtures were compared: {compared}");
+}
+
+/// The same for SAM's own.mpp files, which hold what the XML holds: every public fixture comes back from one with the dates its XML
+/// gives, and none makes the writer or the reader fail.
+#[test]
+fn every_public_fixture_keeps_its_dates_through_an_mpp() {
+    let files = public_fixtures();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let (compared, faults) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(Vec::<String>::new()));
+    let one = |file: &Path| -> Option<Result<(), String>> {
+        let mut session = sam_commands::Session::new(sam_commands::preview_xer(file, TextEncoding::Windows1252, context()).ok()?.document).ok()?;
+        session.schedule().ok()?;
+        session.state().displayed_calculation()?;
+        let (xml, _) = session.export_msp_version_bytes(MspVersion::Xml2010).ok()?;
+        let read = |format, bytes| -> Result<_, String> {
+            let (_, mut back) = sam_commands::msp_exchange::import_check(format, bytes, context())?;
+            back.schedule()?;
+            Ok(calculated(&back))
+        };
+        let from_xml = read(Format::Xml, xml).ok()?;
+        Some((|| {
+            let (mpp, _) = session.export_mpp_bytes()?;
+            if mpp != session.export_mpp_bytes()?.0 { return Err("two exports of the same project differ".into()) }
+            let from_mpp = read(Format::Mpp, mpp)?;
+            let other: Vec<_> = from_xml.iter().filter(|(id, d)| from_mpp.get(*id) != Some(d)).map(|(id, d)| format!("{id} {d:?} is {:?}", from_mpp.get(id))).collect();
+            if other.is_empty() && from_xml.len() == from_mpp.len() { Ok(()) } else { Err(format!("{} of {} differ, for example {}", other.len(), from_xml.len(), other.first().cloned().unwrap_or_default())) }
+        })())
+    };
+    std::thread::scope(|s| for _ in 0..std::thread::available_parallelism().map_or(4, usize::from) {
+        s.spawn(|| while let Some(file) = files.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+            let Some(found) = one(file) else { continue };
+            compared.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            if let Err(e) = found { faults.lock().unwrap().push(format!("{}: {e}", file.strip_prefix(root).unwrap_or(file).display())); }
+        });
+    });
+    let (compared, faults) = (compared.into_inner(), faults.into_inner().unwrap());
+    assert!(faults.is_empty(), "{} of {compared} fixtures:\n{}", faults.len(), faults.join("\n"));
+    assert!(compared > 100, "too few fixtures were compared: {compared}");
+}
+
+/// A project planned backwards from its finish goes back into its file as it came, and with SAM's changes as one planned forwards.
+#[test]
+fn a_project_planned_from_its_finish_goes_out_planned_forwards_once_it_is_changed() {
+    let (xml, _) = imported(&course("MGCC update 0 baseline.xer")).open().export_msp_version_bytes(MspVersion::Xml2010).unwrap();
+    // The same project as Microsoft Project would hold it: nothing of SAM's own in it, and planned from its finish.
+    let text = String::from_utf8(xml).unwrap().replace("<ScheduleFromStart>1<", "<ScheduleFromStart>0<").replace("SAM Types", "Kinds").replace("SAM Settings", "Rules").replace("SAM Assignment", "Rows");
+    let read = |bytes: &[u8]| { let (_, mut back) = sam_commands::msp_exchange::import_check(Format::Xml, bytes.to_vec(), context()).unwrap(); back.schedule().unwrap(); back };
+    let mut back = read(text.as_bytes());
+    let same = String::from_utf8(back.export_msp_version_bytes(MspVersion::Xml2010).unwrap().0).unwrap();
+    assert!(same.contains("<ScheduleFromStart>0<") && same.contains("<Alias>Kinds"), "nothing changed, so it is the file as it came");
+    let link = back.document().input.relationships.iter().find(|r| r.relationship_type == "FS").unwrap().clone();
+    let later = sam_domain::schedule::SignedHours::from_minutes(1_920);
+    back.execute(sam_commands::Command::SetRelationshipPrecise { predecessor: link.predecessor, successor: link.successor, relationship_type: link.relationship_type, lag_hours: later }).unwrap();
+    back.schedule().unwrap();
+    let out = back.export_msp_version_bytes(MspVersion::Xml2010).unwrap().0;
+    assert!(String::from_utf8_lossy(&out).contains("<ScheduleFromStart>1<"));
+    assert_eq!(calculated(&read(&out)), calculated(&back));
+}
+
+/// Start to start and finish to finish between the same two activities: Microsoft Project holds one of them, SAM's own files bring back both,
+/// also after work on the project in SAM.
+#[test]
+fn two_links_between_the_same_two_activities_come_back_from_sams_files() {
+    let text = String::from_utf8_lossy(&course("MGCC update 1.xer")).into_owned();
+    let last = "%R\t10021\t10004\t10018\t";
+    let at = text.find(last).expect("the sample's last link");
+    let more = ["20001\t10014\t10011\t1000\t1000\tPR_FF\t24", "20002\t10016\t10015\t1000\t1000\tPR_FF\t90.5", "20003\t10007\t10006\t1000\t1000\tPR_SS\t100"].map(|r| format!("%R\t{r}\t\t\t\t\r\n")).concat();
+    let text = format!("{}{more}{}", &text[..at], &text[at..]);
+    let dir = test_temp::TempDir::new();
+    let file = dir.path().join("two links.xer");
+    std::fs::write(&file, &text).unwrap();
+    let mut first = sam_commands::Session::new(sam_commands::preview_xer(&file, TextEncoding::Windows1252, context()).unwrap().document).unwrap();
+    first.schedule().unwrap();
+    let links = |s: &sam_commands::Session| {
+        let mut all: Vec<String> = s.document().input.relationships.iter().map(|r| format!("{} {} {} {}", r.predecessor, r.successor, r.relationship_type, r.lag_hours)).collect();
+        all.sort();
+        all
+    };
+    assert_eq!(links(&first).len(), 24);
+    let read = |format, bytes| { let (_, mut back) = sam_commands::msp_exchange::import_check(format, bytes, context()).unwrap(); back.schedule().unwrap(); back };
+    let (xml, report) = first.export_msp_version_bytes(MspVersion::Xml2010).unwrap();
+    assert!(report.remarks.iter().any(|r| r.starts_with("3 links were left out")), "{:?}", report.remarks);
+    for (format, bytes) in [(Format::Xml, xml), (Format::Mpp, first.export_mpp_bytes().unwrap().0)] {
+        let mut back = read(format, bytes);
+        assert_eq!((links(&back), calculated(&back)), (links(&first), calculated(&first)), "{format:?}");
+        // An XER of it has both links too.
+        let xer = dir.path().join(format!("{format:?}.xer"));
+        let approval = back.preview_xer_export(&xer, EXPORT_DATE, CURRENCY, None, Mode::Calculated).unwrap();
+        back.commit_xer_export(&xer, EXPORT_DATE, CURRENCY, None, Mode::Calculated, &approval.approval_sha256).unwrap();
+        assert_eq!(table_rows(std::fs::read(&xer).unwrap(), "TASKPRED").len(), 24, "{format:?}: the XER");
+        // One activity less, and the file is written again: what is left keeps both of its links.
+        let gone = back.document().input.relationships.iter().find(|r| r.relationship_type == "FF" && r.lag_hours.minutes() == 5_430).unwrap().successor.clone();
+        back.execute(sam_commands::Command::DeleteActivity { id: gone }).unwrap();
+        back.schedule().unwrap();
+        for (format, bytes) in [(Format::Xml, back.export_msp_version_bytes(MspVersion::Xml2010).unwrap().0), (Format::Mpp, back.export_mpp_bytes().unwrap().0)] {
+            let again = read(format, bytes);
+            assert_eq!((links(&again), calculated(&again)), (links(&back), calculated(&back)), "{format:?} written again");
+        }
+    }
 }
 
 /// Every public XER fixture of the repository (the command tests', the desktop's and the end suite's): what SAM writes as the standard behaviour

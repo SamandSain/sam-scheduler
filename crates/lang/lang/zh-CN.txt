@@ -381,6 +381,15 @@ predecessor and successor
 &Change
 更改
 
+saved analyses: {}
+已保存的分析：{}
+
+submissions: {}
+报审：{}
+
+marked items: {}
+已标记的项：{}
+
 {}: not summarized: {}
 {}：未汇总：{}
 
@@ -678,20 +687,20 @@ Could not save the display settings: {}
 No project is open
 没有打开的项目
 
-Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-已剪切 1 个作业。单击要放到其下的 WBS 分组，然后选择“编辑 > 粘贴”。
+Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+已剪切 1 个作业。单击要与其放在一起的作业或 WBS 分组，然后选择“编辑 > 粘贴”。
 
-Cut {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-已剪切 {} 个作业。单击要放到其下的 WBS 分组，然后选择“编辑 > 粘贴”。
+Cut {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+已剪切 {} 个作业。单击要与其放在一起的作业或 WBS 分组，然后选择“编辑 > 粘贴”。
 
-Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-已复制 1 个作业。单击要放到其下的 WBS 分组，然后选择“编辑 > 粘贴”。
+Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+已复制 1 个作业。单击要与其放在一起的作业或 WBS 分组，然后选择“编辑 > 粘贴”。
 
-Copied {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-已复制 {} 个作业。单击要放到其下的 WBS 分组，然后选择“编辑 > 粘贴”。
+Copied {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+已复制 {} 个作业。单击要与其放在一起的作业或 WBS 分组，然后选择“编辑 > 粘贴”。
 
-Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.
-单击要粘贴到其下的 WBS 分组（不选中任何作业），然后选择“编辑 > 粘贴”。
+Activities are pasted in the Activities window.
+作业在“作业”窗口中粘贴。
 
 Copy or cut activities first
 请先复制或剪切作业
@@ -841,7 +850,7 @@ Remove
 移除
 
 Code {} removed from {}. Commit saves it; Undo and Redo are available.
-已从 {} 中移除分类码 {}。“提交”后保存；可撤消和重做。
+已从 {1} 中移除分类码 {0}。“提交”后保存；可撤消和重做。
 
 Clear Activity Code
 清除作业分类码
@@ -2640,6 +2649,9 @@ Save or discard the issue you are editing before exporting the SAM project.
 Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.
 请先添加或替换正在编辑的记事本条目和步骤，或将其放弃，再导出 SAM 项目。
 
+Exported {}
+已导出 {}
+
 Use Commit Changes for the shared workspace.
 共享工作区请使用“提交更改”。
 
@@ -3228,6 +3240,9 @@ Open Activity Codes to add a code value
 Value {} of code type {} sent for activity {}; Review Changes shows the shared Preview.
 已发送分类码类型 {1} 的值 {0}（作业 {2}）；“审阅更改”会显示共享预览。
 
+Value {} of code type {} sent for {} activities; Review Changes shows the shared Preview.
+已发送分类码类型 {1} 的值 {0}（{2} 个作业）；“审阅更改”会显示共享预览。
+
 The project takes a copy of code type {} to assign value {}: Review Changes shows it; Confirm assigns it to 1 activity.
 项目将复制分类码类型 {} 以分配值 {}：“审阅更改”会显示它；“确认”将其分配给 1 个作业。
 
@@ -3242,6 +3257,9 @@ Value {} of code type {} assigned to {} activities. Commit saves it; Undo and Re
 
 Code type {} sent for removal from activity {}; Review Changes shows the shared Preview.
 已发送从作业 {1} 移除分类码类型 {0}；“审阅更改”会显示共享预览。
+
+Code type {} sent for removal from {} activities; Review Changes shows the shared Preview.
+已发送从 {1} 个作业移除分类码类型 {0}；“审阅更改”会显示共享预览。
 
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 分类码类型 {} 已从所选作业移除。“提交”后保存；可撤消和重做。
@@ -6159,6 +6177,15 @@ Tasks and milestones, started or not (a start milestone takes start constraints,
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 次要限制条件是对开始和完成中另一项的“不早于”或“不晚于”界限，只有同类的主要限制条件才能搭配。开始限制不会移动已开始的作业。
 
+The activity is completed: a constraint no longer moves it.
+该作业已完成：限制条件不会再移动它。
+
+Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.
+请先在旁边的列中选择限制条件本身。截止日期即“完成不晚于”。
+
+A secondary constraint goes with a primary Start or Finish On or After, or On or Before.
+次要限制条件只能与“开始”或“完成”的“不早于”或“不晚于”主要限制条件一起使用。
+
 Changed by {} at {}
 由 {} 于 {} 更改
 
@@ -6746,6 +6773,12 @@ Add two sample projects
 
 An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.
 一个办公室装修项目和一个仓库货架升级项目，供您熟悉软件。您可以删除它们。
+
+{} opens right after this step.
+此步骤完成后立即打开 {}。
+
+Start SAM
+启动 SAM
 
 Want a password, or do you have a database already?
 需要密码，或者已经有数据库？
@@ -7710,8 +7743,8 @@ New Workspace
 Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.
 原样保存项目导入所用的文件。不包括您之后的编辑和 SAM 计算的日期。
 
-SAM project (.sam.json)
-SAM 项目 (.sam.json)
+SAM project (.schd)
+SAM 项目 (.schd)
 
 Schedule table (.csv)
 进度计划表 (.csv)
@@ -7737,8 +7770,8 @@ Write project dates, numbering defaults, WBS parent changes and project, WBS and
 Everything else in the file is kept as it was, including data SAM does not use.
 文件中的其他内容原样保留，包括 SAM 不使用的数据。
 
-Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.
-原文件中的日期作为参考值保留；不包括 SAM 自己计算的日期。自动进度计算、资源平衡、分配费用和日历转换选项不导出。请使用 SAM 项目 (.sam.json) 保留所有编辑。
+Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits.
+原文件中的日期作为参考值保留；不包括 SAM 自己计算的日期。自动进度计算、资源平衡、分配费用和日历转换选项不导出。请使用 SAM 项目 (.schd) 保留所有编辑。
 
 Export date
 导出日期
@@ -7779,6 +7812,9 @@ The export preview changed. Review it again before saving the XER. Nothing was s
 Exported {} XER to {}.
 已将 {} XER 导出到 {}。
 
+Exported {} XER to {}. Notes on what the file leaves out: {}. To read them, choose Options... in File > Export, then Preview.
+已将 {} XER 导出到 {}。关于文件未包含内容的说明：{} 条。要阅读这些说明，请在“文件 > 导出”中选择“选项...”，然后选择“预览”。
+
 Exported unchanged original source schedule: {}
 已导出未更改的原始源进度计划：{}
 
@@ -7808,9 +7844,6 @@ Could not create {}: {}. An existing file is never replaced.
 
 Exported {} to {}.
 已将 {} 导出到 {}。
-
-Exported {}
-已导出 {}
 
 Revision History — {}
 版本历史 — {}
@@ -8067,11 +8100,29 @@ Discussion is available on a shared SAM server only. A standalone workspace has 
 Discussion · {}
 讨论 · {}
 
-Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
-评论和责任人保存在 SAM 共享服务器上。评论发布后无法编辑或删除。
+Sort
+排序
 
 The discussion could not be read: {}
 无法读取讨论：{}
+
+Reading the discussion…
+正在读取讨论…
+
+Write a comment
+撰写评论
+
+Post comment
+发布评论
+
+Your profile does not include posting comments (post_comments).
+您的配置文件不含发布评论权限 (post_comments)。
+
+No comments yet.
+尚无评论。
+
+No comments match this filter.
+没有评论符合此过滤器。
 
 Owner
 责任人
@@ -8091,35 +8142,14 @@ Clear owner
 Only an Editor account assigns or changes an owner.
 只有编辑者账户可以指派或更改责任人。
 
-Sort
-排序
-
-Reading the discussion…
-正在读取讨论…
-
-No comments yet.
-尚无评论。
-
-No comments match this filter.
-没有评论符合此过滤器。
-
-Write a comment
-撰写评论
-
-Post comment
-发布评论
-
-Your profile does not include posting comments (post_comments).
-您的配置文件不含发布评论权限 (post_comments)。
+Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
+评论和责任人保存在 SAM 共享服务器上。评论发布后无法编辑或删除。
 
 Select an activity in the Activities window to dissolve it.
 请在“作业”窗口中选择要消解的作业。
 
 Select an activity to dissolve.
 请选择要消解的作业。
-
-Dissolve one activity at a time in a shared project. Nothing was changed.
-共享项目中一次只能消解一个作业。未做任何更改。
 
 Dissolved 1 activity. Undo is available.
 已消解 1 个作业。可撤消。
@@ -8435,6 +8465,9 @@ This change is unavailable for a shared project. Nothing was saved.
 
 This action's changes go to different shared Previews: make them one at a time. Nothing was sent.
 此操作的更改分属不同的共享预览：请逐一进行。未发送任何内容。
+
+This is an older version, open to look at only.
+这是较早的版本，仅供查看。
 
 This shared project is open read-only.
 此共享项目以只读方式打开。
@@ -9273,8 +9306,11 @@ Shared EPS namespace {}
 XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.
 XER 导入：预览项目并检查计算支持情况；SAM 将原 XER 随项目保存。
 
-SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
-SAM 项目 (.sam.json)：将整个项目保存在一个文件中：全部输入、其基线、布局、资源平衡结果和进度计算日期。用于将项目交给同样使用 SAM 的人。包含基线、布局或资源平衡结果时，双方需为 0.4.8 或更高版本。
+SAM project (.schd): the whole project in one file: every input, its baselines, layouts, leveled result, scheduled dates and original XER, and with the tick its saved analyses, submission records and the items marked in Schedule Health. Use it to keep a project or hand it to someone who also has SAM.
+SAM 项目 (.schd)：将整个项目保存在一个文件中：所有输入、基准计划、布局、资源平衡结果、计算日期和原始 XER；勾选后还包括已保存的分析、报审记录以及在进度计划健康度中标记的项。可用于保存项目，或交给同样使用 SAM 的人。
+
+Opening a .schd (a double click on it, File > Import, or dropping it on the window) shows what it holds first. A project that is already on this computer is never replaced. Files with the older ending .sam.json still open.
+打开 .schd 时（双击、“文件 > 导入”或拖放到窗口上）会先显示其中的内容。这台计算机上已有的项目绝不会被替换。使用旧扩展名 .sam.json 的文件仍可打开。
 
 CSV: the current calculated dates.
 CSV：当前计算日期。
@@ -9315,6 +9351,9 @@ Microsoft Project XML (.xml)
 Microsoft Project MPX (.mpx)
 Microsoft Project MPX (.mpx)
 
+Microsoft Project (.mpp)
+Microsoft Project (.mpp)
+
 Microsoft Project
 Microsoft Project
 
@@ -9345,17 +9384,23 @@ Previews an SDEF file as one new project without resources. Commit Changes (F10)
 Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.
 将项目写为 Excel 工作簿：每个主题一个工作表，或仅包含模板的工作表和栏位。在 XER 导出不会写入的情况下不写入任何内容（仅保存在本工作区的基线、已接受的资源平衡、过期的进度计划、来自 SDEF 或 Microsoft Project 的项目）。SAM 项目还需要导出日期和货币代码。
 
-Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
-写出含资源、费率表 A 至 E、分配和重复日历例外的 Microsoft Project XML。如果项目有与其他项目的链接、继承全局日历的日历、从源文件保留的额外资源详情、第二种货币、配合作业或 WBS 汇总作业、强制开始或强制完成或第二个限制条件、预计完成、复工或外部日期、分配上的逐小时覆盖、仅保存在本工作区的基线、已接受的资源平衡、没有单一根的 WBS，或不是整数天的月份，则不写入任何内容。
+Writes Microsoft Project XML in the version you choose, with the project's resources, prices, assignments, baselines, notes, codes and fields. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+按所选版本写出 Microsoft Project XML，包含项目的资源、单价、分配、基线、备注、分类码和字段。如果项目有配合作业或 WBS 汇总作业，请先进行进度计算。绝不会替换现有文件。
 
-Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
-预览包含资源、分配费率选项和指定日期或重复例外的新项目。“导入项目”加载已批准的文件，“提交更改”保存。预览拒绝的内容与导入拒绝的完全一致，且不导入任何内容：从完成日期倒排的项目、第二个项目或外来元素、以另一日历为基准的日历和备用工作周、非活动任务、到其他项目的链接、日历时间和百分比延时、重复或空白的作业代码、日期或工期中的秒、摘要任务上的分配，或同一任务上重复分配的资源。
+Previews a Microsoft Project XML file as one new project with its resources, assignments, calendars, baselines and notes. SAM calculates the dates itself and says what it could not take. Commit Changes (F10) saves it. Nothing is imported if the file is damaged or gives two tasks the same activity ID.
+将 Microsoft Project XML 文件作为一个新项目预览，包含其资源、分配、日历、基线和备注。SAM 自行计算日期，并说明未能导入的内容。“提交更改”(F10) 会保存它。如果文件已损坏，或两个任务使用相同的活动 ID，则不会导入任何内容。
 
 Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.
 将打开的项目写为 MPX：作业、逻辑关系、含例外的日历、资源和分配。结果行统计已写入和省略的备注数。如果项目有已接受的资源平衡或输出文件已存在，则不写入任何内容。
 
 Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.
 将 MPX 文件预览为一个新项目，含项目头、日历和例外、资源、分配以及任务和资源备注。“提交更改”(F10) 保存。如果文件有重复任务、日历时间工期、不随任何任务或资源的备注或重复的任务标识，则不导入任何内容。没有基准日历的文件将获得标准日历，结果中会说明。
+
+Writes the project as a Microsoft Project .mpp file with its resources, prices, assignments, baselines, notes, codes and fields. This computer does not need Microsoft Project. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+将项目写为 Microsoft Project 的 .mpp 文件，包含其资源、单价、分配、基线、备注、分类码和字段。本机不需要安装 Microsoft Project。如果项目有配合作业或 WBS 汇总作业，请先进行进度计算。绝不会替换现有文件。
+
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged.
+将 Microsoft Project 的 .mpp 文件（Project 98 至今）作为一个新项目预览，包含其资源、分配、日历和备注。SAM 在本机读取文件并自行计算日期。“提交更改”(F10) 会保存它。如果文件已用密码锁定或已损坏，则不会导入任何内容。
 
 Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.
 按 SAM 自己的布局预览 Excel 工作簿（表或主题；使用模板时为按该模板写出的工作簿）。通常的 XER 导入规则适用于工作簿中的数据；任何无法接收的内容都会被拒绝，并指出对应单元格。请审阅项目并选择“提交导入”保存。
@@ -9420,8 +9465,8 @@ SDEF 没有位置存放以下内容，因此文件中没有：{}。
 SAM's SDEF files have not been tried in a government system yet, so check the first one there.
 SAM 的 SDEF 文件尚未在政府系统中试用，请先在那里检查第一个文件。
 
-Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
-已导出 Microsoft Project {}（{} 个作业，{} 个摘要任务，{} 条逻辑关系，{} 个日历，{} 条备注未携带，{} 字节）：{}。{}
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} bytes): {}.
+已导出 Microsoft Project {}（{} 个作业，{} 个摘要任务，{} 条逻辑关系，{} 个日历，{} 字节）：{}。
 
 Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {}. {}
 已导出 MPX（{} 个作业，{} 条逻辑关系，{} 个日历，写入备注 {} 条，省略备注 {} 条，{} 字节）：{}。{}
@@ -9444,11 +9489,11 @@ A project with that ID already exists. Import does not overwrite existing projec
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}（{}）：{} 个作业，{} 条逻辑关系，{} 个日历，{} 个摘要任务作为 WBS
 
-{} bytes
-{} 字节
-
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} 个资源，{} 个分配，{} 行费率和 {} 个重复例外
+
+{} bytes
+{} 字节
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} 个资源和 {} 个分配；保留的备注：{} 条作业记事本备注、{} 条资源备注
@@ -12177,8 +12222,8 @@ On a SAM server where people open only their own projects, an administrator is t
 History of a shared project
 共享项目的历史记录
 
-History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
-“历史记录”（菜单栏右端“共享”旁边，或“管理 > 项目版本历史”）显示在您打开的共享项目中谁更改了什么，最新的排在最前。同一人在短时间内所做的更改合为一行；AI 应用会与其服务的人员一起列出。选择一行可查看每项更改前后的值；单击作业可跳转到该作业。“显示”可将列表限定为某一个人。“还原此版本”可找回较早的版本：SAM 会先显示将发生的更改，然后将其保存为新版本，因此不会丢失任何内容，您也可以用同样的方式还原回去。计算出的日期会在下次进度计算时恢复。还原需要有编辑项目所有部分以及查看其费用和资源的权限。项目、WBS 和资源的分类码和字段、临界值以及映像保持当前状态。无权查看费用或资源的人看到的更改不含这些内容，仅打开项目链接的人看不到任何历史记录。
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+“历史记录”（菜单栏右端“共享”旁边，或“管理 > 项目版本历史”）显示在您打开的共享项目中谁更改了什么，最新的排在最前。同一人在短时间内所做的更改合为一行；AI 应用会与其服务的人员一起列出。选择一行可查看每项更改前后的值；单击作业可跳转到该作业。“显示”可将列表限定为某一个人。“打开此版本”会打开较早的版本以供查看、打印或导出：其中的内容不能更改；“返回最新版本”会回到项目当前的状态。“还原此版本”可找回较早的版本：SAM 会先显示将发生的更改，然后将其保存为新版本，因此不会丢失任何内容，您也可以用同样的方式还原回去。计算出的日期会在下次进度计算时恢复。还原需要有编辑项目所有部分以及查看其费用和资源的权限。项目、WBS 和资源的分类码和字段、临界值以及映像保持当前状态。无权查看费用或资源的人看到的更改不含这些内容，仅打开项目链接的人看不到任何历史记录。
 
 Scheduling and leveling options
 进度计算和资源平衡选项
@@ -12804,6 +12849,12 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 历史记录：{}
 
+Version {}, saved {} by {}.
+版本 {0}，由 {2} 于{1}保存。
+
+Version {}.
+版本 {}。
+
 This is the project as it is now.
 这是项目当前的状态。
 
@@ -12815,6 +12866,12 @@ Save your own changes first.
 
 Shows what would change first
 先显示将发生的更改
+
+&Open This Version
+打开此版本
+
+Opens it to look at, print or export. Nothing in it can be changed
+打开以供查看、打印或导出。其中的内容不能更改
 
 Everybody
 所有人
@@ -12936,9 +12993,6 @@ SDEF（标准数据交换格式）
 Microsoft Project binary (MPP)
 Microsoft Project 二进制 (MPP)
 
-SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that.
-SAM 不读取 Microsoft Project 二进制 (.mpp) 格式。请在 Microsoft Project 中将计划另存为 XML 或 MPX 后导入。
-
 Spreadsheet (XLS)
 电子表格 (XLS)
 
@@ -12977,9 +13031,6 @@ SAM CPP 导出配置文件 1
 
 Shared export requires full project view. Shared template edits require the CPP template privilege.
 共享导出需要完整的项目查看权限。共享模板编辑需要 CPP 模板权限。
-
-SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
-SAM 不写出 Microsoft Project 二进制 (.mpp) 格式。请改为导出 Microsoft Project XML。
 
 SAM does not write the older Excel .xls format. Export .xlsx instead.
 SAM 不写出旧版 Excel .xls 格式。请改为导出 .xlsx。
@@ -13496,6 +13547,21 @@ Opening shared project…
 
 Reading the current shared version…
 正在读取当前共享版本…
+
+Opening the older version…
+正在打开较早的版本…
+
+This server is older than your SAM and cannot open older versions yet.
+此服务器版本比您的 SAM 旧，还不能打开较早的版本。
+
+An older version is open to look at. Nothing in it can be changed.
+较早的版本已打开供查看。其中的内容不能更改。
+
+Back to the Latest Version
+返回最新版本
+
+You can look at it, print it and export it. Nothing in it can be changed.
+您可以查看、打印和导出它。其中的内容不能更改。
 
 Commit or discard the pending activity edit before changing another activity.
 请先提交或放弃待处理的作业编辑，再更改另一作业。
@@ -14097,6 +14163,9 @@ Shared project committed. Calculated dates are cleared; run Schedule (F9) to ref
 Choose between one and 2000 activities to link.
 请选择 1 到 2000 个要链接的作业。
 
+This server is older than your SAM and cannot take this change yet. Nothing was changed.
+此服务器版本比您的 SAM 旧，还不能接受此更改。未做任何更改。
+
 The server's result for {} no longer matches the review you confirmed. Nothing was saved. Refresh, then make the change again.
 服务器对 {} 的结果与您确认的审阅不再一致。未保存任何内容。请刷新后重新进行更改。
 
@@ -14126,6 +14195,9 @@ Commit (F10) or discard the pending shared edit before changing issues.
 
 This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
 此服务器版本比您的 SAM 旧，还不能接收粘贴的行。未做任何更改。
+
+This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
+此服务器版本比您的 SAM 旧，还不能从作业表创建汇总。未做任何更改。
 
 What the server saved does not match the change you confirmed. Refresh before retrying.
 服务器保存的内容与您确认的更改不一致。请刷新后重试。
@@ -15543,6 +15615,9 @@ Move the row in one level, under the row above it
 Live with {}{}
 正在与 {}{} 实时协作
 
+{} commented on {}.
+{} 评论了 {}。
+
 What you can do in this project has changed.
 您在此项目中可执行的操作已更改。
 
@@ -15554,9 +15629,6 @@ Somebody
 
 {} changed the project.
 {} 更改了项目。
-
-{} commented on {}.
-{} 评论了 {}。
 
 You
 您
@@ -15641,9 +15713,6 @@ No captured messages.
 
 #{} {} to {}: {} (via {}:{}, {})
 #{} {} 至 {}：{}（经由 {}:{}，{}）
-
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
-用法：sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 
 SAM Scheduler could not find its drawing area on this page. Reload the page.
 SAM Scheduler 在此页面上找不到绘图区域。请重新加载页面。
@@ -15993,6 +16062,9 @@ No EPS chosen yet
 Select EPS: the enterprise folder the project is created in
 选择 EPS：项目将创建在其中的企业文件夹
 
+Finish creates the project. EPS: {}. Planned Start: {}.
+“完成”会创建项目。EPS：{}。计划开始：{}。
+
 Finish still needs {}.
 “完成”仍需要 {}。
 
@@ -16004,9 +16076,6 @@ Your account does not manage an EPS on the server.
 
 Add EPS nodes on the server in Enterprise > Enterprise Project Structure.
 请在服务器上于“企业 > 企业项目结构”中添加 EPS 节点。
-
-Create Project
-创建项目
 
 Load notebook topics
 加载记事本主题
@@ -18059,6 +18128,15 @@ All Columns
 
 Grid Lines
 网格线
+
+Heading Color
+标题颜色
+
+Code and field columns after
+代码列和字段列位于此列之后
+
+The last column
+最后一列
 
 Gantt Chart
 横道图
@@ -20901,6 +20979,57 @@ Activity {}: replace {} with another role
 Replace role on this activity
 在此作业上替换角色
 
+Open SAM Project
+打开 SAM 项目
+
+With it
+附带内容
+
+Made by
+创建程序
+
+Add it to your projects to work on it. The file itself stays as it is.
+将其添加到您的项目后即可编辑。文件本身保持不变。
+
+This project is already on this computer, the same as in the file.
+此项目已在这台计算机上，与文件中的相同。
+
+This project is already on this computer, the same as in the file. The file also has saved work that is not here.
+此项目已在这台计算机上，与文件中的相同。文件中还有此处没有的已保存工作。
+
+{} is already on this computer, and it is not the same as in the file. Open the one here, or add the file as a new project {}. Neither replaces the other.
+{} 已在这台计算机上，但与文件中的不同。请打开此处的项目，或将文件添加为新项目 {}。两者互不替换。
+
+Add the Saved Work
+添加已保存的工作
+
+Open the One Here
+打开此处的项目
+
+Add as a New Project
+添加为新项目
+
+Include saved analyses, submission records and items marked in Schedule Health
+包含已保存的分析、报审记录以及在进度计划健康度中标记的项
+
+Leave them out when the file goes to someone who should not see them, such as the other side of a claim.
+如果文件要交给不应看到这些内容的人（例如索赔的对方），请不要包含。
+
+Close the shared project first, then open the file again.
+请先关闭共享项目，然后重新打开文件。
+
+A .schd file opens in SAM Scheduler on a computer. Export an XER to bring the project into the browser.
+.schd 文件需在计算机上的 SAM Scheduler 中打开。要在浏览器中使用该项目，请导出 XER。
+
+{} is added, but not all of its saved analyses, submissions and marks: {}
+已添加 {}，但其已保存的分析、报审和标记未能全部添加：{}
+
+{} is on this computer now, with {}.
+{} 现已在这台计算机上，附带{}。
+
+Exported {}, with {}.
+已导出 {}，附带{}。
+
 {}, this update (open)
 {}，本次更新（打开）
 
@@ -22419,6 +22548,12 @@ Select a resource row.
 Leveling Priority of an imported source file comes from the file; change it in the source file.
 导入源文件的平衡优先级来自该文件；请在源文件中更改。
 
+A finish milestone has a finish and no start.
+完成里程碑只有完成日期，没有开始日期。
+
+A start milestone has a start and no finish.
+开始里程碑只有开始日期，没有完成日期。
+
 The WBS element's name: change it in the WBS window or the WBS column's element.
 WBS 元素名称：请在 WBS 窗口或 WBS 栏对应的元素中更改。
 
@@ -22434,14 +22569,8 @@ Resource feedback: read it in the Feedback tab.
 Compared or derived; not typed in.
 比较或推导得出；不可手动输入。
 
-Constraints: set them in Activity Details > Status.
-限制条件：请在“作业详情 > 状态”中设置。
-
 Project Status: set it in the Projects window's General tab.
 项目状态：请在“项目”窗口的“常规”选项卡中设置。
-
-Resources: assign them in Activity Details > Resources.
-资源：请在“作业详情 > 资源”中分配。
 
 Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.
 预算总费用：请在“作业详情 > 资源和其他费用”中设置预算。
@@ -22466,9 +22595,6 @@ Project ID changed to {}; Commit saves the new project with it.
 
 Edit WBS sends the new code with its edit.
 “编辑 WBS”随其编辑发送新编码。
-
-A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
-共享项目一次只预览一项 WBS 更改：请先应用新 WBS 编码，再应用名称或父级。
 
 The activity code is no longer in the project.
 该作业分类码已不在项目中。
@@ -22511,6 +22637,12 @@ Activity name changed. Undo is available.
 
 Activity moved to WBS 
 作业已移至 WBS
+
+Relationships changed. F9 recalculates; F10 commits.
+逻辑关系已更改。F9 重新计算；F10 提交。
+
+Resources changed. F9 recalculates; F10 commits.
+资源已更改。F9 重新计算；F10 提交。
 
 Original Duration changed. F9 recalculates; F10 commits.
 原定工期已更改。F9 重新计算；F10 提交。
@@ -23313,8 +23445,14 @@ What this browser kept for SAM was made by another version.
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
 您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 XER 文件。
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
-您的工作会随时保存在此浏览器中。要在其他地方保留，请保存到 SAM Cloud 或存为 XER 文件。
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 MPP 文件。
+
+Your changes are gone when you leave this page.
+离开此页面后，您的更改将会丢失。
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+您的工作会随时保存在此浏览器中。要在其他地方保留，请保存到 SAM Cloud 或存为文件。
 
 Opening a shared project
 打开共享项目
@@ -23568,6 +23706,12 @@ Save to SAM Cloud
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 可在任何电脑上打开，每晚备份，个人或团队均可使用。每月 {} 起。
 
+Save as an MPP file
+另存为 MPP 文件
+
+Opens in Microsoft Project and in SAM.
+可在 Microsoft Project 和 SAM 中打开。
+
 Save as an XER file
 另存为 XER 文件
 
@@ -23591,6 +23735,9 @@ It takes the place of your project. This browser keeps one at a time.
 
 Save mine, then open it
 先保存我的，再打开
+
+Yours downloads as an MPP file.
+您的项目将下载为 MPP 文件。
 
 Yours downloads as an XER file.
 您的项目将下载为 XER 文件。
@@ -24024,6 +24171,12 @@ Two Lines
 Three Lines
 三行
 
+Years on a row of their own
+年份单独占一行
+
+Choose a Date Interval such as Month/Week first.
+请先选择日期间隔，例如“月/周”。
+
 PS is the earliest project start. Choose the arrow for the other choices.
 PS 是最早项目开始。按箭头查看其他选项。
 
@@ -24321,6 +24474,9 @@ Publish
 Website published: {} files in {}
 网站已发布：{} 个文件，位于 {}
 
+Your schedules on any computer, backed up every night, alone or with your team.
+可在任何电脑上打开您的进度计划，每晚备份，个人或团队均可使用。
+
 Open an existing project…
 打开现有项目…
 
@@ -24335,9 +24491,6 @@ This workspace has no saved projects yet. Create one first.
 
 Open a shared project…
 打开共享项目…
-
-Your schedules on any computer, backed up every night, alone or with your team.
-可在任何电脑上打开您的进度计划，每晚备份，个人或团队均可使用。
 
 Turn this window off in Edit > User Preferences > Application.
 可在“编辑 > 用户首选项 > 应用程序”中关闭此窗口。
@@ -25574,6 +25727,12 @@ Link Activities
 
 Unlink Activities
 取消作业链接
+
+Indent Activities
+降级作业
+
+Outdent Activities
+升级作业
 
 Select All
 全选
@@ -31731,6 +31890,24 @@ OBS 导入只能添加新元素。
 The OBS import changed since Preview. Nothing was saved.
 自预览以来 OBS 导入已更改。未保存任何内容。
 
+Select one or more activities first.
+请先选择一个或多个作业。
+
+Select activities that stand under one WBS element.
+请选择位于同一 WBS 元素下的作业。
+
+The {} link between {} and {} cannot stand on a summary of several activities. Change it first, then indent.
+{} 链接（{} 与 {} 之间）不能用于多个作业的汇总。请先更改它，然后再降级。
+
+Indent puts activities under the one above them, and there is none here. Select the ones below it.
+降级会把作业放到其上方的作业之下，而此处上方没有作业。请选择其下方的作业。
+
+{} {} has progress, which a summary takes from the activities under it. Clear it first, then indent.
+{} {} 已有进展，而汇总的进展取自其下的作业。请先清除进展，然后再降级。
+
+These activities stand at the top of the project already.
+这些作业已位于项目的最高层。
+
 In progress
 进行中
 
@@ -32829,6 +33006,9 @@ This project has no reflection to discard
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 带上此映像后项目将达 {} 字节，超过 16 MiB（{} 字节）的存储上限。未写入任何内容
 
+WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
+本项目中已有 WBS 编码 {}；一个 WBS 编码只指向一个元素。未做任何更改。
+
 Unknown WBS {}
 未知 WBS {}
 
@@ -32840,9 +33020,6 @@ The project's own WBS element is named by the project: change the Project ID or 
 
 WBS code {}: {}
 WBS 编码 {}：{}
-
-WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
-本项目中已有 WBS 编码 {}；一个 WBS 编码只指向一个元素。未做任何更改。
 
 WBS {} is named by its path through {}, because its code repeats elsewhere in the project, which is allowed; SAM cannot yet give it the new path in the original XML. Nothing was changed.
 WBS {} 按其经过 {} 的路径命名，因为其代码在项目其他位置重复（这是允许的）；SAM 尚无法在原始 XML 中给它新路径。未做任何更改。
@@ -33882,6 +34059,36 @@ Load test and sign-off
 Upgrade complete
 升级完成
 
+This .schd file was not made by SAM Scheduler. Other programs use the same ending. Nothing was opened.
+此 .schd 文件不是由 SAM Scheduler 创建的。其他程序也使用相同的扩展名。未打开任何内容。
+
+This file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was opened.
+此文件由更新版本的 SAM Scheduler 创建。请更新 SAM Scheduler 后再打开。未打开任何内容。
+
+A record changed while the file was being made. Nothing was written; try again.
+创建文件时有记录发生了更改。未写入任何内容，请重试。
+
+With its submissions and analyses this project is larger than one file can hold. Leave them out, or use Workspace > Backup instead. Nothing was written.
+连同报审和分析，此项目超出了一个文件可容纳的大小。请不要包含它们，或改用“工作区 > 备份”。未写入任何内容。
+
+Cannot write {} into the file: {}
+无法将 {} 写入文件：{}
+
+Cannot finish the file: {}
+无法完成文件：{}
+
+This file is damaged, or it was changed outside SAM Scheduler ({}). Nothing was opened. Ask for the file again.
+此文件已损坏，或在 SAM Scheduler 之外被更改（{}）。未打开任何内容。请重新索取该文件。
+
+This file unpacks to more than SAM Scheduler opens. Nothing was opened.
+此文件解压后超出 SAM Scheduler 可打开的大小。未打开任何内容。
+
+This file is larger than SAM Scheduler opens. Nothing was opened.
+此文件超出 SAM Scheduler 可打开的大小。未打开任何内容。
+
+The workspace changed while the project was being added.
+添加项目时工作区发生了更改。
+
 Critical Method
 关键判定方法
 
@@ -34828,7 +35035,7 @@ Use forecast start during scheduling: the Data Date moved to the project's Forec
 进度计算时使用预测开始：数据日期已移到项目的预测开始 {}，并清除了预测开始。计划开始保持为 {}。
 
 Expected Finish: {} {} took {} remaining duration from {} Expected Finish date.
-预计完成：{} {} 根据 {} 预计完成日期采用 {} 尚需工期。
+预计完成：{0} {1} 根据 {3} 预计完成日期采用 {2} 尚需工期。
 
 Expected Finish: {} Not Started As Late As Possible {} kept the original duration.
 预计完成：{} 未开始且“越晚越好”的 {} 保留原定工期。
@@ -36107,6 +36314,42 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 跟踪布局 {}（{}），汇总周期 {}，数据日期 {}{}\n
+
+The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
+{} 的 ID 中含有逗号，而逗号在此处用于分隔 ID。请在“作业详情 > 逻辑关系”中更改。
+
+{} is this activity itself.
+{} 就是此作业本身。
+
+The lag in {} could not be read. Write it like FS+2d or SS-4h.
+无法读取 {} 中的延时。请按 FS+2d 或 SS-4h 的形式输入。
+
+{} is no Activity ID and no line of the table. Write it like A1010, A1020SS+2d.
+{} 既不是作业 ID，也不是表格中的行号。请按 A1010, A1020SS+2d 的形式输入。
+
+More than one relationship between {} and {}: change that in Activity Details > Relationships.
+{} 与 {} 之间将有多个逻辑关系。请在“作业详情 > 逻辑关系”中更改。
+
+{} has a bracket too few. Write it like Crew[50%].
+{} 缺少一个方括号。请按“班组[50%]”的形式输入。
+
+{} names no resource. Write it like Crew[50%].
+{} 没有写明资源。请按“班组[50%]”的形式输入。
+
+More than one resource is called {}. Write the ID of the one you mean.
+有多个资源名为 {}。请输入所需资源的 ID。
+
+The brackets in {} could not be read. Write how much of the time, like Crew[50%], or how much of a material, like Concrete[20].
+无法读取 {} 中的方括号。请写明占用多少时间，如“班组[50%]”，或材料的数量，如“混凝土[20]”。
+
+{} has no unit of measure yet. Give it one in the Resources window first.
+{} 还没有计量单位。请先在“资源”窗口中设置。
+
+{} is there twice.
+{} 出现了两次。
+
+This activity has started. Change its resources in Activity Details > Resources, with the hours done and left.
+此作业已开始。请在“作业详情 > 资源”中连同已完成和剩余工时一起更改其资源。
 
 The clock is outside the supported date range
 时钟超出受支持的日期范围
@@ -40683,6 +40926,15 @@ No Pages
 Filter List
 过滤器清单
 
+Project Start
+项目开始
+
+Project Finish
+项目完成
+
+Program and Version
+程序和版本
+
 Time
 时间
 
@@ -40754,6 +41006,72 @@ Percent complete exceeds the arithmetic range
 
 Units exceed the arithmetic range
 数量超出运算范围
+
+Farvardin
+法尔瓦尔丁月
+
+Ordibehesht
+奥尔迪贝赫什特月
+
+Khordad
+霍尔达德月
+
+Tir
+提尔月
+
+Mordad
+莫尔达德月
+
+Shahrivar
+沙赫里瓦尔月
+
+Mehr
+梅赫尔月
+
+Aban
+阿班月
+
+Azar
+阿扎尔月
+
+Dey
+戴伊月
+
+Bahman
+巴赫曼月
+
+Esfand
+伊斯凡德月
+
+Far
+法尔
+
+Ord
+奥尔
+
+Kho
+霍尔
+
+Mor
+莫尔
+
+Sha
+沙赫
+
+Meh
+梅赫
+
+Aba
+阿班
+
+Aza
+阿扎
+
+Bah
+巴赫
+
+Esf
+伊斯
 
 Local resource-only planned value at the explicit current Data Date. Frozen unstarted Task Dependent assignment windows, activity-calendar whole working hours and flat Labor/Nonlabor prices. Exact fractions, clamped cutoff, no rounding or FX. Unknown money/dates remain unknown, including before start. No total source BAC, expenses, curves, manual buckets, performance inference or compatibility. Historical snapshots and current state are unchanged.
 明确当前数据日期下的本地仅资源计划价值。冻结的未开始任务型分配时间窗口、作业日历整工作小时和固定人工/非人工价格。精确分数、截断点受限，不舍入、无汇率换算。未知金额/日期保持未知，包括开始前。无总源 BAC、其他费用、曲线、手动时间段、绩效推断或兼容性。历史快照和当前状态不变。
@@ -41887,7 +42205,7 @@ Reviewed project, resource, role and assignment code dictionaries with ordered v
 经审阅的项目、资源、角色和分配分类码字典，带有序值和精确分配。项目、资源和角色分类码可通过审阅将 SAM 默认值明确应用于未分配的对象。默认值存储在 SAM 项目或企业字典中。保留的源进度计划不在此编辑配置内。
 
 Invalid default value {} for {} code type {}
-{}分类码类型 {} 的默认值 {} 无效
+{1}分类码类型 {2} 的默认值 {0} 无效
 
 Code record is not an object
 分类码记录不是对象
@@ -42440,6 +42758,12 @@ Show as a percentage (50%)
 
 Show as units/duration (4h/d)
 以数量/工期显示 (4h/d)
+
+Gregorian (27-Dec-26)
+公历 (27-12月-26)
+
+Persian (1405/10/06)
+波斯历 (1405/10/06)
 
 Financial Periods: {} must be a real date as YYYY-MM-DD, or blank.
 财务期间：{}必须是 YYYY-MM-DD 格式的实际日期，或留空。
@@ -45513,6 +45837,9 @@ The saved funding source dictionary failed its integrity check.
 The saved global security settings failed their integrity check.
 已保存的全局安全设置未通过完整性检查。
 
+This version is from before the project got the ID it has now, so it cannot be opened.
+此版本早于项目获得当前 ID 的时间，因此无法打开。
+
 The consent message must not be empty.
 同意消息不能为空。
 
@@ -46524,9 +46851,6 @@ The password file {} could not be read: {}
 The password file {}: {}
 密码文件 {}：{}
 
-Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
-请输入首个管理员的密码并按 Enter。输入时会显示在屏幕上；为避免此情况，请将其放入文件并使用 --password-file。
-
 The password could not be read from standard input: {}
 无法从标准输入读取密码：{}
 
@@ -47415,8 +47739,8 @@ The file ends before its last line, so it may be cut off. Export it again and im
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 此文件以 UTF-16 文本保存，SAM 不能读取。请另存为 UTF-8（或 Windows-1252）文本后再使用。
 
-This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.
-这是 Microsoft Project 的 .mpp 文件，不是 XER，SAM 不能读取 .mpp 文件。请在 Microsoft Project 中使用“文件 > 另存为”并选择 XML 格式，然后导入该文件。
+This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.
+这是 Microsoft Project 的 .mpp 文件，不是 XER。请用“文件 > 导入”中的 Microsoft Project 打开。
 
 This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.
 这是一个 zip 包（工作簿或压缩文件），不是 XER 文本文件。请解压，或选择其中的 XER。
@@ -47517,9 +47841,6 @@ XER 中没有项目
 The project has no root WBS
 项目没有根 WBS
 
-Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
-Microsoft Project XML 为任务和资源各提供十个大纲代码。此项目有 {} 个项目作业分类码类型和 {} 个资源分类码类型。请在导出前将每组减少到十个。
-
 Outline Code{}
 Outline Code{}
 
@@ -47544,20 +47865,32 @@ Rates
 Rate
 费率
 
-Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-源 Microsoft Project XML 2002/3 布局；Microsoft Project 在两个任务之间只保留一个链接，因此同样两个任务之间的第二个链接（另一种类型或延时）被略去；任务和资源的 UID 是 SAM 的（不写入数据库 id）；SAM 自己的 Microsoft Project 导入可读回此布局。
+{} assignments name an activity or resource that is not in the project, so they were left out.
+{} 条分配指向项目中不存在的作业或资源，因此被略去。
 
-Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-源 Microsoft Project XML 2002/3 布局；任务和资源的 UID 是 SAM 的（不写入数据库 id）；SAM 自己的 Microsoft Project 导入可读回此布局。
+{} assignments repeat a resource on the same activity. Microsoft Project holds one, so their work and costs were added to the first.
+{} 条分配在同一作业上重复了同一资源。Microsoft Project 只保留一条，因此其工作量和费用已加到第一条上。
 
-Format must be xml, mpx or sdef
-格式必须是 xml、mpx 或 sdef
+{} links were left out, because the same two activities are already linked and Microsoft Project holds one link between them.
+{} 条逻辑关系被略去，因为同样两个作业之间已有链接，而 Microsoft Project 只保留一条。
+
+Microsoft Project has no custom field left for: {}.
+Microsoft Project 已没有剩余的自定义字段可用于：{}。
 
 {} holds a tab or line break, which a SAM project cannot keep
 {}含有制表符或换行符，SAM 项目无法保留
 
 {} {} is not a date and time (YYYY-MM-DDTHH:MM:SS)
 {} {} 不是日期和时间（YYYY-MM-DDTHH:MM:SS）
+
+Resource {}'s name
+资源 {} 的名称
+
+Resource {}: its ID {} is repeated
+资源 {}：其代码 {} 重复
+
+Resource UID {} appears twice
+资源 UID {} 出现了两次
 
 The project name
 项目名称
@@ -47637,17 +47970,11 @@ This project is too large for SAM's {}-byte project slot (its typed projection n
 {}: {}. It was not imported.
 {}：{}。未导入。
 
-Task {} ({}): its notes cannot be kept ({}). It was not imported.
-任务 {}（{}）：无法保留其备注（{}）。未导入。
-
 Independent input projection from a {} file
 来自 {} 文件的独立输入映射
 
 {} fields plus explicitly supplied local calculation context
 {} 字段加上显式提供的本地计算上下文
-
-Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
-Microsoft Project 的费率表 A 到 E 和分配中的费率表选择已保存。SAM 使用按日期生效的价格类型计算受支持的小时费率。加班费率、每次使用费用和其他单位予以保留，用于 XML 导出。
 
 Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.
 日历定义连同其生效日期一起保存。日期重叠时，以后定义的例外日期优先。
@@ -47657,12 +47984,6 @@ Calendar definitions are saved with their effective dates. Later exceptions take
 
 {} {} is not a non-negative number
 {} {} 不是非负数
-
-Resource {}'s name
-资源 {} 的名称
-
-Resource {}: its ID {} is repeated
-资源 {}：其代码 {} 重复
 
 Resource {} ({}): type {} is not 0, 1 or 2
 资源 {}（{}）：类型 {} 不是 0、1 或 2
@@ -47685,9 +48006,6 @@ Resource calendar {}: base calendar {} is missing
 Resource {} ({}): {}
 资源 {}（{}）：{}
 
-Resource UID {} appears twice
-资源 UID {} 出现了两次
-
 An assignment names resource {} that the file does not hold
 某个分配指定的资源 {} 不在该文件中
 
@@ -47704,13 +48022,16 @@ Assignment Units
 分配 Units
 
 Activity {}: the Units {} of resource {}'s assignment are not usable. Check the rate. SAM uses the saved assignment when valid, otherwise it calculates Units/Time from the work and duration.
-作业 {}：资源 {} 的分配的 Units {} 不可用。请检查费率。已保存的分配有效时 SAM 使用它，否则根据工时和工期计算单位时间用量。
+作业 {0}：资源 {2} 的分配的 Units {1} 不可用。请检查费率。已保存的分配有效时 SAM 使用它，否则根据工时和工期计算单位时间用量。
 
 Activity {}, resource {}: SAM could not use the saved assignment. It used the work and duration fields instead. Check the assignment before saving.
 作业 {}，资源 {}：SAM 无法使用已保存的分配。改用工时和工期字段。保存前请检查该分配。
 
 Task {}: CostRateTable must select A through E (0 through 4)
 任务 {}：CostRateTable 必须选择 A 到 E（0 到 4）
+
+Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.
+配合作业或 WBS 汇总作业上的资源：{}。SAM 不会从此类文件中为这些作业导入资源，因此将其略去：{}。
 
 The retained Microsoft Project record is damaged
 保留的 Microsoft Project 记录已损坏
@@ -47723,6 +48044,45 @@ This project came from an SDEF file, so it has no original XER. Use the SDEF exp
 
 This project came from a Microsoft Project file, so it has no original XER. Use the Microsoft Project XML export (workspace export-msp).
 此项目来自 Microsoft Project 文件，因此没有原始 XER。请使用 Microsoft Project XML 导出（workspace export-msp）。
+
+Tasks placed by hand in Microsoft Project: {}. They keep their dates as Start On or After, and their links can still push them later: {}.
+在 Microsoft Project 中手动安排的任务：{} 个。它们以“开始不早于”保留原日期，但其链接仍可能将其推后：{}。
+
+This project is planned backwards from its finish date. SAM plans forwards from its start date. Tasks that keep their dates from the file as Start On or After: {}.
+此项目是从完成日期倒排计划的。SAM 从开始日期向前计划。以“开始不早于”保留文件中日期的任务：{} 个。
+
+Tasks later in the file than their links and constraints say, for example after leveling: {}. They keep their dates as Start On or After: {}.
+文件中的日期晚于其链接和限制条件所得日期的任务（例如资源平衡之后）：{} 个。它们以“开始不早于”保留原日期：{}。
+
+Work not yet done begins on {} in the file, before the project's own start of {}. SAM uses that date as the project start and the data date.
+文件中尚未完成的工作从 {} 开始，早于项目自身的开始日期 {}。SAM 将该日期用作项目开始日期和数据日期。
+
+The file has progress but no status date. SAM uses {}, where the first work not yet done begins, as the data date.
+文件中有进度，但没有状态日期。SAM 以首个未完成工作的开始时间 {} 作为数据日期。
+
+SAM's dates are the same as in the file for all {} tasks.
+全部 {} 个任务的 SAM 日期均与文件相同。
+
+SAM's dates are the same as in the file for {} of {} tasks. Check the others before you rely on them: {}. The last task finishes on {} in the file and on {} in SAM.
+{1} 个任务中有 {0} 个的 SAM 日期与文件相同。使用其余任务之前请先核对：{2}。最后一个任务在文件中于 {3} 完成，在 SAM 中于 {4} 完成。
+
+Exceptions
+例外日期
+
+Task {} ({}): its notes cannot be kept ({}). It was not imported.
+任务 {}（{}）：无法保留其备注（{}）。未导入。
+
+SAM could not read this .mpp file: it is damaged, or of a version SAM does not know. In Microsoft Project use File > Save As, choose XML Format and import that file. Nothing was imported.
+SAM 无法读取此 .mpp 文件：文件已损坏，或来自 SAM 不认识的版本。请在 Microsoft Project 中使用“文件 > 另存为”，选择 XML 格式，然后导入该文件。未导入任何内容。
+
+This is not an .mpp file. Nothing was imported.
+这不是 .mpp 文件。未导入任何内容。
+
+This .mpp file is locked with a password. Open it in Microsoft Project, save it without the password and import it again. Nothing was imported.
+此 .mpp 文件已用密码锁定。请在 Microsoft Project 中打开，去掉密码保存后重新导入。未导入任何内容。
+
+Occurrences
+发生次数
 
 A quoted field that starts before line {} is not closed. Nothing was imported.
 在第 {} 行之前开始的带引号字段没有闭合。未导入任何内容。
@@ -47874,9 +48234,6 @@ Task {}: predecessor {} is not a task of the file. The file may be cut off befor
 Project header Start Date
 项目标头开始日期
 
-The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
-项目从完成日期开始排定，SAM 不导入此类项目。未导入任何内容。
-
 Project header Current Date
 项目标头当前日期
 
@@ -47991,9 +48348,6 @@ Expected a Microsoft Project XML root Project in the namespace {}
 Element {} is outside the Microsoft Project namespace
 元素 {} 不在 Microsoft Project 命名空间内
 
-The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
-项目从完成日期开始排定；SAM 只导入正向排定的项目。未导入任何内容。
-
 The project has no StartDate
 项目没有 StartDate
 
@@ -48042,9 +48396,6 @@ Activity {}: SAM could not read the saved assignments. Check the work and durati
 Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.
 不导入 Microsoft Project 自身的开始、完成、浮时和费用结果：进度计算时由 SAM 自行计算日期。
 
-Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
-没有 SAM Types 时，固定数量对应固定单位时间用量，固定工期对应固定工期和单位时间用量，固定工时对应固定数量。Must Start On 和 Must Finish On 对应“开始于”和“完成于”。带完成限制条件的里程碑成为完成里程碑，否则成为开始里程碑。
-
 No lag calendar was supplied. SAM uses the predecessor's calendar.
 未提供延时日历。SAM 使用紧前作业的日历。
 
@@ -48078,14 +48429,8 @@ A Calendar has no UID
 Calendar UID
 日历 UID
 
-Exceptions
-例外日期
-
 Calendar exception has no TimePeriod
 日历例外日期没有 TimePeriod
-
-Occurrences
-发生次数
 
 Calendar {}: a dated WeekDay's period does not run forward within ten years
 日历 {}：某个带日期的 WeekDay 的期间在十年内未向后延续
@@ -48186,6 +48531,9 @@ The file holds no date to count {} of those lags from, so a share of the working
 1 link
 1 条逻辑关系
 
+Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.
+标记为里程碑但需要时间的任务：{} 个。它们作为带工期的普通任务导入：{}。
+
 {} no usable date and left out: {}.
 {}没有可用的日期，已略去：{}。
 
@@ -48221,6 +48569,12 @@ Tasks split in the file, where work stops and starts again: {}. SAM keeps a task
 
 {} assignments are
 {} 个分配
+
+Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.
+里程碑上的资源：{} 个。里程碑不占用时间，因此在 SAM 中不带资源，已略去：{}。
+
+Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.
+尚未开始的任务上已支付的费用：{} 个。SAM 在任务开始前不保存实际费用，因此已略去：{}。
 
 {} a task or resource that was not imported and left out.
 {}指向未导入的任务或资源，已略去。
@@ -48417,8 +48771,8 @@ Export date must be YYYY-MM-DD (for example 2027-03-01); {} is not a date.
 Currency must be a three-letter uppercase code such as USD; {} is not.
 货币必须是三个大写字母的代码，如 USD；{} 不是。
 
-This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.
-此输入导出器接受 SAM 原生项目。对于导入的项目，请用源名称编辑 (.xer) 修改名称，或用源名称 + 作业代码 (.xer) 做有限的代码更改，用 SAM 项目 (.sam.json) 保存全部编辑，或用“导出原始源文件”。
+This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.
+此输入导出器接受 SAM 原生项目。对于导入的项目，请用源名称编辑 (.xer) 修改名称，或用源名称 + 作业代码 (.xer) 做有限的代码更改，用 SAM 项目 (.schd) 保存全部编辑，或用“导出原始源文件”。
 
 Export date must be YYYY-MM-DD
 导出日期必须为 YYYY-MM-DD
@@ -48465,8 +48819,8 @@ XER 将根 WBS 代码/名称表示为项目代码/名称；报告中指明根代
 Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.
 请在目标端检查原始应用程序/管理设置：关闭自动进度计算、关闭资源平衡、关闭分配费用重新计算、将本项目设为默认项目、开启按分配日历换算。这些设置不随此 XER 传递。
 
-XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.
-XER 不含 SAM 的历史记录、输入来源和计算出处。请保留工作区以保存已提交的历史，并保留 SAM 项目 (.sam.json) 以保存可编辑的输入。撤消记录仍只在内存中。
+XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.
+XER 不含 SAM 的历史记录、输入来源和计算出处。请保留工作区以保存已提交的历史，并保留 SAM 项目 (.schd) 以保存可编辑的输入。撤消记录仍只在内存中。
 
 This project levels resources during scheduling. XER cannot carry that option: turn on Level resources during scheduling in the Schedule Options of the program that opens the file before scheduling there.
 此项目在进度计算时进行资源平衡。XER 无法携带该选项：在打开文件的程序中计算进度之前，请先在其进度计划选项中开启“进度计算时平衡资源”。
@@ -48486,8 +48840,8 @@ WBS 资源数量写为 WBSRSRC 和 WBSRSRC_QTY 行（{} 个时段）；WBSRSRC �
 A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.
 此项目中的某个名称或代码含有 Windows-1252 无法写入的字符，因此整个文件以 UTF-8 写入并标记为 utf8（没有字符变为 ?）。SAM 读回时代码和名称不变；只能读取 Windows-1252 的程序会错误显示这些字符。
 
-The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.
-XER 不含临界值检查和清除历史、所生成问题的确切出处、每个临界值的责任用户和责任资源及其跟踪布局；请保留工作区或 SAM 项目 (.sam.json) 以保留它们。
+The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
+XER 不含临界值检查和清除历史、所生成问题的确切出处、每个临界值的责任用户和责任资源及其跟踪布局；请保留工作区或 SAM 项目 (.schd) 以保留它们。
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 “检查进度计划”使用的计划完成日期未包含在此仅含输入的 XER 中；请保留 SAM 项目或工作区以保留它们。
@@ -48501,8 +48855,8 @@ Planned finish dates used by Check Schedule are not included in this input-only 
 SAM code and user-field defaults are kept in the SAM project or dictionary. XER carries the supported definitions and assigned values without these defaults.
 SAM 分类码和用户字段的默认值保存在 SAM 项目或字典中。XER 携带受支持的定义和已分配的值，但不含这些默认值。
 
-XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)
-XER 导出无法携带 SAM 无法识别的费用科目行；请使用 SAM 项目 (.sam.json)
+XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)
+XER 导出无法携带 SAM 无法识别的费用科目行；请使用 SAM 项目 (.schd)
 
 XER Cost Account ID
 XER 费用科目代码
@@ -48519,8 +48873,8 @@ A material uses the unit {}, which is not on the dictionary's units of measure l
 A resource names a unit that has no UMEASURE row.
 某资源指定的单位没有 UMEASURE 行。
 
-XER export cannot carry the budget records: {}. Use SAM project (.sam.json) to keep them
-XER 导出无法携带预算记录：{}。请使用 SAM 项目 (.sam.json) 以保留它们
+XER export cannot carry the budget records: {}. Use SAM project (.schd) to keep them
+XER 导出无法携带预算记录：{}。请使用 SAM 项目 (.schd) 以保留它们
 
 {}: the project has no root WBS node to carry it
 {}：项目没有根 WBS 节点来携带它
@@ -48528,8 +48882,8 @@ XER 导出无法携带预算记录：{}。请使用 SAM 项目 (.sam.json) 以�
 {}: its WBS {} is not exported
 {}：其 WBS {} 未导出
 
-{}: XER holds up to {} characters; shorten it or use SAM project (.sam.json)
-{}：XER 最多容纳 {} 个字符；请缩短，或使用 SAM 项目 (.sam.json)
+{}: XER holds up to {} characters; shorten it or use SAM project (.schd)
+{}：XER 最多容纳 {} 个字符；请缩短，或使用 SAM 项目 (.schd)
 
 {} responsible name
 {}责任人姓名
@@ -48585,8 +48939,8 @@ Activity {}: XER holds a primary and a different secondary constraint, not {} tw
 Activity {}: An activity holds at most a primary and a secondary constraint
 作业 {}：一个作业最多有一个主要限制条件和一个次要限制条件
 
-XER export cannot carry the project issues: {}. Use SAM project (.sam.json) to keep them
-XER 导出无法携带项目问题：{}。请使用 SAM 项目 (.sam.json) 以保留它们
+XER export cannot carry the project issues: {}. Use SAM project (.schd) to keep them
+XER 导出无法携带项目问题：{}。请使用 SAM 项目 (.schd) 以保留它们
 
 XER export needs exactly one root WBS
 XER 导出需要恰好一个根 WBS
@@ -48615,8 +48969,8 @@ XER 项目记事本主题
 XER WBS notebook topic
 XER WBS 记事本主题
 
-XER export cannot carry the notebook: {}. Use SAM project (.sam.json) to keep it
-XER 导出无法携带记事本：{}。请使用 SAM 项目 (.sam.json) 以保留它
+XER export cannot carry the notebook: {}. Use SAM project (.schd) to keep it
+XER 导出无法携带记事本：{}。请使用 SAM 项目 (.schd) 以保留它
 
 XER Notebook topic ({})
 XER 记事本主题（{}）
@@ -48636,11 +48990,11 @@ A notebook topic is not in MEMOTYPE
 XER WBS notebook ({}): the value holds a tab or line break
 XER WBS 记事本（{}）：值中含有制表符或换行符
 
-XER export cannot carry the financial periods: {}. Use SAM project (.sam.json) to keep them
-XER 导出无法携带财务期间：{}。请使用 SAM 项目 (.sam.json) 以保留它们
+XER export cannot carry the financial periods: {}. Use SAM project (.schd) to keep them
+XER 导出无法携带财务期间：{}。请使用 SAM 项目 (.schd) 以保留它们
 
-Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.sam.json)
-财务期间 {}：XER 的期间名称最多 {} 个字符；请缩短，或使用 SAM 项目 (.sam.json)
+Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.schd)
+财务期间 {}：XER 的期间名称最多 {} 个字符；请缩短，或使用 SAM 项目 (.schd)
 
 Financial period {}: its financial calendar {} is missing
 财务期间 {}：缺少其财务日历 {}
@@ -48648,8 +49002,8 @@ Financial period {}: its financial calendar {} is missing
 Stored performance of period {}: the period is missing
 期间 {} 的已存绩效：缺少该期间
 
-Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it
-期间 {} 的已存绩效：作业 {} 没有资源 {} 的已导出分配；请使用 SAM 项目 (.sam.json) 以保留它
+Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it
+期间 {} 的已存绩效：作业 {} 没有资源 {} 的已导出分配；请使用 SAM 项目 (.schd) 以保留它
 
 Stored performance of period {}: the cost of {} on {} is in {} but the export currency is {}; XER holds one currency per file
 期间 {0} 的已存绩效：{2} 上 {1} 的费用以 {3} 计，但导出货币为 {4}；XER 每个文件只能有一种货币
@@ -48681,8 +49035,8 @@ Fin Var
 Start Var
 开始偏差
 
-XER export cannot carry the thresholds: {}. Use SAM project (.sam.json) to keep them
-XER 导出无法携带临界值：{}。请使用 SAM 项目 (.sam.json) 以保留它们
+XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
+XER 导出无法携带临界值：{}。请使用 SAM 项目 (.schd) 以保留它们
 
 Threshold {}: its WBS {} is not in the project
 临界值 {}：其 WBS {} 不在项目中
@@ -48690,29 +49044,29 @@ Threshold {}: its WBS {} is not in the project
 Issue {}: its threshold {} is missing
 问题 {}：缺少其临界值 {}
 
-XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them
-XER 导出尚不写入 {} 表，因此无法携带其用户定义字段；请导出 SAM 项目 (.sam.json) 以保留它们
+XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
+XER 导出尚不写入 {} 表，因此无法携带其用户定义字段；请导出 SAM 项目 (.schd) 以保留它们
 
-{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it
-{}字段 {} 是指示器；指示器的存储方式尚未采集，因此 XER 无法携带它。请导出 SAM 项目 (.sam.json) 以保留它
+{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it
+{}字段 {} 是指示器；指示器的存储方式尚未采集，因此 XER 无法携带它。请导出 SAM 项目 (.schd) 以保留它
 
-XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)
-XER 导出无法携带 SAM 无法识别的作业字段定义；请使用 SAM 项目 (.sam.json)
+XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)
+XER 导出无法携带 SAM 无法识别的作业字段定义；请使用 SAM 项目 (.schd)
 
-XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)
-XER 导出无法携带 SAM 无法识别的项目、WBS 或资源字段记录；请使用 SAM 项目 (.sam.json)
+XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)
+XER 导出无法携带 SAM 无法识别的项目、WBS 或资源字段记录；请使用 SAM 项目 (.schd)
 
 XER User Defined Field name
 XER 用户定义字段名称
 
-XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)
-XER 无法携带空的文本字段值（空单元格读作无值）；请清除该值，或导出 SAM 项目 (.sam.json)
+XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)
+XER 无法携带空的文本字段值（空单元格读作无值）；请清除该值，或导出 SAM 项目 (.schd)
 
 A field value names the {} {}, which is not in the exported project
 某个字段值指定的 {} {} 不在已导出的项目中
 
-XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)
-XER 导出无法携带 SAM 无法识别的作业字段值；请使用 SAM 项目 (.sam.json)
+XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)
+XER 导出无法携带 SAM 无法识别的作业字段值；请使用 SAM 项目 (.schd)
 
 Activity field value names the unknown field {}
 作业字段值指定了未知字段 {}
@@ -48867,8 +49221,8 @@ WBS 代码 {} 在同一父节点下重复（记录 {}）；同级 WBS 代码必�
 WBS record {} is in a parent loop
 WBS 记录 {} 处于父子回路中
 
-WBS code {} repeats under different parents, which is allowed; record {} has projected path {}
-WBS 代码 {} 在不同父节点下重复，这是允许的；记录 {} 的映射路径为 {}
+WBS codes that stand under more than one parent: {}. That is allowed. SAM tells such elements apart by their path.
+位于多个父节点下的 WBS 代码：{}。这是允许的。SAM 按路径区分这些元素。
 
 Too many WBS identity collisions
 WBS 标识冲突过多
@@ -49005,8 +49359,8 @@ Imported dates/float are archived only. Schedule explicitly to calculate indepen
 The project-root WBS parent is an external EPS link; the editable root has no parent.
 项目根 WBS 的父节点是外部 EPS 链接；可编辑的根节点没有父节点。
 
-Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.
-修改名称、项目日期、编号和 WBS 父节点请使用源名称编辑 (.xer)；这些更改加上有限的代码编辑请使用源名称 + 作业代码 (.xer)。其他源字节保持不变。全部编辑请使用 SAM 项目 (.sam.json)，或导出未更改的原始 XER。
+Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.
+修改名称、项目日期、编号和 WBS 父节点请使用源名称编辑 (.xer)；这些更改加上有限的代码编辑请使用源名称 + 作业代码 (.xer)。其他源字节保持不变。全部编辑请使用 SAM 项目 (.schd)，或导出未更改的原始 XER。
 
 PROJECT.critical_drtn_hr_cnt is blank: read as the default, Total Float less than or equal to 0 h.
 PROJECT.critical_drtn_hr_cnt 为空：按默认值读取，即总浮时小于或等于 0 小时。
@@ -49823,6 +50177,9 @@ Choose a WBS-only workbook exported by SAM. Expected a single SAM WBS worksheet.
 
 The WBS worksheet contains no data rows.
 WBS 工作表没有数据行。
+
+This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.
+这是 Microsoft Project 的 .mpp 文件。请用“文件 > 导入”中的 Microsoft Project 打开。未导入任何内容。
 
 Only the elements named in edits changed; every other byte is the imported file. Dates and float in the file are the imported ones: SAM does not write calculated dates into XML yet, so they are recalculated when the file is scheduled again.
 只有编辑中指定的元素发生更改；其他每个字节都与导入的文件相同。文件中的日期和浮时是导入时的值：SAM 尚不向 XML 写入计算日期，因此文件再次计算进度时会重新计算。
@@ -51219,6 +51576,9 @@ The {} record is too large.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 硬限制（强制开始、强制完成、开始于、完成于）将作业固定在某个日期并忽略其逻辑关系，因此之前的延误不再反映在之后的日期中。
 
+A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
+共享项目一次只预览一项 WBS 更改：请先应用新 WBS 编码，再应用名称或父级。
+
 A subscription gives your team one shared place for its schedules, lists and settings.
 订阅可为您的团队提供一个共享位置，存放进度计划、列表和设置。
 
@@ -51237,17 +51597,29 @@ Connect an app to your team's cloud.
 Connecting an AI agent comes with the free app or your team's cloud.
 连接 AI 代理功能随免费应用或您团队的云端提供。
 
+Constraints: set them in Activity Details > Status.
+限制条件：请在“作业详情 > 状态”中设置。
+
 Data date: {}\n
 数据日期：{}\n
 
 Delete Relationship...
 删除逻辑关系...
 
+Dissolve one activity at a time in a shared project. Nothing was changed.
+共享项目中一次只能消解一个作业。未做任何更改。
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 此项目在服务器上的每个保存版本，最新的在前。本窗口仅显示它们：不更改项目。
 
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
+已导出 Microsoft Project {}（{} 个作业，{} 个摘要任务，{} 条逻辑关系，{} 个日历，{} 条备注未携带，{} 字节）：{}。{}
+
 Finishing later than the baseline finish
 完成晚于基线完成日期
+
+Format must be xml, mpx or sdef
+格式必须是 xml、mpx 或 sdef
 
 From CA$19 a month.
 每月 CA$19 起。
@@ -51266,6 +51638,12 @@ Keep working in the browser
 
 Make it yours
 让它成为您的项目
+
+Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
+Microsoft Project XML 为任务和资源各提供十个大纲代码。此项目有 {} 个项目作业分类码类型和 {} 个资源分类码类型。请在导出前将每组减少到十个。
+
+Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
+Microsoft Project 的费率表 A 到 E 和分配中的费率表选择已保存。SAM 使用按日期生效的价格类型计算受支持的小时费率。加班费率、每次使用费用和其他单位予以保留，用于 XML 导出。
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 请先将数据日期移至 {}：表中的进展截至该日。它进入同一“审阅更改”；然后进度计算 (F9)。
@@ -51288,14 +51666,26 @@ Packed: {}\n
 Planned by
 计划者
 
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
+将 Microsoft Project 的 .mpp 文件（Project 98 至今）作为一个新项目预览，包含其资源、分配、日历和备注。SAM 在本机读取文件并自行计算日期。“提交更改”(F10) 会保存它。如果文件已用密码锁定或已损坏，则不会导入任何内容。SAM 不写入 .mpp 文件：请导出 Microsoft Project 可以打开的 Microsoft Project XML。
+
+Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
+预览包含资源、分配费率选项和指定日期或重复例外的新项目。“导入项目”加载已批准的文件，“提交更改”保存。预览拒绝的内容与导入拒绝的完全一致，且不导入任何内容：从完成日期倒排的项目、第二个项目或外来元素、以另一日历为基准的日历和备用工作周、非活动任务、到其他项目的链接、日历时间和百分比延时、重复或空白的作业代码、日期或工期中的秒、摘要任务上的分配，或同一任务上重复分配的资源。
+
 Project: {} {}\n
 项目：{} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 按新数据日期 {} 读取。“应用”会先在同一“审阅更改”中将项目数据日期移到该日期。
 
+Relationships: set them in Activity Details > Relationships.
+逻辑关系：请在“作业详情 > 逻辑关系”中设置。
+
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 请用逻辑关系替换每个硬限制。当日期为合同日期时，使用“完成不晚于”限制条件（或“开始不早于”），使延迟显示为负浮时，或附理由标记为有意。
+
+Resources: assign them in Activity Details > Resources.
+资源：请在“作业详情 > 资源”中分配。
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n浏览器试用版
@@ -51305,6 +51695,12 @@ SAM Scheduler 0.1.0\n操作系统：{} {}\n工作区：{}
 
 SAM Scheduler stopped because of an error. Reload the page to open it again. What you saved to the server is safe; changes not yet saved are lost.
 SAM Scheduler 因错误停止。请重新加载页面以再次打开。您保存到服务器的内容是安全的；尚未保存的更改已丢失。
+
+SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
+SAM 不写出 Microsoft Project 二进制 (.mpp) 格式。请改为导出 Microsoft Project XML。
+
+SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
+SAM 项目 (.schd)：将整个项目保存在一个文件中：全部输入、其基线、布局、资源平衡结果和进度计算日期。用于将项目交给同样使用 SAM 的人。包含基线、布局或资源平衡结果时，双方需为 0.4.8 或更高版本。
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM 上次意外停止。崩溃报告已保存到 {}。未向任何地方发送任何内容。
@@ -51330,6 +51726,12 @@ See plans
 Showing the newest {} versions.
 显示最新的 {} 个版本。
 
+Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+源 Microsoft Project XML 2002/3 布局；Microsoft Project 在两个任务之间只保留一个链接，因此同样两个任务之间的第二个链接（另一种类型或延时）被略去；任务和资源的 UID 是 SAM 的（不写入数据库 id）；SAM 自己的 Microsoft Project 导入可读回此布局。
+
+Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+源 Microsoft Project XML 2002/3 布局；任务和资源的 UID 是 SAM 的（不写入数据库 id）；SAM 自己的 Microsoft Project 导入可读回此布局。
+
 Submission Pack {}\n
 报审资料包 {}\n
 
@@ -51354,6 +51756,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 最长路径不可用：本项目按总浮时确定关键作业。请将进度计算选项 critical_method 设为 longest_path 并重新进行进度计算，然后查看最长路径。
 
+The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
+项目从完成日期开始排定，SAM 不导入此类项目。未导入任何内容。
+
+The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
+项目从完成日期开始排定；SAM 只导入正向排定的项目。未导入任何内容。
+
 The request stopped before the server answered. Close this window and open it again.
 请求在服务器应答前已停止。请关闭此窗口后重新打开。
 
@@ -51363,6 +51771,12 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 Try-out · your work is kept in this browser
 试用版 · 您的工作保存在此浏览器中
 
+Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
+请输入首个管理员的密码并按 Enter。输入时会显示在屏幕上；为避免此情况，请将其放入文件并使用 --password-file。
+
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+用法：sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
 WBS {}{}
 WBS {}{}
 
@@ -51371,6 +51785,12 @@ Want to fix it? SAM Scheduler is free. Import this file there.
 
 Windows and Mac. Your project comes along.
 支持 Windows 和 Mac。您的项目一同带走。
+
+Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
+没有 SAM Types 时，固定数量对应固定单位时间用量，固定工期对应固定工期和单位时间用量，固定工时对应固定数量。Must Start On 和 Must Finish On 对应“开始于”和“完成于”。带完成限制条件的里程碑成为完成里程碑，否则成为开始里程碑。
+
+Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
+写出含资源、费率表 A 至 E、分配和重复日历例外的 Microsoft Project XML。如果项目有与其他项目的链接、继承全局日历的日历、从源文件保留的额外资源详情、第二种货币、配合作业或 WBS 汇总作业、强制开始或强制完成或第二个限制条件、预计完成、复工或外部日期、分配上的逐小时覆盖、仅保存在本工作区的基线、已接受的资源平衡、没有单一根的 WBS，或不是整数天的月份，则不写入任何内容。
 
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 打开的是您自己的项目。您工作期间 SAM 将其保存在此浏览器中。若要保存到其他地方，请免费安装 SAM 或订阅。
@@ -51422,3 +51842,42 @@ the published 14-point standard
 
 {} started, {} finished, {} moved on{}
 {} 项开始，{} 项完成，{} 项有进展{}
+
+It stays in this browser, and it comes along either way.
+项目会保留在此浏览器中，无论选择哪种方式都会一并带走。
+
+Yours goes along. From {} a month.
+您的项目会一并带走。每月 {} 起。
+
+Your project downloads with it, and the other one opens.
+您的项目会随之下载，另一个项目将打开。
+
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存可将其保留在 SAM Cloud 或您的电脑上。
+
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+您的工作会随时保存在此浏览器中。点击保存还可将其保留在 SAM Cloud 或您的电脑上。
+
+Your project stays in this browser until you save it.
+在您保存之前，项目会一直保留在此浏览器中。
+
+This list has nothing to expand or collapse.
+此列表没有可展开或折叠的内容。
+
+All Analyses
+所有分析
+
+All Windows
+所有窗口
+
+All Reports
+所有报表
+
+Project Gantt/Profile
+项目甘特图/剖析
+
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+“帮助 > 联机帮助”会打开网上的 SAM 指南。公司也可以拥有自己的帮助页面：在“管理首选项”的“选项”中输入其地址。之后联机帮助会打开这些页面；如果该选项如此设置，F1 也会打开。
+
+Opens what this person works on. You can look, comment, and work in it together
+打开此人正在处理的内容。您可以查看、评论，也可以一起编辑

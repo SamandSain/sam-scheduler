@@ -463,7 +463,7 @@ fn sections_table(ui: &mut egui::Ui, sections: &mut [Section], chosen: &mut usiz
 }
 
 /// The Options tab (the standard: Timescale Start and Finish, the Print group and Page Settings).
-fn options_tab(ui: &mut egui::Ui, setup: &mut PageSetup, grouped: bool) {
+fn options_tab(ui: &mut egui::Ui, setup: &mut PageSetup, grouped: bool, shown: Option<&sam_domain::layouts::ActivityLayout>) {
     print::timescale_box(ui, "Timescale Start", &mut setup.timescale_start);
     print::timescale_box(ui, "Timescale Finish", &mut setup.timescale_finish);
     crate::layout::section(ui, "Print", |ui| {
@@ -472,6 +472,27 @@ fn options_tab(ui: &mut egui::Ui, setup: &mut PageSetup, grouped: bool) {
         ui.checkbox(&mut table, tr("Activity Table"));
         ui.add_enabled(table, egui::Checkbox::new(&mut setup.all_columns, tr("All Columns")));
         ui.add_enabled(table, egui::Checkbox::new(&mut setup.grid_lines, tr("Grid Lines")));
+        // The colour behind the column titles and the time scale; white without the tick.
+        ui.horizontal(|ui| {
+            let mut colored = setup.heading_color.is_some();
+            if ui.checkbox(&mut colored, tr("Heading Color")).changed() {
+                setup.heading_color = colored.then(|| "#12384D".to_owned());
+            }
+            if let Some(color) = &mut setup.heading_color {
+                crate::compat_pickers::color_button_hex(ui, "page-heading-color", "Heading Color", color);
+            }
+        });
+        // Where the code and field columns stand: contracts want tender items beside the activity's name.
+        if let Some(layout) = shown.filter(|l| !l.custom_columns.is_empty()) {
+            ui.horizontal(|ui| {
+                let caption = ui.label(tr("Code and field columns after"));
+                let name = |c: sam_domain::layouts::ActivityColumn| layout.column_title(c).to_owned();
+                egui::ComboBox::from_id_salt("page-fields-after").width(170.).selected_text(setup.fields_after.map_or_else(|| tr("The last column").to_owned(), |c| told(name(c)).into_owned())).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut setup.fields_after, None, tr("The last column"));
+                    for c in &layout.columns { ui.selectable_value(&mut setup.fields_after, Some(*c), told(name(*c))); }
+                }).response.labelled_by(caption.id);
+            });
+        }
         ui.checkbox(&mut chart, tr("Gantt Chart"));
         // Profile, Spreadsheet and Trace Logic are greyed on the standard Activities layout and SAM does not print them.
         for name in ["Profile", "Spreadsheet", "Trace Logic"] {
@@ -579,7 +600,7 @@ impl App {
                         let text = draft.setup.footer.clone();
                         band_tab(ui, &mut draft.setup.footer_band, &text, false, &mut draft.footer_section);
                     }
-                    Tab::Options => options_tab(ui, &mut draft.setup, grouped),
+                    Tab::Options => options_tab(ui, &mut draft.setup, grouped, self.layout_report.as_ref().and_then(|r| r.as_ref().ok()).map(|r| &r.layout)),
                 }));
             });
             // The standard button column: OK, Cancel, Apply (only after a change), Default, Help.
@@ -673,16 +694,16 @@ impl App {
             setup = ui.add(crate::kit::cmd("Page Setup...")).clicked();
             print = ui.add_enabled(pages > 0 && print::printer_ready(), crate::kit::cmd("Print...")).clicked();
             crate::kit::rule(ui);
-            if ui.add_enabled(state.page > 1, crate::kit::cmd("|\u{25C0}").small()).on_hover_text(tr("First page")).clicked() {
+            if ui.add_enabled(state.page > 1, crate::kit::cmd(crate::mirror::pointing("|\u{25C0}")).small()).on_hover_text(tr("First page")).clicked() {
                 state.page = 1;
             }
-            if ui.add_enabled(state.page > 1, crate::kit::cmd("\u{25C0}").small()).on_hover_text(tr("Previous page")).clicked() {
+            if ui.add_enabled(state.page > 1, crate::kit::cmd(crate::mirror::pointing("\u{25C0}")).small()).on_hover_text(tr("Previous page")).clicked() {
                 state.page -= 1;
             }
-            if ui.add_enabled(state.page < pages, crate::kit::cmd("\u{25B6}").small()).on_hover_text(tr("Next page")).clicked() {
+            if ui.add_enabled(state.page < pages, crate::kit::cmd(crate::mirror::pointing("\u{25B6}")).small()).on_hover_text(tr("Next page")).clicked() {
                 state.page += 1;
             }
-            if ui.add_enabled(state.page < pages, crate::kit::cmd("\u{25B6}|").small()).on_hover_text(tr("Last page")).clicked() {
+            if ui.add_enabled(state.page < pages, crate::kit::cmd(crate::mirror::pointing("\u{25B6}|")).small()).on_hover_text(tr("Last page")).clicked() {
                 state.page = pages;
             }
             crate::kit::rule(ui);

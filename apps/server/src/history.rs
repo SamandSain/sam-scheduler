@@ -4,7 +4,7 @@
 //! every privilege on the project and full sight of it (version_restore.rs says what comes back).
 use crate::{authz::{Privilege, authorize_project}, error::Failure, store::{Account, ProjectAccess, Store, xer_sources}};
 use sam_commands::{
-    lan::{PreviewCommit, REVISION_HISTORY_LIMIT, RevisionChanges, RevisionEntry, RevisionHistory}, version_changes::{self, VersionChanges},
+    lan::{PreviewCommit, ProjectRevision, REVISION_HISTORY_LIMIT, RevisionChanges, RevisionEntry, RevisionHistory}, version_changes::{self, VersionChanges},
     version_restore::{self, Preview, Request, Restored},
 };
 use sam_domain::workspace::{CalculatedSchedule, ProjectState};
@@ -46,6 +46,24 @@ impl Store {
             restored_from: row.get(5),
         }).collect();
         Ok(RevisionHistory { project_id: project_id.to_owned(), head_revision: head, more, revisions })
+    }
+
+    /// A saved version whole, as it was, to look at. Who may read the project may read how it was; what is hidden from somebody in
+    /// the project is hidden here too (visibility.rs goes over every answer about a project).
+    pub(crate) async fn revision_state(&self, account: &Account, project_id: &str, revision: i64) -> Result<ProjectRevision, Failure> {
+        let mut client = self.pool().get().await?;
+        let tx = client.transaction().await?;
+        authorize_project(&tx, account, project_id, Privilege::View, false).await?;
+        let row = tx.query_opt("SELECT state_payload FROM sam_project_revisions WHERE project_id = $1 AND revision = $2", &[&project_id, &revision])
+.await?.ok_or(Failure::NotFound)?;
+        let state = xer_sources::read_state(&*tx, row.get(0)).await?;
+        if state.document.input.project.id != project_id {
+            return Err(Failure::Invalid("This version is from before the project got the ID it has now, so it cannot be opened.".into()));
+        }
+        // A project linked with others is read whole only by somebody who may read those too, as when it is opened.
+        crate::store::require_read_scope(&tx, account, &state, false).await?;
+        tx.commit().await?;
+        Ok(ProjectRevision { revision, state })
     }
 
     /// What `revision` changed since the version before it, or since `since`, as `account` may see it.

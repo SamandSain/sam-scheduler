@@ -83,7 +83,9 @@ pub(crate) fn load(app: &App) -> Result<Directory, String> {
     if app.server_origin().is_some() {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            return ui_blocking!(client(app)?.obs().map_err(|e| e.to_string()));
+            let read = ui_blocking!(client(app)?.obs().map_err(|e| e.to_string()));
+            seen(app, read.as_ref().ok());
+            return read;
         }
         // The browser asks the server as a job. Many windows read the OBS every frame, so the answer is kept until
         // Reload or Save (or another server) replaces it; while the server has not answered this is "Working...".
@@ -102,6 +104,36 @@ pub(crate) fn load(app: &App) -> Result<Directory, String> {
         }
     }
     app.store.as_ref().ok_or("No workspace is open")?.obs()
+}
+
+/// The OBS for a name that is drawn on every frame. A shared server is asked once, and again after five minutes or a change made
+/// here, never on each frame (up to 0.5.4 the Activity's General tab did that as soon as its WBS element had a manager).
+pub(crate) fn known(app: &App) -> Option<Directory> {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(origin) = app.server_origin() {
+        let kept = OBS_SEEN.with(|k| k.borrow().as_ref().filter(|(o, at, _)| *o == origin && at.elapsed().as_secs() < 300).map(|(_, _, d)| d.clone()));
+        if let Some(directory) = kept {
+            return directory;
+        }
+        let read = load(app).ok();
+        seen(app, read.as_ref());
+        return read;
+    }
+    load(app).ok()
+}
+
+/// Keeps what the server last answered for `known`; None is an answer too (no right to read it, no connection).
+#[cfg(not(target_arch = "wasm32"))]
+fn seen(app: &App, directory: Option<&Directory>) {
+    if let Some(origin) = app.server_origin() {
+        OBS_SEEN.with(|k| *k.borrow_mut() = Some((origin, std::time::Instant::now(), directory.cloned())));
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+thread_local! {
+    /// The shared server's OBS as last read: server address, when, directory.
+    static OBS_SEEN: std::cell::RefCell<Option<(String, std::time::Instant, Option<Directory>)>> = const { std::cell::RefCell::new(None) };
 }
 
 /// Browser only: drop the OBS answer kept from the server, so the next `load` asks again (the desktop always asks).
@@ -309,6 +341,8 @@ impl Obs {
                 self.removed.clear();
                 self.error = None;
                 self.note = Some("Saved.".into());
+                #[cfg(not(target_arch = "wasm32"))]
+                seen(app, Some(&self.saved));
             }
             Err(e) => self.error = Some(e),
         }

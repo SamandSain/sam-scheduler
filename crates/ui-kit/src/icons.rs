@@ -128,14 +128,16 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: IconId, enabled: bool) {
     let palette = if enabled { &data::LIGHT } else { &data::DISABLED };
     let k = rect.width().min(rect.height()) / 24.;
     let origin = rect.center() - Vec2::splat(12. * k);
-    let at = |x: f32, y: f32| Pos2::new(origin.x + x * k, origin.y + y * k);
+    // In a program that starts at the right (mirror.rs) only the icons that point somewhere are turned with it.
+    let upright = crate::mirror::is_on() && !matches!(icon, IconId::Undo | IconId::Redo | IconId::MoveLeft | IconId::MoveRight);
+    let at = |x: f32, y: f32| Pos2::new(origin.x + (if upright { 24. - x } else { x }) * k, origin.y + y * k);
     let points = |pts: &[[f32; 2]]| pts.iter().map(|p| at(p[0], p[1])).collect::<Vec<_>>();
     let stroke = |t: T, sw: f32| color(t, palette).map_or(Stroke::NONE, |c| Stroke::new(sw * k, c));
     for shape in data::SHAPES[icon as usize] {
         match *shape {
             S::Rect { x, y, w, h, r, fill, stroke: s, sw } => {
                 let radius = CornerRadius::same((r * k).round().clamp(0., 255.) as u8);
-                let area = Rect::from_min_max(at(x, y), at(x + w, y + h));
+                let area = Rect::from_two_pos(at(x, y), at(x + w, y + h));
                 if let Some(g) = gradient(fill, palette) {
                     lit_face(painter, &rounded_rect_points(area, r * k), g);
                     continue;
@@ -474,6 +476,8 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::AssignStepTemplates => I::AssignSteps,
         Cmd::LinkActivities => I::Link,
         Cmd::UnlinkActivities => I::Unlink,
+        Cmd::IndentActivities => I::MoveRight,
+        Cmd::OutdentActivities => I::MoveLeft,
         Cmd::SelectAll => I::SelectAll,
         Cmd::Find => I::Find,
         Cmd::FindNext => I::FindNext,

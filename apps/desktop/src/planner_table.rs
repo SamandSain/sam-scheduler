@@ -86,12 +86,14 @@ pub(crate) fn manager_label(id: &str, obs: Option<&sam_domain::obs::Directory>) 
     obs.and_then(|d| d.nodes.get(id)).map_or_else(|| id.to_owned(), |node| format!("{} ({id})", node.name))
 }
 
-/// Earliest start of the displayed calculation (an actual start first, else the early start).
+/// Earliest start of the displayed calculation: the activity's own actual start first, else the early start, which a Schedule puts on
+/// the data date once an activity has started.
 fn scheduled_start(session: &sam_commands::Session) -> String {
     let Some(calc) = session.state().display_calculation() else { return String::new() };
+    let actual: BTreeMap<&str, &String> = session.document().input.activities.iter().filter_map(|a| Some((a.id.as_str(), a.actual_start.as_ref()?))).collect();
     calc.activities.iter().filter_map(|a| {
-        a.values.get("act_start_date").filter(|v| !v.is_empty())
-.or_else(|| a.values.get("early_start_date")).filter(|v| !v.is_empty()).cloned()
+        actual.get(a.key.activity.as_str()).copied().filter(|v| !v.is_empty())
+.or_else(|| a.values.get("early_start_date")).or_else(|| a.values.get("act_start_date")).filter(|v| !v.is_empty()).cloned()
     }).min().unwrap_or_default()
 }
 

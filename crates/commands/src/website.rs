@@ -234,7 +234,7 @@ fn tracking_html(report: &crate::tracking::TrackingReport) -> String {
     for row in &report.rows {
         out.push_str(&format!("<tr><td>{}</td><td>{}{}</td>", escape(&row.id), "&nbsp;&nbsp;".repeat(usize::from(row.depth)), escape(&row.name)));
         for c in &row.cells {
-            out.push_str(&format!("<td>{}</td>", escape(c)));
+            out.push_str(&format!("<td>{}</td>", escape(&sam_lang::stored(c))));
         }
         out.push_str("</tr>\n");
     }
@@ -265,7 +265,7 @@ pub fn sheet_html(sheet: &ReportSheet) -> String {
             SheetRow::Activity { cells, .. } => {
                 out.push_str("<tr>");
                 for c in cells {
-                    out.push_str(&format!("<td>{}</td>", escape(c)));
+                    out.push_str(&format!("<td>{}</td>", escape(&sam_lang::stored(c))));
                 }
                 out.push_str("</tr>\n");
             }
@@ -279,7 +279,7 @@ pub fn sheet_html(sheet: &ReportSheet) -> String {
                             escape(label)
 ));
                     } else {
-                        out.push_str(&format!("<td>{}</td>", escape(c)));
+                        out.push_str(&format!("<td>{}</td>", escape(&sam_lang::stored(c))));
                     }
                 }
                 if cells.is_empty() {

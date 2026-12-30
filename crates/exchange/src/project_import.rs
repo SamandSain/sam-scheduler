@@ -422,7 +422,7 @@ fn crew_idle_in_window(xer: &XerDocument, task_id: &str, resolved_of: &BTreeMap<
                 continue;
             }
             let crew = crews.get(&column(row, "rsrc_id")).filter(|id| !id.is_empty()).and_then(|id| resolved_of.get(id)).unwrap_or(activity_calendar);
-            match sam_engine::compat::working_minutes_between(crew, from, to) {
+            match crate::near::working_minutes_between(crew, from, to) {
                 Ok(0) => any = true,
                 _ => return false,
             }
@@ -1192,16 +1192,17 @@ fn project_tables(
     let mut proposed_counts = BTreeMap::<String, usize>::new();
     for (id, _, code, _) in &nodes {
         let sam_id = if repeats[code.as_str()] > 1 {
-            let p = path(id)?;
-            import_notes.push(format!(
-                "WBS code {code:?} repeats under different parents, which is allowed; record {id} has projected path {p:?}"
-));
-            p
+            path(id)?
         } else {
             code.clone()
         };
         *proposed_counts.entry(sam_id.clone()).or_default() += 1;
         proposed.push(sam_id);
+    }
+    // One line for all of them: a line for each filled the whole preview of a file with numbered codes.
+    let repeated = repeats.values().filter(|n| **n > 1).count();
+    if repeated > 0 {
+        import_notes.push(format!("WBS codes that stand under more than one parent: {repeated}. That is allowed. SAM tells such elements apart by their path."));
     }
     let mut assigned = BTreeSet::new();
     let mut wbs_values = BTreeSet::new();
@@ -1565,7 +1566,7 @@ fn project_tables(
             && remaining.minutes() > 0
             && let Some(dd) = raw_flag("last_recalc_date").filter(|d| !d.trim().is_empty())
             && let Some(c) = resolved_of.get(r.get(tt, a, "clndr_id")?)
-            && let Ok((_, Some(end))) = sam_engine::compat::started_planned_dates(c, dd.trim(), i64::from(remaining.minutes()), true)
+            && let Ok((_, Some(end))) = crate::near::started_planned_dates(c, dd.trim(), i64::from(remaining.minutes()), true)
             && crew_idle_in_window(xer, r.get(tt, a, "task_id")?, &resolved_of, c, dd.trim(), &end)
         {
             import_notes.push(format!("Activity {code}: Remaining and Planned Duration {remaining} h read as 0, its crews work none of its window"));
@@ -1584,7 +1585,7 @@ fn project_tables(
             && driving_tasks.contains(r.get(tt, a, "task_id")?)
             && let (Some(start), Some(finish)) = (r.optional(tt, a, "target_start_date")?.map(xer_date).transpose()?.flatten(), r.optional(tt, a, "target_end_date")?.map(xer_date).transpose()?.flatten())
             && let Some(c) = resolved_of.get(r.get(tt, a, "clndr_id")?)
-            && let Ok(minutes) = sam_engine::compat::working_minutes_between(c, &start, &finish)
+            && let Ok(minutes) = crate::near::working_minutes_between(c, &start, &finish)
             // Calc3: an unknown duration type whose planned dates hold no working time (a weekend) has no duration: The 25.12 release a reference case
             // A1-4, A1-18, A1-29 (Not Started, 64 / 8 / 40 h in the file, planned dates on a Saturday and Sunday): 0 h.
             && (minutes > 0 || (minutes == 0 && unknown_type_duration)) && minutes != i64::from(duration.minutes())
@@ -1939,7 +1940,7 @@ fn project_tables(
     let report=ImportReport {profile:PROFILE,source_version:xer.header[1].clone(),source_sha256:source_hash,source_bytes:xer.original_bytes().len(),project_id:project_id.clone(),activities:document.input.activities.len(),relationships:document.input.relationships.len(),interproject_relationships: vec![],
         identity_maps:BTreeMap::from([("PROJECT".into(),BTreeMap::from([(pid.into(),project_id)])),("CALENDAR".into(),calendar_map),("PROJWBS".into(),wbs_map),("TASK".into(),task_map)]),
         interpreted_columns:used,archived_columns,archived_tables,calculation_blockers:blockers.into_iter().collect(),local_context:context,global_data:global_uses,
-        notes:{ let mut notes = if database { vec![] } else { vec!["Original source bytes, including unmodeled fields, remain attached to the SAM project.".into(),"Imported dates/float are archived only. Schedule explicitly to calculate independently.".into(),"The project-root WBS parent is an external EPS link; the editable root has no parent.".into(),"Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.".into()] }; notes.extend(import_notes); notes }};
+        notes:{ let mut notes = if database { vec![] } else { vec!["Original source bytes, including unmodeled fields, remain attached to the SAM project.".into(),"Imported dates/float are archived only. Schedule explicitly to calculate independently.".into(),"The project-root WBS parent is an external EPS link; the editable root has no parent.".into(),"Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.".into()] }; notes.extend(import_notes); notes }};
     Ok(Preview { document, report })
 }
 

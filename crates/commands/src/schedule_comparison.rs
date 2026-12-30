@@ -709,7 +709,7 @@ fn html(report: &Report) -> String {
         // The change and the data type are SAM's words; so are the values of the types that are a choice of SAM's list.
         let said = [&r[0], &r[3]].iter().any(|t| ["Activity Status", "Activity Type", "Percent Complete Type", "Duration Type", "Constraints"].contains(&t.as_str()));
         for (n, c) in r.iter().enumerate() {
-            let c = if n == 0 || n == 3 || said && n > 3 { sam_lang::with_date(c) } else { c.into() };
+            let c = if n == 0 || n == 3 || said && n > 3 { sam_lang::with_date(c) } else { sam_lang::stored(c) };
             out.push_str(&format!("<td>{}</td>", e(&c)));
         }
         out.push_str("</tr>");
@@ -740,7 +740,7 @@ fn finish_and_milestones(report: &Report) -> String {
         out.push_str("</tr></thead>");
         for m in report.milestones.iter().filter(|m| m.moved()) {
             out.push_str(&format!("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                e(&m.activity_id), e(&m.activity_name), e(&m.original), e(&m.revised), e(&trs(m.words()))));
+                e(&m.activity_id), e(&m.activity_name), e(&sam_lang::stored(&m.original)), e(&sam_lang::stored(&m.revised)), e(&trs(m.words()))));
         }
         out.push_str("</table>");
     }
@@ -755,6 +755,9 @@ fn day_of(stored: &str) -> Option<chrono::NaiveDate> {
 /// gives at most `most` marks, so a long schedule's labels never run into each other.
 pub fn axis_marks(first: chrono::NaiveDate, last: chrono::NaiveDate, most: usize) -> Vec<(chrono::NaiveDate, String)> {
     use chrono::Datelike;
+    // Months and years begin where they do in the calendar the reader has chosen.
+    let shown = sam_domain::persian::Shown { persian: sam_lang::persian_days() };
+    let name = |day: chrono::NaiveDate, pattern: &str| shown.format(day.and_time(chrono::NaiveTime::MIN), pattern);
     let most = most.max(2) as i64;
     let days = (last - first).num_days().max(1);
     let mut marks = Vec::new();
@@ -762,7 +765,7 @@ pub fn axis_marks(first: chrono::NaiveDate, last: chrono::NaiveDate, most: usize
         // Weeks are marked on Mondays.
         let mut day = if step >= 7 { first + chrono::Days::new(u64::from((7 - first.weekday().num_days_from_monday()) % 7)) } else { first };
         while day <= last {
-            marks.push((day, day.format("%-d %b %Y").to_string()));
+            marks.push((day, name(day, "%-d %b %Y")));
             day = day + chrono::Days::new(step as u64);
         }
         return marks;
@@ -770,10 +773,11 @@ pub fn axis_marks(first: chrono::NaiveDate, last: chrono::NaiveDate, most: usize
     let months = days / 28 + 1;
     let step = [1, 3, 6, 12, 24, 60, 120, 240].into_iter().find(|step| months / step < most).unwrap_or(600) as u32;
     // The first whole step at or after the start, counted from January.
-    let index = first.year() * 12 + first.month0() as i32 + i32::from(first.day() > 1);
+    let (year, month, day) = shown.parts(first);
+    let index = year * 12 + month as i32 - 1 + i32::from(day > 1);
     let mut index = index.div_euclid(step as i32) * step as i32 + if index.rem_euclid(step as i32) > 0 { step as i32 } else { 0 };
-    while let Some(day) = chrono::NaiveDate::from_ymd_opt(index.div_euclid(12), index.rem_euclid(12) as u32 + 1, 1).filter(|d| *d <= last) {
-        marks.push((day, day.format(if step >= 12 { "%Y" } else { "%b %Y" }).to_string()));
+    while let Some(day) = shown.day(index.div_euclid(12), index.rem_euclid(12) as u32 + 1, 1).filter(|d| *d <= last) {
+        marks.push((day, name(day, if step >= 12 { "%Y" } else { "%b %Y" })));
         index += step as i32;
     }
     marks

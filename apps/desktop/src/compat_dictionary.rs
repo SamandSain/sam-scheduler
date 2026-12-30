@@ -66,7 +66,8 @@ pub(crate) fn arrow_pad(ui: &mut egui::Ui, can: TreeArrows) -> ArrowPress {
 /// One entry of a "Display:..." menu.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Item {
-    /// A caption SAM shows greyed: The standard behaviour has it, SAM's window has no chart, filter or column chooser behind it.
+    /// A caption of the reference's menu with nothing behind it in SAM: it is not drawn (29 Dec 2026). Expand All and Collapse All are
+    /// drawn greyed while the list has nothing to fold.
     Off(&'static str),
     Do(&'static str, DisplayAct),
     Sep,
@@ -152,17 +153,36 @@ pub(crate) fn details_shown(ctx: &egui::Context, window: &str) -> bool {
     ctx.data(|d| d.get_temp::<bool>(details_key(window))).unwrap_or(true)
 }
 
+/// The items a menu draws: without the ones that never do anything, and without a separator that is left at an end or beside another.
+fn drawn_items(items: &[Item]) -> Vec<Item> {
+    let mut out: Vec<Item> = Vec::new();
+    for item in items {
+        match item {
+            Item::Off("Expand All" | "Collapse All") | Item::Do(..) => out.push(*item),
+            Item::Off(_) => {}
+            Item::Sep => if out.last().is_some_and(|last| !matches!(last, Item::Sep)) { out.push(Item::Sep) },
+        }
+    }
+    if matches!(out.last(), Some(Item::Sep)) { out.pop(); }
+    out
+}
+
 /// The "Display:..." menu button; the item chosen, if any. Details is a tick that persists per window kind.
 pub(crate) fn display_menu(ui: &mut egui::Ui, window: &str, caption: &str, items: &[Item]) -> Option<DisplayAct> {
     let mut chosen = None;
+    let drawn = drawn_items(items);
+    if drawn.is_empty() {
+        crate::kit::display_caption(ui, caption);
+        return None;
+    }
     crate::kit::display_menu(ui, caption, |ui| {
-        for item in items {
+        for item in &drawn {
             match *item {
                 Item::Sep => {
                     crate::kit::rule(ui);
                 }
                 Item::Off(label) => {
-                    ui.add_enabled(false, egui::Button::new(told(label))).on_disabled_hover_text(tr("Not in SAM's version of this window: the list keeps its own columns, font and order"));
+                    ui.add_enabled(false, egui::Button::new(told(label))).on_disabled_hover_text(tr("This list has nothing to expand or collapse."));
                 }
                 Item::Do(label, DisplayAct::Details) => {
                     let mut on = details_shown(ui.ctx(), window);

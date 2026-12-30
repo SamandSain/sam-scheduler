@@ -1,7 +1,7 @@
 //! Gantt chart bars, relationship lines and timescale, as pure data. The layout's saved settings
 //! (sam_domain::layouts::GanttSettings) become shapes and ticks here; gantt.rs only paints them.
 //! Nothing in this file reads or writes project data except `baseline_dates`, which reads.
-use crate::gantt::{display_date, Row, Rows};
+use crate::{gantt::{display_date, Row, Rows}, shown_calendar};
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime};
 use eframe::egui::Color32;
 use sam_domain::layouts::{BarKind, BarLabel, BarRow, BarShape, DateBand, GanttSettings, LabelSide, LowerTier, Timescale, TimescaleInterval, TimescaleTiers};
@@ -147,8 +147,12 @@ pub fn plan_row(row: &Row, rows: &Rows, gantt: &GanttSettings, x: &dyn Fn(&str) 
             return;
         }
         let (Some(a), Some(b)) = (x(from), x(to)) else { return };
-        let (y0, y1) = lane(set.row);
         let styled = gantt.styled(kind);
+        let (y0, y1) = match lane(set.row) {
+            // Level of effort is a thin bar, told from work at a glance, as the reference's legend shows it.
+            (y0, y1) if kind == BarKind::LevelOfEffort && !styled => crate::bar_style::middle_extent(5, y0, y1).unwrap_or((y0, y1)),
+            lane => lane,
+        };
         let marker = !styled && set.shape != BarShape::Bar;
         let (x0, x1) = if marker { (a, a) } else { (a, b.max(a + 3.)) };
         let color = parse_color(&set.color);
@@ -404,15 +408,9 @@ fn next_boundary(d: NaiveDate, interval: TimescaleInterval) -> Option<NaiveDate>
     match interval {
         TimescaleInterval::Day => d.succ_opt(),
         TimescaleInterval::Auto | TimescaleInterval::Week => d.checked_add_signed(Duration::days(7)),
-        TimescaleInterval::Month => {
-            let (y, m) = if d.month() == 12 { (d.year() + 1, 1) } else { (d.year(), d.month() + 1) };
-            NaiveDate::from_ymd_opt(y, m, 1)
-        }
-        TimescaleInterval::Quarter => {
-            let q = (d.month0() / 3 + 1) * 3;
-            if q >= 12 { NaiveDate::from_ymd_opt(d.year() + 1, 1, 1) } else { NaiveDate::from_ymd_opt(d.year(), q + 1, 1) }
-        }
-        TimescaleInterval::Year => NaiveDate::from_ymd_opt(d.year() + 1, 1, 1),
+        TimescaleInterval::Month => shown_calendar::add_months(shown_calendar::month_start(d), 1),
+        TimescaleInterval::Quarter => shown_calendar::add_months(shown_calendar::quarter_start(d), 3),
+        TimescaleInterval::Year => shown_calendar::add_months(shown_calendar::year_start(d), 12),
     }
 }
 /// Days from the week's first day (Admin Preferences > General, the standard default Sunday) to `d`: The standard week cells start on
@@ -426,9 +424,9 @@ fn boundary_from(d: NaiveDate, interval: TimescaleInterval) -> Option<NaiveDate>
     let on = match interval {
         TimescaleInterval::Day => true,
         TimescaleInterval::Auto | TimescaleInterval::Week => days_into_week(d) == 0,
-        TimescaleInterval::Month => d.day() == 1,
-        TimescaleInterval::Quarter => d.day() == 1 && d.month0() % 3 == 0,
-        TimescaleInterval::Year => d.day() == 1 && d.month() == 1,
+        TimescaleInterval::Month => shown_calendar::month_start(d) == d,
+        TimescaleInterval::Quarter => shown_calendar::quarter_start(d) == d,
+        TimescaleInterval::Year => shown_calendar::year_start(d) == d,
     };
     if on {
         return Some(d);
@@ -454,9 +452,9 @@ fn period_start(d: NaiveDate, unit: TimescaleInterval) -> NaiveDate {
     match unit {
         TimescaleInterval::Day => d,
         TimescaleInterval::Auto | TimescaleInterval::Week => d - Duration::days(i64::from(days_into_week(d))),
-        TimescaleInterval::Month => d.with_day(1).unwrap_or(d),
-        TimescaleInterval::Quarter => NaiveDate::from_ymd_opt(d.year(), d.month0() / 3 * 3 + 1, 1).unwrap_or(d),
-        TimescaleInterval::Year => NaiveDate::from_ymd_opt(d.year(), 1, 1).unwrap_or(d),
+        TimescaleInterval::Month => shown_calendar::month_start(d),
+        TimescaleInterval::Quarter => shown_calendar::quarter_start(d),
+        TimescaleInterval::Year => shown_calendar::year_start(d),
     }
 }
 /// A label in `pattern`; `%q` is the quarter's number and `%L` the weekday's first letter (the standard Week/Day 1).
@@ -464,7 +462,7 @@ fn label_in(d: NaiveDateTime, pattern: &str) -> String {
     if pattern == WEEKDAY_LETTER {
         return crate::lang::dated(d.format("%a").to_string()).chars().take(1).collect();
     }
-    let text = d.format(&pattern.replace("%q", &(d.month0() / 3 + 1).to_string())).to_string();
+    let text = shown_calendar::format(d, pattern);
     if pattern.contains("%b") { crate::lang::day(text) } else { crate::lang::dated(text) }
 }
 const WEEKDAY_LETTER: &str = "%L";
@@ -488,6 +486,22 @@ fn pair_major(tiers: TimescaleTiers) -> &'static [(TimescaleInterval, &'static [
         TimescaleTiers::WeekDay1 | TimescaleTiers::WeekDay2 | TimescaleTiers::WeekFinancial => &[(TimescaleInterval::Week, &["%d-%b-%y", "%d %b", "%d"])],
         TimescaleTiers::DayShift | TimescaleTiers::DayHour => &[(TimescaleInterval::Day, &["%a %d-%b-%y", "%d-%b-%y", "%d %b", "%d"])],
     }
+}
+/// `pair_major` under a row of years: the labels leave the year out.
+fn pair_major_without_year(tiers: TimescaleTiers) -> &'static [(TimescaleInterval, &'static [&'static str])] {
+    match tiers.major() {
+        TimescaleInterval::Quarter => &[(TimescaleInterval::Quarter, &["Q%q"])],
+        TimescaleInterval::Month => &[(TimescaleInterval::Month, &["%B", "%b"])],
+        TimescaleInterval::Week => &[(TimescaleInterval::Week, &["%d %b", "%d"])],
+        TimescaleInterval::Day => &[(TimescaleInterval::Day, &["%a %d %b", "%d %b", "%d"])],
+        TimescaleInterval::Year | TimescaleInterval::Auto => pair_major(tiers),
+    }
+}
+/// The row of years above the other two (`Timescale::shows_years`): the minutes from the scale's start each year begins at, and
+/// the year. The first is the year the scale opens in.
+pub fn year_line(first: NaiveDateTime, days: f32) -> Vec<(i64, String)> {
+    let end = first + Duration::minutes((days.max(0.) * 1440.) as i64);
+    std::iter::once((0, label_in(first, "%Y"))).chain(period_starts(first, end, TimescaleInterval::Year).map(|d| ((d - first).num_minutes(), label_in(d, "%Y")))).collect()
 }
 /// What the newer Date Interval pairs read from the project: the Shift Calendar's period starts (hours of
 /// the day, ascending), the Financial Period Calendar's periods (first day, last day, name) and whether hours read on a
@@ -664,7 +678,7 @@ pub fn ticks_with(first: NaiveDateTime, days: f32, span_px: f32, scale: &Timesca
         let (opening, more) = sub_day_and_period_ticks(first, end, px_per_day, p.lower(), p.major(), src, measure);
         let mut out = vec![Tick { minor: opening, ..open }];
         out.extend(more);
-        return finish_ticks(out, first, end, px_per_day, pair_major(p), measure);
+        return finish_ticks(out, first, end, px_per_day, if scale.shows_years() { pair_major_without_year(p) } else { pair_major(p) }, measure);
     }
     let chosen = scale.interval != TimescaleInterval::Auto || pair.is_some();
     let pattern = |unit: TimescaleInterval| match pair {
@@ -684,7 +698,7 @@ pub fn ticks_with(first: NaiveDateTime, days: f32, span_px: f32, scale: &Timesca
     out.extend(period_starts(first, end, unit).step_by(stride).map(|d| Tick { at_minutes: (d - first).num_minutes(), major: String::new(), minor: label_in(d, pattern(unit)) }));
     // The opening tick takes the label of the period it opens, when that fits before the next tick.
     out[0].minor = label_in(first, pattern(unit));
-    let tiers = pair.map_or_else(|| major_tiers(unit), pair_major);
+    let tiers = pair.map_or_else(|| major_tiers(unit), |p| if scale.shows_years() { pair_major_without_year(p) } else { pair_major(p) });
     finish_ticks(out, first, end, px_per_day, tiers, measure)
 }
 /// The automatic time scale's lower unit and how many of its periods each labelled tick spans: the finest of day,
@@ -779,11 +793,11 @@ pub fn ordinal_of(d: NaiveDate, origin: NaiveDate, src: &TickSources) -> i64 {
 /// is 1, the next 2, and the periods before it -1, -2 and so on (the database: preceding ordinal dates are negative).
 pub fn ordinal_period(d: NaiveDate, origin: NaiveDate, unit: TimescaleInterval) -> i64 {
     let (a, b) = (period_start(origin, unit), period_start(d, unit));
-    let months = |x: NaiveDate| i64::from(x.year()) * 12 + i64::from(x.month0());
+    let months = |x: NaiveDate| { let (year, month, _) = shown_calendar::parts(x); i64::from(year) * 12 + i64::from(month) - 1 };
     let n = match unit {
         TimescaleInterval::Month => months(b) - months(a),
         TimescaleInterval::Quarter => (months(b) - months(a)) / 3,
-        TimescaleInterval::Year => i64::from(b.year() - a.year()),
+        TimescaleInterval::Year => i64::from(shown_calendar::parts(b).0 - shown_calendar::parts(a).0),
         // Week (and Auto, the earlier builds' weekly scale): Monday weeks, as the weekly ticks are drawn.
         _ => (b - a).num_days().div_euclid(7),
     };

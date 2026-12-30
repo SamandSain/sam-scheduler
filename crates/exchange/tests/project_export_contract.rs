@@ -490,13 +490,14 @@ fn mixed_relationship_order_references_and_remaining_guards() {
         }
         assert!(project_export::export(&bad, "2026-11-07", "CAD").is_err(), "mutation {mutation}");
     }
-    // A repeated pair with a different type is refused too: XER export takes one row per pair.
+    // Two links of different types between the same two activities, start to start and finish to finish, are two rows. The same type
+    // twice is refused (mutation 1).
     let mut repeated = d.clone();
     let mut other = repeated.input.relationships[0].clone();
     other.relationship_type = if other.relationship_type == "FS" { "FF".into() } else { "FS".into() };
     repeated.input.relationships.push(other);
-    let error = project_export::export(&repeated, "2026-11-07", "CAD").err().expect("a repeated pair is refused");
-    assert!(error.contains("more than one relationship"), "{error}");
+    let both = project_export::export(&repeated, "2026-11-07", "CAD").unwrap().report;
+    assert_eq!(both.relationships, d.input.relationships.len() + 1);
     // Leveling during scheduling is exported since X4 (26611dad); XER cannot carry the option, so the report says so.
     let mut leveled = d.clone();
     leveled.settings.level_during_scheduling = true;

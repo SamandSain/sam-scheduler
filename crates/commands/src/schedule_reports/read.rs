@@ -252,7 +252,7 @@ impl<'a> Ctx<'a> {
 
     /// Working days from `from` to `to` of the default calendar; negative when `to` is earlier.
     pub fn working_days(&self, from: &str, to: &str) -> Result<f64> {
-        let minutes = sam_engine::compat::working_minutes_between(self.calendar, clip(from), clip(to))?;
+        let minutes = sam_exchange::near::working_minutes_between(self.calendar, clip(from), clip(to))?;
         Ok(round2(minutes as f64 / self.per_day as f64))
     }
 
@@ -267,7 +267,7 @@ impl<'a> Ctx<'a> {
         while d <= to {
             let a = format!("{} 00:00", d.format("%Y-%m-%d"));
             let b = format!("{} 00:00", (d + Duration::days(1)).format("%Y-%m-%d"));
-            if sam_engine::compat::working_minutes_between(self.calendar, &a, &b)? > 0 {
+            if sam_exchange::near::working_minutes_between(self.calendar, &a, &b)? > 0 {
                 out.push(d);
             }
             d += Duration::days(1);

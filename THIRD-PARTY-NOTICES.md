@@ -5,11 +5,11 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | Crate | Locked version | Declared license | Retained files under notices/crate-version |
 |---|---|---|---|
 | accesskit | 0.25.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| accesskit_atspi_common | 0.21.1 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| accesskit_atspi_common | 0.21.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | accesskit_consumer | 0.39.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| accesskit_ios | 0.2.2 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| accesskit_macos | 0.27.2 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| accesskit_unix | 0.24.1 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| accesskit_ios | 0.2.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| accesskit_macos | 0.27.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| accesskit_unix | 0.24.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | accesskit_windows | 0.35.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | accesskit_winit | 0.34.2 | Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | LICENSE-0BSD, LICENSE-APACHE, LICENSE-MIT |
@@ -52,8 +52,8 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | bitflags | 2.13.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | block-buffer | 0.12.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| block2 | 0.5.1 | MIT | No top-level license file in crate archive; review before distribution |
-| block2 | 0.6.2 | MIT | No top-level license file in crate archive; review before distribution |
+| block2 | 0.5.1 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| block2 | 0.6.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | blocking | 1.7.0 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | bumpalo | 3.20.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-ZLIB |
@@ -61,12 +61,14 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | byteorder | 1.5.0 | Unlicense OR MIT | COPYING, LICENSE-MIT |
 | byteorder-lite | 0.1.0 | Unlicense OR MIT | LICENSE-MIT |
 | bytes | 1.12.1 | MIT | LICENSE |
-| calamine | 0.38.0 | MIT | LICENSE-MIT.md |
+| calamine | 0.39.0 | MIT | LICENSE-MIT.md |
 | calloop | 0.13.0 | MIT | LICENSE.txt |
 | calloop | 0.14.5 | MIT | LICENSE.txt |
 | calloop-wayland-source | 0.3.0 | MIT | LICENSE.txt |
 | calloop-wayland-source | 0.4.1 | MIT | LICENSE.txt |
 | cc | 1.11.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| cfb | 0.15.0 | MIT | LICENSE |
+| cfb | 0.16.0 | MIT | LICENSE |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | cfg_aliases | 0.2.2 | MIT | LICENSE, NOTICES.md |
 | cgl | 0.3.2 | MIT / Apache-2.0 | COPYING, LICENSE-APACHE, LICENSE-MIT |
@@ -106,32 +108,29 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | deranged | 0.5.9 | MIT OR Apache-2.0 | LICENSE-Apache, LICENSE-MIT |
 | digest | 0.10.7 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | digest | 0.11.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| dispatch | 0.2.0 | MIT | No top-level license file in crate archive; review before distribution |
-| dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
+| dispatch | 0.2.0 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | displaydoc | 0.2.7 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | dlib | 0.5.3 | MIT | LICENSE.txt |
 | document-features | 0.2.12 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | downcast-rs | 1.2.1 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | dpi | 0.1.2 | Apache-2.0 AND MIT | LICENSE, LICENSE-LIBM-MIT |
 | dyn-clone | 1.0.20 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| ecolor | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| eframe | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| egui | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| egui-wgpu | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| egui-winit | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| egui_glow | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| egui_kittest | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| egui_tiles | 0.18.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| ecolor | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| eframe | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| egui | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| egui-wgpu | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| egui-winit | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| egui_glow | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| egui_tiles | 0.18.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | either | 1.19.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| email-encoding | 0.4.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| email_address | 0.2.10 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| emath | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| emath | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | encoding_rs | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT, LICENSE-WHATWG |
 | endi | 1.1.1 | MIT | LICENSE-MIT |
 | enumflags2 | 0.7.12 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | enumflags2_derive | 0.7.12 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | enumn | 0.1.14 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| epaint | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| epaint | 0.37.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | epaint_default_fonts | 0.37.0 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 | fonts/Hack-Regular.txt, fonts/OFL.txt, fonts/UFL.txt, fonts/egui-icons.txt, fonts/emoji-icon-font-mit-license.txt |
 | equivalent | 1.0.3 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | errno | 0.3.14 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -157,7 +156,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | foreign-types | 0.5.0 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | foreign-types-macros | 0.2.4 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | foreign-types-shared | 0.3.1 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| form_urlencoded | 1.2.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| form_urlencoded | 1.2.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | fs-err | 3.3.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | futures | 0.3.34 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -219,24 +218,23 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | ipnet | 2.12.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | itertools | 0.15.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | itoa | 1.0.18 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| jni | 0.22.4 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| jni-macros | 0.22.4 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| jni | 0.22.4 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| jni-macros | 0.22.4 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | jni-sys | 0.3.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | jni-sys | 0.4.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | jobserver | 0.1.35 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | js-sys | 0.3.107 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | khronos-egl | 6.0.0 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | khronos_api | 3.1.0 | Apache-2.0 | LICENSE |
 | kittest | 0.5.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | kurbo | 0.13.1 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
-| lettre | 0.11.23 | MIT | LICENSE |
 | libc | 0.2.191 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | libloading | 0.8.9 | ISC | LICENSE |
 | libm | 0.2.16 | MIT | LICENSE.txt |
 | libmimalloc-sys | 0.1.49 | MIT | LICENSE.txt |
 | libredox | 0.1.25 | MIT | LICENSE |
-| libsqlite3-sys | 0.38.2 | MIT | LICENSE |
+| libsqlite3-sys | 0.39.1 | MIT | LICENSE |
 | linebender_resource_handle | 0.1.1 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | COPYRIGHT, LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
 | linux-raw-sys | 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | COPYRIGHT, LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
@@ -258,12 +256,13 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | LICENSE, LICENSE-APACHE.md, LICENSE-MIT.md, LICENSE-ZLIB.md |
 | mio | 1.2.5 | MIT | LICENSE |
 | moxcms | 0.8.1 | BSD-3-Clause OR Apache-2.0 | LICENSE-APACHE.md, LICENSE.md |
+| mpxj-rs | 0.1.1 | LGPL-2.1-or-later | LICENSE |
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | naga | 30.0.1 | MIT OR Apache-2.0 | LICENSE.APACHE, LICENSE.MIT |
 | naga-types | 30.0.1 | MIT OR Apache-2.0 | LICENSE.APACHE, LICENSE.MIT |
-| ndk | 0.9.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| ndk-context | 0.1.1 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| ndk-sys | 0.6.0+11769913 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| ndk | 0.9.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| ndk-context | 0.1.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| ndk-sys | 0.6.0+11769913 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | nix | 0.31.4 | MIT | LICENSE |
 | nohash-hasher | 0.2.0 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | nom | 8.0.0 | MIT | LICENSE |
@@ -271,33 +270,33 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | num-traits | 0.2.19 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-BSD, LICENSE-MIT |
 | num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-BSD, LICENSE-MIT |
-| objc-sys | 0.3.5 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2 | 0.5.3 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2 | 0.6.5 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-app-kit | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-cloud-kit | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-contacts | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-core-data | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-core-foundation | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-core-graphics | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-core-image | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-core-location | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-encode | 4.1.0 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-foundation | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-foundation | 0.3.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-io-surface | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-link-presentation | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-metal | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-metal | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-quartz-core | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-symbols | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-system-configuration | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-ui-kit | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-ui-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | No top-level license file in crate archive; review before distribution |
-| objc2-uniform-type-identifiers | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
-| objc2-user-notifications | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
+| objc-sys | 0.3.5 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2 | 0.5.3 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2 | 0.6.5 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-app-kit | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-cloud-kit | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-contacts | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-core-data | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-core-foundation | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-core-graphics | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-core-image | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-core-location | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-encode | 4.1.0 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-foundation | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-foundation | 0.3.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-io-surface | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-link-presentation | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-metal | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-metal | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-quartz-core | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-symbols | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-system-configuration | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-ui-kit | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-ui-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-uniform-type-identifiers | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| objc2-user-notifications | 0.2.2 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | openssl-probe | 0.2.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | orbclient | 0.3.55 | MIT | LICENSE |
@@ -348,9 +347,8 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | quinn-proto | 0.11.19 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | quinn-udp | 0.5.16 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | quote | 1.0.47 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| quoted_printable | 0.5.2 | 0BSD | LICENSE |
-| r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | No top-level license file in crate archive; review before distribution |
-| r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | No top-level license file in crate archive; review before distribution |
+| r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | rand | 0.10.4 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | rand_core | 0.10.1 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | rand_pcg | 0.10.2 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
@@ -368,8 +366,9 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | reqwest | 0.12.28 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | ring | 0.17.14 | Apache-2.0 AND ISC | LICENSE, LICENSE-BoringSSL, LICENSE-other-bits |
 | rmcp | 3.9.0 | Apache-2.0 | LICENSE |
-| rsqlite-vfs | 0.1.1 | MIT | No top-level license file in crate archive; review before distribution |
-| rusqlite | 0.40.2 | MIT | LICENSE |
+| roxmltree | 0.21.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| rsqlite-vfs | 0.1.1 | MIT | LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| rusqlite | 0.41.1 | MIT | LICENSE |
 | rust_xlsxwriter | 0.102.0 | MIT OR Apache-2.0 | LICENSE_Apache2.0, LICENSE_MIT |
 | rustc-hash | 1.1.0 | Apache-2.0/MIT | LICENSE-APACHE, LICENSE-MIT |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
@@ -397,7 +396,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | serde_core | 1.0.229 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_derive_internals | 0.30.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_path_to_error | 0.1.20 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_repr | 0.1.21 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_spanned | 1.1.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -420,7 +419,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | smol_str | 0.2.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | socket2 | 0.6.5 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | spellbook | 0.4.2 | MPL-2.0 | LICENSE |
-| spirv | 0.4.0+sdk-1.4.341.0 | Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| spirv | 0.4.0+sdk-1.4.341.0 | Apache-2.0 | LICENSE-APACHE, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | sqlite-wasm-rs | 0.5.5 | MIT | LICENSE |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | static_assertions | 1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -437,6 +436,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | thiserror | 2.0.21 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | thiserror-impl | 1.0.69 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | thiserror-impl | 2.0.21 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| tiberius | 0.12.3 | MIT/Apache-2.0 | LICENSE-APACHE.txt, LICENSE-MIT.txt |
 | tiff | 0.11.3 | MIT | LICENSE |
 | time | 0.3.55 | MIT OR Apache-2.0 | LICENSE-Apache, LICENSE-MIT |
 | time-core | 0.1.9 | MIT OR Apache-2.0 | LICENSE-Apache, LICENSE-MIT |
@@ -472,7 +472,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | unicode-width | 0.2.3 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | untrusted | 0.9.0 | ISC | LICENSE.txt |
-| url | 2.5.8 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| url | 2.5.9 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | utf8_iter | 1.1.0 | Apache-2.0 OR MIT | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | utf_types | 1.0.0 | Apache-2.0 OR MIT | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | uuid | 1.29.1 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
@@ -485,7 +485,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | wasi | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
 | wasi | 0.14.7+wasi-0.2.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
 | wasip2 | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
-| wasite | 1.0.2 | Apache-2.0 OR BSL-1.0 OR MIT | No top-level license file in crate archive; review before distribution |
+| wasite | 1.0.2 | Apache-2.0 OR BSL-1.0 OR MIT | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | wasm-bindgen-futures | 0.4.80 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | wasm-bindgen-macro | 0.2.130 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -519,9 +519,10 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | whoami | 2.1.3 | Apache-2.0 OR BSL-1.0 OR MIT | LICENSE_APACHE, LICENSE_BOOST, LICENSE_MIT |
 | widestring | 1.2.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | winapi | 0.3.9 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| winapi-i686-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| winapi-i686-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | winapi-util | 0.1.11 | Unlicense OR MIT | COPYING, LICENSE-MIT |
-| winapi-x86_64-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| winapi-x86_64-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
+| winauth | 0.0.4 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | windows | 0.62.2 | MIT OR Apache-2.0 | license-apache-2.0, license-mit |
 | windows-collections | 0.3.2 | MIT OR Apache-2.0 | license-apache-2.0, license-mit |
 | windows-core | 0.62.2 | MIT OR Apache-2.0 | license-apache-2.0, license-mit |
@@ -558,7 +559,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | xkbcommon-dl | 0.4.2 | MIT | LICENSE |
 | xkeysym | 0.2.1 | MIT OR Apache-2.0 OR Zlib | LICENSE-APACHE, LICENSE-MIT, LICENSE-ZLIB |
 | xml-rs | 0.8.29 | MIT | LICENSE |
-| yasna | 0.5.2 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| yasna | 0.5.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT, LICENSE-NOTE.txt (standard texts supplied; the upstream archive has no top-level licence file) |
 | yoke | 0.8.4 | Unicode-3.0 | LICENSE |
 | yoke-derive | 0.8.4 | Unicode-3.0 | LICENSE |
 | zbus | 5.19.0 | MIT | LICENSE |

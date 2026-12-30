@@ -210,6 +210,8 @@ pub struct Rows {
     pub calendar_spans: BTreeMap<String, [i64; 4]>,
     /// The project's ID, which the WBS window shows as its top element's code (r28 walk A1: it showed the internal "ROOT").
     pub project_id: String,
+    /// The ID the project's own file gives it, where a copy or a new Project ID changed it (`source_project_code`).
+    pub file_project: String,
     /// Bar necking (Bar Settings > Bar Necking Settings; r8 look): each activity's calendar by ID, the resolved
     /// calendars once each, and the suspend and resume dates of a suspended activity.
     pub activity_calendar: BTreeMap<String, String>,
@@ -526,6 +528,7 @@ pub fn from_state(state: &ProjectState) -> Rows {
     let mut out = Rows {
         data_date: d.input.project.data_date.clone(),
         project_calendar: d.input.resolved(&d.input.calendar).ok().map(std::sync::Arc::new),
+        file_project: d.source_project_code().to_owned(),
 ..Rows::default()
     };
     if let Ok((definitions, _)) = sam_domain::activity_udf::edit_document(d) {
@@ -931,15 +934,15 @@ pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows
             }
         }
     } else if report.layout.grouping == sam_domain::layouts::ActivityGrouping::Wbs {
-        // The source is a depth-first WBS tree. Sort by identity path, matching
-        // the shared report, while keeping ancestors and empty paste targets.
+        // The source is a depth-first WBS tree with its siblings in the WBS's own order, as the shared report's rows are. Ancestors
+        // and empty paste targets stay. (Up to 0.5.4 siblings went by the text of their code here: 10 before 9.)
         let mut path = Vec::<String>::new();
-        let mut groups = BTreeMap::<Vec<String>, &Row>::new();
+        let mut groups = Vec::<(Vec<String>, &Row)>::new();
         let mut path_of = BTreeMap::<&str, Vec<String>>::new();
         for group in source.items.iter().filter(|r| r.group) {
             path.truncate(group.depth);
             path.push(group.id.clone());
-            groups.insert(path.clone(), group);
+            groups.push((path.clone(), group));
             path_of.insert(group.id.as_str(), path.clone());
         }
         let mut activities = BTreeMap::<&str, Vec<&Row>>::new();
@@ -973,7 +976,12 @@ pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows
             if activities.contains_key(template.id.as_str()) {
                 // r28 walk A1: the band names the element by its WBS path as a scheduler reads it, the project's ID first and
                 // the codes joined by dots ("MGCC.2 · Procurement"); the project's own node showed its internal ID ("ROOT / 2").
-                let shown: Vec<&str> = path.iter().enumerate().map(|(i, id)| if i == 0 { report.project_id.as_str() } else { id.as_str() }).collect();
+                // Each element by its own part of its code: whole codes said every step twice ("S27-01.ROOT.1.ROOT.1.1").
+                use sam_domain::wbs::own_part;
+                let shown: Vec<&str> = path.iter().enumerate().map(|(i, id)| match i {
+                    0 => report.project_id.as_str(),
+                    _ => own_part(id, &path[i - 1]).or_else(|| own_part(id, &source.file_project).filter(|_| i == 1)).unwrap_or(id),
+                }).collect();
                 group.name = format!("{} · {}", shown.join("."), group.name);
             }
             // The summary bar spans every activity under the group, nested groups included.
@@ -1265,7 +1273,13 @@ pub fn show_layout(
     let cell_table = if activities { Some(T::Activities) } else if projects { Some(T::Projects) } else if wbs { Some(T::Wbs) } else { None };
     let editable_row = |r: &Row| if wbs { r.group } else { !r.group };
     if let (Some(grid), Some(table)) = (cells.as_deref_mut(), cell_table) {
-        let keys = || items.iter().filter(|r| editable_row(r)).map(|r| r.id.clone()).collect();
+        // The number of each row as View > Line Numbers shows it, bands counted: somebody who types a link may name the line.
+        let mut numbers = None;
+        let keys = || {
+            let (lines, ids): (Vec<usize>, Vec<String>) = items.iter().enumerate().filter(|(_, r)| editable_row(r)).map(|(i, r)| (i + 1, r.id.clone())).unzip();
+            numbers = Some(lines);
+            ids
+        };
         let columns = match report {
             Some(report) => report.layout.columns.iter().map(|c| K::Activity(*c))
 .chain(report.layout.custom_columns.iter().map(|f| K::Custom(f.clone()))).collect(),
@@ -1275,6 +1289,7 @@ pub fn show_layout(
         };
         // The keys are listed again only when the rows are new (a long list of IDs was copied every frame).
         grid.on_table_keyed(table, cacheable.then_some((index.id, wbs)), keys, columns, ui.ctx().cumulative_pass_nr());
+        if let Some(numbers) = numbers { grid.numbers = numbers; }
     }
     drop(probe);
     let probe = crate::probe::span("sl: first and last dates");
@@ -1433,6 +1448,8 @@ pub fn show_layout(
     let day_ticks = tick_list.windows(2).any(|w| w[1].at_minutes - w[0].at_minutes <= 1440);
     // Three Lines: a third line of weekday initials under the other two.
     let three_lines = gantt.timescale.three_lines;
+    // The years on a row of their own, over the other rows.
+    let year_h = if show_chart && gantt.timescale.shows_years() { 16. } else { 0. };
     let third_line = first
 .filter(|_| show_chart && three_lines)
 .map(|a| crate::gantt_bars::weekday_line(a, days, chart_px, &measure))
@@ -1491,7 +1508,7 @@ pub fn show_layout(
             let base_headers: &[&str] = &said;
             let numbered_headers: Vec<&str> = if line_numbers { std::iter::once("#").chain(base_headers.iter().copied()).collect() } else { Vec::new() };
             let headers = if line_numbers { numbered_headers.as_slice() } else { base_headers };
-            let header = crate::table::header(ui, width, if three_lines { 62. } else { 46. }, cols, headers);
+            let header = crate::table::header(ui, width, if three_lines { 62. } else { 46. } + year_h, cols, headers);
             if show_chart && pane < table {
                 // The pane's hidden columns' captions stay under the chart's heading.
                 let heading = Rect::from_min_max(Pos2::new(header.left() + chart_at, header.top()), header.right_bottom());
@@ -1508,7 +1525,7 @@ pub fn show_layout(
                     ui.painter().with_clip_rect(band.intersect(ui.clip_rect())).rect_filled(band, 0., crate::compat_pickers::rgb(back));
                 }
                 let x = |t: &crate::gantt_bars::Tick| chart_left + 12. + t.at_minutes as f32 / (1440. * days) * chart_px;
-                let (major_y, minor_y) = if three_lines { (11., 29.) } else { (12., 33.) };
+                let (major_y, minor_y) = if three_lines { (year_h + 11., year_h + 29.) } else { (year_h + 12., year_h + 33.) };
                 // The standard time scale is two rows of cells: a line between the rows, a line between
                 // each tick with no cell lines).
                 let split = header.top() + (major_y + minor_y) / 2.;
@@ -1516,8 +1533,24 @@ pub fn show_layout(
                 let line = Stroke::new(1., BORDER);
                 paint.line_segment([Pos2::new(chart_left, split), Pos2::new(header.right(), split)], line);
                 for (i, t) in tick_list.iter().enumerate() {
-                    let top = if t.major.is_empty() && i > 0 { split } else { header.top() };
+                    let top = if t.major.is_empty() && i > 0 { split } else { header.top() + year_h };
                     paint.line_segment([Pos2::new(x(t), top), Pos2::new(x(t), header.bottom())], line);
+                }
+                if let Some(a) = first.filter(|_| year_h > 0.) {
+                    let years = crate::gantt_bars::year_line(a, days);
+                    let at = |minutes: i64| chart_left + 12. + minutes as f32 / (1440. * days) * chart_px;
+                    paint.line_segment([Pos2::new(chart_left, header.top() + year_h), Pos2::new(header.right(), header.top() + year_h)], line);
+                    for (i, (minutes, year)) in years.iter().enumerate() {
+                        let (left, right) = (at(*minutes), years.get(i + 1).map_or(header.right(), |n| at(n.0)));
+                        paint.line_segment([Pos2::new(left, header.top()), Pos2::new(left, header.top() + year_h)], line);
+                        // The year stays in sight while its cell is wider than the window.
+                        let seen = paint.clip_rect();
+                        let (from, to) = (left.max(seen.left()), right.min(seen.right()));
+                        let galley = ui.painter().layout_job(scale_job(year, true));
+                        if to - from > galley.size().x + 4. {
+                            paint.galley(Pos2::new((from + to - galley.size().x) / 2., header.top() + (year_h - galley.size().y) / 2.), galley, INK);
+                        }
+                    }
                 }
                 for (major, y) in [(true, major_y), (false, minor_y)] {
                     let labels: Vec<(f32, &str, f32)> = tick_list
@@ -1548,7 +1581,7 @@ pub fn show_layout(
                     let x = chart_left + 12. + *at as f32 / (1440. * days) * chart_px;
                     let clip = Rect::from_min_max(Pos2::new(x.max(chart_left), header.top()), Pos2::new((x + per_day).min(header.right()), header.bottom()));
                     let galley = ui.painter().layout_job(scale_job(letter, false));
-                    let top = header.top() + 48. - galley.size().y / 2.;
+                    let top = header.top() + year_h + 48. - galley.size().y / 2.;
                     ui.painter().with_clip_rect(clip.intersect(ui.clip_rect())).galley(Pos2::new(x + 3., top), galley, INK);
                 }
             }
@@ -1746,7 +1779,7 @@ pub fn show_layout(
 .as_ref()
 .map(|v| display_date(v, true))
 .unwrap_or_default(),
-                                        C::ExpectedFinish => cell
+                                        C::ExpectedFinish | C::PrimaryConstraintDate | C::SecondaryConstraintDate => cell
 .value
 .as_ref()
 .map(|v| display_date(v, false))
@@ -2242,14 +2275,14 @@ pub fn show_layout(
                     }
                     // Ctrl and the mouse wheel over the chart zoom the timescale.
                     if show_chart {
-                        let over = ui.input(|i| i.pointer.hover_pos()).is_some_and(|p| painter.clip_rect().contains(p));
+                        let over = crate::kit::pointer_here(ui).is_some_and(|p| painter.clip_rect().contains(p));
                         crate::gantt_link::wheel_zoom(ui.ctx(), over);
                     }
                     drop(probe);
                     // A live project: where this person points in the chart, and the pointers of the others (guests.rs).
                     if activities && let Some(chart_first) = first.filter(|_| show_chart) {
                         let (from, wide) = (left + chart_at + 12., chart_end - chart_at - 24.);
-                        let pointed = ui.input(|i| i.pointer.hover_pos()).filter(|p| painter.clip_rect().contains(*p)).and_then(|p| {
+                        let pointed = crate::kit::pointer_here(ui).filter(|p| painter.clip_rect().contains(*p)).and_then(|p| {
                             let i = ((p.y - top) / row_h).floor();
                             let row = (i >= 0. && range.contains(&(i as usize))).then(|| items.at(i as usize)).filter(|row| !row.group)?;
                             Some((row.id.clone(), crate::guests::day_at(chart_first, days, wide, p.x - from)?))

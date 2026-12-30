@@ -385,7 +385,7 @@ impl Workspace {
         } else {
             OpenFlags::SQLITE_OPEN_READ_WRITE
         };
-        let connection = Connection::open_with_flags(path, flags).map_err(|e| open_failure(path, &e))?;
+        let mut connection = Connection::open_with_flags(path, flags).map_err(|e| open_failure(path, &e))?;
         if !read_only {
             // Round 5: a command that fails after it saved must not say "Nothing was saved"; every committed write of a
             // writable workspace is noted for the whole process (`wrote_in_this_process`).

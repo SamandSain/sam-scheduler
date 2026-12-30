@@ -30,7 +30,7 @@ fn sam_id(prefix: &str, text: &str) -> String {
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     use sam_exchange::source_families::{cell, read};
     let source = doc.source_xer.as_ref()?;
-    let code = doc.source_project_code();
+    let code = &doc.input.project.id;
     let file = read(source, code, &["TASK", "PROJCOST", "COSTTYPE"]).ok()?;
     let currency = sam_exchange::source_families::packet(source, code).ok()?.header.get(8).cloned().filter(|c| !c.is_empty()).unwrap_or_else(|| "USD".into());
     // Categories: unique names only (SAM's category list refuses a repeated name).

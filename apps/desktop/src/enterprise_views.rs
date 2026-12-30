@@ -18,6 +18,7 @@
 //!   captured yet is listed with Run greyed.
 use crate::lang::{told, tr, trs};
 use crate::app::App;
+use sam_ui_kit::shown_calendar;
 use eframe::egui;
 
 /// One report of the Reports view: a report definition of a workspace project, or one of the standard built-in reports
@@ -33,8 +34,6 @@ pub(crate) struct WorkspaceReport {
     pub builtin: String,
     /// The standard Report Scope of a built-in report; a project's own report is "Project".
     pub scope: String,
-    /// A built-in report SAM holds the standard definition of.
-    pub runnable: bool,
 }
 
 impl WorkspaceReport {
@@ -58,14 +57,15 @@ impl WorkspaceReport {
         sam_commands::compat_builtin_reports::builtin_reports()
 .unwrap_or_default()
 .into_iter()
+            // A name with no report behind it is not a report: it is listed once SAM can run it.
+.filter(|r| r.runnable)
 .map(|r| Self {
                 project: String::new(),
-                title: if r.runnable { r.name.clone() } else { format!("{} (definition not available yet)", r.name) },
+                title: r.name.clone(),
                 name: r.name,
                 group: r.group.join(sam_domain::reports::GROUP_SEPARATOR),
                 builtin: r.id,
                 scope: r.scope,
-                runnable: r.runnable,
             })
 .collect()
     }
@@ -195,9 +195,7 @@ const HEADER: f32 = 34.;
 
 /// First day of the month after `d`.
 fn next_month(d: chrono::NaiveDate) -> chrono::NaiveDate {
-    use chrono::Datelike;
-    let (y, m) = if d.month() == 12 { (d.year() + 1, 1) } else { (d.year(), d.month() + 1) };
-    chrono::NaiveDate::from_ymd_opt(y, m, 1).unwrap_or(d)
+    shown_calendar::add_months(shown_calendar::month_start(d), 1).unwrap_or(d)
 }
 
 /// The month range a Gantt or Profile shows: from the month of the earliest start to the month after the latest
@@ -216,7 +214,7 @@ pub(crate) fn month_range(rows: &[TrackRow], today: chrono::NaiveDate) -> (chron
             (today, b)
         }
     };
-    (a.with_day(1).unwrap_or(a), next_month(b))
+    (shown_calendar::month_start(a), next_month(b))
 }
 
 /// Draws the two-line month timescale (year over month) across `rect`'s top and the month grid lines below it.
@@ -230,11 +228,12 @@ fn timescale(painter: &egui::Painter, rect: egui::Rect, range: (chrono::NaiveDat
         let right = x(next_month(m));
         painter.line_segment([egui::pos2(left, rect.top() + HEADER / 2.), egui::pos2(left, rect.bottom())], egui::Stroke::new(1., crate::theme::PANEL));
         if right - left > 24. {
-            painter.text(egui::pos2((left + right) / 2., rect.top() + HEADER * 0.75), egui::Align2::CENTER_CENTER, crate::lang::day(m.format("%b").to_string()), font.clone(), crate::theme::INK);
+            painter.text(egui::pos2((left + right) / 2., rect.top() + HEADER * 0.75), egui::Align2::CENTER_CENTER, crate::lang::day(shown_calendar::format(m.and_time(chrono::NaiveTime::MIN), "%b")), font.clone(), crate::theme::INK);
         }
-        if year_shown != Some(m.year()) {
-            year_shown = Some(m.year());
-            painter.text(egui::pos2(left + 4., rect.top() + HEADER * 0.25), egui::Align2::LEFT_CENTER, m.year().to_string(), font.clone(), crate::theme::INK);
+        let year = shown_calendar::parts(m).0;
+        if year_shown != Some(year) {
+            year_shown = Some(year);
+            painter.text(egui::pos2(left + 4., rect.top() + HEADER * 0.25), egui::Align2::LEFT_CENTER, year.to_string(), font.clone(), crate::theme::INK);
         }
         m = next_month(m);
     }
@@ -253,7 +252,7 @@ impl App {
             // Left: Display: Projects over the EPS tree.
             ui.allocate_ui_with_layout(egui::vec2(290., height), egui::Layout::top_down(egui::Align::Min), |ui| {
                 ui.set_width(290.);
-                let _ = crate::compat_dictionary::display_menu(ui, "tracking-projects", "Display: Projects", &crate::compat_dictionary::list_items(None));
+                crate::kit::display_caption(ui, "Projects");
                 egui::ScrollArea::both().id_salt("tracking-eps").auto_shrink([false, false]).show(ui, |ui| {
                     crate::layout::table_grid("tracking-eps-grid").num_columns(2).striped(true).show(ui, |ui| {
                         crate::theme::strong(ui, tr("WBS Code"));
@@ -274,7 +273,7 @@ impl App {
             crate::kit::rule(ui);
             // Right: Display - Project Gantt/Profile, Layout Name, the Gantt and the Profile.
             ui.vertical(|ui| {
-                let _ = crate::compat_dictionary::display_menu(ui, "tracking-gantt", "Display - Project Gantt/Profile", &crate::compat_dictionary::list_items(None));
+                crate::kit::display_caption(ui, "Project Gantt/Profile");
                 self.tracking_layout_name(ui);
                 let rows = subtree(&items, &node);
                 let range = month_range(&rows, crate::date_picker::local_today());
@@ -294,7 +293,7 @@ impl App {
                     gantt(ui, &rows, range, half);
                 });
                 crate::kit::rule(ui);
-                let _ = crate::compat_dictionary::display_menu(ui, "tracking-profile", "Display - Project Gantt/Profile : Profile", &crate::compat_dictionary::list_items(None));
+                crate::kit::display_caption(ui, "Profile");
                 profile(ui, range, ui.available_height().max(100.));
             });
         });
@@ -377,7 +376,7 @@ impl App {
         let mut index = 0;
         loop {
             let tail = if index == 0 { String::new() } else { format!("-{index}") };
-            let path = dir.join(format!("compat-report-{id}{tail}.{ext}"));
+            let path = dir.join(format!("report-{id}{tail}.{ext}"));
             if !path.exists() {
                 return path.display().to_string();
             }
@@ -393,7 +392,7 @@ impl App {
         let rows = report_rows(&reports);
         let mut selected: Option<(String, String)> = ui.data(|d| d.get_temp::<(String, String)>(key)).filter(|(p, n)| reports.iter().any(|r| &r.project == p && &r.name == n));
         let mut run_now: Option<WorkspaceReport> = None;
-        let _ = crate::compat_dictionary::display_menu(ui, "reports-view", "Display: All Reports", &crate::compat_dictionary::list_items(None));
+        crate::kit::display_caption(ui, "All Reports");
         let list_height = (ui.available_height() - 130.).max(120.);
         egui::ScrollArea::vertical().id_salt("reports-view-list").max_height(list_height).auto_shrink([false, false]).show(ui, |ui| {
             crate::layout::table_grid("reports-view-grid").num_columns(3).striped(true).min_col_width(180.).show(ui, |ui| {
@@ -420,7 +419,7 @@ impl App {
                             if !r.builtin.is_empty() {
                                 row.context_menu(|ui| {
                                     ui.menu_button(tr("Run"), |ui| {
-                                        if ui.add_enabled(r.runnable, crate::kit::cmd("Report...")).clicked() {
+                                        if ui.add(crate::kit::cmd("Report...")).clicked() {
                                             selected = Some((r.project.clone(), r.name.clone()));
                                             run_now = Some(r.clone());
                                             ui.close();
@@ -454,8 +453,7 @@ impl App {
                 });
                 // A built-in report runs from here as from the standard Run > Report... (HTML File or Delimited Text File).
                 if let Some(r) = current.as_ref().filter(|r| !r.builtin.is_empty()) {
-                    let hint = if r.runnable { "Run this report on the open project" } else { "This report's definition is not available yet" };
-                    if ui.add_enabled(r.runnable, crate::kit::cmd("Run Report...")).on_hover_text(told(hint)).on_disabled_hover_text(told(hint)).clicked() {
+                    if ui.add(crate::kit::cmd("Run Report...")).on_hover_text(tr("Run this report on the open project")).clicked() {
                         run_now = Some(r.clone());
                     }
                 }

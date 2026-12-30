@@ -126,9 +126,7 @@ fn resource_schedule_refusals_are_atomic_and_inputs_repairable() {
     // (BUILT-04), which calculate remaining units at the saved rate: remaining units that differ
     // from planned (0), units and a rate that disagree (3), a stored remaining duration on unstarted
     // work, whose duration comes from its units (10), and a Project Must Finish By date (11). Their
-    // and a missing rate, calendar, assignment or driver (1, 2, 4, 6) stay refused, as do Level
-    // resources during scheduling (8) and an expected finish (9) on this activity; every refused
-    // Schedule writes nothing.
+    // stay refused; every refused Schedule writes nothing.
     let mut accepted = vec![];
     for mutation in 0..13 {
         let mut d = base.clone();
@@ -168,7 +166,8 @@ fn resource_schedule_refusals_are_atomic_and_inputs_repairable() {
     //, so those three are calculated too and no longer refused.
     // A driving assignment with no saved Units/Time (1) is calculated too: it takes the resource's Max Units/Time, the standard default
     // for a new assignment's Units/Time (engine compat/resource_dependent.rs rate fallback), so it is no longer refused.
-    assert_eq!(accepted, [0, 1, 2, 3, 4, 6, 9, 10, 11], "mutations the Schedule calculates");
+    // Level resources during scheduling (8) is SAM's own since LEV-1.
+    assert_eq!(accepted, [0, 1, 2, 3, 4, 6, 8, 9, 10, 11], "mutations the Schedule calculates");
     let mut s = setup();
     apply(
         &mut s,

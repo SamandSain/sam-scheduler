@@ -16,10 +16,6 @@ impl App {
             self.report(Err("Select an activity to dissolve.".into()));
             return;
         }
-        if self.lan.active() && ids.len() > 1 {
-            self.report(Err("Dissolve one activity at a time in a shared project. Nothing was changed.".into()));
-            return;
-        }
         let retain_lag = crate::rate_display::dissolve_retain_lag();
         // Every selected activity is one Dissolve: one Review Changes and one Undo step, all or none (edit_rules.rs
         // rule 2). Before, a reviewed first dissolve stopped the rest unseen and each one was its own Undo step.

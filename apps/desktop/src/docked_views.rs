@@ -205,7 +205,7 @@ impl App {
     pub(crate) fn manager_shown(&self, doc: &sam_domain::workspace::ProjectDocument, subject: &str) -> String {
         let record = sam_domain::project_record::effective(doc);
         let Some(id) = record.responsible_managers.get(subject) else { return String::new() };
-        let obs = crate::obs_ui::load(self).ok();
+        let obs = crate::obs_ui::known(self);
         crate::planner_table::manager_label(id, obs.as_ref())
     }
 

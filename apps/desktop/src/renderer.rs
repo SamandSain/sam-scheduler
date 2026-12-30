@@ -79,10 +79,14 @@ fn run(path: &Path, renderer: Renderer, software: bool, started: &Cell<bool>, co
             started.set(true);
             crate::theme::install(&cc.egui_ctx);
             let mut app = crate::app::App::new(path.to_owned());
+            let file = crate::schd_ui::request::take();
+            crate::schd_ui::request::listen(cc.egui_ctx.clone());
             match compat.clone() {
                 Some((source, user)) => app.open_dialog(crate::dialogs::Dialog::OpenCompatDatabase(Box::new(
                     crate::compat_database_ui::OpenCompatDatabase::from_source(path, source, user),
 ))),
+                // SAM was started by a double click on a.schd.
+                None if file.is_some() => app.open_schd(&file.unwrap_or_default()),
                 None => app.open_welcome_at_startup(),
             }
             // How the run before ended, when it did not close normally: the strip offers to email us the log.

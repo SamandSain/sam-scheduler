@@ -1,12 +1,12 @@
 //! Microsoft Project files on a SAM project (EXCHANGE-005 XML, EXCHANGE-006 MPX): preview and
-//! import of MSPDI XML or MPX, and MSPDI XML export, on the same Session routes for SQLite and,
+//! import of.mpp, MSPDI XML or MPX, and export of.mpp or MSPDI XML (as the new file is named), on the same Session routes for SQLite and,
 //! through `lan export-msp`, the shared server's projects. MPX is read only.
 use sam_commands::Session;
 use sam_exchange::{msp_xml, project_import::ImportContext};
 use sam_storage::Workspace;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler workspace preview-msp xml|mpx FILE CONTEXT.json\n  sam-scheduler workspace import-msp xml DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace import-msp mpx DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace export-msp DB ID NEW_XML\n  sam-scheduler workspace export-mpx DB ID NEW_MPX [--resources-only]\n  sam-scheduler lan export-msp ORIGIN PROJECT_ID NEW_XML\n  sam-scheduler lan export-mpx ORIGIN PROJECT_ID NEW_MPX [--resources-only]\nMicrosoft Project XML and MPX, import and export, one project with its resources and assignments; anything else is refused. Outputs create-only.";
+pub const HELP: &str = "  sam-scheduler workspace preview-msp xml|mpp|mpx FILE CONTEXT.json\n  sam-scheduler workspace import-msp xml DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace import-msp mpp DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace import-msp mpx DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace export-msp DB ID NEW_FILE(.mpp or .xml)\n  sam-scheduler workspace export-mpx DB ID NEW_MPX [--resources-only]\n  sam-scheduler lan export-msp ORIGIN PROJECT_ID NEW_FILE(.mpp or .xml)\n  sam-scheduler lan export-mpx ORIGIN PROJECT_ID NEW_MPX [--resources-only]\nMicrosoft Project files, .mpp, XML and MPX, import and export: one project with its resources and assignments; anything else is refused. Outputs create-only.";
 
 fn checked(format: &str, file: &str, context: &str) -> Result<(msp_xml::MspPreview, Session), String> {
     let format = msp_xml::Format::parse(format)?;
@@ -14,7 +14,7 @@ fn checked(format: &str, file: &str, context: &str) -> Result<(msp_xml::MspPrevi
     sam_commands::msp_exchange::import_check(format, sam_compare::read_bounded(Path::new(file))?, context)
 }
 
-/// Write the project as Microsoft Project XML to a new file. Shared by SQLite and the client.
+/// Write the project for Microsoft Project to a new file,.mpp or XML as it is named. Shared by SQLite and the client.
 pub fn export_session(session: &Session, path: &Path) -> Result<(), String> {
     super::print_json(&session.export_msp(path)?)
 }
@@ -34,11 +34,11 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
             let approval = sam_commands::msp_exchange::approval(&imported, &session)?;
             super::print_json(&serde_json::json!({"import": imported.report, "preview_sha256": approval}))?;
         }
-        ["workspace", "import-msp", format @ ("xml" | "mpx"), db, file, context, approved] => {
+        ["workspace", "import-msp", format @ ("xml" | "mpp" | "mpx"), db, file, context, approved] => {
             super::direct_review::check_shape(approved)?;
             let (imported, mut session) = checked(format, file, context)?;
             if sam_commands::msp_exchange::approval(&imported, &session)? != *approved {
-                return Err(format!("Microsoft Project {} import changed. Review the current Preview. Nothing was saved.", if *format == "mpx" { "MPX" } else { "XML" }));
+                return Err(format!("Microsoft Project {} import changed. Review the current Preview. Nothing was saved.", match *format { "mpx" => "MPX", "mpp" => ".mpp", _ => "XML" }));
             }
             super::direct_review::require_new_project(db, &session.document().input.project.id)?;
             let mut store = Workspace::open(Path::new(db))?;
@@ -85,9 +85,9 @@ pub fn run_lan_mpx(args: &[&str]) -> Result<(), String> {
     super::print_json(&session.export_mpx(Path::new(file), resources_only)?)
 }
 
-/// and Microsoft Project XML export from a shared project: the same Session export; the client writes the file.
+/// Microsoft Project export from a shared project: the same Session export; the client writes the file.
 pub fn run_lan(args: &[&str]) -> Result<(), String> {
-    let [origin, id, file] = args else { return Err(format!("Use:\n  lan export-msp ORIGIN PROJECT_ID NEW_XML")) };
+    let [origin, id, file] = args else { return Err(format!("Use:\n  lan export-msp ORIGIN PROJECT_ID NEW_FILE(.mpp or .xml)")) };
     let opened = sam_lan_client::Client::from_env(origin)?.open(id).map_err(|e| e.to_string())?.project;
     let session = Session::from_persisted_state(opened.state, opened.revision)?;
     export_session(&session, Path::new(file))

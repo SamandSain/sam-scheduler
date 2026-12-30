@@ -142,11 +142,37 @@ pub(crate) fn changes_of(command: &Command) -> Result<Vec<Change>, String> {
                 })
 .collect()
         }
+        // The summary Indent makes travels with the activities that go under it (edit_rules.rs `queue_shared_batch`).
+        Command::AddWbs { id, name, parent } => Ok(vec![Change::AddWbs { id: id.clone(), name: name.clone(), parent: parent.clone() }]),
+        // The activity window's OK: calendar and duration type with the name, dates and percent complete (`joins_network`).
+        Command::AssignActivityCalendar { activity_id, calendar_id } => Ok(vec![Change::AssignActivityCalendar { activity_id: activity_id.clone(), calendar_id: calendar_id.clone() }]),
+        Command::SetActivityWorkType { activity_id, activity_type, duration_type } => Ok(vec![Change::SetActivityWorkType {
+            activity_id: activity_id.clone(), activity_type: activity_type.clone(), duration_type: duration_type.clone(),
+        }]),
         command => change_of(command).map(|change| vec![change]),
     }
 }
 
 /// What a refused shared request says in plain words. A refusal by the server wrote nothing.
+/// A server that does not take the change of a newer SAM.
+pub(super) const OLDER_SERVER: &str = "This server is older than your SAM and cannot take this change yet. Nothing was changed.";
+
+/// The issue commands a shared project sends through the controls route.
+fn issue_change_of(command: &Command) -> Result<sam_commands::controls_network::Change, String> {
+    use sam_commands::controls_network::Change;
+    match command {
+        Command::SaveIssue { issue, replace } => Ok(Change::SaveIssue { issue: issue.clone(), replace: *replace }),
+        Command::RemoveIssue { id } => Ok(Change::RemoveIssue { id: id.clone() }),
+        _ => Err("This change is unavailable for a shared project.".into()),
+    }
+}
+
+/// Whether the server does not know this command yet: it is older than this SAM. A right that is missing also names the command,
+/// and is something else.
+pub(crate) fn older_server(error: &RequestError, command: &str) -> bool {
+    error.status != Some(403) && error.to_string().contains(&format!("unknown variant `{command}`"))
+}
+
 pub(super) fn refusal(error: &RequestError, what: &str) -> String {
     let text = error.to_string();
     match error.status {
@@ -296,7 +322,7 @@ impl App {
 
     /// A Project Issues Apply in a shared project: issues save through the server's controls
     /// route, so the change waits for that route's Preview.
-    pub(crate) fn queue_shared_issue(&mut self, command: Command) -> Result<(), String> {
+    pub(crate) fn queue_shared_issue(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if !self.lan.can_edit() {
             return Err("Shared editing is not available. Refresh to check access.".into());
         }
@@ -306,15 +332,15 @@ impl App {
         if self.lan.queued_change.is_some() || self.lan.queued_issue.is_some() || self.lan.queued_resource.is_some() || self.lan.queued_finance.is_some() {
             return Err("A shared change is already waiting for its preview.".into());
         }
-        if !matches!(command, Command::SaveIssue { .. } | Command::RemoveIssue { .. }) {
-            return Err("This change is unavailable for a shared project.".into());
+        for command in &commands {
+            issue_change_of(command)?;
         }
-        self.lan.queued_issue = Some(command);
+        self.lan.queued_issue = Some(commands);
         Ok(())
     }
 
     fn drive_shared_issue(&mut self, ctx: &egui::Context) {
-        use sam_commands::controls_network::{Change as IssueChange, Request as IssueRequest};
+        use sam_commands::controls_network::Request as IssueRequest;
         if let Some(approval) = self.lan.queued_issue_commit.take() {
             let Some(remote) = self.lan.remote.as_ref() else { return };
             let (client, id) = (remote.client.clone(), remote.id.clone());
@@ -328,17 +354,13 @@ impl App {
             }
             return;
         }
-        let Some(command) = self.lan.queued_issue.take() else { return };
+        let Some(commands) = self.lan.queued_issue.take() else { return };
         let prepared = (|| {
-            let change = match &command {
-                Command::SaveIssue { issue, replace } => IssueChange::SaveIssue { issue: issue.clone(), replace: *replace },
-                Command::RemoveIssue { id } => IssueChange::RemoveIssue { id: id.clone() },
-                _ => return Err("This change is unavailable for a shared project.".to_string()),
-            };
+            let changes = commands.iter().map(issue_change_of).collect::<Result<Vec<_>, _>>()?;
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
             let request = IssueRequest {
                 expected_revision: remote.full()?.revision,
-                changes: vec![change],
+                changes,
                 comparison_slot: sam_domain::baselines::BaselineSlot::Project,
             };
             Ok((remote.client.clone(), remote.id.clone(), request))
@@ -349,7 +371,7 @@ impl App {
         };
         let started = self.lan.start(ctx, crate::jobs::job!(move {
             let result = crate::jobs::wait!(client.preview_controls(&id, &request));
-            Reply::IssuePreview(Box::new(IssuePreviewReply { request, commands: vec![command], result }))
+            Reply::IssuePreview(Box::new(IssuePreviewReply { request, commands, result }))
         }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
@@ -525,6 +547,7 @@ impl App {
             return Err(refusal(error, "this change"));
         }
         let rows = matches!(request.changes.as_slice(), [Change::AddActivities { .. }]);
+        let summary = request.changes.iter().any(|change| matches!(change, Change::AddWbs { .. }));
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let (preview, warn) = result.map_err(|error| {
             if error.status == Some(403) && !error.needs_another_role() {
@@ -533,7 +556,9 @@ impl App {
             if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
-            if rows && error.to_string().contains("add_activities") { return "This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.".into(); }
+            if rows && older_server(&error, "add_activities") { return "This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.".into(); }
+            if summary && older_server(&error, "add_wbs") { return "This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.".into(); }
+            if older_server(&error, "set_activity_work_type") { return OLDER_SERVER.into(); }
             refusal(&error, "this change")
         })?;
         if preview.project.revision != request.expected_revision

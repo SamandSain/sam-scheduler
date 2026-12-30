@@ -52,6 +52,15 @@
       <Component Id="Desktop" Bitness="always64">
         <File Id="SamDesktop" Source="$(var.Desktop)" KeyPath="yes" />
       </Component>
+      <!-- A double click on a .schd, SAM's own project file, opens it in SAM Scheduler. -->
+      <Component Id="ProjectFileType" Bitness="always64">
+        <File Id="SchdIcon" Source="$(var.RepoRoot)\packaging\windows\schd.ico" KeyPath="yes" />
+        <ProgId Id="SamScheduler.Project" Description="SAM Scheduler Project" Icon="SchdIcon" IconIndex="0" Advertise="no">
+          <Extension Id="schd" ContentType="application/x-sam-schedule">
+            <Verb Id="open" Command="Open" TargetFile="SamDesktop" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+      </Component>
       <Component Id="Cli" Bitness="always64">
         <File Id="SamCli" Source="$(var.Cli)" KeyPath="yes" />
       </Component>
@@ -115,6 +124,7 @@
     <Feature Id="MainInstall" Title="SAM Scheduler Common Components" Description="SAM Scheduler and the parts it shares with its tools." Level="1" AllowAbsent="no" Display="expand" ConfigurableDirectory="INSTALLFOLDER">
       <Feature Id="Application" Title="SAM Scheduler" Description="The SAM Scheduler desktop application, its Database Configuration and the Start-menu shortcuts." Level="1" AllowAbsent="no">
         <ComponentRef Id="Desktop" />
+        <ComponentRef Id="ProjectFileType" />
         <ComponentRef Id="Runtime" />
         <ComponentRef Id="Runtime1" />
         <ComponentRef Id="License" />

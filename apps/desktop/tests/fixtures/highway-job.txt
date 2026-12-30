@@ -1,0 +1,137 @@
+# A made-up highway job for the sample print (sample_prints_headless.rs). No real contract, place or company.
+# > ID | WBS name | parent          a WBS element
+# ID | name | days | tender item | quantity | predecessors (FS; "A1010 SS+2" starts 2 days after A1010 starts); SM and FM are milestones
+> 1 | Contract Administration | ROOT
+> 1.1 | Milestones | 1
+A1000 | Notice of Contract Award | SM | | |
+A1010 | Permission to Start Work | FM | | | A1140, A1160, A1180
+A1020 | Stage 1 Open to Traffic | FM | | | A4240
+A1030 | Stage 2 Open to Traffic | FM | | | A6240
+A1040 | Contract Completion | FM | | | A8080
+> 1.2 | Submittals | 1
+A1100 | Prepare Initial Critical Path Schedule | 5 | | | A1000
+A1110 | Review of Critical Path Schedule | 10 | | | A1100
+A1120 | Prepare Lane Closure Plan | 6 | | | A1000
+A1130 | Prepare Environmental Protection Plan | 8 | | | A1000
+A1140 | Review of Lane Closure Plan | 10 | | | A1120, A1110 SS+2
+A1150 | Prepare Quality Control Plan | 5 | | | A1100 SS+1
+A1160 | Review of Quality Control Plan | 10 | | | A1150
+A1170 | Prepare Erosion and Sediment Control Plan | 5 | | | A1130 SS+3
+A1180 | Review of Environmental and Erosion Plans | 12 | | | A1130, A1170
+A1190 | Design the Asphalt Mixes | 15 | | | A1000
+A1200 | Review of the Asphalt Mixes | 10 | | | A1190
+A1210 | Concrete Mix Designs | 10 | | | A1000
+A1220 | Review of Concrete Mix Designs | 8 | | | A1210
+A1230 | Culvert Shop Drawings | 10 | | | A1000
+A1240 | Review of Culvert Shop Drawings | 10 | | | A1230
+> 1.3 | Procurement | 1
+A1300 | Fabricate Precast Box Culvert Units C1 | 30 | 31 | 18 each | A1240, A1220
+A1310 | Fabricate Precast Box Culvert Units C2 | 30 | 32 | 22 each | A1300 SS+10
+A1320 | Order and Deliver Steel Beam Guide Rail | 40 | 41 | 3,850 m | A1000
+A1330 | Order and Deliver Signs and Posts | 30 | 52 | 86 each | A1000
+A1340 | Order Corrugated Pipe Culverts | 20 | 28 | 164 m | A1000
+> 2 | Stage 1, Eastbound Lanes | ROOT
+> 2.1 | Traffic Control and Clearing | 2
+A2000 | Mobilize and Set Up Site Office | 3 | 1 | 100% | A1010
+A2010 | Survey Control and Layout | 4 | 2 | 100% | A1010
+A2020 | Temporary Signs and Barriers, Stage 1 | 4 | 3 | 100% | A2000
+A2030 | Erosion and Sediment Control | 3 | 11 | 2,400 m | A2000, A2010 SS+1
+A2040 | Clearing and Grubbing | 5 | 12 | 3.2 ha | A2030, A2020
+A2050 | Switch Traffic to Westbound Lanes | 1 | 3 | | A2020, A2040
+> 2.2 | Removals | 2
+A2100 | Take Up Old Asphalt to Full Depth | 6 | 14 | 21,500 m2 | A2050
+A2110 | Take Out Old Guide Rail | 3 | 15 | 1,900 m | A2050
+A2120 | Remove Pipe Culverts | 3 | 16 | 82 m | A2100 SS+2
+A2130 | Remove Signs and Delineators | 2 | 17 | 41 each | A2110
+> 2.3 | Culvert C1, Station 10+250 | 2
+A3000 | Dewatering and Flow Diversion | 3 | 21 | 100% | A2100, A2120
+A3010 | Excavate for Culvert | 3 | 22 | 860 m3 | A3000
+A3020 | Protection System | 4 | 23 | 100% | A3010 SS+1
+A3030 | Granular Bedding | 2 | 24 | 210 t | A3010, A3020
+A3040 | Set Precast Box Units | 3 | 31 | 9 each | A3030, A1300
+A3050 | Waterproof and Backfill | 4 | 25 | 640 m3 | A3040
+A3060 | Headwall and Wingwalls, Form and Pour | 6 | 33 | 38 m3 | A3040
+A3070 | Cure Concrete | 7 | | | A3060
+A3080 | Rock Protection at Inlet and Outlet | 2 | 26 | 180 t | A3070, A3050
+> 2.4 | Culvert C2, Station 14+600 | 2
+A3100 | Dewatering and Flow Diversion | 3 | 21 | 100% | A3010
+A3110 | Excavate for Culvert | 4 | 22 | 1,050 m3 | A3100
+A3120 | Protection System | 4 | 23 | 100% | A3110 SS+1
+A3130 | Granular Bedding | 2 | 24 | 260 t | A3110, A3120
+A3140 | Set Precast Box Units | 3 | 32 | 11 each | A3130, A1310, A3040
+A3150 | Waterproof and Backfill | 4 | 25 | 780 m3 | A3140
+A3160 | Headwall and Wingwalls, Form and Pour | 6 | 33 | 44 m3 | A3140, A3060
+A3170 | Cure Concrete | 7 | | | A3160
+A3180 | Rock Protection at Inlet and Outlet | 2 | 26 | 210 t | A3170, A3150
+> 2.5 | Grading and Granular | 2
+A4000 | Install Pipe Culverts | 5 | 28 | 82 m | A2120, A1340
+A4010 | Earth Excavation, Grading | 12 | 18 | 14,600 m3 | A2100, A4000 SS+2
+A4020 | Subgrade Preparation and Proof Roll | 4 | 19 | 24,800 m2 | A4010, A3050, A3150
+A4030 | Granular B, Type II | 7 | 34 | 19,400 t | A4020 SS+2
+A4040 | Subdrains | 5 | 27 | 5,900 m | A4030 SS+3
+A4050 | Granular A | 6 | 35 | 11,200 t | A4030, A4040
+A4060 | Ditching and Slope Trimming | 6 | 20 | 5,900 m | A4010
+> 2.6 | Paving | 2
+A4100 | Hot Mix, Lower Binder Course | 4 | 36 | 6,100 t | A4050, A1200
+A4110 | Hot Mix, Upper Binder Course | 4 | 37 | 4,900 t | A4100
+A4120 | Granular Shoulders | 4 | 38 | 2,300 t | A4110
+A4130 | Hot Mix, Surface Course | 3 | 39 | 3,700 t | A4110, A4120 SS+2
+> 2.7 | Roadside | 2
+A4200 | Steel Beam Guide Rail | 7 | 41 | 1,925 m | A4120, A1320
+A4210 | Signs and Delineators | 4 | 52 | 43 each | A4130, A1330
+A4220 | Pavement Marking, Temporary | 1 | 53 | 11,800 m | A4130
+A4230 | Topsoil, Seed and Mulch | 5 | 61 | 26,000 m2 | A4060, A4120, A3080, A3180
+A4240 | Inspect and Open Eastbound Lanes | 2 | | | A4200, A4210, A4220
+> 3 | Stage 2, Westbound Lanes | ROOT
+> 3.1 | Traffic Control and Removals | 3
+A5000 | Temporary Signs and Barriers, Stage 2 | 3 | 3 | | A1020
+A5010 | Switch Traffic to Eastbound Lanes | 1 | 3 | | A5000
+A5020 | Take Up Old Asphalt to Full Depth | 6 | 14 | 21,500 m2 | A5010
+A5030 | Take Out Old Guide Rail | 3 | 15 | 1,900 m | A5010
+A5040 | Remove Pipe Culverts | 3 | 16 | 82 m | A5020 SS+2
+> 3.2 | Culvert C1, Station 10+250 | 3
+A5100 | Excavate and Protection System | 5 | 22 | 860 m3 | A5020, A5040
+A5110 | Granular Bedding | 2 | 24 | 210 t | A5100
+A5120 | Set Precast Box Units | 3 | 31 | 9 each | A5110
+A5130 | Waterproof and Backfill | 4 | 25 | 640 m3 | A5120
+A5140 | Headwall and Wingwalls, Form and Pour | 6 | 33 | 38 m3 | A5120
+A5150 | Cure Concrete | 7 | | | A5140
+> 3.3 | Culvert C2, Station 14+600 | 3
+A5200 | Excavate and Protection System | 6 | 22 | 1,050 m3 | A5100
+A5210 | Granular Bedding | 2 | 24 | 260 t | A5200
+A5220 | Set Precast Box Units | 3 | 32 | 11 each | A5210, A5120
+A5230 | Waterproof and Backfill | 4 | 25 | 780 m3 | A5220
+A5240 | Headwall and Wingwalls, Form and Pour | 6 | 33 | 44 m3 | A5220, A5140
+A5250 | Cure Concrete | 7 | | | A5240
+> 3.4 | Grading and Granular | 3
+A6000 | Install Pipe Culverts | 5 | 28 | 82 m | A5040
+A6010 | Earth Excavation, Grading | 12 | 18 | 13,900 m3 | A5020, A6000 SS+2
+A6020 | Subgrade Preparation and Proof Roll | 4 | 19 | 24,800 m2 | A6010, A5130, A5230
+A6030 | Granular B, Type II | 7 | 34 | 19,100 t | A6020 SS+2
+A6040 | Subdrains | 5 | 27 | 5,900 m | A6030 SS+3
+A6050 | Granular A | 6 | 35 | 11,000 t | A6030, A6040
+> 3.5 | Paving and Roadside | 3
+A6100 | Hot Mix, Lower Binder Course | 4 | 36 | 6,000 t | A6050
+A6110 | Hot Mix, Upper Binder Course | 4 | 37 | 4,800 t | A6100
+A6120 | Granular Shoulders | 4 | 38 | 2,300 t | A6110
+A6130 | Hot Mix, Surface Course | 3 | 39 | 3,600 t | A6110, A6120 SS+2
+A6200 | Steel Beam Guide Rail | 7 | 41 | 1,925 m | A6120
+A6210 | Signs and Delineators | 4 | 52 | 43 each | A6130
+A6220 | Topsoil, Seed and Mulch | 5 | 61 | 25,000 m2 | A6120, A5150, A5250
+A6240 | Inspect and Open Westbound Lanes | 2 | | | A6200, A6210
+> 4 | Intersection at County Road 8 | ROOT
+A7000 | Electrical Ducts and Handholes | 6 | 71 | 420 m | A2100
+A7010 | Signal Pole Footings | 5 | 72 | 6 each | A7000
+A7020 | Erect Poles and Signal Heads | 4 | 73 | 6 each | A7010, A4130
+A7030 | Concrete Curb and Island | 6 | 74 | 380 m | A4050
+A7040 | Energize and Test Signals | 3 | 75 | 100% | A7020, A6130
+> 5 | Completion | ROOT
+A8000 | Permanent Pavement Marking | 4 | 54 | 47,000 m | A1030
+A8010 | Remove Temporary Signs and Barriers | 2 | 3 | | A8000
+A8020 | Final Cleanup and Restoration | 5 | 62 | 100% | A8010, A6220, A4230
+A8030 | Remove Site Office and Demobilize | 2 | 1 | | A8020
+A8040 | Joint Final Inspection | 2 | | | A8020, A7040, A7030, A2130
+A8050 | Correct Deficiencies | 8 | | | A8040
+A8060 | As-Built Drawings | 10 | | | A8040 SS+1
+A8070 | Quality Records and Warranties | 5 | | | A8040
+A8080 | Submit Completion Documents | 2 | | | A8050, A8060, A8070, A8030

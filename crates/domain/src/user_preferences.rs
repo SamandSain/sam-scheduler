@@ -93,6 +93,52 @@ pub struct Dates {
     /// time", which also hides the Hour field of the date popup. Absent in records saved before it existed: on.
     #[serde(default = "time_shown", skip_serializing_if = "is_time_shown")]
     pub show_time: bool,
+    /// The calendar dates are shown and typed in. Absent in records saved before it existed: as the language has it.
+    #[serde(default, skip_serializing_if = "DateCalendar::is_by_language")]
+    pub calendar: DateCalendar,
+}
+
+/// A calendar SAM shows dates in. Projects and files hold Gregorian dates either way.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum DateCalendar {
+    /// Nothing chosen: the Persian calendar when SAM speaks Persian, else the Gregorian one ([`Dates::shown_in`]).
+    #[default]
+    Language,
+    Gregorian,
+    Persian,
+}
+impl DateCalendar {
+    /// The calendar people who read `language` (its code) use.
+    pub fn of(language: &str) -> Self { if language == "fa" { Self::Persian } else { Self::Gregorian } }
+    pub fn is_by_language(&self) -> bool { *self == Self::Language }
+    pub fn label(self) -> &'static str {
+        match self { Self::Language | Self::Gregorian => "Gregorian (27-Dec-26)", Self::Persian => "Persian (1405/10/06)" }
+    }
+}
+impl Dates {
+    /// These choices as they are shown while SAM speaks `language` (its code): a calendar nobody chose is the language's own, and so is
+    /// the way its dates are written while that is untouched too.
+    pub fn shown_in(&self, language: &str) -> Self {
+        let mut shown = self.clone();
+        if !self.calendar.is_by_language() { return shown; }
+        shown.calendar = DateCalendar::Gregorian;
+        let untouched = self.order == DateOrder::DayMonthYear && self.month_names && self.year_digits == 2 && self.separator == "-";
+        match DateCalendar::of(language) {
+            calendar if untouched => shown.choose_calendar(calendar),
+            calendar => shown.calendar = calendar,
+        }
+        shown
+    }
+    /// Choosing a calendar also sets how its dates are usually written: 1405/10/06, and SAM's 27-Dec-26. All of it can be changed after.
+    pub fn choose_calendar(&mut self, calendar: DateCalendar) {
+        if self.calendar == calendar { return; }
+        self.calendar = calendar;
+        let persian = calendar == DateCalendar::Persian;
+        (self.order, self.month_names, self.year_digits) = if persian { (DateOrder::YearMonthDay, false, 4) } else { (DateOrder::DayMonthYear, true, 2) };
+        self.separator = if persian { "/" } else { "-" }.into();
+        self.leading_zeros = true;
+    }
 }
 
 fn time_shown() -> bool {
@@ -630,7 +676,7 @@ impl Default for Settings {
                 // The standard factory date look, dd-Mon-yy with Do not show time (4-digit year off; time off): The 25.12 release
                 // standalone database made from the standard template.
                 order: DateOrder::DayMonthYear, month_names: true, year_digits: 2, leading_zeros: true,
-                separator: "-".into(), clock_24_hour: true, show_minutes: true, show_time: false,
+                separator: "-".into(), clock_24_hour: true, show_minutes: true, show_time: false, calendar: DateCalendar::Language
             },
             currency: Currency {
                 show_symbol: true, decimal_places: 2, group_thousands: true, decimal_comma: false, negative: NegativeStyle::Minus,
@@ -1137,9 +1183,15 @@ pub fn format_date(parts: DateParts, dates: &Dates, with_time: bool) -> Result<S
     if !(1..=12).contains(&parts.month) || !(1..=31).contains(&parts.day) || parts.hour > 23 || parts.minute > 59 || parts.year < 0 {
         return Err("The date or time is out of range.".into());
     }
+    // The same day in the Persian calendar: its own year, month and day, and its months' names.
+    let persian = (dates.calendar == DateCalendar::Persian).then(|| chrono::NaiveDate::from_ymd_opt(parts.year, parts.month, parts.day).and_then(crate::persian::of)).flatten();
+    let (parts, names) = match persian {
+        Some((year, month, day)) => (DateParts { year, month, day, ..parts }, &crate::persian::SHORT),
+        None => (parts, &MONTHS),
+    };
     let pad = |n: u32| if dates.leading_zeros { format!("{n:02}") } else { n.to_string() };
     let year = if dates.year_digits == 2 { format!("{:02}", parts.year % 100) } else { format!("{:04}", parts.year) };
-    let month = if dates.month_names { MONTHS[parts.month as usize - 1].to_string() } else { pad(parts.month) };
+    let month = if dates.month_names { names[parts.month as usize - 1].to_string() } else { pad(parts.month) };
     let day = pad(parts.day);
     let pieces = match dates.order {
         DateOrder::DayMonthYear => [day, month, year],
@@ -1280,6 +1332,21 @@ mod tests {
         // The default is written out too, so a saved record always holds the choice.
         assert_eq!(serde_json::to_value(Settings::default()).unwrap()["assistance"], serde_json::json!({"use_new_activity_wizard": true}));
         assert!(kept.lines_against(&Settings::default()).iter().any(|l| l.contains("Use New Activity Wizard")));
+    }
+
+    #[test]
+    fn a_calendar_nobody_chose_goes_with_the_language() {
+        let dates = Settings::default().dates;
+        assert_eq!(dates.shown_in("de"), Dates { calendar: DateCalendar::Gregorian, ..dates.clone() });
+        let persian = dates.shown_in("fa");
+        assert_eq!((persian.calendar, persian.order, persian.separator.as_str(), persian.year_digits), (DateCalendar::Persian, DateOrder::YearMonthDay, "/", 4));
+        // What is stored stays as it was before there was a choice; a choice is kept in every language, and so is a way of writing dates.
+        assert!(!serde_json::to_string(&dates).unwrap().contains("calendar"));
+        let mut chosen = persian.clone();
+        chosen.choose_calendar(DateCalendar::Gregorian);
+        assert_eq!(chosen.shown_in("fa"), chosen);
+        let own = Dates { separator: ".".into(), ..dates };
+        assert_eq!((own.shown_in("fa").calendar, own.shown_in("fa").separator.as_str()), (DateCalendar::Persian, "."));
     }
 
     #[test]

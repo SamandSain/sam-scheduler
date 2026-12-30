@@ -119,8 +119,21 @@ fn mspdi_refuses_what_it_cannot_keep() {
     // Resources, assignments and calendar exceptions are imported since C09 MSP-XML-2.
     refused("", "", &GOOD_TASKS.replace("<ID>3</ID>", "<ID>2</ID>"),
         "Task 3 (Pour): the activity ID \"2\" is already used by an earlier task");
-    let from_finish = String::from_utf8(mspdi("", "", GOOD_TASKS)).unwrap().replace("<ScheduleFromStart>1", "<ScheduleFromStart>0");
-    assert!(msp_xml::preview(Format::Xml, from_finish.into_bytes(), context()).unwrap_err().contains("finish date"));
+}
+
+/// A project planned backwards from its finish: each task stands as late as its followers allow. SAM plans forwards and keeps the dates.
+#[test]
+fn a_project_planned_from_its_finish_keeps_its_dates() {
+    let task = |uid: u32, name: &str, hours: u32, start: &str, finish: &str, more: &str| format!("<Task><UID>{uid}</UID><ID>{uid}</ID><Name>{name}</Name><OutlineLevel>1</OutlineLevel><Type>1</Type><Start>{start}</Start><Finish>{finish}</Finish><Duration>PT{hours}H0M0S</Duration><RemainingDuration>PT{hours}H0M0S</RemainingDuration><ConstraintType>1</ConstraintType>{more}</Task>");
+    let tasks = [task(1, "Dig", 40, "2026-11-09T08:00:00", "2026-11-13T17:00:00", ""),
+        task(2, "Pour", 24, "2026-11-16T08:00:00", "2026-11-18T17:00:00", "<PredecessorLink><PredecessorUID>1</PredecessorUID><Type>1</Type></PredecessorLink>")].concat();
+    let file = String::from_utf8(mspdi("", "", &tasks)).unwrap().replace("<ScheduleFromStart>1", "<ScheduleFromStart>0");
+    let p = msp_xml::preview(Format::Xml, file.into_bytes(), context()).unwrap();
+    let [dig, pour] = p.document.input.activities.as_slice() else { panic!("two activities") };
+    assert_eq!((dig.constraints[0]["kind"].as_str(), dig.constraints[0]["date"].as_str()), (Some("sam_start_on_or_after_v1"), Some("2026-11-09 08:00")));
+    assert!(pour.constraints.is_empty(), "its link gives its date: {:?}", pour.constraints);
+    noted(&p, "planned backwards from its finish date");
+    noted(&p, "as Start On or After: 1.");
 }
 
 fn read(calendar_extra: &str, tasks: &str) -> msp_xml::MspPreview {
@@ -246,9 +259,9 @@ fn a_split_task_is_named() {
 
 #[test]
 fn mspdi_reports_what_it_does_not_import_and_refuses_a_foreign_root() {
-    let p = msp_xml::preview(Format::Xml, mspdi("<Author>x</Author>", "", &GOOD_TASKS.replace("<Type>1</Type>", "<Type>1</Type><Priority>500</Priority>")), context()).unwrap();
+    let p = msp_xml::preview(Format::Xml, mspdi("<Author>x</Author>", "", &GOOD_TASKS.replace("<Type>1</Type>", "<Type>1</Type><HideBar>0</HideBar>")), context()).unwrap();
     assert_eq!(p.report.not_imported.get("Project/Author"), Some(&1));
-    assert_eq!(p.report.not_imported.get("Tasks/Task/Priority"), Some(&1));
+    assert_eq!(p.report.not_imported.get("Tasks/Task/HideBar"), Some(&1));
     assert!(msp_xml::preview(Format::Xml, b"<APIBusinessObjects/>".to_vec(), context()).is_err());
 }
 
@@ -385,7 +398,7 @@ fn mpx_numeric_field_models_read_as_their_named_columns() {
 #[test]
 fn mpx_task_and_resource_notes_are_kept_on_their_owners() {
     let p = x11_read(x11_mpx(true, true)).unwrap();
-    assert_eq!((p.report.activity_notes, p.report.resource_notes), (1, 1));
+    assert_eq!((p.report.activity_notes, p.report.resource_notes), (2, 1));
     assert!(!p.document.has_compat_source(), "an MPX import keeps SAM's typed projection, not a source schedule");
     let notes = sam_domain::activity_notebook::edit_document(&p.document).expect("an MPX project's notebook is editable");
     assert_eq!(notes.len(), 1);
@@ -393,8 +406,8 @@ fn mpx_task_and_resource_notes_are_kept_on_their_owners() {
     assert_eq!((n.activity_id.as_str(), n.topic_id.as_str(), n.topic.as_str(), n.text.as_str(), n.html.is_none()),
         ("2", msp_xml::MSP_NOTES_TOPIC_ID, msp_xml::MSP_NOTES_TOPIC, "Dig carefully, slowly", true));
     assert_eq!(p.document.resource_directory[0].notes.as_deref(), Some("Crew notes"));
-    // The summary task becomes a WBS node, which keeps no notebook: its note is listed, not dropped silently.
-    assert_eq!(p.report.not_imported.get("notes on summary tasks (a WBS node keeps no notebook)"), Some(&1));
+    // The summary task becomes a WBS element, and its note stands in that element's notebook.
+    assert_eq!(p.document.project_record.as_ref().unwrap().options.wbs_notebook.len(), 1);
     assert!(p.report.notes.iter().any(|n| n.contains("1 resource notes (record 51)")));
 }
 
@@ -464,4 +477,27 @@ fn mpx_export_writes_notes_after_their_rows_and_reads_back() {
     doc.activity_notes.push(sam_domain::activity_notebook::write_record(&extra).unwrap());
     let report = msp_xml::export_mpx(&doc, false).unwrap().report;
     assert_eq!((report.notes_written, report.notes_left_out), (2, 1));
+}
+
+#[test]
+fn a_file_says_itself_which_of_the_programs_kinds_it_is() {
+    let mpp = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0];
+    assert_eq!(Format::of_file(&mpp, Format::Xml), Format::Mpp);
+    assert_eq!(Format::of_file("\u{feff}<?xml version=\"1.0\"?>".as_bytes(), Format::Mpp), Format::Xml);
+    assert_eq!(Format::of_file(b"MPX,Microsoft Project,4.0", Format::Mpp), Format::Mpx);
+    assert_eq!((Format::of_file(b"what is this", Format::Mpx), Format::of_file(&mpp, Format::Sdef)), (Format::Mpx, Format::Sdef));
+}
+
+#[test]
+fn a_price_that_ends_a_minute_before_the_next_one_leaves_no_gap() {
+    let price = |from: &str, to: &str, amount: u32| format!("<Rate><RatesFrom>{from}</RatesFrom><RatesTo>{to}</RatesTo><RateTable>0</RateTable><StandardRate>{amount}</StandardRate><StandardRateFormat>2</StandardRateFormat></Rate>");
+    let resources = |ends: &str| format!("<Resources><Resource><UID>1</UID><ID>1</ID><Name>Crew</Name><Type>1</Type><Rates>{}{}</Rates></Resource></Resources>", price("1984-01-01T00:00:00", ends, 5), price("2009-06-15T08:00:00", "2049-12-31T23:59:00", 12));
+    let prices = |ends: &str| {
+        let read = msp_xml::preview(Format::Xml, mspdi(&resources(ends), "", ""), context()).unwrap();
+        read.document.resource_directory[0].dated_prices.iter().map(|p| p.effective.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(prices("2009-06-15T08:00:00"), ["1984-01-01 00:00", "2009-06-15 08:00"]);
+    assert_eq!(prices("2009-06-15T07:59:00"), ["1984-01-01 00:00", "2009-06-15 08:00"]);
+    // An hour without a price is one: SAM takes no price list with a hole.
+    assert!(prices("2009-06-15T07:00:00").is_empty());
 }

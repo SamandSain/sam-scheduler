@@ -117,3 +117,69 @@ async fn two_people_see_each_other_a_save_and_the_end_of_access() {
     assert!(!store.live.busy(), "a closed connection leaves the project");
     lab.finish().await;
 }
+
+/// Many people in one project (live_steps.rs): who is behind gets the changes alone and comes to exactly what the server has, and of
+/// several saves at once each is told at once whether it came too late.
+#[tokio::test]
+async fn the_others_get_the_changes_and_not_the_whole_project() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "b8".repeat(32);
+    bootstrap(&store, "operator", &token, true).await;
+    let mut project = sam_commands::Session::new(sam_commands::new_document("L1", "Live", "2027-01-04 08:00").unwrap()).unwrap();
+    project.allow_direct_family_editing();
+    for id in ["A1000", "A1010"] {
+        project.execute(serde_json::from_value(json!({"command": "upsert_activity", "previous_id": null, "id": id, "name": id, "wbs": "ROOT", "duration_hours": 16})).unwrap()).unwrap();
+    }
+    store.seed(project.state().clone()).await.unwrap();
+    store.set_profile("L1", "operator", "Editor").await.unwrap();
+    let whole = || async { call(&app, Method::GET, "/api/v1/projects/L1", Some(&token), None).await.1 };
+    let steps = |since: i64| { let (app, token, path) = (app.clone(), token.clone(), format!("/api/v1/projects/L1/steps?since={since}")); async move { call(&app, Method::GET, &path, Some(&token), None).await } };
+    let now = |expected: i64, changes: Value| { let (app, token) = (app.clone(), token.clone()); async move {
+        post(&app, "/api/v1/projects/L1/activity-network-now", &token, json!({"expected_revision": expected, "changes": changes, "schedule": true})).await
+    } };
+    let longer = |id: &str, hours: i64| json!([{"command": "upsert_activity_precise", "previous_id": id, "id": id, "name": id, "wbs": "ROOT", "duration_hours": hours, "activity_type": null}]);
+    let first = whole().await;
+    let one = first["revision"].as_i64().unwrap();
+    // Nobody else has it open: nothing is kept.
+    let (status, saved) = now(one, longer("A1000", 24)).await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!(steps(one).await, (StatusCode::OK, Value::Null));
+
+    let (mut here, mut there) = (watch(&app, &token, "L1").await.unwrap(), watch(&app, &token, "L1").await.unwrap());
+    here.next().await;
+    there.next().await;
+    let base: sam_commands::lan::ProjectRevision = serde_json::from_value(whole().await).unwrap();
+    let two = base.revision;
+    let tie = json!([{"command": "add_relationship", "predecessor": "A1000", "successor": "A1010", "relationship_type": "FS", "lag_hours": 8}]);
+    assert_eq!(now(two, tie).await.0, StatusCode::OK);
+    let pinned = json!([{"command": "set_activity_constraints", "id": "A1010", "primary": {"kind": "start_on_or_after", "date": "2027-02-01 08:00", "description": "Crane"}}]);
+    assert_eq!(now(two + 1, pinned).await.0, StatusCode::OK);
+    let (status, sent) = steps(two).await;
+    assert_eq!((status, sent["steps"].as_array().map(Vec::len)), (StatusCode::OK, Some(2)), "{sent}");
+    assert!(sent.to_string().len() < 1_500, "the changes, not the project: {sent}");
+    let made = sam_commands::live_steps::apply(base, serde_json::from_value(sent).unwrap()).unwrap();
+    assert_eq!(serde_json::to_value(&made).unwrap(), whole().await, "the app comes to exactly what the server has");
+    assert_eq!(steps(two + 1).await.1["steps"].as_array().map(Vec::len), Some(1));
+    assert_eq!(steps(two + 2).await.1, Value::Null, "nothing since the latest");
+
+    // Too late: said at once, with the version to go on from. Of five at once one is saved.
+    let (status, late) = now(two, longer("A1010", 40)).await;
+    assert_eq!((status, late["current_revision"].as_i64()), (StatusCode::CONFLICT, Some(two + 2)), "{late}");
+    let at_once = futures_util::future::join_all((0..5).map(|n| now(two + 2, longer("A1010", 40 + n)))).await;
+    assert_eq!(at_once.iter().filter(|(status, _)| *status == StatusCode::OK).count(), 1);
+    assert!(at_once.iter().all(|(status, body)| *status == StatusCode::OK || (*status == StatusCode::CONFLICT && body["current_revision"] == two + 3)));
+
+    // A save by another route leaves no step, so the project is read whole; and nobody without the project learns anything.
+    let request = json!({"expected_revision": two + 3, "edit": null, "data_date": "2027-01-11 08:00"});
+    let (_, preview) = post(&app, "/api/v1/projects/L1/schedule-preview", &token, request.clone()).await;
+    assert_eq!(post(&app, "/api/v1/projects/L1/schedule", &token, json!({"request": request, "preview_sha256": preview["preview_sha256"]})).await.0, StatusCode::OK);
+    assert_eq!(steps(two + 3).await.1, Value::Null);
+    assert_eq!(steps(two).await.1, Value::Null);
+    let (_, preview) = post(&app, "/api/v1/admin/accounts-preview", &token, account_with("create", "eve", 0, Some("viewer"))).await;
+    let (_, made) = post(&app, ACCOUNTS, &token, approval(&preview)).await;
+    assert_eq!(call(&app, Method::GET, "/api/v1/projects/L1/steps?since=1", Some(made["token"].as_str().unwrap()), None).await.0, StatusCode::NOT_FOUND);
+    lab.finish().await;
+}

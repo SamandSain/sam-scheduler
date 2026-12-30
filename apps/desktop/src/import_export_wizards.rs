@@ -39,31 +39,31 @@ pub(crate) struct Entry {
 const NO_PROFILES: &str = "SAM has no security profiles: use is not restricted.";
 
 const IMPORTS: &[Entry] = &[
-    Entry { name: "SAM project", extensions: &[".sam.json"], availability: Availability::Dialog, subjects: "one project with every SAM record", versions: "SAM project version", privilege: "" },
+    Entry { name: "SAM project", extensions: &[".schd", ".sam.json"], availability: Availability::Dialog, subjects: "one project with every SAM record", versions: "SAM project version", privilege: "" },
     Entry { name: "XER File", extensions: &[".xer"], availability: Availability::Dialog, subjects: "projects, WBS, activities, relationships, calendars, resources, assignments, codes and the other reviewed tables; unreviewed tables are kept as imported", versions: "XER 1.0, 5.0 through 23.12, and 24.1 through 26.11", privilege: "" },
     Entry { name: "XML File", extensions: &[".xml", ".zip"], availability: Availability::Dialog, subjects: "one project: WBS, activities, relationships, calendars, resources, rates, assignments", versions: "the source XML profile; a .zip must hold exactly one project XML", privilege: "" },
     Entry { name: "Microsoft Project XML", extensions: &[".xml"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars with their exceptions, resources and assignments", versions: "Microsoft Project XML", privilege: "" },
     Entry { name: "Microsoft Project MPX", extensions: &[".mpx"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars with exceptions, the project header, resources and assignments", versions: "MPX", privilege: "" },
     Entry { name: "Spreadsheet (XLSX)", extensions: &[".xlsx"], availability: Availability::Dialog, subjects: "the XER tables, or one worksheet per subject; SAM's own layout", versions: "SAM workbook layouts (tables, subjects)", privilege: "Shared Excel import requires the global Import XLSX privilege and access to the destination. " },
     Entry { name: "SDEF (Standard Data Exchange Format)", extensions: &[".sdef"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars and progress, no resources", versions: "SDEF", privilege: "" },
-    Entry { name: "Microsoft Project binary (MPP)", extensions: &[".mpp"], availability: Availability::Refused("SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that."), subjects: "", versions: "", privilege: "" },
+    Entry { name: "Microsoft Project binary (MPP)", extensions: &[".mpp"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars with their exceptions, resources and assignments", versions: "", privilege: "" },
     Entry { name: "Spreadsheet (XLS)", extensions: &[".xls"], availability: Availability::Refused("SAM does not read the older Excel .xls format. Save the workbook as .xlsx, in SAM's layout, and import that."), subjects: "", versions: "", privilege: "XLS import requires the Project Superuser security profile. " },
     Entry { name: "IPMDAR dataset", extensions: &[], availability: Availability::Refused("IPMDAR is an export-only format here; there is nothing to import. `ipmdar-check FILE` validates a dataset."), subjects: "", versions: "", privilege: "" },
 ];
 
 const EXPORTS: &[Entry] = &[
-    Entry { name: "SAM project", extensions: &[".sam.json"], availability: Availability::Dialog, subjects: "one project with every SAM record", versions: "SAM project version", privilege: "" },
+    Entry { name: "SAM project", extensions: &[".schd", ".sam.json"], availability: Availability::Dialog, subjects: "one project with every SAM record", versions: "SAM project version", privilege: "" },
     Entry { name: "Schedule table (CSV)", extensions: &[".csv"], availability: Availability::Dialog, subjects: "activities with the current calculated dates", versions: "", privilege: "" },
     Entry { name: "XER File", extensions: &[".xer"], availability: Availability::Dialog, subjects: "inputs (and the original source schedule with name and Activity ID edits for an imported project); a linked schedule when projects are linked", versions: "XER 22.12 header; calculated dates are not written", privilege: "" },
     Entry { name: "XML File", extensions: &[".xml", ".zip"], availability: Availability::Dialog, subjects: "the imported XML with only the edited names, durations and lags rewritten; offered for a project that came from XML", versions: "the source XML profile; a .zip writes the XML in a one-file archive", privilege: "" },
-    Entry { name: "Microsoft Project XML", extensions: &[".xml"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars with their exceptions, resources and assignments; the WBS as summary tasks, dates not written (Microsoft Project calculates them)", versions: "Microsoft Project XML", privilege: "" },
+    Entry { name: "Microsoft Project binary (MPP)", extensions: &[".mpp"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars with their exceptions, resources and assignments", versions: "", privilege: "" },
+    Entry { name: "Microsoft Project XML", extensions: &[".xml"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars with their exceptions, resources and assignments", versions: "Microsoft Project XML", privilege: "" },
     Entry { name: "Microsoft Project MPX", extensions: &[".mpx"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars with exceptions, resources and assignments (the command line also writes resources only)", versions: "MPX", privilege: "" },
     Entry { name: "Spreadsheet (XLSX)", extensions: &[".xlsx"], availability: Availability::Dialog, subjects: "the XER tables, or one worksheet per subject; SAM's own layout", versions: "SAM workbook layouts (tables, subjects)", privilege: "" },
     Entry { name: "IPMDAR Schedule Performance Dataset", extensions: &[".zip"], availability: Availability::Dialog, subjects: "the saved schedule and the project baseline, as a ZIP", versions: "IPMDAR Schedule Performance Dataset 1.0", privilege: "" },
     Entry { name: "IPMDAR Contract Performance Dataset", extensions: &[".zip"], availability: Availability::Dialog, subjects: "the saved earned-value inputs, the baseline's planned value and the budget-rate estimate at completion, as a ZIP", versions: "IPMDAR Contract Performance Dataset 1.0", privilege: "" },
     Entry { name: "CPP", extensions: &[".zip"], availability: Availability::Dialog, subjects: "saved schedule, logic, assignments, uncertainty and calendar datasets", versions: "SAM CPP export profile 1", privilege: "Shared export requires full project view. Shared template edits require the CPP template privilege." },
     Entry { name: "SDEF (Standard Data Exchange Format)", extensions: &[".sdef"], availability: Availability::Dialog, subjects: "one project's activities, relationships, calendars, progress, costs, dates, float and activity codes, flat", versions: "SDEF", privilege: "" },
-    Entry { name: "Microsoft Project binary (MPP)", extensions: &[".mpp"], availability: Availability::Refused("SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead."), subjects: "", versions: "", privilege: "" },
     Entry { name: "Spreadsheet (XLS)", extensions: &[".xls"], availability: Availability::Refused("SAM does not write the older Excel .xls format. Export .xlsx instead."), subjects: "", versions: "", privilege: "" },
     Entry { name: "XER for older versions", extensions: &[".xer"], availability: Availability::Dialog, subjects: "the project, as the contractor-manager export: the Project Manager XER of the same project with the chosen version in the header (Project only; Resource Only is Project Manager)", versions: "6.1 or later (default) and 5.0, in the version-list layout", privilege: "" },
     Entry { name: "UN/CEFACT XML", extensions: &[".xml"], availability: Availability::Dialog, subjects: "the saved schedule and the project baseline as a CostScheduleReportDocument; export only", versions: "SAM's UN/CEFACT profile", privilege: "" },
@@ -158,12 +158,12 @@ mod tests {
 
     #[test]
     fn unsupported_extensions_are_refused_with_the_reason_in_each_direction() {
-        let e = check_path(Direction::Import, "plan.mpp").unwrap_err();
-        assert!(e.contains("Microsoft Project binary") && e.contains("XML or MPX"), "{e}");
+        assert!(check_path(Direction::Import, "plan.mpp").is_ok());
         let e = check_path(Direction::Import, "plan.XLS").unwrap_err();
         assert!(e.contains(".xlsx"), "{e}");
-        let e = check_path(Direction::Export, "out.mpp").unwrap_err();
+        let e = check_path(Direction::Export, "out.xls").unwrap_err();
         assert!(e.contains("does not write"), "{e}");
+        assert!(check_path(Direction::Export, "out.mpp").is_ok());
         // MPX is written too since C10 MPX: both directions take it.
         assert!(check_path(Direction::Export, "out.MPX").is_ok());
         assert!(check_path(Direction::Import, "plan.mpx").is_ok());

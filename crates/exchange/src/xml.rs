@@ -75,9 +75,9 @@ pub struct XmlInspection {
     pub warning: String,
 }
 
-/// What a person is told when the file they chose is a Microsoft Project.mpp (a binary file SAM does not read).
+/// What a person is told who gives a Microsoft Project.mpp to a reader of another format.
 pub(crate) fn mpp_message() -> String {
-    "This is a Microsoft Project .mpp file, which SAM does not read. In Microsoft Project use File > Save As and choose XML Format (or MPX), then import that file. Nothing was imported.".into()
+    "This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.".into()
 }
 /// True when the bytes begin like a Microsoft Project.mpp (an OLE compound file).
 pub(crate) fn is_mpp(raw: &[u8]) -> bool {

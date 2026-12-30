@@ -103,13 +103,9 @@ impl super::Lan {
 }
 
 impl App {
-    /// A resource, assignment or cost dialog's Apply in a shared project: remember the change.
+    /// The changes of a resource, assignment or cost dialog's Apply in a shared project: remember them.
     /// The next frame asks the server for its Preview, because only the server can stage and
     /// approve it.
-    pub(crate) fn queue_shared_resource(&mut self, command: Command) -> Result<(), String> {
-        self.queue_shared_resource_changes(vec![command])
-    }
-
     pub(crate) fn queue_shared_resource_changes(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if commands.is_empty() {
             return Err("Enter at least one resource change".into());

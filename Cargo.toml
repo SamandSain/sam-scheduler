@@ -4,7 +4,7 @@ resolver = "2"
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.5.3"
+version = "0.5.5"
 edition = "2024"
 rust-version = "1.99"
 license = "GPL-3.0-only"
@@ -27,7 +27,7 @@ sam-lan-client = { path = "crates/lan-client" }
 sam-ui-kit = { path = "crates/ui-kit" }
 sam-lang = { path = "crates/lang" }
 sam-agent = { path = "crates/agent" }
-rusqlite = { version = "0.40.2", features = ["bundled", "backup", "hooks"] }
+rusqlite = { version = "0.41.0", features = ["bundled", "backup", "hooks"] }
 # "clipboard": copy and paste in every text box.
 eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "x11", "wayland", "clipboard"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
@@ -37,10 +37,8 @@ web-time = "1"
 # zip: XER/XML/XLSX archives (sam-exchange); pure-Rust deflate only, no encryption or other codecs.
 zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
 # calamine reads and rust_xlsxwriter writes.xlsx (sam-exchange).
-calamine = "0.38.0"
+calamine = "0.39.0"
 rust_xlsxwriter = "0.102.0"
-# lettre: SMTP client for the SAM server mail (apps/server); rustls with bundled web roots, like reqwest.
-lettre = { version = "0.11.23", default-features = false, features = ["smtp-transport", "builder", "rustls-tls"] }
 # pdf-writer: low-level PDF output for printing (apps/desktop).
 pdf-writer = "0.15.0"
 # Report PDFs that hold Arabic, Hebrew and other scripts the built-in font cannot draw: shaping, right-to-left order, font reading, compression.
@@ -66,3 +64,20 @@ unsafe_code = "forbid"
 tiberius = { path = "vendor/tiberius" }
 # SAM's vendored copy of winauth 0.0.4 (rand 0.7 replaced by getrandom; see vendor/winauth/README.md).
 winauth = { path = "vendor/winauth" }
+# SAM's vendored copy of mpxj-rs 0.1.1 (tasks, assignments and links found through an index; see vendor/mpxj-rs/README.md).
+mpxj-rs = { path = "vendor/mpxj-rs" }
+# egui and epaint 0.37.0 with text that runs from right to left (see vendor/epaint/README-SAM.md).
+epaint = { path = "vendor/epaint" }
+egui = { path = "vendor/egui" }
+
+# The browser try-out (tools/package-tryout.sh): built for a small download, because half of its visitors left while 18 MB came in (28 Dec 2026).
+# The calculating parts stay built for speed: 5,000 activities take about a tenth of a second longer than in the release profile.
+[profile.tryout]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+[profile.tryout.package.sam-engine]
+opt-level = 3
+[profile.tryout.package.sam-domain]
+opt-level = 3

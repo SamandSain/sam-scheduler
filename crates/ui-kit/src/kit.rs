@@ -37,6 +37,12 @@ pub struct Mn {
     pub at: Option<usize>,
 }
 
+/// Persian and Arabic: the letters of a word are joined, so none of them can stand apart with a line under it. Such a caption has no
+/// access letter, as in Chinese and Japanese.
+fn is_joined(caption: &str) -> bool {
+    caption.chars().any(|c| ('\u{0620}'..='\u{06FF}').contains(&c))
+}
+
 impl Mn {
     pub fn parse(caption: &str) -> Mn {
         let mut text = String::new();
@@ -65,7 +71,7 @@ impl Mn {
 
     /// The access letter, if the caption has one.
     pub fn letter(&self) -> Option<char> {
-        self.at.and_then(|i| self.text.chars().nth(i))
+        self.at.filter(|_| !is_joined(&self.text)).and_then(|i| self.text.chars().nth(i))
     }
 
     /// The key that presses it (Alt+letter in a window, the bare letter in an open menu).
@@ -82,7 +88,7 @@ impl Mn {
             underline: if underline { Stroke::new(1., color) } else { Stroke::NONE },
 ..Default::default()
         };
-        match self.at {
+        match self.at.filter(|_| !is_joined(&self.text)) {
             Some(at) => {
                 let before: String = self.text.chars().take(at).collect();
                 let letter: String = self.text.chars().skip(at).take(1).collect();
@@ -161,7 +167,7 @@ pub fn assign(captions: &[&str]) -> Vec<Option<usize>> {
         }
     }
     for (i, caption) in captions.iter().enumerate() {
-        if out[i].is_some() {
+        if out[i].is_some() || is_joined(caption) {
             continue;
         }
         let text: Vec<char> = Mn::parse(caption).text.chars().collect();
@@ -294,6 +300,15 @@ pub fn first_field(ui: &egui::Ui, field: &egui::Response) {
         state.cursor.set_char_range(Some(all));
         state.store(ctx, field.id);
     }
+}
+
+/// Where the pointer is, for what a part of the window shows by itself under it (the link handles beside a bar, the wheel
+/// over the chart): None while another window stands over that place or a dialog is open. The raw position from the input
+/// knows neither, and the bars behind an open dialog reacted to the pointer (0.5.4's trial on a clean Windows).
+pub fn pointer_here(ui: &egui::Ui) -> Option<egui::Pos2> {
+    let at = ui.input(|i| i.pointer.hover_pos())?;
+    let mine = ui.is_enabled() && ui.memory(|m| m.allows_interaction(ui.layer_id())) && ui.ctx().layer_id_at(at).is_none_or(|layer| layer == ui.layer_id());
+    mine.then_some(at)
 }
 
 /// True when a window is to close: Esc on the topmost one, or a close asked for inside it. A click beside the window does
@@ -941,6 +956,13 @@ pub fn display_menu<R>(ui: &mut egui::Ui, caption: &str, add: impl FnOnce(&mut e
     let response = bar(ui, caption, text + 2. * SP_SM + 16., true);
     let inner = egui::Popup::menu(&response).show(add).map(|r| r.inner);
     egui::InnerResponse { inner, response }
+}
+
+/// The same bar over a list that has no choices of its own: its name, no caret and nothing to press.
+pub fn display_caption(ui: &mut egui::Ui, caption: &str) -> egui::Response {
+    let name = ["Display: ", "Display - "].iter().find_map(|lead| caption.strip_prefix(lead)).unwrap_or(caption);
+    let text = ui.painter().layout_no_wrap(told(name).into_owned(), theme::semibold(theme::BODY), theme::INK).size().x;
+    bar(ui, name, text + 2. * SP_SM, false)
 }
 
 /// A bar that opens a menu: the caret and the caption on the panel band (the Activities window's "Layout:..." and

@@ -13,10 +13,22 @@ pub use html_out::{html, html_document};
 pub use layout::lay_out;
 pub use pdf_out::{pdf, take_missing_letters_note, PdfInk};
 pub use text::{fit_text, is_winansi_text, text_width, winansi};
-pub use unicode_text::find_script_font_with;
+pub use unicode_text::{arabic_font, find_script_font_with};
 pub use xlsx_out::{sheet_title, xlsx};
 
 use serde::{Deserialize, Serialize};
+
+/// The rows of an Excel sheet or a table, each cell that is a date as files hold it in the reader's calendar (`sam_lang::stored`).
+pub(crate) fn dated_cells(mut rows: Vec<Vec<String>>) -> Vec<Vec<String>> {
+    if sam_lang::persian_days() {
+        for cell in rows.iter_mut().flatten() {
+            if let std::borrow::Cow::Owned(day) = sam_lang::stored(cell) {
+                *cell = day;
+            }
+        }
+    }
+    rows
+}
 
 /// The footer every SAM report carries on the left.
 pub const FOOTER: &str = "Calculated by SAM Scheduler from the project as saved; nothing was changed.";

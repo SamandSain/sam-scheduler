@@ -9,7 +9,8 @@ def main():
     upstream=json.loads(upstream_file.read_text(encoding='utf-8')) if upstream_file.exists() else []
     rows=[]
     for package in sorted(metadata['packages'],key=lambda p:(p['name'],p['version'])):
-        if package.get('source') is None: continue
+        # A copy of a dependency under vendor/ has no source either, and its licence counts as before.
+        if package.get('source') is None and '/vendor/' not in package['manifest_path'].replace('\\','/'): continue
         folder=Path(package['manifest_path']).parent
         dest=notices/(package['name']+'-'+package['version']);dest.mkdir(exist_ok=True)
         files=[]

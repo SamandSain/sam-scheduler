@@ -375,6 +375,10 @@ pub struct PrintColumn {
     /// Width in sheet points at 100%.
     pub width: f32,
     pub align: ColumnAlign,
+    /// Holds a list of Activity IDs: its cells wrap in the row instead of being cut.
+    pub ids: bool,
+    /// Holds dates or numbers: a value too wide for the column prints smaller, for half a date is a wrong one.
+    pub whole: bool,
 }
 /// One printed row of the activity table.
 #[derive(Clone, Debug, PartialEq)]
@@ -411,11 +415,11 @@ impl Table {
     pub fn titles(&self) -> Vec<Vec<String>> {
         self.columns.iter().map(|c| wrap_text(&c.title, self.font, true, c.width - 6., 3)).collect()
     }
-    /// The heading row's height: the tallest wrapped title, with room for the timescale's two tiers.
-    pub fn head_h(&self, chart: bool) -> f32 {
+    /// The heading row's height: the tallest wrapped title, with room for the timescale's `tiers` rows (0 without a chart).
+    pub fn head_h(&self, tiers: usize) -> f32 {
         let lines = self.titles().iter().map(Vec::len).max().unwrap_or(1) as f32;
         let titles = lines * (self.font + 1.5) + 6.;
-        if chart { titles.max(2. * TIER_H) } else { titles }
+        titles.max(tiers as f32 * TIER_H)
     }
 }
 
@@ -447,7 +451,8 @@ pub fn activity_cell(column: ActivityColumn, cell: &ReportCell, span: Option<[i6
     match column {
         C::Start | C::Finish => display_date(value, cell.basis == ReportCellBasis::Actual),
         C::ActualStart | C::ActualFinish => display_date(value, true),
-        C::EarlyStart | C::EarlyFinish | C::LateStart | C::LateFinish | C::ExpectedFinish => display_date(value, false),
+        C::EarlyStart | C::EarlyFinish | C::LateStart | C::LateFinish | C::ExpectedFinish
+        | C::PrimaryConstraintDate | C::SecondaryConstraintDate => display_date(value, false),
         // Durations and floats in the user's Duration Format, in the activity calendar's days when Admin Preferences
         // say so (rate_display, as the screen's table).
         C::OriginalDurationHours | C::RemainingDurationHours | C::FreeFloatHours | C::TotalFloatHours => crate::rate_display::hours_text(value, span),
@@ -476,11 +481,19 @@ pub fn band_cell(column: ActivityColumn, total: &str, rule: Option<GroupTotal>) 
     }
 }
 
+/// The printed order of the columns, as positions in the layout's own order (its columns, then its code and field columns): the
+/// field columns stand after `after` when the layout shows it (Page Setup > Options).
+fn print_order(report: &ActivityReport, after: Option<ActivityColumn>) -> Vec<usize> {
+    let (own, fields) = (report.layout.columns.len(), report.custom_column_labels.len());
+    let at = after.and_then(|c| report.layout.columns.iter().position(|x| *x == c)).map_or(own, |i| i + 1);
+    (0..at).chain(own..own + fields).chain(at..own).collect()
+}
+
 /// The printed columns, text size and row height of a layout (the standard widths and Table Font and Row, printed at 96 dots
 /// an inch), or the fallback table's.
-pub fn table_look(report: Option<&ActivityReport>) -> (Vec<PrintColumn>, f32, f32) {
+pub fn table_look(report: Option<&ActivityReport>, fields_after: Option<ActivityColumn>) -> (Vec<PrintColumn>, f32, f32) {
     let Some(report) = report else {
-        let columns = COLUMNS.iter().map(|(title, width)| PrintColumn { title: (*title).into(), width: *width, align: ColumnAlign::Left }).collect();
+        let columns = COLUMNS.iter().map(|(title, width)| PrintColumn { title: (*title).into(), width: *width, align: ColumnAlign::Left, ids: false, whole: false }).collect();
         return (columns, TABLE_FONT, 18. * PX_PT);
     };
     let layout = &report.layout;
@@ -488,21 +501,29 @@ pub fn table_look(report: Option<&ActivityReport>) -> (Vec<PrintColumn>, f32, f3
 .columns
 .iter()
         // SAM points back to pixels, printed at 96 dots an inch (compat_layout::COMPAT_WIDTH_SCALE).
-.map(|c| PrintColumn { title: column_title(report, *c), width: f32::from(layout.width_of(*c)) / sam_domain::compat_layout::COMPAT_WIDTH_SCALE * PX_PT, align: layout.table.align_of(*c) })
+.map(|c| PrintColumn { title: column_title(report, *c), width: f32::from(layout.width_of(*c)) / sam_domain::compat_layout::COMPAT_WIDTH_SCALE * PX_PT, align: layout.table.align_of(*c), ids: matches!(c, ActivityColumn::Predecessors | ActivityColumn::Successors), whole: matches!(c.kind(), ColumnKind::Date | ColumnKind::Hours | ColumnKind::ExactHours) || matches!(c, ActivityColumn::DurationPercentComplete | ActivityColumn::SchedulePercentComplete | ActivityColumn::BudgetedTotalCost) })
 .collect();
-    // Code and field columns (INTERFACE-007) follow at the screen's one width.
-    columns.extend(report.custom_column_labels.iter().map(|title| PrintColumn { title: title.clone(), width: 140. / sam_domain::compat_layout::COMPAT_WIDTH_SCALE * PX_PT, align: ColumnAlign::Left }));
     let look = &layout.table;
     // SAM keeps the standard text size times 4/3 and its row height times 28/18 (compat_layout's Table Font and Row).
     let font = look.font_size.map_or(TABLE_FONT, |s| f32::from(s) * 0.75);
+    // Code and field columns (INTERFACE-007): as wide as their values and the words of their title need, at most the screen's width.
+    let most = 140. / sam_domain::compat_layout::COMPAT_WIDTH_SCALE * PX_PT;
+    columns.extend(report.custom_column_labels.iter().enumerate().map(|(i, label)| {
+        // The screen's heading names the field's ID as well; paper carries its title alone.
+        let title = layout.custom_columns.get(i).and_then(|f| label.strip_suffix(&format!(" ({})", f.id))).filter(|t| !t.is_empty()).unwrap_or(label);
+        let values = report.rows.iter().filter_map(|r| r.custom_cells.get(i).and_then(|c| c.value.as_deref())).map(|v| text_width(v, font, false));
+        let words = title.split(' ').map(|w| text_width(w, font, true));
+        PrintColumn { title: title.to_owned(), width: (values.chain(words).fold(0., f32::max) + 8.).min(most), align: ColumnAlign::Left, ids: false, whole: false }
+    }));
+    let columns = print_order(report, fields_after).into_iter().map(|i| columns[i].clone()).collect();
     let row_h = (look.row_height_points() * 18. / f32::from(sam_domain::layouts::DEFAULT_ROW_HEIGHT) * PX_PT).max(font + 4.);
     (columns, font, row_h)
 }
 
 /// The printed table of these rows: the layout's columns, each activity's values, and each band's title, colour and
 /// summary values (blank where a column has no summary). Without a layout report, SAM's fallback six columns.
-pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<String, [i64; 4]>) -> Table {
-    let (columns, font, row_h) = table_look(report);
+pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<String, [i64; 4]>, fields_after: Option<ActivityColumn>) -> Table {
+    let (columns, font, row_h) = table_look(report, fields_after);
     let Some(report) = report else {
         let lines = rows
 .iter()
@@ -524,6 +545,7 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
     };
     let layout = &report.layout;
     let width = columns.len();
+    let order = print_order(report, fields_after);
     let by_id: BTreeMap<&str, &ActivityReportRow> = report.rows.iter().map(|r| (r.activity_id.as_str(), r)).collect();
     let headings: BTreeMap<String, &sam_commands::ReportGroupRow> = report.group_rows.iter().map(|g| (crate::gantt::group_row_id(g), g)).collect();
     // WBS bands' summaries come from the report (one source with the screen's WBS rows); their names from its groups.
@@ -570,6 +592,7 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
             if let Some(back) = line.font.as_ref().and_then(|f| f.back.as_deref()).and_then(hex_rgb) {
                 line.band = Some(back);
             }
+            line.cells = order.iter().map(|i| std::mem::take(&mut line.cells[*i])).collect();
             line
         })
 .collect();
@@ -593,6 +616,8 @@ pub struct Job<'a> {
     pub layout_name: &'a str,
     pub filter: String,
     pub time: &'a str,
+    /// The first start and the last finish of the whole project ([project_start], [project_finish]), whatever the layout filters.
+    pub span: (String, String),
 }
 pub struct Printout {
     pub pdf: Vec<u8>,
@@ -628,15 +653,77 @@ pub fn geometry(job: &Job, rows: &[&Row], setup: &PageSetup, table_w: f32) -> Ge
     scale.start = setup.timescale_start.clone();
     scale.finish = setup.timescale_finish.clone();
     let (first, days) = chart_range(first, last, &scale, 1., &job.rows.data_date);
-    Geometry { first, days, table: if setup.part == Part::ChartOnly { 0. } else { table_w } }
+    let table = if setup.part == Part::ChartOnly { 0. } else { table_w };
+    let days = if setup.timescale_finish.is_none() { days_with_labels(job, rows, setup, first, days, table) } else { days };
+    Geometry { first, days, table }
+}
+/// Fit timescale without a Timescale Finish: as many more days as the words beside the last bars need, so none runs off the page.
+/// With `days` on `room` points a bar that ends on day d has d x room / days before it, and its words stand after that.
+fn days_with_labels(job: &Job, rows: &[&Row], setup: &PageSetup, first: Option<NaiveDateTime>, days: f32, table: f32) -> f32 {
+    let (Fit::Timescale { wide }, Some(first), Ok((page_w, _))) = (setup.fit, first, body_size(setup)) else { return days };
+    let room = page_w * f32::from(wide) - table - 2. * CHART_PAD;
+    if days <= 0. || room < 2. * MIN_CHART { return days; }
+    let size = (table_look(job.report, None).1 - 0.5).max(5.);
+    let x = |text: &str| when(text).map(|at| (at - first).num_minutes() as f32 / 1440.);
+    rows.iter().flat_map(|row| plan_row(row, job.rows, job.gantt, &x)).flat_map(|shape| {
+        let ends = shape.x1.min(days);
+        shape.label.iter().chain(&shape.extra_labels).filter(|(_, side)| *side == LabelSide::Right).map(|(text, _)| (ends, text_width(text, size, false) + 12.)).collect::<Vec<_>>()
+    }).filter(|(_, words)| *words < room * 0.4).map(|(ends, words)| ends * room / (room - words)).fold(days, f32::max)
+}
+/// The rows of the printed timescale: the pair, the years over it and the weekday letters under it when the layout has them.
+fn scale_rows(scale: &sam_domain::layouts::Timescale) -> usize {
+    2 + usize::from(scale.shows_years()) + usize::from(scale.three_lines)
+}
+/// The Activity IDs of a Predecessors or Successors cell, all of them if they can be: on one line, else on as many lines as the row
+/// holds in smaller letters, down to 4 points. IDs that still find no room are counted ("+3"), never dropped in silence.
+/// Returns the text size and the lines.
+fn fit_ids(text: &str, font: f32, width: f32, height: f32) -> (f32, Vec<String>) {
+    if text_width(text, font, false) <= width { return (font, vec![text.to_owned()]); }
+    let ids: Vec<&str> = text.split(", ").collect();
+    let lines_at = |size: f32| {
+        let mut lines = vec![String::new()];
+        for (k, id) in ids.iter().enumerate() {
+            let piece = if k + 1 < ids.len() { format!("{id},") } else { (*id).to_owned() };
+            let line = lines.last_mut().expect("one line");
+            let joined = if line.is_empty() { piece.clone() } else { format!("{line} {piece}") };
+            if line.is_empty() || text_width(&joined, size, false) <= width { *line = joined; } else { lines.push(piece); }
+        }
+        lines
+    };
+    let mut size = font.max(4.);
+    loop {
+        let (lines, room) = (lines_at(size), ((height / (size * 1.08)).floor() as usize).max(1));
+        if lines.len() <= room { return (size, lines); }
+        if size <= 4. {
+            // As many as fit, and how many more there are.
+            for shown in (1..ids.len()).rev() {
+                let short = format!("{} +{}", ids[..shown].join(", "), ids.len() - shown);
+                let mut lines = vec![String::new()];
+                for word in short.split(' ') {
+                    let line = lines.last_mut().expect("one line");
+                    let joined = if line.is_empty() { word.to_owned() } else { format!("{line} {word}") };
+                    if line.is_empty() || text_width(&joined, size, false) <= width { *line = joined; } else { lines.push(word.to_owned()); }
+                }
+                if lines.len() <= room { return (size, lines); }
+            }
+            return (size, vec![format!("+{}", ids.len())]);
+        }
+        size = (size - 0.5).max(4.);
+    }
+}
+/// The text size at which `text` fits `room`: its own, else smaller, down to 4 points.
+fn shrunk(text: &str, size: f32, bold: bool, room: f32) -> f32 {
+    let w = text_width(text, size, bold);
+    if w <= room { size } else { (size * room / w * 0.995).max(4.) }
 }
 /// The sheet a job lays out, before it is cut.
 fn sheet_of(job: &Job, rows: &[&Row], setup: &PageSetup) -> (Geometry, Sheet, f32, f32) {
-    let (columns, font, row_h) = table_look(job.report);
+    let (columns, font, row_h) = table_look(job.report, setup.fields_after);
     let look = Table { columns, lines: Vec::new(), font, row_h };
     let g = geometry(job, rows, setup, look.width());
     let chart = setup.part != Part::TableOnly;
-    let head_h = if setup.part == Part::ChartOnly { 2. * TIER_H } else { look.head_h(chart) };
+    let tiers = if chart { scale_rows(&job.gantt.timescale) } else { 0 };
+    let head_h = if setup.part == Part::ChartOnly { tiers as f32 * TIER_H } else { look.head_h(tiers) };
     let widths: Vec<f32> = look.columns.iter().map(|c| c.width).collect();
     let last_w = if setup.part == Part::ChartOnly { 0. } else { last_column_page(&widths, setup) };
     (g, Sheet { table_w: g.table, last_w, days: if chart && g.first.is_some() { g.days } else { 0. }, chart, head_h, row_h }, font, row_h)
@@ -808,9 +895,21 @@ pub fn frame(setup: &PageSetup) -> Result<Frame, String> {
     })
 }
 
+/// One bar of the printed legend, drawn as the chart draws it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LegendBar {
+    pub name: String,
+    pub color: [u8; 3],
+    pub marker: bool,
+    /// The bar's shape code (bar_style::middle_extent).
+    pub middle: u8,
+    /// Its start and finish endpoints: shape code and colour.
+    pub ends: [Option<(u8, [u8; 3])>; 2],
+}
+
 /// The bars a Gantt Chart Legend lists: the layout's drawn bars in its Bars list order, by name, colour and whether
 /// Level of Effort and a baseline bar its chart does not show.
-pub fn legend(gantt: &GanttSettings) -> Vec<(String, [u8; 3], bool)> {
+pub fn legend(gantt: &GanttSettings) -> Vec<LegendBar> {
     gantt
 .bar_list()
 .into_iter()
@@ -820,7 +919,16 @@ pub fn legend(gantt: &GanttSettings) -> Vec<(String, [u8; 3], bool)> {
             let color = crate::compat_pickers::parse_hex(&bar.color).unwrap_or(INK);
             // A bar's own name prints in the language SAM speaks; a name a person gave it stays.
             let own = k.compat_name() == Some(bar.name.as_str()) || k.label() == bar.name;
-            (if own { told(bar.name).into_owned() } else { bar.name }, color, bar.shape != BarShape::Bar)
+            let end = |e: &Option<sam_domain::layouts::BarEnd>| e.as_ref().filter(|e| e.shape != 0).map(|e| (e.shape, e.color.as_deref().and_then(crate::compat_pickers::parse_hex).unwrap_or(color)));
+            let styled = gantt.styled(k);
+            LegendBar {
+                name: if own { told(bar.name).into_owned() } else { bar.name },
+                color,
+                marker: !styled && bar.shape != BarShape::Bar,
+                // The chart's own shapes: level of effort is a thin bar unless the layout styles it (gantt_bars plan_row).
+                middle: if k == sam_domain::layouts::BarKind::LevelOfEffort && !styled { 5 } else { bar.middle_shape },
+                ends: if styled { [end(&bar.start), end(&bar.end)] } else { [None, None] },
+            }
         })
 .collect()
 }
@@ -832,6 +940,8 @@ pub struct Fields<'a> {
     pub layout: &'a str,
     pub filter: &'a str,
     pub data_date: &'a str,
+    /// The first start and the last finish of the whole project, not only of what is printed.
+    pub span: (&'a str, &'a str),
     pub date: &'a str,
     pub time: &'a str,
     pub page: usize,
@@ -857,6 +967,9 @@ pub fn fill_fields(text: &str, f: &Fields) -> String {
             "layout_name" => f.layout.to_owned(),
             "filter_list" => f.filter.to_owned(),
             "data_date" => display_date(f.data_date, false),
+            "project_start" => display_date(f.span.0, false),
+            "project_finish" => display_date(f.span.1, false),
+            "program" => format!("SAM Scheduler {}", env!("CARGO_PKG_VERSION")),
             "date" => f.date.to_owned(),
             "time" => f.time.to_owned(),
             "page_number" | "page" => f.page.to_string(),
@@ -953,7 +1066,7 @@ pub fn read_picture(path: &str) -> Option<Picture> {
 /// The marks of one header or footer: its sections side by side in their share of the width, each section's
 /// content, divider lines when shown and a frame around the band.
 #[allow(clippy::too_many_arguments)]
-fn band_marks(marks: &mut Vec<Mark>, band: &Band, area: [f32; 4], fields: &Fields, legend: &[(String, [u8; 3], bool)], pictures: &BTreeMap<String, (usize, u32, u32)>) {
+fn band_marks(marks: &mut Vec<Mark>, band: &Band, area: [f32; 4], fields: &Fields, legend: &[LegendBar], pictures: &BTreeMap<String, (usize, u32, u32)>) {
     let [x, y, w, h] = area;
     let total: f32 = band.sections.iter().map(|s| f32::from(s.width.max(1))).sum::<f32>().max(1.);
     let mut left = x;
@@ -970,7 +1083,7 @@ fn band_marks(marks: &mut Vec<Mark>, band: &Band, area: [f32; 4], fields: &Field
     marks.push(Mark::Line { points: vec![[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], color: FRAME, width: 0.6, dashed: false });
 }
 
-fn section_marks(marks: &mut Vec<Mark>, content: &SectionContent, area: [f32; 4], fields: &Fields, legend: &[(String, [u8; 3], bool)], pictures: &BTreeMap<String, (usize, u32, u32)>) {
+fn section_marks(marks: &mut Vec<Mark>, content: &SectionContent, area: [f32; 4], fields: &Fields, legend: &[LegendBar], pictures: &BTreeMap<String, (usize, u32, u32)>) {
     let [x, y, w, h] = area;
     let text = |marks: &mut Vec<Mark>, tx: f32, ty: f32, size: f32, bold: bool, s: &str| {
         if !s.is_empty() {
@@ -1007,7 +1120,7 @@ fn section_marks(marks: &mut Vec<Mark>, content: &SectionContent, area: [f32; 4]
             // Actual Level of Effort in the first column, a cut "P..." starting the second at the section's edge.
             let (row_h, col_w) = (12., 118.);
             let per_col = (((h - 4.) / row_h).floor() as usize).max(1);
-            for (i, (name, color, marker)) in legend.iter().enumerate() {
+            for (i, LegendBar { name, color, marker, middle, ends }) in legend.iter().enumerate() {
                 let (cx, cy) = (x + 4. + (i / per_col) as f32 * col_w, y + 3. + (i % per_col) as f32 * row_h);
                 if cx + 20. > x + w {
                     break;
@@ -1016,7 +1129,15 @@ fn section_marks(marks: &mut Vec<Mark>, content: &SectionContent, area: [f32; 4]
                     let (mx, my, r) = (cx + 9., cy + row_h / 2., 2.8);
                     marks.push(Mark::Shape { points: vec![[mx, my - r], [mx + r, my], [mx, my + r], [mx - r, my]], fill: *color });
                 } else {
-                    marks.push(Mark::Rect { x: cx, y: cy + row_h / 2. - 2., w: 20., h: 4., fill: *color });
+                    let mid = cy + row_h / 2.;
+                    if let Some((a, b)) = crate::bar_style::middle_extent(*middle, -2.5, 2.5) {
+                        marks.push(Mark::Rect { x: cx, y: mid + a, w: 20., h: b - a, fill: *color });
+                    }
+                    for (end, ex) in ends.iter().zip([cx, cx + 20.]) {
+                        if let Some((code, color)) = end {
+                            marks.push(Mark::Shape { points: end_points(*code, ex, mid, 2.6, 3.), fill: *color });
+                        }
+                    }
                 }
                 text(marks, cx + 25., cy + row_h / 2. + 2.2, 6.5, false, &fit_text(name, 6.5, false, (col_w - 30.).min(x + w - cx - 27.)));
             }
@@ -1126,7 +1247,7 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
     let rows = visible_rows(job.rows, job.collapsed);
     let (g, sheet, _, _) = sheet_of(job, &rows, setup);
     let mut plan = plan_sheet(rows.len(), &sheet, setup)?;
-    let table = table(&rows, job.report, &job.rows.calendar_spans);
+    let table = table(&rows, job.report, &job.rows.calendar_spans, setup.fields_after);
     let mut breaks: Vec<usize> = Vec::new();
     if setup.break_on_group {
         // Break Page Every Group: each heading of the first group level starts a new page.
@@ -1199,7 +1320,7 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
         let x_off = offsets.get(across).copied().unwrap_or(across as f32 * plan.page_sheet_w);
         let mut marks = Vec::new();
         // Header and footer: The standard sections, or SAM's one-line text.
-        let fields = Fields { project: job.project, project_id: job.project_id, layout: job.layout_name, filter: &job.filter, data_date: &job.rows.data_date, date: job.printed, time: job.time, page: n + 1, pages };
+        let fields = Fields { project: job.project, project_id: job.project_id, layout: job.layout_name, filter: &job.filter, data_date: &job.rows.data_date, span: (&job.span.0, &job.span.1), date: job.printed, time: job.time, page: n + 1, pages };
         for (band, text, area, header) in [(&setup.header_band, &setup.header, page_frame.header, true), (&setup.footer_band, &setup.footer, page_frame.footer, false)] {
             let Some(area) = area else { continue };
             match band {
@@ -1224,40 +1345,69 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
         let bottom = head_h + (last_row - first_row) as f32 * row_h;
         // Column headings and timescale, repeated on every page.
         // The standard behaviour prints the heading row on white, in plain ink, not on a grey fill.
-        pen.rect(0., 0., sheet_w, head_h, [255, 255, 255]);
+        let head_fill = setup.heading_color.as_deref().and_then(crate::compat_pickers::parse_hex);
+        pen.rect(0., 0., sheet_w, head_h, head_fill.unwrap_or([255, 255, 255]));
+        // White words on a dark heading, ink on a light one.
+        let head_ink = head_fill.filter(|[r, g, b]| 0.299 * f32::from(*r) + 0.587 * f32::from(*g) + 0.114 * f32::from(*b) < 140.).map_or(INK, |_| [255, 255, 255]);
         if draw_table {
             for ((column, lines), x) in table.columns.iter().zip(&titles).zip(&column_x) {
                 // The standard behaviour sets the heading's words from the top of the heading row.
                 let top = 1.;
+                // A word of the heading that is wider than its column prints smaller, not cut.
+                let longest = column.title.split(' ').max_by(|a, b| text_width(a, font, true).total_cmp(&text_width(b, font, true))).unwrap_or_default();
+                let small = shrunk(longest, font, true, column.width - 6.);
+                let smaller = (small < font).then(|| wrap_text(&column.title, small, true, column.width - 5.5, 3));
+                let (font, lines) = (small, smaller.as_ref().unwrap_or(lines));
                 for (k, line) in lines.iter().enumerate() {
                     let y = top + (k + 1) as f32 * (font + 1.5) - 1.;
-                    let w = text_width(line, font, false);
+                    let w = text_width(line, font, head_fill.is_some());
                     let at = match column.align {
                         ColumnAlign::Right => x + column.width - 3. - w,
                         ColumnAlign::Center => x + (column.width - w) / 2.,
                         ColumnAlign::Left => x + 3.,
                     };
-                    pen.text(at, y, font, false, INK, line);
+                    pen.text(at, y, font, head_fill.is_some(), head_ink, line);
                 }
             }
         }
         if draw_chart {
-            // Two tiers: the coarser period over the finer one, a line between them.
+            // Two tiers: the coarser period over the finer one, a line between them; the years over them and the weekday letters under
+            // them when the layout has those rows.
+            let low = if job.gantt.timescale.three_lines { TIER_H } else { 0. };
+            let years_h = if job.gantt.timescale.shows_years() { head_h - low - 2. * TIER_H } else { 0. };
+            let minute_x = |minutes: i64| g.table + CHART_PAD + minutes as f32 / 1440. * px_day;
+            if let Some(first) = g.first.filter(|_| years_h > 0.) {
+                let years = crate::gantt_bars::year_line(first, g.days);
+                for (i, (minutes, year)) in years.iter().enumerate() {
+                    let (x, end) = (minute_x(*minutes), years.get(i + 1).map_or(sheet_w, |n| minute_x(n.0)));
+                    let w = text_width(year, major_size, head_fill.is_some());
+                    if end - x > w + 4. { pen.text(x + (end - x - w) / 2., years_h - 3., major_size, head_fill.is_some(), head_ink, year); }
+                    if i > 0 { pen.line(&[[x, 0.], [x, years_h]], [153, 161, 168], 0.4, false); }
+                }
+                pen.line(&[[g.table, years_h], [sheet_w, years_h]], [153, 161, 168], 0.4, false);
+            }
+            if let Some(first) = g.first.filter(|_| low > 0.) {
+                for (minutes, letter) in crate::gantt_bars::weekday_line(first, g.days, chart_px, &|s: &str, _| text_width(s, minor_size, false)) {
+                    pen.text(minute_x(minutes) + 1.5, head_h - 3., minor_size, false, head_ink, &letter);
+                }
+                pen.line(&[[g.table, head_h - low], [sheet_w, head_h - low]], [153, 161, 168], 0.4, false);
+            }
+            let tiers_end = head_h - low;
             // The standard behaviour prints each label centred in its cell, in plain weight.
             for (i, t) in tick_list.iter().enumerate() {
                 let x = tick_x(t);
                 let end = |major: bool| tick_list[i + 1..].iter().find(|n| !major || !n.major.is_empty()).map_or(sheet_w, tick_x);
-                for (major, text, size, y) in [(true, &t.major, major_size, head_h - TIER_H - 3.), (false, &t.minor, minor_size, head_h - 3.)] {
+                for (major, text, size, y) in [(true, &t.major, major_size, tiers_end - TIER_H - 3.), (false, &t.minor, minor_size, tiers_end - 3.)] {
                     let w = text_width(text, size, false);
                     let room = end(major) - x;
                     let at = if room > w + 4. { x + (room - w) / 2. } else { x + 2. };
-                    pen.text(at, y, size, false, INK, text);
+                    pen.text(at, y, size, head_fill.is_some(), head_ink, text);
                 }
             }
-            pen.line(&[[g.table, head_h - TIER_H], [sheet_w, head_h - TIER_H]], [153, 161, 168], 0.4, false);
+            pen.line(&[[g.table, tiers_end - TIER_H], [sheet_w, tiers_end - TIER_H]], [153, 161, 168], 0.4, false);
             for t in &tick_list {
                 let x = tick_x(t);
-                pen.line(&[[x, if t.major.is_empty() { head_h - TIER_H } else { 0. }], [x, head_h]], [153, 161, 168], 0.4, false);
+                pen.line(&[[x, if t.major.is_empty() { tiers_end - TIER_H } else { years_h }], [x, tiers_end]], [153, 161, 168], 0.4, false);
             }
         }
         pen.line(&[[0., head_h], [sheet_w, head_h]], [115, 122, 128], 0.6, false);
@@ -1276,8 +1426,15 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                     let y = head_h + slot as f32 * row_h;
                     pen.line(&[[0., y], [g.table, y]], GRID, 0.3, false);
                 }
-                for x in column_x.iter().skip(1) {
-                    pen.line(&[[*x, 0.], [*x, bottom]], GRID, 0.3, false);
+                // A band's title runs across the empty cells after it, and no column line runs through it.
+                for (k, x) in column_x.iter().enumerate().skip(1) {
+                    pen.line(&[[*x, 0.], [*x, head_h]], GRID, 0.3, false);
+                    for (slot, line) in table.lines[first_row..last_row].iter().enumerate() {
+                        let titled = line.group && line.cells.iter().enumerate().skip(1).find(|(_, text)| !text.is_empty()).is_none_or(|(first, _)| k < first);
+                        if titled { continue; }
+                        let y = head_h + slot as f32 * row_h;
+                        pen.line(&[[*x, y], [*x, y + row_h]], GRID, 0.3, false);
+                    }
                 }
             }
             pen.line(&[[g.table, 0.], [g.table, bottom]], [115, 122, 128], 0.5, false);
@@ -1305,6 +1462,17 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                     }
                     let column = &table.columns[k];
                     let pad = if k == 0 { indent } else { 0. };
+                    if !line.group && column.ids {
+                        let (size, lines) = fit_ids(cell, font, column.width - 6., row_h - 1.5);
+                        let step = size * 1.08;
+                        let mut y = head_h + slot as f32 * row_h + (row_h - step * lines.len() as f32) / 2. + size * 0.88;
+                        for text in &lines {
+                            pen.text(column_x[k] + 3., y, size, false, color, text);
+                            y += step;
+                        }
+                        continue;
+                    }
+                    let size = if column.whole { shrunk(cell, size, bold, column.width - 6. - pad) } else { size };
                     let shown = clip_text(cell, size, bold, column.width - 6. - pad);
                     let w = text_width(&shown, size, bold);
                     let at = match column.align {
@@ -1346,8 +1514,12 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
             }
             // Relationship lines, clipped below the heading.
             if lines_on {
+                let critical_line = rgb8(crate::gantt_bars::parse_color(&job.gantt.resolved(sam_domain::layouts::BarKind::Critical).color));
                 pen.clip(g.table, head_h, sheet_w - g.table, bottom - head_h);
-                for (pred, succ) in &job.rows.links {
+                // The critical path's own links stand out in the critical bars' colour, as planners read them, and lie over the others.
+                let is_critical = |pred: &str, succ: &str| row_index.get(pred).zip(row_index.get(succ)).is_some_and(|(&p, &s)| rows[p].critical && rows[s].critical && !rows[p].actual_finish);
+                let (critical, plain): (Vec<_>, Vec<_>) = job.rows.links.iter().partition(|(pred, succ)| is_critical(pred, succ));
+                for (pred, succ) in plain.into_iter().chain(critical) {
                     let (Some(&p), Some(&s)) = (row_index.get(pred.as_str()), row_index.get(succ.as_str())) else { continue };
                     let on_page = |i: usize| i >= first_row && i < last_row;
                     if !on_page(p) && !on_page(s) {
@@ -1358,7 +1530,21 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                     let y = |i: usize| head_h + (i as f32 - first_row as f32) * row_h + row_h / 2.;
                     let style = line_style(job.rows, job.gantt, pred, succ);
                     let mid = (from + 4.).min(to.max(from));
-                    pen.line(&[[from, y(p)], [mid, y(p)], [mid, y(s)], [to, y(s)]], [77, 89, 102], style.width * 0.6, style.dashed);
+                    let color = if is_critical(pred, succ) && !style.dashed { critical_line } else { [77, 89, 102] };
+                    pen.line(&[[from, y(p)], [mid, y(p)], [mid, y(s)], [to, y(s)]], color, style.width * 0.6, style.dashed);
+                    // An arrowhead says which way the link runs: into the successor's bar, or down onto it where the line has no room beside it.
+                    if on_page(s) {
+                        let (long, half) = (3.6, 1.7);
+                        let tip = if (to - mid).abs() >= long {
+                            let back = to - long * (to - mid).signum();
+                            [[to, y(s)], [back, y(s) - half], [back, y(s) + half]]
+                        } else {
+                            let way = (y(s) - y(p)).signum();
+                            let at = y(s) - way * ROW_H * ys * 0.22;
+                            [[to.max(mid), at], [to.max(mid) - half, at - way * long], [to.max(mid) + half, at - way * long]]
+                        };
+                        pen.shape(&tip, color);
+                    }
                 }
                 pen.marks.push(Mark::EndClip);
             }
@@ -1407,7 +1593,8 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                     for (label, side) in shape.label.iter().chain(shape.extra_labels.iter()) {
                         let w = text_width(label, label_size, false);
                         let mid_y = centre + (y0 + y1) / 2. + label_size * 0.35;
-                        let gap = if shape.diamond { (y1 - y0) / 2. + 3. } else { 2. };
+                        // With the logic drawn, the words stand clear of the line that leaves the bar's end.
+                        let gap = if shape.diamond { (y1 - y0) / 2. + 3. } else if lines_on { 7. } else { 2. };
                         let (x, y) = match side {
                             LabelSide::Right => (shape.x1 + gap, mid_y),
                             LabelSide::Left => (shape.x0 - w - gap, mid_y),
@@ -1532,7 +1719,7 @@ pub fn lay_out_table(sheet_in: &TableSheet, setup: &PageSetup) -> Result<Laid, S
         let last_row = plan.starts.get(down + 1).copied().unwrap_or(sheet_in.lines.len()).min(sheet_in.lines.len());
         let x_off = offsets.get(across).copied().unwrap_or(across as f32 * plan.page_sheet_w);
         let mut marks = Vec::new();
-        let fields = Fields { project: &sheet_in.title, project_id: "", layout: &sheet_in.layout, filter: "", data_date: "", date: &sheet_in.printed, time: &sheet_in.time, page: n + 1, pages };
+        let fields = Fields { project: &sheet_in.title, project_id: "", layout: &sheet_in.layout, filter: "", data_date: "", span: ("", ""), date: &sheet_in.printed, time: &sheet_in.time, page: n + 1, pages };
         for (band, area) in [(&setup.header_band, page_frame.header), (&setup.footer_band, page_frame.footer)] {
             if let (Some(band), Some(area)) = (band, area)
                 && band.include_on.prints_on(n + 1, pages)
@@ -1743,6 +1930,8 @@ pub(crate) fn paint_page(painter: &egui::Painter, rect: egui::Rect, marks: &[Mar
     let color = |c: [u8; 3]| egui::Color32::from_rgb(c[0], c[1], c[2]);
     painter.rect_filled(rect, 0., egui::Color32::WHITE);
     let mut stack = vec![painter.with_clip_rect(rect)];
+    // The page on paper is not turned with the program around it.
+    crate::mirror::keep_upright(painter.ctx(), rect);
     for mark in marks {
         let Some(p) = stack.last().cloned() else { break };
         match mark {
@@ -1868,7 +2057,7 @@ pub(crate) fn printed_now() -> (String, String) {
 }
 
 /// A print job for a layout's report and the rows built for it (the Activities view's, or a named layout's).
-fn job_of<'a>(report: &'a ActivityReport, rows: &'a Rows, collapsed: &'a BTreeSet<String>, relationship_lines: bool, layout_name: &'a str, printed: &'a str, time: &'a str) -> Job<'a> {
+fn job_of<'a>(report: &'a ActivityReport, whole: &Rows, rows: &'a Rows, collapsed: &'a BTreeSet<String>, relationship_lines: bool, layout_name: &'a str, printed: &'a str, time: &'a str) -> Job<'a> {
     Job {
         project: &report.project_name,
         printed,
@@ -1882,6 +2071,10 @@ fn job_of<'a>(report: &'a ActivityReport, rows: &'a Rows, collapsed: &'a BTreeSe
         // The standard [filter_list] reads "TASK filter: All Activities" with no filter chosen.
         filter: trs(format!("TASK filter: {}", report.layout.applied_filter_name().filter(|n| !n.is_empty()).unwrap_or(tr("All Activities")))),
         time,
+        span: {
+            let own = || whole.items.iter().filter(|r| !r.group);
+            (own().map(|r| r.start.as_str()).filter(|t| !t.is_empty()).min().unwrap_or_default().to_owned(), own().map(|r| r.finish.as_str()).max().unwrap_or_default().to_owned())
+        },
     }
 }
 
@@ -1889,7 +2082,7 @@ impl App {
     /// The Activities view as one print job: its rows, collapsed groups, layout report and Gantt settings. Shared
     /// by File > Print, Page Setup's page count and Print Preview.
     pub(crate) fn print_job<'a>(&'a self, report: &'a ActivityReport, printed: &'a str, time: &'a str) -> Job<'a> {
-        job_of(report, &self.activity_rows, &self.collapsed_activity_groups, self.relationship_lines, report.layout_name.as_deref().unwrap_or_default(), printed, time)
+        job_of(report, &self.rows, &self.activity_rows, &self.collapsed_activity_groups, self.relationship_lines, report.layout_name.as_deref().unwrap_or_default(), printed, time)
     }
     /// One saved layout of the open project printed as File > Print would print it, as PDF bytes (r30, the Submission Pack
     /// prints every layout the planner ticks). The layout's own report, rows and page setup; the Activities view, the
@@ -1907,7 +2100,7 @@ impl App {
         let rows = crate::layouts::rows_for_report(&self.rows, &report, session);
         let (printed, time) = printed_now();
         let collapsed = BTreeSet::new();
-        let job = job_of(&report, &rows, &collapsed, self.relationship_lines, name, &printed, &time);
+        let job = job_of(&report, &self.rows, &rows, &collapsed, self.relationship_lines, name, &printed, &time);
         let setup = report.layout.page.clone().unwrap_or_else(PageSetup::compat_default);
         let laid = lay_out(&job, &setup).map_err(|e| format!("The layout \"{name}\" cannot be printed: {e}"))?;
         Ok(pdf_of(&laid, &format!("{} - {name}", report.project_name)))
@@ -2084,7 +2277,7 @@ pub(crate) mod tests {
         r
     }
     fn job<'a>(rows: &'a Rows, gantt: &'a GanttSettings, collapsed: &'a BTreeSet<String>) -> Job<'a> {
-        Job { project: "Tower", printed: "19-Nov-26", rows, collapsed, gantt, relationship_lines: true, report: None, project_id: "T-1", layout_name: "Classic", filter: "TASK filter: All Activities".into(), time: "09:05 PM" }
+        Job { project: "Tower", printed: "19-Nov-26", rows, collapsed, gantt, relationship_lines: true, report: None, project_id: "T-1", layout_name: "Classic", filter: "TASK filter: All Activities".into(), time: "09:05 PM", span: Default::default() }
     }
     fn cell(value: Option<&str>, basis: ReportCellBasis) -> ReportCell {
         ReportCell { value: value.map(str::to_owned), basis }
@@ -2423,7 +2616,7 @@ pub(crate) mod tests {
         r.items.push(row(long_id, false, 2, "2024-07-30 07:00", "2024-08-06 17:00"));
         r.items.push(row("A1010", false, 2, "2024-07-29 07:00", "2024-09-30 17:00"));
         let shown: Vec<&Row> = r.items.iter().collect();
-        let t = table(&shown, Some(&rep), &BTreeMap::new());
+        let t = table(&shown, Some(&rep), &BTreeMap::new(), None);
         assert_eq!(t.columns.iter().map(|c| c.title.as_str()).collect::<Vec<_>>(), ["Activity ID", "Activity Name", "Start", "Finish", "Total Float"]);
         // compat_layout::COMPAT_WIDTH_SCALE).
         assert!((t.columns[0].width - 267. / sam_domain::compat_layout::COMPAT_WIDTH_SCALE * PX_PT).abs() < 0.01, "{}", t.columns[0].width);
@@ -2490,9 +2683,9 @@ pub(crate) mod tests {
     /// section is not printed.
     #[test]
     fn the_legend_fills_columns_with_the_rows_its_section_holds() {
-        let fields = Fields { project: "", project_id: "", layout: "", filter: "", data_date: "", date: "", time: "", page: 1, pages: 1 };
+        let fields = Fields { project: "", project_id: "", layout: "", filter: "", data_date: "", span: ("", ""), date: "", time: "", page: 1, pages: 1 };
         let rows_of = |names: &[&str]| {
-            let legend: Vec<(String, [u8; 3], bool)> = names.iter().map(|n| ((*n).to_owned(), [0, 0, 255], false)).collect();
+            let legend: Vec<LegendBar> = names.iter().map(|n| LegendBar { name: (*n).to_owned(), color: [0, 0, 255], marker: false, middle: 1, ends: [None, None] }).collect();
             let mut marks = Vec::new();
             section_marks(&mut marks, &SectionContent::GanttLegend, [0., 0., 250., 36.], &fields, &legend, &BTreeMap::new());
             let mut texts: Vec<(f32, f32, String)> = marks
@@ -2508,6 +2701,51 @@ pub(crate) mod tests {
         assert_eq!(rows_of(&["Project Baseline Bar", "Actual Work", "Critical Remaining Work", "Milestone"]).0, ["Project", "Critical"]);
         // A fifth bar would start a third column at 240 points, where its swatch leaves the 250-point section.
         assert_eq!(rows_of(&["Actual Work", "Remaining Work", "Critical Remaining Work", "Milestone", "Summary"]).1, 4);
+    }
+
+    /// Predecessor and successor IDs wrap in their cell, smaller when they must; what finds no room is counted, never dropped.
+    #[test]
+    fn a_list_of_ids_keeps_every_id_or_says_how_many_are_missing() {
+        assert_eq!(fit_ids("A1000, A1010", 7.5, 90., 14.).1, ["A1000, A1010"]);
+        let (size, lines) = fit_ids("A1000, A1010, A1020, A1030", 7.5, 50., 14.);
+        assert!(size < 7.5 && lines.join(" ") == "A1000, A1010, A1020, A1030", "{size} {lines:?}");
+        let many = (0..60).map(|n| format!("A{}", 1000 + n * 10)).collect::<Vec<_>>().join(", ");
+        let (size, lines) = fit_ids(&many, 7.5, 50., 14.);
+        let said = lines.join(" ");
+        let (ids, more) = said.rsplit_once(" +").unwrap();
+        assert_eq!((size, ids.split(", ").count() + more.parse::<usize>().unwrap()), (4., 60), "{said}");
+        assert!(lines.iter().all(|line| text_width(line, size, false) <= 50.1));
+    }
+
+    /// Half a date is a wrong date: a value too wide for its column prints smaller.
+    #[test]
+    fn a_date_too_wide_for_its_column_is_made_smaller_not_cut() {
+        let size = shrunk("27-May-27", 7.5, false, 32.);
+        assert!(size < 7.5 && size > 4. && text_width("27-May-27", size, false) <= 32. && clip_text("27-May-27", size, false, 32.) == "27-May-27", "{size}");
+        assert_eq!(shrunk("27-May-27", 7.5, false, 60.), 7.5);
+    }
+
+    /// The years over the months over the weeks, each row its own height, in the heading of every page.
+    #[test]
+    fn the_scale_prints_the_years_on_a_row_of_their_own() {
+        let mut gantt = GanttSettings::default();
+        let none = BTreeSet::new();
+        let r = rows(200);
+        let heading = |gantt: &GanttSettings| {
+            let laid = lay_out(&job(&r, gantt, &none), &PageSetup::default()).unwrap();
+            laid.pages[0].iter().filter_map(|m| match m { Mark::Text { y, text, .. } => Some((*y, text.clone())), _ => None }).collect::<Vec<_>>()
+        };
+        gantt.timescale.tiers = Some(sam_domain::layouts::TimescaleTiers::MonthWeek);
+        assert!(!heading(&gantt).iter().any(|(_, t)| t == "2026"));
+        gantt.timescale.year_line = true;
+        let marks = heading(&gantt);
+        let year = marks.iter().find(|(_, t)| t == "2026").expect("the year").0;
+        let month = marks.iter().find(|(_, t)| ["February", "Feb", "March", "Mar"].contains(&t.as_str())).expect("a month without its year").0;
+        assert!((month - year).abs() > 5., "{year} {month}");
+        assert_eq!(scale_rows(&gantt.timescale), 3);
+        // Years over years would say nothing.
+        gantt.timescale.tiers = Some(sam_domain::layouts::TimescaleTiers::YearMonth);
+        assert_eq!(scale_rows(&gantt.timescale), 2);
     }
 
     /// Include on First Page prints the header on page 1 only; No Pages never.
@@ -2558,9 +2796,10 @@ pub(crate) mod tests {
 
     #[test]
     fn text_logo_fields_are_filled() {
-        let f = Fields { project: "Tower", project_id: "T-1", layout: "Classic", filter: "All Activities", data_date: "2026-01-05 08:00", date: "23-Nov-26", time: "09:05 PM", page: 2, pages: 7 };
+        let f = Fields { project: "Tower", project_id: "T-1", layout: "Classic", filter: "All Activities", data_date: "2026-01-05 08:00", span: ("2026-01-05 08:00", "2026-06-30 17:00"), date: "23-Nov-26", time: "09:05 PM", page: 2, pages: 7 };
         assert_eq!(fill_fields("[project_name] / [layout_name] / Page [page_number] of [total_pages] [date] [time] [unknown]", &f), "Tower / Classic / Page 2 of 7 23-Nov-26 09:05 PM ");
         assert_eq!(fill_fields("[filter_list]", &f), "All Activities");
+        assert_eq!(fill_fields("[project_start] to [project_finish], [program]", &f), format!("{} to {}, SAM Scheduler {}", display_date("2026-01-05 08:00", false), display_date("2026-06-30 17:00", false), env!("CARGO_PKG_VERSION")));
         // The standard page line and the bars' own names print in the language SAM speaks; what a person wrote stays.
         crate::lang::speak("de");
         let (page, own) = (fill_fields(PAGE_LINE, &f), fill_fields("Page [page_number]", &f));
@@ -2571,8 +2810,8 @@ pub(crate) mod tests {
         crate::lang::speak("en");
         assert!(page.contains('2') && page.contains('7') && !page.starts_with("Page"), "{page}");
         assert_eq!(own, "Page 2");
-        assert!(bars.iter().all(|b| !["Actual Work", "Remaining Work", "Critical Remaining Work"].contains(&b.0.as_str())), "{bars:?}");
-        assert!(named.iter().any(|b| b.0 == "My done work"));
+        assert!(bars.iter().all(|b| !["Actual Work", "Remaining Work", "Critical Remaining Work"].contains(&b.name.as_str())), "{bars:?}");
+        assert!(named.iter().any(|b| b.name == "My done work"));
     }
 
     /// A picture prints from a JPEG (passed through as DCT data) or an 8-bit grey or RGB PNG; others are not read.
@@ -2623,7 +2862,7 @@ pub(crate) mod tests {
         r.items.push(row("W1", true, 0, "", ""));
         r.items.push(row("A1", false, 1, "2026-02-05 08:00", "2026-02-09 17:00"));
         let shown: Vec<&Row> = r.items.iter().collect();
-        let t = table(&shown, Some(&rep), &BTreeMap::new());
+        let t = table(&shown, Some(&rep), &BTreeMap::new(), None);
         assert_eq!(t.lines[0].band, Some([0, 0x80, 0]));
         assert!(t.lines[0].font.as_ref().is_some_and(|f| f.italic && f.bold));
         assert!(t.lines[1].font.is_none());

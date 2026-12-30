@@ -18,6 +18,7 @@
 //! format. Text that is not a date (a relative date such as DD-2w, or a mistake) is passed on as typed, so the
 //! dialog's own check accepts or refuses it as before.
 use crate::lang::{told, tr, trs};
+use crate::shown_calendar;
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 use eframe::egui::{self, Color32, CornerRadius, Key, Rect, Sense, Stroke, StrokeKind, Vec2};
 use sam_domain::user_preferences::{DateOrder, DateParts, Dates, format_date};
@@ -120,7 +121,11 @@ pub fn parse_typed(text: &str, order: DateOrder, today: NaiveDate) -> Option<(Na
     if text.is_empty() {
         return None;
     }
-    if let Some(found) = read_stored(text) {
+    // Persian and Arabic digits are digits too.
+    let digits: String = text.chars().map(|c| match c { '۰'..='۹' => char::from(b'0' + (c as u32 - '۰' as u32) as u8), '٠'..='٩' => char::from(b'0' + (c as u32 - '٠' as u32) as u8), c => c }).collect();
+    let text = digits.as_str();
+    // 1405-10-06 is a Persian date where those are shown, not a day of the Middle Ages.
+    if let Some(found) = read_stored(text).filter(|(day, _)| !shown_calendar::is_persian() || day.year() >= FIRST_GREGORIAN) {
         return Some(found);
     }
     // Split the date from the time: the time starts at the first token holding a colon, or AM/PM.
@@ -163,14 +168,21 @@ fn read_date(tokens: &[&str], order: DateOrder, today: NaiveDate) -> Option<Naiv
     let named = tokens.iter().position(|t| t.chars().any(char::is_alphabetic));
     let (day, month): (Option<&str>, Option<u32>);
     let mut year: Option<&str> = None;
+    // Where Persian dates are shown, a Gregorian month's name still means the Gregorian calendar.
+    let mut persian = shown_calendar::is_persian();
     if let Some(i) = named {
-        month = Some(month_of(tokens[i])?);
+        month = Some(match persian_month_of(tokens[i]).filter(|_| persian) {
+            Some(month) => month,
+            None => { persian = false; month_of(tokens[i])? }
+        });
         let rest: Vec<&str> = tokens.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, t)| *t).collect();
         if rest.iter().any(|t| !t.chars().all(|c| c.is_ascii_digit())) {
             return None;
         }
         match (rest.as_slice(), order) {
             ([d], _) => day = Some(*d),
+            // where the year usually comes first: four digits are the year.
+            ([d, y], _) if y.len() == 4 => (day, year) = (Some(*d), Some(*y)),
             ([y, d], DateOrder::YearMonthDay) => (year, day) = (Some(*y), Some(*d)),
             ([a, b], _) if a.len() == 4 => (year, day) = (Some(*a), Some(*b)),
             ([d, y], _) => (day, year) = (Some(*d), Some(*y)),
@@ -192,11 +204,33 @@ fn read_date(tokens: &[&str], order: DateOrder, today: NaiveDate) -> Option<Naiv
             _ => return None,
         }
     }
+    let (month, day): (u32, u32) = (month?, day?.parse().ok()?);
+    if persian {
+        let year = match year {
+            Some(y) if y.len() <= 2 => 1400 + y.parse::<i32>().ok()?,
+            Some(y) => y.parse().ok()?,
+            None => shown_calendar::parts(today).0,
+        };
+        // A year no Persian schedule holds is a Gregorian one (11/21/2026).
+        return if year < FIRST_GREGORIAN { sam_domain::persian::day(year, month, day) } else { NaiveDate::from_ymd_opt(year, month, day) };
+    }
     let year = match year {
         Some(y) => full_year(y)?,
         None => today.year(),
     };
-    NaiveDate::from_ymd_opt(year, month?, day?.parse().ok()?)
+    NaiveDate::from_ymd_opt(year, month, day)
+}
+/// Years from here on are Gregorian where Persian dates are shown: 1800 of the one calendar is far from any 1800 of the other.
+const FIRST_GREGORIAN: i32 = 1800;
+/// A Persian month's name: three letters or more of it, in the language SAM speaks or in Latin letters.
+fn persian_month_of(word: &str) -> Option<u32> {
+    use sam_domain::persian::{MONTHS, SHORT};
+    let word = word.to_lowercase();
+    if word.chars().count() < 2 { return None; }
+    (0..12).find(|&i| {
+        let own = crate::lang::tr(MONTHS[i]).to_lowercase();
+        own == word || word.chars().count() >= 3 && (own.starts_with(&word) || MONTHS[i].to_lowercase().starts_with(&word) || SHORT[i].to_lowercase() == word)
+    }).map(|i| i as u32 + 1)
 }
 
 fn read_time(token: &str, meridiem: Option<bool>) -> Option<NaiveTime> {
@@ -299,19 +333,18 @@ pub fn stored_for_typed(text: &str, kind: Kind, previous: &str, default_time: Op
 /// `date` moved by whole months, the day kept or cut to the month's last day (the standard behaviour keeps the boxed day when "<" or ">"
 /// moves the month: 15 April to 15 March).
 pub fn add_months(date: NaiveDate, months: i32) -> NaiveDate {
-    let index = date.year() * 12 + date.month0() as i32 + months;
-    let (year, month) = (index.div_euclid(12), index.rem_euclid(12) as u32 + 1);
-    (1..=date.day()).rev().find_map(|d| NaiveDate::from_ymd_opt(year, month, d)).unwrap_or(date)
+    shown_calendar::add_months(date, months).unwrap_or(date)
 }
 
 /// The 42 cells of the calendar window: the shown month's days in their weekday columns from `week_start`, the
 /// cells before and after them empty (the standard behaviour shows no other month's days).
 pub fn month_page(month: NaiveDate, week_start: chrono::Weekday) -> [Option<NaiveDate>; 42] {
-    let first = month.with_day(1).unwrap_or(month);
+    let first = shown_calendar::month_start(month);
+    let next = add_months(first, 1);
     let lead = ((first.weekday().num_days_from_sunday() + 7 - week_start.num_days_from_sunday()) % 7) as i64;
     std::array::from_fn(|i| {
         let day = first + Duration::days(i as i64 - lead);
-        (day.month() == first.month() && day.year() == first.year()).then_some(day)
+        (first <= day && day < next).then_some(day)
     })
 }
 
@@ -326,8 +359,8 @@ pub fn moved(cursor: NaiveDate, key: Key, modifiers: egui::Modifiers) -> Option<
         Key::ArrowDown => cursor + Duration::days(7),
         Key::PageUp => add_months(cursor, if years { -12 } else { -1 }),
         Key::PageDown => add_months(cursor, if years { 12 } else { 1 }),
-        Key::Home => cursor.with_day(1)?,
-        Key::End => add_months(cursor.with_day(1)?, 1) - Duration::days(1),
+        Key::Home => shown_calendar::month_start(cursor),
+        Key::End => add_months(shown_calendar::month_start(cursor), 1) - Duration::days(1),
         _ => return None,
     })
 }
@@ -347,7 +380,8 @@ pub fn chrono_weekday(day: sam_domain::admin_preferences::Weekday) -> chrono::We
 
 /// A day's accessible name in the calendar window: "Saturday".
 pub fn day_name(day: NaiveDate) -> String {
-    crate::lang::dated(format!("{} {} {} {}", day.format("%A"), day.day(), MONTH_NAMES[day.month0() as usize], day.year()))
+    let (year, month, d) = shown_calendar::parts(day);
+    crate::lang::dated(format!("{} {d} {} {year}", day.format("%A"), shown_calendar::month_name(month, true)))
 }
 
 // ---- the clock ----
@@ -480,16 +514,17 @@ struct Page {
 
 impl Page {
     fn open(day: NaiveDate, time: NaiveTime) -> Self {
-        Page { month: day.with_day(1).unwrap_or(day), selected: day, time, mode: Mode::Days, year: day.year(), hour_typing: None, focus: true }
+        Page { month: shown_calendar::month_start(day), selected: day, time, mode: Mode::Days, year: shown_calendar::parts(day).0, hour_typing: None, focus: true }
     }
     /// "<" and ">" on the day page: a month, the boxed day kept (cut to the month's last day).
     fn step_month(&mut self, months: i32) {
         self.selected = add_months(self.selected, months);
-        self.month = self.selected.with_day(1).unwrap_or(self.selected);
+        self.month = shown_calendar::month_start(self.selected);
     }
     /// A month chosen on the month chooser: back to its days, the boxed day kept.
     fn choose_month(&mut self, month0: u32) {
-        let shift = (self.year - self.selected.year()) * 12 + month0 as i32 - self.selected.month0() as i32;
+        let (year, month, _) = shown_calendar::parts(self.selected);
+        let shift = (self.year - year) * 12 + month0 as i32 + 1 - month as i32;
         self.step_month(shift);
         self.mode = Mode::Days;
     }
@@ -606,13 +641,13 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
             }
         }
         let title = match page.mode {
-            Mode::Days => crate::lang::dated(format!("{} {}", MONTH_NAMES[page.month.month0() as usize], page.month.year())),
+            Mode::Days => crate::lang::dated({ let (year, month, _) = shown_calendar::parts(page.month); format!("{} {year}", shown_calendar::month_name(month, true)) }),
             Mode::Months => page.year.to_string(),
         };
         let title_button = ui.add(egui::Button::new(egui::RichText::new(told(&title)).font(crate::theme::semibold(crate::theme::BODY))).min_size(Vec2::new(width - 2. * arrow.x - 8., arrow.y)));
         if title_button.clicked() && page.mode == Mode::Days {
             page.mode = Mode::Months;
-            page.year = page.month.year();
+            page.year = shown_calendar::parts(page.month).0;
         }
         if window_button(ui, arrow, ">", ahead, true).clicked() {
             match page.mode {
@@ -655,7 +690,7 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
                 for (key, modifiers) in pressed {
                     if let Some(next) = moved(page.selected, key, modifiers) {
                         page.selected = next;
-                        page.month = next.with_day(1).unwrap_or(next);
+                        page.month = shown_calendar::month_start(next);
                     }
                 }
             }
@@ -677,7 +712,7 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
                     painter.rect_stroke(rect, CornerRadius::same(3), Stroke::new(2., BLUE), StrokeKind::Inside);
                 }
                 let font = if selected { crate::theme::semibold(crate::theme::SMALL) } else { crate::theme::font(crate::theme::SMALL) };
-                painter.text(rect.left_top() + Vec2::new(5., 4.), egui::Align2::LEFT_TOP, day.day().to_string(), font, INK);
+                painter.text(rect.left_top() + Vec2::new(5., 4.), egui::Align2::LEFT_TOP, shown_calendar::parts(*day).2.to_string(), font, INK);
                 if response.clicked() {
                     page.selected = *day;
                 }
@@ -691,8 +726,10 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
                     ui.spacing_mut().item_spacing.x = 6.;
                     for col in 0..3u32 {
                         let month0 = row * 3 + col;
-                        let shown = page.year == page.month.year() && month0 == page.month.month0();
-                        if ui.add_enabled(!shown, egui::Button::new(crate::lang::tr(MONTH_BUTTONS[month0 as usize])).min_size(size)).clicked() {
+                        let (year, month, _) = shown_calendar::parts(page.month);
+                        let shown = page.year == year && month0 + 1 == month;
+                        // Persian months have no usual short form: their buttons carry the whole name.
+                        if ui.add_enabled(!shown, egui::Button::new(crate::lang::tr(shown_calendar::month_name(month0 + 1, shown_calendar::is_persian()))).min_size(size)).clicked() {
                             page.choose_month(month0);
                         }
                     }

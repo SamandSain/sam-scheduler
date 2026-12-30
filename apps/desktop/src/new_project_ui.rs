@@ -5,7 +5,7 @@ use crate::grid_role::CellWidth;
 use crate::app::{Action, App};
 use eframe::egui;
 use sam_commands::{Session, lan::PreviewCommit};
-use sam_domain::new_project::{Placement, Preview, Receipt, Request};
+use sam_domain::new_project::{Placement, Receipt, Request};
 use sam_lan_client::Client;
 use sam_storage::Workspace;
 use std::{path::PathBuf, sync::mpsc};
@@ -39,7 +39,8 @@ struct Picker {
     error: Option<String>,
 }
 
-/// The pages of the standard Create a New Project wizard, in the standard order, then SAM's review of what Finish creates.
+/// The pages of the standard Create a New Project wizard, in the standard order. Finish creates the project, on any page; the line under the
+/// page says where and with which start (until 0.5.4 a further page repeated the entries and had its own button).
 const PAGES: [&str; 5] = ["Select EPS", "Project details", "Project Start and End Dates", "Responsible Manager", "Assignment Rate Type"];
 
 #[derive(Clone, Debug)]
@@ -52,7 +53,7 @@ enum Target {
 }
 
 #[derive(Debug)]
-enum Reply { Choices(Choices), Review(Preview), Saved(Receipt) }
+enum Reply { Choices(Choices), Saved(Receipt) }
 
 #[derive(Debug)]
 pub(crate) struct Wizard {
@@ -61,7 +62,6 @@ pub(crate) struct Wizard {
     step: usize,
     finish: String,
     choices: Option<Choices>,
-    review: Option<Preview>,
     work: Option<mpsc::Receiver<Result<Reply, String>>>,
     error: Option<String>,
     picker: Option<Picker>,
@@ -160,6 +160,33 @@ async fn load_choices(target: &Target) -> Result<Choices, String> {
     })
 }
 
+/// Checks the project against the workspace or the server and writes it as revision 1: the write holds only for what was checked.
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+async fn create(target: Target, request: Request) -> Result<Receipt, String> {
+    match target {
+        Target::Local(path) => {
+            let state = sam_commands::new_project::state(&request)?;
+            let mut db = Workspace::open(&path)?;
+            let checked = db.preview_new_project(&request, &state)?;
+            let receipt = db.commit_new_project(&request, &state, &checked.preview_sha256)?;
+            // The new project takes the enterprise default financial period calendar.
+            sam_commands::finance_dictionary::seed_default_calendar(&path, &request.id)?;
+            Ok(receipt)
+        }
+        Target::Shared(origin) => {
+            let client = Client::from_env(&origin)?;
+            let checked = client.preview_new_project(&request).await.map_err(|e| e.to_string())?;
+            client.commit_new_project(&PreviewCommit { request, preview_sha256: checked.preview_sha256 }).await.map_err(|e| e.to_string())
+        }
+        #[cfg(target_arch = "wasm32")]
+        Target::Tryout => {
+            crate::tryout::preview_new_project(&request)?;
+            Ok(Receipt { project: request.id, revision: 0 })
+        }
+    }
+}
+
 /// A new EPS node on the server, under `parent` (a top-level node when none), through the server's Preview and Commit.
 #[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
 #[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
@@ -204,7 +231,7 @@ impl Wizard {
                 planned_start: crate::file_picker::today_at_eight(), confirmed_start: String::new(),
                 must_finish_by: None, placement: None, manager: None, rate_type: 1,
             },
-            step: 0, finish: String::new(), choices: None, review: None, work: None, error: None, picker: None,
+            step: 0, finish: String::new(), choices: None, work: None, error: None, picker: None,
         };
         let target = wizard.target.clone();
         wizard.start(ctx, crate::jobs::job!(move { crate::jobs::wait!(load_choices(&target)).map(Reply::Choices) }));
@@ -260,7 +287,6 @@ impl Wizard {
                             }
                             self.choices = Some(choices);
                         }
-                        Ok(Reply::Review(review)) => self.review = Some(review),
                         Ok(Reply::Saved(receipt)) => {
                             let note = Ok(format!("Created {}.", receipt.project));
                             return match &self.target {
@@ -294,18 +320,20 @@ impl Wizard {
                         Err(e) => self.error = Some(e),
                     }
                 }
-                Err(mpsc::TryRecvError::Empty) => {
+                // The first load has no page to show yet; later the page stays, switched off, with the wait under it.
+                Err(mpsc::TryRecvError::Empty) if self.choices.is_none() => {
                     ui.spinner();
                     return (false, None, None);
                 }
+                Err(mpsc::TryRecvError::Empty) => {}
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.work = None;
                     self.error = Some("The project request did not return a result.".into());
                 }
             }
         }
-        if let Some(error) = &self.error { ui.colored_label(crate::theme::CRITICAL, told(error)); }
         if self.choices.is_none() {
+            if let Some(error) = &self.error { ui.colored_label(crate::theme::CRITICAL, told(error)); }
             if ui.add(crate::kit::cmd("Reload project choices")).clicked() {
                 let target = self.target.clone();
                 self.start(ctx, crate::jobs::job!(move { crate::jobs::wait!(load_choices(&target)).map(Reply::Choices) }));
@@ -316,132 +344,99 @@ impl Wizard {
             return self.show_picker(ui, ctx);
         }
         let Some(choices) = &self.choices else { return (false, None, None) };
-        let last = PAGES.len();
-        if self.step < last {
-            crate::theme::strong(ui, PAGES[self.step]);
-        } else {
-            crate::theme::strong(ui, tr("Review New Project"));
-        }
-        ui.add_space(crate::layout::SP_SM);
+        let busy = self.work.is_some();
+        let missing = missing(&self.request);
+        let ready = missing.is_empty();
         let mut open_picker = false;
-        crate::layout::form_grid(("new-project-page", self.step)).num_columns(2).show(ui, |ui| match self.step {
-            0 => {
-                let caption = ui.label(tr("EPS"));
-                ui.horizontal(|ui| {
-                    ui.add_enabled(false, egui::TextEdit::singleline(&mut eps_label(choices, self.request.placement.as_ref())).hint_text(tr("No EPS chosen yet")).cell_width(300.))
+        ui.add_enabled_ui(!busy, |ui| crate::dialogs::wizard_pages(ui, "new-project", PAGES.len(), self.step, |ui, step| {
+            crate::theme::strong(ui, PAGES[step]);
+            ui.add_space(crate::layout::SP_SM);
+            crate::layout::form_grid(("new-project-page", step)).num_columns(2).show(ui, |ui| match step {
+                0 => {
+                    let caption = ui.label(tr("EPS"));
+                    ui.horizontal(|ui| {
+                        ui.add_enabled(false, egui::TextEdit::singleline(&mut eps_label(choices, self.request.placement.as_ref())).hint_text(tr("No EPS chosen yet")).cell_width(300.))
 .labelled_by(caption.id);
-                    open_picker = ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text(tr("Select EPS: the enterprise folder the project is created in")).clicked();
-                });
-                ui.end_row();
-            }
-            1 => {
-                for (label, value) in [("Project ID", &mut self.request.id), ("Project Name", &mut self.request.name)] {
-                    let caption = ui.label(told(label));
-                    let field = ui.add(egui::TextEdit::singleline(value).cell_width(300.)).labelled_by(caption.id);
-                    if label == "Project ID" { crate::kit::first_field(ui, &field); }
+                        open_picker |= ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text(tr("Select EPS: the enterprise folder the project is created in")).clicked();
+                    });
                     ui.end_row();
                 }
-            }
-            2 => {
-                // The standard dates page with the shared date field; a typed or picked day without a time starts at 08:00.
-                let caption = ui.label(tr("Planned Start"));
-                ui.add(crate::date_picker::DateEdit::new(&mut self.request.planned_start, crate::date_picker::Kind::DateTime).name("Planned Start").default_time(8, 0))
-.labelled_by(caption.id);
-                ui.end_row();
-                let caption = ui.label(tr("Must Finish By"));
-                ui.add(crate::date_picker::DateEdit::new(&mut self.finish, crate::date_picker::Kind::DateTime).name("Must Finish By"))
-.labelled_by(caption.id);
-                ui.end_row();
-            }
-            3 => {
-                let caption = ui.label(tr("Responsible Manager"));
-                let selected = choices.managers.iter().find(|(id, _)| Some(id) == self.request.manager.as_ref());
-                egui::ComboBox::from_id_salt("new-project-manager").selected_text(selected.map_or("", |(_, name)| name)).width(300.)
-.show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.request.manager, None, "");
-                        for (id, name) in &choices.managers { ui.selectable_value(&mut self.request.manager, Some(id.clone()), word(name)); }
-                    }).response.labelled_by(caption.id);
-                ui.end_row();
-            }
-            4 => {
-                let caption = ui.label(tr("Rate Type"));
-                egui::ComboBox::from_id_salt("new-project-rate-type").selected_text(word(&choices.rates[usize::from(self.request.rate_type.clamp(1, 5) - 1)])).width(300.)
-.show_ui(ui, |ui| {
-                        for (index, name) in choices.rates.iter().enumerate() {
-                            ui.selectable_value(&mut self.request.rate_type, index as u8 + 1, word(name));
-                        }
-                    }).response.labelled_by(caption.id);
-                ui.end_row();
-            }
-            _ => {
-                if let Some(review) = &self.review {
-                    for line in &review.lines { ui.label(told(line)); ui.end_row(); }
+                1 => {
+                    for (label, value) in [("Project ID", &mut self.request.id), ("Project Name", &mut self.request.name)] {
+                        let caption = ui.label(told(label));
+                        let field = ui.add(egui::TextEdit::singleline(value).cell_width(300.)).labelled_by(caption.id);
+                        if label == "Project ID" { crate::kit::first_field(ui, &field); }
+                        ui.end_row();
+                    }
                 }
+                2 => {
+                    // The standard dates page with the shared date field; a typed or picked day without a time starts at 08:00.
+                    let caption = ui.label(tr("Planned Start"));
+                    ui.add(crate::date_picker::DateEdit::new(&mut self.request.planned_start, crate::date_picker::Kind::DateTime).name("Planned Start").default_time(8, 0))
+.labelled_by(caption.id);
+                    ui.end_row();
+                    let caption = ui.label(tr("Must Finish By"));
+                    ui.add(crate::date_picker::DateEdit::new(&mut self.finish, crate::date_picker::Kind::DateTime).name("Must Finish By"))
+.labelled_by(caption.id);
+                    ui.end_row();
+                }
+                3 => {
+                    let caption = ui.label(tr("Responsible Manager"));
+                    let selected = choices.managers.iter().find(|(id, _)| Some(id) == self.request.manager.as_ref());
+                    egui::ComboBox::from_id_salt("new-project-manager").selected_text(selected.map_or("", |(_, name)| name)).width(300.)
+.show_ui(ui, |ui| {
+                            ui.selectable_value(&mut self.request.manager, None, "");
+                            for (id, name) in &choices.managers { ui.selectable_value(&mut self.request.manager, Some(id.clone()), word(name)); }
+                        }).response.labelled_by(caption.id);
+                    ui.end_row();
+                }
+                _ => {
+                    let caption = ui.label(tr("Rate Type"));
+                    egui::ComboBox::from_id_salt("new-project-rate-type").selected_text(word(&choices.rates[usize::from(self.request.rate_type.clamp(1, 5) - 1)])).width(300.)
+.show_ui(ui, |ui| {
+                            for (index, name) in choices.rates.iter().enumerate() {
+                                ui.selectable_value(&mut self.request.rate_type, index as u8 + 1, word(name));
+                            }
+                        }).response.labelled_by(caption.id);
+                    ui.end_row();
+                }
+            });
+            ui.add_space(crate::layout::SP_SM);
+            // One line under every page: what Finish still waits for, or what it makes.
+            if busy {
+                ui.spinner();
+            } else if let Some(error) = &self.error {
+                ui.colored_label(crate::theme::CRITICAL, told(error));
+            } else if ready {
+                ui.add(egui::Label::new(trs(format!("Finish creates the project. EPS: {}. Planned Start: {}.",
+                    eps_label(choices, self.request.placement.as_ref()), crate::rate_display::date(&self.request.planned_start)))).truncate());
+            } else {
+                ui.label(trs(format!("Finish still needs {}.", listed(&missing))));
             }
-        });
+        }));
         if open_picker {
             self.picker = Some(Picker { selected: self.request.placement.clone(), ..Picker::default() });
             return (false, None, None);
         }
-        let missing = missing(&self.request);
-        let ready = missing.is_empty();
         ui.add_space(crate::layout::SP_SM);
-        if !ready && self.step < last { ui.label(trs(format!("Finish still needs {}.", listed(&missing)))); }
-        let primary = project_action(self.step, ready, self.review.is_some());
-        let clicks = crate::dialogs::wizard_footer(ui, ("Prev", self.step > self.first_step()), self.step + 1 < last, Some(primary), Some("Cancel"));
-        if clicks.finish && self.step == last && let Some(review) = &self.review {
-            let approval = PreviewCommit { request: self.request.clone(), preview_sha256: review.preview_sha256.clone() };
-            let target = self.target.clone();
-            self.start(ctx, crate::jobs::job!(move {
-                let receipt = match target {
-                    Target::Local(path) => {
-                        let state = sam_commands::new_project::state(&approval.request)?;
-                        let receipt = Workspace::open(&path)?.commit_new_project(&approval.request, &state, &approval.preview_sha256)?;
-                        // The new project takes the enterprise default financial period calendar.
-                        sam_commands::finance_dictionary::seed_default_calendar(&path, &approval.request.id)?;
-                        receipt
-                    }
-                    Target::Shared(origin) => crate::jobs::wait!(Client::from_env(&origin)?.commit_new_project(&approval)).map_err(|e| e.to_string())?,
-                    #[cfg(target_arch = "wasm32")]
-                    Target::Tryout => Receipt { project: approval.request.id.clone(), revision: 0 },
-                };
-                Ok(Reply::Saved(receipt))
-            }));
-            self.review = None;
-            return (false, None, None);
-        }
+        let clicks = crate::dialogs::wizard_footer(ui, ("Prev", !busy && self.step > self.first_step()), !busy && self.step + 1 < PAGES.len(), Some(("Finish", !busy && ready)), Some("Cancel"));
         if clicks.back {
             self.step -= 1;
-            self.review = None;
             self.error = None;
         }
         if clicks.next {
             self.step += 1;
             self.error = None;
         }
-        let finish = clicks.finish && self.step < last;
-        let cancel = clicks.cancel;
-        if finish {
+        if clicks.finish {
             // The standard Finish: the project as the pages set it; the Planned Start is also the first Data Date.
             self.request.confirmed_start.clone_from(&self.request.planned_start);
             self.request.must_finish_by = (!self.finish.trim().is_empty()).then(|| self.finish.trim().to_owned());
-            self.step = last;
             let request = self.request.clone();
             let target = self.target.clone();
-            self.start(ctx, crate::jobs::job!(move {
-                let preview = match target {
-                    Target::Local(path) => {
-                        let state = sam_commands::new_project::state(&request)?;
-                        Workspace::open(&path)?.preview_new_project(&request, &state)?
-                    }
-                    Target::Shared(origin) => crate::jobs::wait!(Client::from_env(&origin)?.preview_new_project(&request)).map_err(|e| e.to_string())?,
-                    #[cfg(target_arch = "wasm32")]
-                    Target::Tryout => crate::tryout::preview_new_project(&request)?,
-                };
-                Ok(Reply::Review(preview))
-            }));
+            self.start(ctx, crate::jobs::job!(move { crate::jobs::wait!(create(target, request)).map(Reply::Saved) }));
         }
-        (cancel, None, None)
+        (clicks.cancel && !busy, None, None)
     }
 
     /// The standard Select EPS: the EPS tree; Select takes the highlighted node, Add puts a new node under it (local
@@ -550,10 +545,6 @@ impl Wizard {
     }
 }
 
-fn project_action(step: usize, ready: bool, reviewed: bool) -> (&'static str, bool) {
-    if step == PAGES.len() { ("Create Project", reviewed) } else { ("Finish", ready) }
-}
-
 #[test]
 fn a_new_workspace_can_take_its_first_project_and_the_window_says_what_is_missing() {
     let dir = crate::test_dir::TestDir::new();
@@ -572,17 +563,9 @@ fn a_new_workspace_can_take_its_first_project_and_the_window_says_what_is_missin
     request.name = "First project".into();
     assert!(missing(&request).is_empty());
     request.confirmed_start.clone_from(&request.planned_start);
-    let state = sam_commands::new_project::state(&request).unwrap();
-    let mut db = Workspace::open(&path).unwrap();
-    let review = db.preview_new_project(&request, &state).unwrap();
-    db.commit_new_project(&request, &state, &review.preview_sha256).unwrap();
+    create(Target::Local(path.clone()), request.clone()).unwrap();
+    // A second one of the same ID is refused and changes nothing.
+    assert!(create(Target::Local(path.clone()), request).is_err());
+    let db = Workspace::open(&path).unwrap();
     assert_eq!(db.eps_directory().unwrap().placements.get("FIRST").map(String::as_str), Some("Projects"));
-}
-
-#[test]
-fn project_creation_has_one_primary_action_per_step() {
-    assert_ne!(PAGES[1], "Project ID");
-    assert_eq!(project_action(1, true, false), ("Finish", true));
-    assert_eq!(project_action(PAGES.len(), true, false), ("Create Project", false));
-    assert_eq!(project_action(PAGES.len(), true, true), ("Create Project", true));
 }

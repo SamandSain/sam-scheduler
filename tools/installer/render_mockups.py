@@ -320,7 +320,7 @@ INSTALLER_PAGES = [
     ("05-disk-usage", "DiskCostDlg", {}, {}),
     ("06-ready-to-install", "VerifyReadyDlg", {"WixUI_InstallMode": "InstallTypical"}, {}),
     ("07-installing", "ProgressDlg", {}, {"ActionText": "Copying new files: sam-desktop.exe"}),
-    ("08-completed-next-steps", "ExitDialog", {"RUNDBCONFIG": "1"}, {}),
+    ("08-completed", "ExitDialog", {"STARTSAM": "1"}, {}),
     ("09-maintenance-welcome", "MaintenanceWelcomeDlg", {"Installed": True}, {}),
     ("10-change-repair-remove", "MaintenanceTypeDlg", {"Installed": True}, {}),
     ("11-ready-to-remove", "VerifyReadyDlg", {"Installed": True, "WixUI_InstallMode": "Remove"}, {}),

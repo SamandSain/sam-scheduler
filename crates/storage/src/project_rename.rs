@@ -331,6 +331,7 @@ impl Workspace {
             write_row(tx, "project_portfolios", &portfolios)?;
         }
         calendars::rename_project(tx, old, new)?;
+        super::records::follow_project(tx, old, new)?;
         let mut book = timesheet_approvals::read(tx)?;
         let mut booked = false;
         for timesheet in &mut book.timesheets {
@@ -514,6 +515,31 @@ mod tests {
         // The identity check still holds: without the record of the ID it was saved under, revision 1 is refused.
         ws.connection.execute("DELETE FROM project_id_changes", []).unwrap();
         assert!(ws.load_revision("REF NEW/1", 1).unwrap_err().contains("identity"));
+    }
+
+    #[test]
+    fn marks_and_submissions_follow_a_new_id_also_those_an_older_sam_left_behind() {
+        use crate::records::{RecordDecision, RecordNew};
+        let (_file, mut ws, state) = workspace("rename-records");
+        let put = |ws: &Workspace, project: &str, kind: &str, name: &str, body: &str| {
+            ws.record_change(project, kind, name, |_| Ok(RecordDecision::Put(RecordNew { revision: 1, updated_by: "planner".into(), updated_at: "2026-12-28".into(), body: body.into(), attachment: Some(b"XER".to_vec()) }))).unwrap();
+        };
+        put(&ws, OLD, "health-marks", "marks", &format!(r#"{{"version":1,"project":"{OLD}","marks":[]}}"#));
+        put(&ws, OLD, "submission", "UP01", &format!(r#"{{"version":1,"project_id":"{OLD}"}}"#));
+        put(&ws, "", "time-impact", "Crane", "{}");
+        let next = renamed(&state, "NEW");
+        ws.commit_project_rename(&rename(&next, 2)).unwrap();
+        assert!(ws.record_read(OLD, "submission", "UP01").unwrap().is_none());
+        let pack = ws.record_read("NEW", "submission", "UP01").unwrap().unwrap();
+        assert!(pack.body.contains(r#""project_id":"NEW""#) && pack.attachment.as_deref() == Some(b"XER".as_slice()), "{}", pack.body);
+        assert!(ws.record_read("NEW", "health-marks", "marks").unwrap().unwrap().body.contains(r#""project":"NEW""#));
+        assert!(ws.record_read("", "time-impact", "Crane").unwrap().is_some(), "the workspace's own analyses stay where they are");
+        assert_eq!(ws.former_project_ids("NEW").unwrap(), vec![OLD.to_owned()]);
+        // As 0.5.3 left it: the project has its new ID and the record the old one. Fetched once.
+        put(&ws, OLD, "submission", "UP02", &format!(r#"{{"version":1,"project_id":"{OLD}"}}"#));
+        assert_eq!(ws.bring_records_of_renamed_projects().unwrap(), 1);
+        assert!(ws.record_read("NEW", "submission", "UP02").unwrap().unwrap().body.contains("NEW"));
+        assert_eq!(ws.bring_records_of_renamed_projects().unwrap(), 0);
     }
 
     #[test]

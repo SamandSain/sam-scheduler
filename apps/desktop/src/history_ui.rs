@@ -70,6 +70,8 @@ pub(crate) struct Shown {
     pub(crate) action: Option<Action>,
     /// An activity to go to.
     pub(crate) go: Option<String>,
+    /// A version to open and look at, and what to call it.
+    pub(crate) look: Option<(i64, String)>,
 }
 
 /// Who a line is by, and for whom an app worked.
@@ -263,6 +265,15 @@ impl History {
         local(&self.lines.iter().find(|line| line.last.revision == revision)?.last.saved_at).map(said_at)
     }
 
+    /// "Version 35, saved yesterday at 2:31 PM by Mia Chen."
+    fn called(&self, revision: i64) -> String {
+        let who = self.lines.iter().find(|line| line.last.revision == revision).map(|line| by(line).0);
+        match (self.when(revision), who) {
+            (Some(when), Some(who)) => trs(format!("Version {revision}, saved {when} by {who}.")),
+            _ => trs(format!("Version {revision}.")),
+        }
+    }
+
     /// Above the list: whose changes, and at the right the window's commands.
     fn tools(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, wide: f32, unsaved: bool, shown: &mut Shown) {
         ui.allocate_ui_with_layout(egui::vec2(wide, kit::BUTTON_H + SP_XS), egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -283,6 +294,9 @@ impl History {
                 else { "Wait for the server's answer." };
             let ready = !self.lines.is_empty() && self.picked != head && !unsaved && self.asked_restore.is_none();
             if kit::button(ui, Btn::new("&Restore This Version...").enabled(ready).why(why).hint("Shows what would change first")).clicked() { self.ask_restore(ctx); }
+            if kit::button(ui, Btn::new("&Open This Version").enabled(ready).why(why).hint("Opens it to look at, print or export. Nothing in it can be changed")).clicked() {
+                shown.look = Some((self.picked, self.called(self.picked)));
+            }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| self.filter(ui));
         });
     }
@@ -470,9 +484,11 @@ fn entry(ui: &mut egui::Ui, line: &HistoryLine, at: &str, did: &str, picked: boo
     painter.circle_filled(centre, 13., colour);
     painter.text(centre, egui::Align2::CENTER_CENTER, crate::live_ui::initials(&who), theme::semibold(theme::SMALL), Color32::WHITE);
     let (left, room) = (rect.left() + 48., rect.width() - 48. - 26.);
-    kit::paint_cell_text(&painter, egui::Rect::from_min_size(egui::pos2(left - SP_SM, rect.top()), egui::vec2(room + SP_SM, LINE_H / 2.)), left, rect.top() + 14., &who, theme::semibold(theme::BODY), theme::INK);
+    // Both lines are held to the row's width, and to its whole height: half of it cut the foot of a "g".
+    let words = egui::Rect::from_min_size(egui::pos2(left - SP_SM, rect.top()), egui::vec2(room + SP_SM, LINE_H));
+    kit::paint_cell_text(&painter, words, left, rect.top() + 14., &who, theme::semibold(theme::BODY), theme::INK);
     let quiet = if picked { theme::INK } else { theme::SECONDARY };
-    kit::paint_cell_text(&painter, egui::Rect::from_min_size(egui::pos2(left - SP_SM, rect.center().y), egui::vec2(room + SP_SM, LINE_H / 2.)), left, rect.bottom() - 13., &under, theme::font(theme::SMALL), quiet);
+    kit::paint_cell_text(&painter, words, left, rect.bottom() - 13., &under, theme::font(theme::SMALL), quiet);
     let (x, y) = (rect.right() - 14., rect.center().y);
     let arrow = Stroke::new(1.5, if picked { theme::BLUE_DEEP } else { theme::SECONDARY });
     painter.line_segment([egui::pos2(x - 4., y - 4.), egui::pos2(x, y)], arrow);

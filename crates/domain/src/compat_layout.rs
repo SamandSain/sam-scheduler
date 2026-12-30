@@ -277,6 +277,8 @@ pub fn column_of(field: &str) -> Option<ActivityColumn> {
         "driving_path_flag" => LongestPath,
         "cstr_type" => PrimaryConstraint,
         "cstr_type2" => SecondaryConstraint,
+        "cstr_date" => PrimaryConstraintDate,
+        "cstr_date2" => SecondaryConstraintDate,
         "expect_end_date" => ExpectedFinish,
         // The standard Resources column lists every resource; Primary Resource is rsrc_id.
         "resource_list" => Resources,
@@ -285,6 +287,8 @@ pub fn column_of(field: &str) -> Option<ActivityColumn> {
         // The standard built-in Costs - Budgeted layout lists Budgeted Total Cost as target_cost.
         "target_cost" => BudgetedTotalCost,
         "sched_complete_pct" => SchedulePercentComplete,
+        "pred_list" => Predecessors,
+        "succ_list" => Successors,
         _ => return None,
     })
 }
@@ -319,12 +323,16 @@ pub fn field_of(column: ActivityColumn) -> Option<&'static str> {
         LongestPath => "driving_path_flag",
         PrimaryConstraint => "cstr_type",
         SecondaryConstraint => "cstr_type2",
+        PrimaryConstraintDate => "cstr_date",
+        SecondaryConstraintDate => "cstr_date2",
         ExpectedFinish => "expect_end_date",
         PrimaryResource => "rsrc_id",
         Resources => "resource_list",
         DurationPercentComplete => "drtn_complete_pct",
         BudgetedTotalCost => "target_cost",
         SchedulePercentComplete => "sched_complete_pct",
+        Predecessors => "pred_list",
+        Successors => "succ_list",
         _ => return None,
     })
 }

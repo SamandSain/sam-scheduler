@@ -34,7 +34,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px sol
 {
 const words="SAM_WORDS",$=(id)=>document.getElementById(id),token=location.pathname.split('/')[2]||'',kept='sam-progress-'+token.slice(0,16);
 const lang=(navigator.languages||[navigator.language]).map((l)=>[l,l.split('-')[0],l.toLowerCase().startsWith('pt')?'pt-BR':'',l.toLowerCase().startsWith('zh')?'zh-CN':''].find((c)=>words[c])).find(Boolean)||'en';
-document.documentElement.lang=lang;
+document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
 const t=(key,...values)=>(words[lang][key]||words.en[key]).replace(/\{(\d)\}/g,(_,n)=>values[n]);
 const pad=(n)=>String(n).padStart(2,'0'),iso=(d)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>iso(new Date());
 const day=(text)=>{const [y,m,d]=text.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'short'});};

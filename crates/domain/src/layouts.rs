@@ -95,6 +95,11 @@ pub enum ActivityColumn {
     PrimaryConstraint,
     /// The standard Secondary Constraint (TASK.cstr_type2), blank when it has none.
     SecondaryConstraint,
+    /// The standard Primary Constraint Date (TASK.cstr_date), blank when the constraint has none. Microsoft Project's Deadline is a Finish On
+    /// or Before with its date.
+    PrimaryConstraintDate,
+    /// The standard Secondary Constraint Date (TASK.cstr_date2).
+    SecondaryConstraintDate,
     /// Non What-If filter).
     ProjectStatus,
     /// The standard Duration % Complete: the share of the original duration done,
@@ -110,10 +115,16 @@ pub enum ActivityColumn {
     /// data date falls between the activity's planned start and finish in the project baseline (the current project
     /// print: A1110 83.33%, A1020 71.43%, the LOE A1100 and the Start milestone A1000 100%, A1060 0%.
     SchedulePercentComplete,
+    /// Predecessors (pred_list): the activity's predecessors in ID order, with the kind of link and the lag where it is not simply
+    /// finish to start: "A1010, A1020SS+2d" (sam_commands::typed_links; typed into the cell the same way). Ontario's highway
+    /// contracts want them on every printed schedule (GC 7.01.07.03; 28 Dec 2026).
+    Predecessors,
+    /// Successors (succ_list), as Predecessors.
+    Successors,
 }
 impl ActivityColumn {
     /// Every column of the version 2 catalog, in the order the chooser offers them.
-    pub const ALL: [ActivityColumn; 45] = [
+    pub const ALL: [ActivityColumn; 49] = [
         Self::Id,
         Self::Name,
         Self::Wbs,
@@ -154,11 +165,15 @@ impl ActivityColumn {
         Self::Critical,
         Self::PrimaryConstraint,
         Self::SecondaryConstraint,
+        Self::PrimaryConstraintDate,
+        Self::SecondaryConstraintDate,
         Self::ProjectStatus,
         Self::DurationPercentComplete,
         Self::Resources,
         Self::BudgetedTotalCost,
         Self::SchedulePercentComplete,
+        Self::Predecessors,
+        Self::Successors,
     ];
     /// The eight columns a version 1 layout may name.
     pub fn in_version_1(self) -> bool {
@@ -195,11 +210,15 @@ impl ActivityColumn {
             Self::Critical => "Critical",
             Self::PrimaryConstraint => "Primary Constraint",
             Self::SecondaryConstraint => "Secondary Constraint",
+            Self::PrimaryConstraintDate => "Primary Constraint Date",
+            Self::SecondaryConstraintDate => "Secondary Constraint Date",
             Self::ProjectStatus => "Project Status",
             Self::DurationPercentComplete => "Duration % Complete",
             Self::Resources => "Resources",
             Self::BudgetedTotalCost => "Budgeted Total Cost",
             Self::SchedulePercentComplete => "Schedule % Complete",
+            Self::Predecessors => "Predecessors",
+            Self::Successors => "Successors",
             Self::RemainingDurationHours => "Remaining Duration (h)",
             Self::ActualStart => "Actual Start",
             Self::ActualFinish => "Actual Finish",
@@ -250,12 +269,13 @@ impl ActivityColumn {
             Self::AutoComputeActuals => 150,
             Self::LongestPath => 110,
             Self::Critical => 90,
-            Self::PrimaryConstraint | Self::SecondaryConstraint => 170,
+            Self::PrimaryConstraint | Self::SecondaryConstraint | Self::PrimaryConstraintDate | Self::SecondaryConstraintDate => 170,
             Self::ProjectStatus => 120,
             Self::DurationPercentComplete => 105,
             Self::Resources => 200,
             Self::BudgetedTotalCost => 130,
             Self::SchedulePercentComplete => 110,
+            Self::Predecessors | Self::Successors => 160,
             Self::Owner => 140,
             Self::UnreadComments => 130,
             Self::PrimaryResource => 140,
@@ -400,6 +420,17 @@ impl GroupDisplay {
         *self == Self::default()
     }
 }
+/// The order of Activity IDs. IDs that are plain numbers go by their number (9 before 10, as in Microsoft Project) and before
+/// the others, which go by their text.
+pub fn compare_ids(a: &str, b: &str) -> std::cmp::Ordering {
+    fn key(id: &str) -> (bool, usize, &str) {
+        let number = !id.is_empty() && id.bytes().all(|c| c.is_ascii_digit());
+        let digits = if number { id.trim_start_matches('0') } else { "" };
+        (!number, digits.len(), digits)
+    }
+    key(a).cmp(&key(b)).then_with(|| a.cmp(b))
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LayoutFields {
@@ -863,6 +894,8 @@ impl ActivityColumn {
             | Self::EarlyFinish
             | Self::LateStart
             | Self::LateFinish
+            | Self::PrimaryConstraintDate
+            | Self::SecondaryConstraintDate
             | Self::ExpectedFinish => ColumnKind::Date,
             Self::HasExternalRelationships | Self::LongestPath | Self::Critical => ColumnKind::Boolean,
             _ => ColumnKind::Text,
@@ -2532,6 +2565,9 @@ pub struct Timescale {
     /// The standard Three Lines (Time Scale): a third tier above the pair. Omitted: Two Lines.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub three_lines: bool,
+    /// The years on a row of their own above the pair, so the scale reads years, months, and weeks or days (28 Dec 2026; version 5).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub year_line: bool,
 }
 /// The 25.12 release's Ordinal Date Interval (View > Time Scale > Show Ordinal Dates). The standard help: Show Ordinal Dates shows
 /// "the date intervals as sequential numbers, beginning from the ordinal start date specified. Ordinal dates that
@@ -2869,9 +2905,13 @@ impl Timescale {
         }
         Ok(())
     }
+    /// Whether the row of years is drawn: over a chosen pair that does not begin with years itself, and not over ordinal dates.
+    pub fn shows_years(&self) -> bool {
+        self.year_line && !self.ordinal && self.tiers.is_some_and(|t| t.major() != TimescaleInterval::Year)
+    }
     /// True when the time scale carries version 5 settings.
     pub fn uses_version_5(&self) -> bool {
-        self.tiers.is_some() || self.shift_calendar.is_some() || self.financial_calendar.is_some() || self.font.is_some() || self.ordinal || self.ordinal_calendar.is_some() || self.three_lines
+        self.tiers.is_some() || self.shift_calendar.is_some() || self.financial_calendar.is_some() || self.font.is_some() || self.ordinal || self.ordinal_calendar.is_some() || self.three_lines || self.year_line
             || self.ordinal_start.is_some() || self.ordinal_interval.is_some()
     }
     /// The Ordinal Start as a day (PS when omitted, the standard default), relative dates resolved with `anchors`.
@@ -4309,5 +4349,15 @@ mod visualizer_part2_tests {
         let v: VisualizerSettings = serde_json::from_str(r#"{"lane_by":"kind"}"#).unwrap();
         assert_eq!(v.lane_by, VisualizerLaneBy::Kind);
         assert!(!v.is_default());
+    }
+}
+
+#[cfg(test)]
+mod id_order_tests {
+    #[test]
+    fn plain_numbers_go_by_their_number_and_other_ids_by_their_text() {
+        let mut ids = vec!["A1000", "10", "9", "A990", "100", "2", "010", "", "1A"];
+        ids.sort_by(|a, b| super::compare_ids(a, b));
+        assert_eq!(ids, ["2", "9", "010", "10", "100", "", "1A", "A1000", "A990"]);
     }
 }

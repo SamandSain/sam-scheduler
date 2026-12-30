@@ -65,7 +65,7 @@ fn ordered(ctx: &Ctx) -> Result<Vec<Threshold>, String> {
         return Ok(Vec::new());
     }
     let mut found: Vec<Threshold> = th::edit_document(ctx.doc)
-.map_err(|e| format!("XER export cannot carry the thresholds: {e}. Use SAM project (.sam.json) to keep them"))?
+.map_err(|e| format!("XER export cannot carry the thresholds: {e}. Use SAM project (.schd) to keep them"))?
 .into_iter()
 .filter_map(|r| match r { th::Record::Threshold(t) => Some(t), _ => None })
 .collect();

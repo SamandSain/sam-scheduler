@@ -354,6 +354,13 @@ impl Session {
         mode: Mode,
 ) -> Result<Export> {
         sam_exchange::trace_phase("build_xer start");
+        if let Some(own) = self.as_own()? {
+            // Its file is no XER, so the XER is written new and needs a date and a currency, which nobody is asked for where a project
+            // came in from a file (File > Export, Send Project, Save to SAM Cloud): today's, and the one the project has its prices in.
+            let (today, own_currency) = (chrono::Local::now().format("%Y-%m-%d").to_string(), self.project_currency());
+            let or = |given: &str, own: &str| if given.trim().is_empty() { own.to_owned() } else { given.to_owned() };
+            return own.build_xer(&or(date, &today), &or(currency, &own_currency), obs, mode);
+        }
         crate::resource_copy::install_baseline_typer();
         let doc = self.document();
         let calculation = if mode == Mode::Calculated {

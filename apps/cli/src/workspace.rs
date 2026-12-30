@@ -1937,11 +1937,14 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             }
         }
         ["import", path, file, approval @ ..] if approval.len() <= 1 => {
-            let mut s = sam_commands::import_session(Path::new(file))?;
+            let schd = sam_commands::schd::is_schd(Path::new(file)).then(|| sam_commands::schd::open_file(Path::new(file))).transpose()?;
+            let mut s = match &schd { Some(file) => file.session(None)?, None => sam_commands::import_session(Path::new(file))? };
             let project = s.document().input.project.id.clone();
-            let lines = vec![format!("Add the project {project} ({} activities) from {file} to this workspace as a new project.", s.document().input.activities.len()),
+            let along = schd.as_ref().map(|file| sam_commands::schd::counted(file.counts).join(", ")).filter(|text| !text.is_empty());
+            let mut lines = vec![format!("Add the project {project} ({} activities) from {file} to this workspace as a new project.", s.document().input.activities.len()),
                 format!("With it: {} baselines, {}, {}.", s.state().baselines.len(), if s.state().accepted_leveling.is_some() { "a leveled result" } else { "no leveled result" },
                     if s.state().calculation.is_some() { "its scheduled dates" } else { "no scheduled dates (choose Schedule)" })];
+            if let Some(along) = &along { lines.push(format!("Its saved work: {along}.")); }
             let bytes = serde_json::to_vec(s.state()).map_err(|e| e.to_string())?;
             super::direct_review::require_new_project(path, &project)?;
             if !super::direct_review::confirmed("import", &lines, &(project, sam_domain::sha256(&bytes)), approval.first().copied())? {
@@ -1949,6 +1952,10 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             }
             let mut store = Workspace::open(Path::new(path))?;
             say_saved(&mut s, &mut store)?;
+            if let Some(file) = &schd {
+                drop(store);
+                file.add_records(Path::new(path), &s.document().input.project.id)?;
+            }
         }
         ["preview-xer", file, encoding, context] => {
             let mut projects = xer_preview(None, file, encoding, context)?;
@@ -2435,6 +2442,14 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             let store = Workspace::open(Path::new(path))?;
             let s = open_session(&store, id)?;
             match *format {
+                // SAM's own file with everything of the project; the name decides between.schd and the older.sam.json.
+                "project" if sam_commands::schd::is_schd(Path::new(file)) => {
+                    let store = sam_commands::shared_records::RecordStore::local(Path::new(path));
+                    let (bytes, counts) = sam_commands::schd::pack(&s, Some(&store), env!("CARGO_PKG_VERSION"))?;
+                    sam_commands::write_new(Path::new(file), &bytes)?;
+                    if !counts.none() { println!("With it: {}.", sam_commands::schd::counted(counts).join(", ")); }
+                    return Ok(0);
+                }
                 "project" => {
                     s.export_project(Path::new(file))?;
                     return Ok(0);

@@ -31,6 +31,7 @@ pub fn install_into(program: &'static str, version: &'static str, folder: Option
 fn install_hook(program: &'static str, version: &'static str, folder: Option<PathBuf>, then: impl Fn(&Path) + Send + Sync + 'static) {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
+        if sam_domain::problem_report::is_expected() { return; }
         // A closed output pipe or console is a normal end, not a crash: no report.
         if let Some(folder) = folder.as_ref().filter(|_| !is_closed_output(&panic_message(info))) {
             crate::run_log::line(&format!("{program} stopped unexpectedly: {}", sam_domain::problem_report::crash_message(&panic_message(info))));

@@ -24,7 +24,7 @@ struct Typed {
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     let mut out = Typed::default();
     let source = doc.source_xer.as_ref()?;
-    let project = doc.source_project_code().to_owned();
+    let project = doc.input.project.id.clone();
     // The file's Activity ID to the project's current one.
     let current_of: BTreeMap<String, String> = doc.input.activities.iter()
 .map(|a| (doc.activity_source_codes.get(&a.id).cloned().unwrap_or_else(|| a.id.clone()), a.id.clone()))

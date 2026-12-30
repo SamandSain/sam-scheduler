@@ -433,7 +433,7 @@ fn draft_valid(draft: &ViewDraft) -> Result<(), String> {
 /// primary boxes are greyed while Show Ordinal Dates is chosen, and the ordinal ones while Show Primary Dates is.
 pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layouts::Timescale) {
     use crate::kit::{align_cell as cell, label_cell};
-    use sam_domain::layouts::{LowerTier, TimescaleTiers};
+    use sam_domain::layouts::{LowerTier, Timescale, TimescaleTiers};
     // r18: the
     // reference's two captioned boxes, Timescale Format and Date Format, one width; each choice's own boxes indented under it;
     // every caption in the window's caption column and every box in its field column.
@@ -454,6 +454,14 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
                 if ui.radio(scale.three_lines, tr("Three Lines")).clicked() {
                     scale.three_lines = true;
                 }
+            });
+        });
+        ui.horizontal(|ui| {
+            cell(ui, 0, |_| {});
+            cell(ui, 1, |ui| {
+                let can = Timescale { year_line: true, ..scale.clone() }.shows_years();
+                ui.add_enabled(can, egui::Checkbox::new(&mut scale.year_line, tr("Years on a row of their own")))
+.on_disabled_hover_text(tr("Choose a Date Interval such as Month/Week first."));
             });
         });
         // which is what PS gives, so PS stays the unsaved default.

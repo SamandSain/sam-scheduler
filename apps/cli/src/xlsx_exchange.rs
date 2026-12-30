@@ -48,9 +48,6 @@ pub enum Layout {
 
 /// The same export from a session opened from SQLite or from the shared server.
 pub fn export_session(session: &Session, date: &str, currency: &str, file: &str, layout: &Layout) -> Result<(), String> {
-    if let Some(source) = &session.document().source_xer {
-        sam_exchange::xml_import::xer_export_guard(source)?;
-    }
     match layout {
         Layout::Subjects => super::print_json(&session.export_xlsx_subjects(Path::new(file), date, currency)?),
         Layout::Compat => super::print_json(&session.export_xlsx_compat(Path::new(file), date, currency)?),

@@ -384,8 +384,6 @@ fn display_options(ui: &mut egui::Ui, layout: &mut ActivityLayout, width: f32) {
                 });
             });
         });
-        ui.add_enabled(false, egui::Checkbox::new(&mut d.shrink_bands, tr("Shrink vertical grouping bands")))
-.on_disabled_hover_text(tr("SAM draws its bands across the rows; it has no vertical grouping bands to shrink."));
     });
 }
 

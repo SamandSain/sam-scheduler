@@ -155,12 +155,12 @@ impl App {
         let (mut close, mut add, mut delete, mut modify, mut add_standard) = (false, false, false, false, false);
         let mut pick: Option<(String, bool)> = None;
         let selected = m.selected.clone();
-        let (panel, ()) = crate::kit::list_window(
+        let (_, ()) = crate::kit::list_window(
             ui,
             "project-curves",
             &cols,
             8,
-            Some("Display: Resource Curves"),
+            Some("Resource Curves"),
             empty,
             |ui| {
                 for (id, name, _) in &curves {
@@ -195,11 +195,6 @@ impl App {
                 crate::dialog_help::column_help(col, "dlg-dictionaries");
             },
 );
-        if let Some(bar) = &panel.display {
-            egui::Popup::menu(bar).show(|ui| {
-                ui.add_enabled(false, egui::Button::selectable(true, tr("Resource Curves")));
-            });
-        }
         if let Some((id, open)) = pick {
             m.preview.curve_id = id.clone();
             m.selected = Some(id);

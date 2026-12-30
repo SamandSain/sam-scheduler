@@ -439,7 +439,7 @@ impl Default for Settings {
                 wbs_level_interval: SummaryInterval::Week,
                 assignment_level_interval: SummaryInterval::Week,
                 summarize_by_financial_period: false,
-                online_help_url: "https://samandsain.com/sam-schedule".into(),
+                online_help_url: "https://github.com/SamandSain/sam-scheduler/blob/main/docs/getting-started.md".into(),
                 always_launch_online_help: true,
                 security_warning_extensions: ".exe,.com,.bat,.cmd,.vbs,.js,.msi".into(),
                 cost_spread: CostSpread::Linear,

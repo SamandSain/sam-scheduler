@@ -336,8 +336,8 @@ fn looks_linked(part: &str) -> bool {
         && !(part.contains('.') && part.chars().filter(|c| *c == '.').count() > 1)
 }
 
-enum Found { Row(usize), Here(String) }
-enum Tie { Is(Found, &'static str, SignedHours), Lag, Nobody }
+pub(crate) enum Found { Row(usize), Here(String) }
+pub(crate) enum Tie { Is(Found, &'static str, SignedHours), Lag, Nobody }
 
 /// How people write the four kinds of relationship: SAM's own letters, then the ones planning programs use in German, French,
 /// Spanish, Portuguese, Italian, Dutch, Polish and Russian (Ende-Anfang, Fin à Début,...). No two languages use one pair for
@@ -353,7 +353,7 @@ const TIES: [(&str, &str); 36] = [
 
 /// "12", "12FS+3 days", "A1020 SS-1w": who comes before, how they are tied, and the lag. An ID may hold any of these letters, so
 /// the longest beginning that names somebody is taken.
-fn tie(part: &str, find: impl Fn(&str) -> Option<Found>, lag: impl Fn(&str) -> Option<SignedHours>) -> Tie {
+pub(crate) fn tie(part: &str, find: impl Fn(&str) -> Option<Found>, lag: impl Fn(&str) -> Option<SignedHours>) -> Tie {
     const NONE: SignedHours = SignedHours::from_minutes(0);
     if let Some(found) = find(part) { return Tie::Is(found, "FS", NONE); }
     let mut unread = false;
@@ -383,7 +383,7 @@ impl Unit {
         (0. ..=60. * 87_840.).contains(&minutes).then(|| minutes.round() as i64)
     }
 
-    fn lag(self, text: &str, calendar: &Calendar) -> Option<SignedHours> {
+    pub(crate) fn lag(self, text: &str, calendar: &Calendar) -> Option<SignedHours> {
         let mut rest = text.chars();
         let sign = match rest.next()? { '+' => 1, _ => -1 };
         self.minutes(rest.as_str().trim(), calendar).and_then(|minutes: i64| (sign * minutes).try_into().ok()).map(SignedHours::from_minutes)

@@ -47,7 +47,7 @@ fn update_recaptures_under_the_same_name_and_slots_follow() {
 #[test]
 fn update_refuses_unknown_inherited_unsaved_and_not_first() {
     let (p, id) = with_one();
-    assert!(preview(p.clone(), json!([{"command": "update", "id": "0".repeat(64)}])).err().unwrap().contains("Unknown baseline"));
+    assert!(preview(p.clone(), json!([{"command": "update", "id": "0".repeat(64)}])).err().unwrap().contains("no saved baseline with the ID"));
     let e = preview(p.clone(), json!([
         {"command": "copy", "source_id": id, "name": "Two"},
         {"command": "update", "id": id}])).err().unwrap();

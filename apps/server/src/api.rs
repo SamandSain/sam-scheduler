@@ -251,7 +251,9 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/projects/{id}/export-base", get(export_base))
 .route("/api/v1/projects/{id}/lock", get(lock_status))
 .route("/api/v1/projects/{id}/revisions", get(revision_history))
+.route("/api/v1/projects/{id}/steps", get(project_steps))
 .route("/api/v1/projects/{id}/revisions/{revision}", get(revision_changes))
+.route("/api/v1/projects/{id}/revisions/{revision}/state", get(revision_state))
 .route("/api/v1/projects/{id}/revisions/{revision}/restore-preview", post(revision_restore_preview))
 .route("/api/v1/projects/{id}/revisions/{revision}/restore", post(revision_restore))
 .route("/api/v1/projects/{id}/check-schedule", post(check_schedule))
@@ -1621,7 +1623,7 @@ async fn save_resource_distribution(
 enum Staging { Preview, Commit, Now }
 
 async fn stage_activity_network_request(
-    store: &Store, account: &Account, id: &str, request: activity_network::Request, purpose: Staging,
+    store: &Store, account: &Account, id: &str, request: activity_network::Request, purpose: Staging, at: Option<String>,
 ) -> Result<(SchedulePreview, bool, Account), Failure> {
     let current = store.load(id, account, ProjectAccess::Write).await?.project;
     if current.revision != request.expected_revision {
@@ -1638,10 +1640,10 @@ async fn stage_activity_network_request(
         return Err(Failure::Conflict(current.revision));
     }
     // N19: a constraint description change is recorded against the signed-in account, never a name in the request.
-    let actor = account.id.clone();
+    let actor = sam_commands::constraint_descriptions::Actor { name: account.id.clone(), at };
     let (preview, changed, because, needs, resources) = tokio::task::spawn_blocking(move || {
         let before = current.state.document.clone();
-        let session = sam_commands::constraint_descriptions::with_actor(&actor, || activity_network::stage(current, &request))
+        let session = sam_commands::constraint_descriptions::as_actor(actor, || activity_network::stage(current, &request))
 .map_err(Failure::Invalid)?;
         sam_commands::require_shared_activity_documents(session.document()).map_err(Failure::Invalid)?;
         let preview_sha256 = if purpose == Staging::Now { String::new() } else { preview_identity([(session.revision(), session.state())]).map_err(Failure::Invalid)? };
@@ -1667,10 +1669,14 @@ async fn stage_activity_network_request(
 async fn preview_activity_network(
     State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes,
 ) -> Result<Response, Failure> {
-    let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    let request: activity_network::Request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     let account = account.requiring(&command_privileges::activity_network(&request))
 .touching(sam_commands::privilege_checks::touched_resources(&request.changes));
-    let (preview, _, _) = stage_activity_network_request(&store, &account, &id, request, Staging::Preview).await?;
+    // One copy of a large project at a time, however many people look at a change.
+    let turn = store.steps.turn(&id).await;
+    store.still_at(&account, &id, request.expected_revision).await?;
+    let (preview, _, _) = stage_activity_network_request(&store, &account, &id, request, Staging::Preview, None).await?;
+    drop(turn);
     Ok(project_response(preview))
 }
 
@@ -1683,8 +1689,11 @@ async fn save_activity_network_now(
     let account = account.requiring(&command_privileges::activity_network(&request))
 .touching(sam_commands::privilege_checks::touched_resources(&request.changes));
     let schedule = Calculates::of(&request);
-    let (staged, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Now).await?;
-    save_and_answer(&store, &id, &account, staged.project, changed, schedule).await
+    let _turn = store.steps.turn(&id).await;
+    store.still_at(&account, &id, request.expected_revision).await?;
+    let done = Done::of(&store, &id, &request);
+    let (staged, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Now, Some(done.at.clone())).await?;
+    save_and_answer(&store, &id, &account, staged.project, changed, schedule, done).await
 }
 
 /// Whether a request leaves dates its own Schedule just calculated.
@@ -1696,10 +1705,18 @@ impl Calculates {
     }
 }
 
+/// The changes of a save, kept for the others in a live project (live_steps.rs). None where nobody else has it open.
+struct Done { at: String, kept: Option<(Vec<activity_network::Change>, bool)> }
+impl Done {
+    fn of(store: &Store, id: &str, request: &activity_network::Request) -> Self {
+        Self { at: sam_commands::constraint_descriptions::now(), kept: store.live.shared(id).then(|| (request.changes.clone(), request.schedule)) }
+    }
+}
+
 /// Saves `project` and answers it as saved. The project is written out once, for the database and for the answer, away from
 /// the threads that answer everybody else.
 async fn save_and_answer(
-    store: &Store, id: &str, account: &Account, project: ProjectRevision, changed: bool, schedule: Calculates,
+    store: &Store, id: &str, account: &Account, project: ProjectRevision, changed: bool, schedule: Calculates, done: Done,
 ) -> Result<Response, Failure> {
     let expected = project.revision;
     // The number `save_text` gives a changed project.
@@ -1717,12 +1734,19 @@ async fn save_and_answer(
         let calculated = schedule.always || (schedule.when_automatic && state.document.settings.automatic_scheduling);
         // Opening the project answers exactly this when it holds nothing that is checked again on opening: no leveling, no
         // dates but those calculated a moment ago, and nothing of another project.
-        let opens_as_saved = tokio::task::spawn_blocking(move || {
+        let others = done.kept.is_some();
+        let (opens_as_saved, sum) = tokio::task::spawn_blocking(move || {
             // The next change starts from these dates.
             if calculated { sam_commands::remember_calculated(&state, &text); }
-            (calculated || state.calculation.is_none()) && state.accepted_leveling.is_none() && state.prior_options_schedule_v1.is_none()
-                && sam_commands::lan::project_read_scope(&state).is_ok_and(|scope| scope.is_empty())
+            let alone = sam_commands::lan::project_read_scope(&state).is_ok_and(|scope| scope.is_empty());
+            let opens_as_saved = (calculated || state.calculation.is_none()) && state.accepted_leveling.is_none() && state.prior_options_schedule_v1.is_none() && alone;
+            // Who may open a project linked with others depends on those too, so its steps are not handed out.
+            (opens_as_saved, (others && alone).then(|| sam_domain::sha256(&text)))
         }).await.map_err(Failure::internal)?;
+        if let (Some((changes, schedule)), Some(sum)) = (done.kept, sum) {
+            let step = sam_commands::live_steps::Step { from: expected, to: revision, by: account.id.clone(), at: done.at, changes, schedule };
+            store.steps.keep(&store.live, id, step, sum, saved_at);
+        }
         if opens_as_saved { store.answers.saved(&store.live, id, Answer { revision, saved_at, body: answer.clone() }); }
     }
     Ok(json_response(answer))
@@ -1736,9 +1760,13 @@ async fn save_activity_network(
     let account = account.requiring(&command_privileges::activity_network(&request))
 .touching(sam_commands::privilege_checks::touched_resources(&request.changes));
     let schedule = Calculates::of(&request);
-    let (preview, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Commit).await?;
+    let _turn = store.steps.turn(&id).await;
+    // A conversion that is asked for twice is answered from what the first one saved.
+    if !matches!(request.changes.as_slice(), [activity_network::Change::ConvertToCompatRules]) { store.still_at(&account, &id, request.expected_revision).await?; }
+    let done = Done::of(&store, &id, &request);
+    let (preview, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Commit, Some(done.at.clone())).await?;
     check_preview(&preview_sha256, &preview.preview_sha256)?;
-    save_and_answer(&store, &id, &account, preview.project, changed, schedule).await
+    save_and_answer(&store, &id, &account, preview.project, changed, schedule, done).await
 }
 
 pub(crate) async fn stage_calendars_request(
@@ -2725,9 +2753,17 @@ async fn revision_history(State(store): State<Store>, account: Account, Path(id)
 /// What a version changed since the one before it, or since `since`, for versions that follow each other.
 #[derive(serde::Deserialize)]
 struct Since { since: Option<i64> }
+/// What was done since a version: the steps, or `null` when the project has to be read whole.
+async fn project_steps(State(store): State<Store>, account: Account, Path(id): Path<String>, Query(Since { since }): Query<Since>) -> Result<Response, Failure> {
+    Ok(project_response(store.steps_since(&account, &id, since.unwrap_or(0)).await?))
+}
 async fn revision_changes(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>, Query(Since { since }): Query<Since>) -> Result<Response, Failure> {
     Ok(project_response(store.revision_changes(&account, &id, revision, since).await?))
 }
+async fn revision_state(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>) -> Result<Response, Failure> {
+    Ok(project_response(store.revision_state(&account, &id, revision).await?))
+}
+
 async fn revision_restore_preview(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>, body: Bytes) -> Result<Response, Failure> {
     let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     Ok(project_response(store.preview_restore(&account, &id, revision, request).await?))

@@ -5,14 +5,16 @@
 //! the person's own schedule comes along (`tryout::leave_for_the_cloud`). The free ways stand under it, in plain sight.
 //!
 //! - The strip under the menu bar: over a sample "Open your own file" comes first, over the person's own project "Save to SAM Cloud".
-//! - Save your project: when they press Save (Commit, F10): SAM Cloud, the XER file in one press, or the app.
-//! - Open another project?: before one takes the place of their own, which only this browser keeps.
+//! - Save your project: when they press Save (Commit, F10), and in place of every download (an export, a PDF, a report): SAM Cloud, or
+//!   the app, which their project comes along with. Opening, changing and calculating stay free, as often as somebody likes; what leaves
+//!   the browser leaves it with one of the two.
+//! - Open another project?: before one takes the place of their own, which only this browser keeps: the same two ways first.
 //! - "<what> comes with SAM Cloud", "... with the full SAM" (the cloud or the app) and "... with the app" (only there).
 //!
-//! Install for free opens SAM's GitHub page and,
-//! once the person has their own project, downloads it as an XER the installed SAM opens. The cloud's button opens
-//! the plans page. Nothing here blocks the work: every pop-up closes, and none comes by itself.
-pub(crate) const INSTALL_URL: &str = "https://github.com/SamandSain/sam-scheduler";
+//! Install for free downloads their project in the file it came as and opens the website's page, which starts the installer for their
+//! main GitHub page, his word of 18 Dec, stays where the other buttons lead). SAM itself asks nobody anything. The cloud's button
+//! opens the plans page. Every pop-up closes, and none comes by itself.
+pub(crate) const INSTALL_URL: &str = "https://samandsain.com/sam-scheduler#install";
 pub(crate) const PLANS_URL: &str = "https://cloud.samandsain.com/plans";
 /// At the end of that address: a schedule comes along (portal: components/Brought.tsx waits for it).
 pub(crate) const WITH_SCHEDULE: &str = "#with-schedule";
@@ -29,12 +31,13 @@ pub(crate) struct Words {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
-    /// Downloads the open project as an XER file.
-    SaveFile,
-    /// The same, then opens what waits; and opening it without.
-    SaveAndOpen,
+    /// Opens what waits, without keeping the open project.
     Open,
+    /// The installer's page; the person's own project downloads with it.
     Install,
+    /// The same for whatever project is open; and the same, then opens what waits.
+    TakeHome,
+    TakeHomeAndOpen,
     /// Opens the plans page; the person's own project comes along.
     Cloud,
 }
@@ -56,19 +59,19 @@ pub(crate) fn words(kind: Kind<'_>) -> Words {
     match kind {
         Kind::Save => Words {
             title: "Save your project".into(),
-            lead: "Only this browser keeps it now.",
+            lead: "It stays in this browser, and it comes along either way.",
             actions: vec![
                 (Action::Cloud, "Save to SAM Cloud", format!("Open it on any computer, backed up every night, alone or with your team. From {price} a month.")),
-                (Action::SaveFile, "Save as an XER file", "Opens in SAM and in other scheduling programs.".into()),
-                (Action::Install, "Install for free", "Windows and Mac. Your project downloads with it.".into()),
+                (Action::TakeHome, "Install for free", "Windows and Mac. Your project downloads with it.".into()),
             ],
             dismiss: "Not now",
         },
-        Kind::Replace(name) => Words {
+        Kind::Replace { name } => Words {
             title: format!("Open {name}?"),
             lead: "It takes the place of your project. This browser keeps one at a time.",
             actions: vec![
-                (Action::SaveAndOpen, "Save mine, then open it", "Yours downloads as an XER file.".into()),
+                (Action::Cloud, "Save to SAM Cloud", format!("Yours goes along. From {price} a month.")),
+                (Action::TakeHomeAndOpen, "Install for free", "Your project downloads with it, and the other one opens.".into()),
                 (Action::Open, "Open it", "Your project is removed from this browser.".into()),
             ],
             dismiss: "Keep my project open",
@@ -109,7 +112,7 @@ pub(crate) fn words(kind: Kind<'_>) -> Words {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kind<'a> {
     Save,
-    Replace(&'a str),
+    Replace { name: &'a str },
     /// Something only SAM Cloud has, something the cloud and the app both have, and something only the app has.
     Cloud(&'a str),
     Full(&'a str),
@@ -221,7 +224,7 @@ mod web {
         let s = rect.width() / 2.;
         let line = Stroke::new(1.8, colour);
         match action {
-            Action::Install => {
+            Action::Install | Action::TakeHome | Action::TakeHomeAndOpen => {
                 painter.line_segment([c + Vec2::new(0., -s * 0.75), c + Vec2::new(0., s * 0.25)], line);
                 painter.line_segment([c + Vec2::new(-s * 0.4, -s * 0.12), c + Vec2::new(0., s * 0.28)], line);
                 painter.line_segment([c + Vec2::new(s * 0.4, -s * 0.12), c + Vec2::new(0., s * 0.28)], line);
@@ -229,7 +232,7 @@ mod web {
                 painter.line_segment([c + Vec2::new(-s * 0.75, s * 0.75), c + Vec2::new(s * 0.75, s * 0.75)], line);
                 painter.line_segment([c + Vec2::new(s * 0.75, s * 0.75), c + Vec2::new(s * 0.75, s * 0.35)], line);
             }
-            Action::SaveFile | Action::SaveAndOpen | Action::Open => {
+            Action::Open => {
                 // A sheet with a folded corner and two lines on it.
                 let (l, r, t, b, fold) = (-s * 0.55, s * 0.55, -s * 0.75, s * 0.75, s * 0.4);
                 let sheet = [(l, t), (r - fold, t), (r, t + fold), (r, b), (l, b), (l, t)].map(|(x, y)| c + Vec2::new(x, y));
@@ -354,9 +357,15 @@ mod web {
     pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
         let Some(popup) = crate::tryout::popup() else { return };
         let words = match &popup {
-            crate::tryout::Popup::Save => words(Kind::Save),
+            crate::tryout::Popup::Save => {
+                let mut said = words(Kind::Save);
+                if crate::tryout::in_window() {
+                    said.lead = crate::tryout::WINDOW_LINE;
+                }
+                said
+            }
             crate::tryout::Popup::Locked(what) => words(crate::tryout::locked_kind(what)),
-            crate::tryout::Popup::Replace(name) => words(Kind::Replace(name)),
+            crate::tryout::Popup::Replace(name) => words(Kind::Replace { name }),
         };
         let mut chosen: Option<Action> = None;
         let mut dismissed = false;
@@ -428,16 +437,17 @@ mod web {
         in_canada(&zone, &languages)
     }
 
-    /// What an action does: Install downloads the person's own project (once they have one) and opens the GitHub page; the cloud's
-    /// button leaves it in this browser for the plans page and opens that page.
+    /// What an action does: Install downloads the person's own project (once they have one) and opens the page that starts the installer;
+    /// the cloud's button leaves it in this browser for the plans page and opens that page.
     fn act(app: &mut App, ctx: &egui::Context, action: Action) {
         match action {
-            Action::SaveFile | Action::SaveAndOpen => match download_project(app) {
+            Action::TakeHome | Action::TakeHomeAndOpen => match download_project(app) {
                 Ok(name) => {
-                    app.report(Ok(format!("{name} was downloaded.")));
-                    if action == Action::SaveAndOpen {
+                    ctx.open_url(egui::OpenUrl::new_tab(INSTALL_URL));
+                    if action == Action::TakeHomeAndOpen {
                         crate::tryout::replace(app, ctx, true);
                     }
+                    app.report(Ok(format!("{name} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.")));
                 }
                 // What waits stays closed: the person's own project is not saved.
                 Err(error) => {
@@ -456,6 +466,8 @@ mod web {
                 ctx.open_url(egui::OpenUrl::new_tab(INSTALL_URL));
             }
             Action::Cloud => {
+                // The other project stays closed: this browser keeps the person's own until the cloud has it.
+                crate::tryout::replace(app, ctx, false);
                 let mut address = PLANS_URL.to_owned();
                 if crate::tryout::own_project_open() {
                     match project_xer(app) {
@@ -475,10 +487,27 @@ mod web {
         }
     }
 
+    fn from_project(app: &App) -> bool {
+        app.session.as_ref().is_some_and(sam_commands::msp_exchange::came_from_project)
+    }
+
     fn download_project(app: &mut App) -> Result<String, String> {
-        let (name, bytes) = project_xer(app)?;
-        crate::files::write_new(&PathBuf::from(&name), &bytes)?;
+        let (name, bytes) = project_file(app)?;
+        crate::tryout::leaving(|| crate::files::write_new(PathBuf::from(&name), &bytes))?;
         Ok(name)
+    }
+
+    /// The open project in the format it came in: an.mpp for one from Microsoft Project, else an XER. What an.mpp cannot hold
+    /// goes into an XER too, so that nobody is left without their work.
+    fn project_file(app: &mut App) -> Result<(String, Vec<u8>), String> {
+        if from_project(app)
+            && let Some(session) = &app.session
+            && let Ok((bytes, _)) = session.export_mpp_bytes()
+        {
+            let name = project_file_name(&session.document().input.project.id);
+            return Ok((format!("{}.mpp", name.trim_end_matches(".xer")), bytes));
+        }
+        project_xer(app)
     }
 
     /// The open project as an XER file and its name: with its dates when they are calculated, else its inputs alone.
@@ -513,14 +542,15 @@ mod tests {
     fn pop_ups_offer_the_action_that_opens_each_feature() {
         let save = words(Kind::Save);
         assert_eq!((save.title.as_str(), save.dismiss), ("Save your project", "Not now"));
-        assert_eq!(save.actions.iter().map(|(a, ..)| *a).collect::<Vec<_>>(), [Action::Cloud, Action::SaveFile, Action::Install]);
-        // Another project never takes the place of the person's own without a word.
-        let other = words(Kind::Replace("Tower"));
-        assert_eq!((other.title.as_str(), other.actions[0].0, other.dismiss), ("Open Tower?", Action::SaveAndOpen, "Keep my project open"));
+        assert_eq!(save.actions.iter().map(|(a, ..)| *a).collect::<Vec<_>>(), [Action::Cloud, Action::TakeHome]);
+        // Another project never takes the place of the person's own without a word, and the two ways that keep it come first.
+        let other = words(Kind::Replace { name: "Tower" });
+        assert_eq!((other.title.as_str(), other.dismiss), ("Open Tower?", "Keep my project open"));
+        assert_eq!(other.actions.iter().map(|(a, ..)| *a).collect::<Vec<_>>(), [Action::Cloud, Action::TakeHomeAndOpen, Action::Open]);
         assert_eq!(words(Kind::Cloud("Opening a shared project")).title, "Opening a shared project comes with SAM Cloud");
         assert_eq!(words(crate::tryout::locked_kind(crate::tryout::AGENT)).title, "Connect an AI agent");
         // Whatever offers the cloud offers it first and says what it costs.
-        for kind in [Kind::Save, Kind::Cloud("X"), Kind::Full("X"), Kind::Full(crate::tryout::AGENT)] {
+        for kind in [Kind::Save, Kind::Replace { name: "Tower" }, Kind::Cloud("X"), Kind::Full("X"), Kind::Full(crate::tryout::AGENT)] {
             let first = &words(kind).actions[0];
             assert!(first.0 == Action::Cloud && first.2.ends_with(&format!("From {} a month.", from_price(here()))), "{kind:?}");
         }

@@ -21,13 +21,23 @@ use sam_domain::activity_details::{self, ConstraintSlot, Record, CONSTRAINT_DESC
 use sam_domain::workspace::ProjectDocument;
 use std::cell::RefCell;
 
+/// Who changes something, and when where that is said too: an app that makes a change the server has saved already (live_steps.rs)
+/// writes the server's time, not its own.
+#[derive(Clone)]
+pub struct Actor { pub name: String, pub at: Option<String> }
+
 thread_local! {
-    static ACTOR: RefCell<Option<String>> = const { RefCell::new(None) };
+    static ACTOR: RefCell<Option<Actor>> = const { RefCell::new(None) };
 }
 
 /// Run `f` with `actor` recorded as the one who changes constraint descriptions (the server's signed-in account).
 pub fn with_actor<T>(actor: &str, f: impl FnOnce() -> T) -> T {
-    let previous = ACTOR.with(|a| a.replace(Some(actor.to_owned())));
+    as_actor(Actor { name: actor.to_owned(), at: None }, f)
+}
+
+/// `with_actor`, with the time of the change (`now`).
+pub fn as_actor<T>(actor: Actor, f: impl FnOnce() -> T) -> T {
+    let previous = ACTOR.with(|a| a.replace(Some(actor)));
     let result = f();
     ACTOR.with(|a| *a.borrow_mut() = previous);
     result
@@ -35,16 +45,18 @@ pub fn with_actor<T>(actor: &str, f: impl FnOnce() -> T) -> T {
 
 /// The account `with_actor` set on this thread, if any. The command stack carries it onto its worker thread, where
 /// commands run, so a shared project records the signed-in account and not the server's operating system user.
-pub(crate) fn actor_override() -> Option<String> {
+pub(crate) fn actor_override() -> Option<Actor> {
     ACTOR.with(|a| a.borrow().clone())
 }
 
 /// Who a description change is recorded against.
 pub fn actor() -> String {
-    ACTOR.with(|a| a.borrow().clone()).unwrap_or_else(crate::local_actor)
+    ACTOR.with(|a| a.borrow().as_ref().map(|a| a.name.clone())).unwrap_or_else(crate::local_actor)
 }
 
-fn now() -> String {
+/// The time a change made now is recorded with.
+pub fn now() -> String {
+    if let Some(at) = ACTOR.with(|a| a.borrow().as_ref().and_then(|a| a.at.clone())) { return at; }
     // The workspace builds chrono without its `clock` feature, so the time comes from the standard library.
     chrono::DateTime::<chrono::Utc>::from(sam_domain::clock::system_time_now()).format("%Y-%m-%dT%H:%M:%SZ").to_string()
 }

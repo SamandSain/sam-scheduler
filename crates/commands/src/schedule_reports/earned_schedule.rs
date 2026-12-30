@@ -84,7 +84,7 @@ fn planned(items: &[Item], at: &str) -> Result<f64> {
         } else if item.start >= at || item.span <= 0 {
             0.0
         } else {
-            item.measure * sam_engine::compat::working_minutes_between(item.calendar, item.start, at)? as f64 / item.span as f64
+            item.measure * sam_exchange::near::working_minutes_between(item.calendar, item.start, at)? as f64 / item.span as f64
         };
     }
     Ok(sum)
@@ -109,7 +109,7 @@ pub(super) fn build(ctx: &Ctx) -> Result<Option<EarnedSchedule>> {
             start,
             finish,
             calendar,
-            span: sam_engine::compat::working_minutes_between(calendar, start, finish)?,
+            span: sam_exchange::near::working_minutes_between(calendar, start, finish)?,
             measure: measures.get(&b.id).copied().unwrap_or(0.0),
             done: current.percent / 100.0,
         });
@@ -121,7 +121,7 @@ pub(super) fn build(ctx: &Ctx) -> Result<Option<EarnedSchedule>> {
     let complete = ctx.now.acts.iter().filter(|a| a.ordinary()).all(super::read::Act::completed);
     let actual_finish = ctx.now.acts.iter().filter(|a| a.ordinary()).map(|a| clip(&a.finish)).max().unwrap_or_default();
     let until = if complete { actual_finish } else { clip(ctx.data_date()) };
-    let between = |a: &str, b: &str| sam_engine::compat::working_minutes_between(ctx.calendar, a, b);
+    let between = |a: &str, b: &str| sam_exchange::near::working_minutes_between(ctx.calendar, a, b);
     let (length, passed) = (between(start, finish)?, between(start, until)?);
     if total <= 0.0 || earned <= 0.0 || length <= 0 || passed <= 0 {
         return Ok(None);

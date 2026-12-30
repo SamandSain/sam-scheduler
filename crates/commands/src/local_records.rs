@@ -56,6 +56,9 @@ impl LocalRecords {
         if let Err(e) = bring_in_side_folders(&store) {
             eprintln!("SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.", self.workspace.display());
         }
+        if let Err(e) = store.bring_records_of_renamed_projects() {
+            eprintln!("SAM Scheduler could not give the saved work of a renamed project its new ID in {} yet ({e}). Nothing was changed.", self.workspace.display());
+        }
         Ok(store)
     }
 }

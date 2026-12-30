@@ -89,7 +89,7 @@ pub fn interact(ui: &mut egui::Ui, row: Rect, id: &str, bar: Rect) -> Option<egu
         d.insert_temp(bars_key(), shown);
     });
     let live = ctx.data(|d| d.get_temp::<Live>(live_key()));
-    let pointer = ctx.input(|i| i.pointer.hover_pos());
+    let pointer = crate::kit::pointer_here(ui);
     if let (Some(l), Some(p)) = (&live, pointer)
         && l.from != id
         && bar.expand2(Vec2::new(4., 3.)).contains(p)

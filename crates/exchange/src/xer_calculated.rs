@@ -291,7 +291,7 @@ impl<'a> Calculated<'a> {
     }
 
     /// A started activity's Planned Start on the next working time and, with `with_finish`,
-    /// its Planned Finish from Planned Duration (`sam_engine::compat::started_planned_dates`).
+    /// its Planned Finish from Planned Duration (`crate::near::started_planned_dates`).
     /// Without a Planned Start the standard behaviour fills both from the actual start: Planned Start = actual
     /// start on the next working time, Planned Finish = that plus Planned Duration, in progress
     /// tasks in the 25.12 release development exports whose inputs carry no Planned dates). A started
@@ -332,7 +332,7 @@ impl<'a> Calculated<'a> {
             return;
         }
         let minutes = (hours * 60.0).round() as i64;
-        if let Ok((start, finish)) = sam_engine::compat::started_planned_dates(calendar, start, minutes, with_finish) {
+        if let Ok((start, finish)) = crate::near::started_planned_dates(calendar, start, minutes, with_finish) {
             set(row, "target_start_date", &start);
             if let Some(finish) = finish {
                 set(row, "target_end_date", &finish);
@@ -464,18 +464,18 @@ impl<'a> Calculated<'a> {
             //.
             let original = get(row, "target_drtn_hr_cnt").parse::<f64>().ok().map(|h| (h * 60.0).round() as i64);
             let span = self.calendars.get(id).filter(|_| !held.is_empty() && !start.is_empty() && held.as_str() >= start.as_str())
-.and_then(|calendar| sam_engine::compat::working_minutes_between(calendar, &start, &held).ok());
+.and_then(|calendar| crate::near::working_minutes_between(calendar, &start, &held).ok());
             let a_day_apart = span.zip(original).is_none_or(|(span, original)| (span - original).abs() >= 8 * 60);
             let keeps_original = completed && a_day_apart && self.duration_agrees.contains(id);
             if let (false, false, Some(calendar)) = (held.is_empty(), start.is_empty(), self.calendars.get(id))
                 && !keeps_original
                 && held.as_str() >= start.as_str()
-                && let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, &start, &held)
+                && let Ok(minutes) = crate::near::working_minutes_between(calendar, &start, &held)
                 && minutes >= 0
             {
                 // A file finish at the start of a working period (a file's "end of day" written as the next morning, EC1110
                 // in a reference case: 2010-09-23 08:00 for 120 h from 09-01 08:00) is the end of the period before it in the 25.12 release
-                let finish = sam_engine::compat::started_planned_dates(calendar, &start, minutes, true)
+                let finish = crate::near::started_planned_dates(calendar, &start, minutes, true)
 .ok().and_then(|(_, f)| f).filter(|f| !f.is_empty()).unwrap_or_else(|| held.clone());
                 set(row, "target_end_date", &finish);
                 let kept = get(row, "target_drtn_hr_cnt").parse::<f64>().is_ok_and(|h| (h * 60.0).round() as i64 == minutes);
@@ -517,7 +517,7 @@ impl<'a> Calculated<'a> {
             let minutes = get(row, "target_drtn_hr_cnt").parse::<f64>().ok().filter(|h| h.is_finite() && *h >= 0.0)
 .map(|h| (h * 60.0).round() as i64);
             if let (Some(calendar), Some(minutes)) = (self.calendars.get(id), minutes) {
-                if let Ok((_, Some(finish))) = sam_engine::compat::started_planned_dates(calendar, &start, minutes, true) {
+                if let Ok((_, Some(finish))) = crate::near::started_planned_dates(calendar, &start, minutes, true) {
                     set(row, "target_end_date", &finish);
                 }
             } else if minutes == Some(0) {
@@ -562,7 +562,7 @@ impl<'a> Calculated<'a> {
                 set(row, "target_start_date", &planned.start);
                 set(row, "target_end_date", &planned.finish);
                 if let Some(calendar) = self.calendars.get(id)
-                    && let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, &planned.start, &planned.finish)
+                    && let Ok(minutes) = crate::near::working_minutes_between(calendar, &planned.start, &planned.finish)
                 {
                     set(row, "target_drtn_hr_cnt", &sam_domain::work_time::format_minutes(minutes));
                 }
@@ -606,8 +606,8 @@ impl<'a> Calculated<'a> {
                 // fz-s7793574 A1290: DD Sat 06-19 08:00 -> Mon 06-21 06:00; a 7x24 calendar keeps it; a working-day DD stays).
                 if let Some(calendar) = self.file_calendars.get(id).or_else(|| self.calendars.get(id))
                     && let Some(day) = dd.get(..10)
-                    && let Ok(0) = sam_engine::compat::working_minutes_between(calendar, &format!("{day} 00:00"), &format!("{day} 23:59"))
-                    && let Ok((next, _)) = sam_engine::compat::started_planned_dates(calendar, &dd, 0, false)
+                    && let Ok(0) = crate::near::working_minutes_between(calendar, &format!("{day} 00:00"), &format!("{day} 23:59"))
+                    && let Ok((next, _)) = crate::near::started_planned_dates(calendar, &dd, 0, false)
                 {
                     dd = next;
                 }
@@ -700,7 +700,7 @@ impl<'a> Calculated<'a> {
                 && !get(row, "target_start_date").is_empty()
                 && finish.as_str() >= get(row, "target_start_date")
                 && let Some(calendar) = self.calendars.get(get(row, "task_code"))
-                && let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, get(row, "target_start_date"), finish)
+                && let Ok(minutes) = crate::near::working_minutes_between(calendar, get(row, "target_start_date"), finish)
             {
                 set(row, "target_end_date", finish);
                 set(row, "target_drtn_hr_cnt", &sam_domain::work_time::format_minutes(minutes));
@@ -712,7 +712,7 @@ impl<'a> Calculated<'a> {
                 continue;
             }
             let Some(calendar) = self.calendars.get(get(row, "task_code")) else { continue };
-            let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, &start, &finish) else { continue };
+            let Ok(minutes) = crate::near::working_minutes_between(calendar, &start, &finish) else { continue };
             set(row, "target_end_date", &finish);
             set(row, "target_drtn_hr_cnt", &sam_domain::work_time::format_minutes(minutes));
         }
@@ -770,7 +770,7 @@ impl<'a> Calculated<'a> {
             set(row, "target_start_date", &start);
             set(row, "target_end_date", &finish);
             if let Some(calendar) = self.calendars.get(get(row, "task_code"))
-                && let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, &start, &finish)
+                && let Ok(minutes) = crate::near::working_minutes_between(calendar, &start, &finish)
             {
                 set(row, "target_drtn_hr_cnt", &sam_domain::work_time::format_minutes(minutes));
             }
@@ -819,7 +819,7 @@ impl<'a> Calculated<'a> {
                 continue;
             }
             let Some(calendar) = self.calendars.get(get(row, "task_code")) else { continue };
-            let Ok(remaining) = sam_engine::compat::working_minutes_between(calendar, &start, &finish) else { continue };
+            let Ok(remaining) = crate::near::working_minutes_between(calendar, &start, &finish) else { continue };
             set(row, "restart_date", &start);
             set(row, "reend_date", &finish);
             set(row, "remain_drtn_hr_cnt", &sam_domain::work_time::format_minutes(remaining.max(0)));
@@ -827,8 +827,8 @@ impl<'a> Calculated<'a> {
                 continue;
             }
             let (Ok(delta), Ok(early_to_late)) = (
-                sam_engine::compat::working_minutes_between(calendar, &early_end, &finish),
-                sam_engine::compat::working_minutes_between(calendar, &early_end, &late_end),
+                crate::near::working_minutes_between(calendar, &early_end, &finish),
+                crate::near::working_minutes_between(calendar, &early_end, &late_end),
 ) else { continue };
             if delta != 0 && minutes(get(row, "total_float_hr_cnt")) == Some(early_to_late) {
                 set(row, "total_float_hr_cnt", &sam_domain::work_time::format_minutes(early_to_late - delta));
@@ -971,7 +971,7 @@ impl<'a> Calculated<'a> {
         {
             self.calendars.get(activity).and_then(|rc| {
                 // The file's own window hours (its Planned Start to Planned Finish), laid out from the activity's calculated start.
-                let minutes = sam_engine::compat::working_minutes_between(rc, get(row, "target_start_date"), held_finish).ok().filter(|m| *m > 0)?;
+                let minutes = crate::near::working_minutes_between(rc, get(row, "target_start_date"), held_finish).ok().filter(|m| *m > 0)?;
                 // A Units/Time that already fills its window to the minute stands (fuzz-rx-all fz-s1491565 A1690: 1.62 units at 0.25 is
                 // 6 h 28.8 min in a window of 6 h 29 min, kept), unless the file printed it as a rounded quotient (7 or 8 places).
                 let held_rate = get(row, "target_qty_per_hr");
@@ -985,13 +985,13 @@ impl<'a> Calculated<'a> {
                 // calculated start: The 25.12 release a reference case EC2150 Paint#2 (file 2012-05-02 07:00 beside the activity's 2012-03-21 07:00;
                 // activity 03-20 09:49, row 05-01 09:49 to 08-27 08:49, 655 h = the file window, 40 units / 655).
                 let offset = self.input_planned_start.borrow().get(activity).filter(|a| !a.is_empty())
-.and_then(|a| sam_engine::compat::working_minutes_between(rc, a, get(row, "target_start_date")).ok())
+.and_then(|a| crate::near::working_minutes_between(rc, a, get(row, "target_start_date")).ok())
 .filter(|m| *m > 0);
                 let from = match offset {
                     Some(d) => sam_engine::compat::lagged_start(rc, get(task, "restart_date"), d).ok()?,
                     None => get(task, "restart_date").to_owned(),
                 };
-                let end = sam_engine::compat::started_planned_dates(rc, &from, minutes, true).ok()?.1?;
+                let end = crate::near::started_planned_dates(rc, &from, minutes, true).ok()?.1?;
                 Some((minutes, end, from))
             })
         } else {
@@ -1045,7 +1045,7 @@ impl<'a> Calculated<'a> {
         // An assignment on its own span keeps the planned Units/Time the file holds (wk2 340 materials: The 25.12 release kept 6.5, 4.1, 1.3).
         if keeps_held && !own_task_span && (finish != get(task, "target_end_date") || self.respanned.borrow().contains(activity)) {
             if let (Some(calendar), Ok(units)) = (self.calendars.get(activity), get(row, "target_qty").parse::<f64>()) {
-                if let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, &start, &finish) {
+                if let Ok(minutes) = crate::near::working_minutes_between(calendar, &start, &finish) {
                     if minutes > 0 && units > 0.0 {
                         set(row, "target_qty_per_hr", &compat_number(units / (minutes as f64 / 60.0)));
                     }
@@ -1059,7 +1059,7 @@ impl<'a> Calculated<'a> {
         if own_task_span && task_dependent && !get(row, "target_qty_per_hr").is_empty()
             && matches!(get(row, "target_qty_per_hr").split('.').nth(1).map(str::len), Some(7 | 8))
             && let (Some(calendar), Ok(units)) = (self.calendars.get(activity), get(row, "target_qty").parse::<f64>())
-            && let Ok(minutes) = sam_engine::compat::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar), &start, &finish)
+            && let Ok(minutes) = crate::near::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar), &start, &finish)
             && minutes > 0 && units > 0.0
         {
             set(row, "target_qty_per_hr", &compat_number(units / (minutes as f64 / 60.0)));
@@ -1082,7 +1082,7 @@ impl<'a> Calculated<'a> {
                 self.calendars.get(activity), get(row, "target_qty").parse::<f64>(), get(row, "target_qty_per_hr").parse::<f64>(),
                 get(row, "remain_qty").parse::<f64>(), get(row, "remain_qty_per_hr").parse::<f64>())
             && let Ok(minutes) = own_window_hours.as_ref().map(|(m, _, _)| Ok(*m))
-.unwrap_or_else(|| sam_engine::compat::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar), &start, &finish))
+.unwrap_or_else(|| crate::near::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar), &start, &finish))
             && minutes > 0 && units > 0.0
             // Without a window of its own only a rate the file printed as a rounded quotient (7 or 8 places) moves, not a chosen one
             // (fz-s1491565 A1690 0.25 stays).
@@ -1122,7 +1122,7 @@ impl<'a> Calculated<'a> {
         }
         let Some(calendar) = self.calendars.get(activity) else { return };
         let minutes = (units / rate * 60.0).round() as i64;
-        let Ok(span) = sam_engine::compat::working_minutes_between(calendar, get(row, "restart_date"), get(row, "reend_date")) else { return };
+        let Ok(span) = crate::near::working_minutes_between(calendar, get(row, "restart_date"), get(row, "reend_date")) else { return };
         // Shorter by more than a minute of rounding.
         if minutes <= 0 || minutes + 1 >= span {
             return;
@@ -1131,7 +1131,7 @@ impl<'a> Calculated<'a> {
         if late_end.is_empty() {
             return;
         }
-        let Ok((finish, late_start)) = sam_engine::compat::assignment_span(calendar, get(row, "restart_date"), &late_end, minutes) else { return };
+        let Ok((finish, late_start)) = crate::near::assignment_span(calendar, get(row, "restart_date"), &late_end, minutes) else { return };
         set(row, "reend_date", &finish);
         set(row, "rem_late_start_date", &late_start);
     }
@@ -1157,7 +1157,7 @@ impl<'a> Calculated<'a> {
             return;
         }
         let Some(calendar) = self.calendars.get(activity) else { return };
-        let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, &held[0], &held[1]) else { return };
+        let Ok(minutes) = crate::near::working_minutes_between(calendar, &held[0], &held[1]) else { return };
         // A span that starts after its activity's start stays where the file has it (wk2 160 L02: Sun 16 Feb 10:00 to
         // Sat 22 Feb 10:00 beside an activity starting Thu 13 Feb); one that starts with it follows the activity.
         let moved = !spans.get(activity).is_some_and(|(restart, _)| *restart == held[0]);
@@ -1165,7 +1165,7 @@ impl<'a> Calculated<'a> {
         // Paint, lag 240 h: file 2 May 07:00, activity now 20 Mar 09:49, row 1 May 09:49; `moved_with_activity` below).
         let start = if moved {
             spans.get(activity).filter(|(restart, _)| !restart.is_empty() && *restart < held[0] && restart != get(task, "restart_date"))
-.and_then(|(restart, _)| sam_engine::compat::working_minutes_between(calendar, restart, &held[0]).ok().filter(|m| *m > 0))
+.and_then(|(restart, _)| crate::near::working_minutes_between(calendar, restart, &held[0]).ok().filter(|m| *m > 0))
 .and_then(|after| sam_engine::compat::lagged_start(calendar, get(task, "restart_date"), after).ok())
 .unwrap_or_else(|| held[0].clone())
         } else {
@@ -1175,7 +1175,7 @@ impl<'a> Calculated<'a> {
         if minutes <= 0 || start.is_empty() || late_end.is_empty() {
             return;
         }
-        let Ok((finish, late_start)) = sam_engine::compat::assignment_span(calendar, &start, &late_end, minutes) else { return };
+        let Ok((finish, late_start)) = crate::near::assignment_span(calendar, &start, &late_end, minutes) else { return };
         set(row, "restart_date", &start);
         set(row, "reend_date", &finish);
         set(row, "rem_late_start_date", &late_start);
@@ -1200,7 +1200,7 @@ impl<'a> Calculated<'a> {
             return None;
         }
         let calendar = self.calendars.get(activity)?;
-        sam_engine::compat::started_planned_dates(calendar, start, minutes, true).ok()?.1
+        crate::near::started_planned_dates(calendar, start, minutes, true).ok()?.1
     }
 
     /// TASKPRED `aref` and `arls` after Schedule, the relationship's early and late dates the rules saved on
@@ -1314,7 +1314,7 @@ impl<'a> Calculated<'a> {
             && let Some(calendar) = self.calendars.get(activity)
         {
             let crew = self.crew(activity, resource).map(|crew| &**crew).unwrap_or(&**calendar);
-            if let Ok(minutes) = sam_engine::compat::working_minutes_between(crew, get(row, "restart_date"), get(row, "reend_date")) {
+            if let Ok(minutes) = crate::near::working_minutes_between(crew, get(row, "restart_date"), get(row, "reend_date")) {
                 let scaled = rate * (minutes as f64 / 60.0);
                 if (scaled - old).abs() > 1e-9 {
                     let planned_follows = get(task, "status_code") == "TK_NotStart" && self.link_planned && get(row, "target_qty") == get(row, "remain_qty");
@@ -1359,14 +1359,14 @@ impl<'a> Calculated<'a> {
             && !get(task, "act_start_date").is_empty()
             && self.own_crews.contains_key(&(activity.to_owned(), resource.to_owned()))
             && let (Some(calendar), Some(crew)) = (self.calendars.get(activity), self.crew(activity, resource))
-            && let Ok((from_actual, _)) = sam_engine::compat::started_planned_dates(calendar, get(task, "act_start_date"), 0, false)
-            && let Ok((own_start, _)) = sam_engine::compat::started_planned_dates(crew, &from_actual, 0, false)
+            && let Ok((from_actual, _)) = crate::near::started_planned_dates(calendar, get(task, "act_start_date"), 0, false)
+            && let Ok((own_start, _)) = crate::near::started_planned_dates(crew, &from_actual, 0, false)
         {
             set(row, "target_start_date", &own_start);
             if get(task, "status_code") == "TK_Active" {
                 if let Ok(units) = get(row, "target_qty").parse::<f64>()
                     && units > 0.0
-                    && let Ok(minutes) = sam_engine::compat::working_minutes_between(crew, &own_start, get(row, "target_end_date"))
+                    && let Ok(minutes) = crate::near::working_minutes_between(crew, &own_start, get(row, "target_end_date"))
                     && minutes > 0
                 {
                     set(row, "target_qty_per_hr", &compat_number(units / (minutes as f64 / 60.0)));
@@ -1387,7 +1387,7 @@ impl<'a> Calculated<'a> {
             && !get(row, "act_start_date").is_empty()
             && !get(row, "act_end_date").is_empty()
             && let Some(crew) = self.crew(activity, resource)
-            && sam_engine::compat::working_minutes_between(crew, get(row, "act_start_date"), get(row, "act_end_date")).is_ok_and(|m| m == 0)
+            && crate::near::working_minutes_between(crew, get(row, "act_start_date"), get(row, "act_end_date")).is_ok_and(|m| m == 0)
         {
             set(row, "act_reg_qty", "0");
         }
@@ -1399,7 +1399,7 @@ impl<'a> Calculated<'a> {
             && let Some(calendar) = self.calendars.get(activity)
         {
             let crew = self.crew(activity, resource).map(|crew| &**crew).unwrap_or(&**calendar);
-            if let Ok(minutes) = sam_engine::compat::working_minutes_between(crew, get(row, "target_start_date"), get(row, "target_end_date"))
+            if let Ok(minutes) = crate::near::working_minutes_between(crew, get(row, "target_start_date"), get(row, "target_end_date"))
                 && minutes > 0
             {
                 set(row, "target_qty_per_hr", &compat_number(units / (minutes as f64 / 60.0)));
@@ -1528,7 +1528,7 @@ impl<'a> Calculated<'a> {
             self.input_spans.borrow().get(activity).filter(|(restart, _)| !restart.is_empty() && restart != get(task, "restart_date") && *restart < held[0])
 .and_then(|(restart, _)| {
                     let calendar = self.calendars.get(activity)?;
-                    let between = |a: &str, b: &str| sam_engine::compat::working_minutes_between(calendar, a, b).ok().filter(|m| *m > 0);
+                    let between = |a: &str, b: &str| crate::near::working_minutes_between(calendar, a, b).ok().filter(|m| *m > 0);
                     Some((between(restart, &held[0])?, between(&held[0], &held[1])?))
                 })
         } else {
@@ -1749,7 +1749,7 @@ impl<'a> Calculated<'a> {
             set(row, "restart_date", start.as_deref().unwrap_or(get(task, "restart_date")));
             set(row, "reend_date", get(task, "reend_date"));
             if let (Some(calendar), Some(start)) = (calendar, start.as_deref()) {
-                if let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, start, get(task, "reend_date")) {
+                if let Ok(minutes) = crate::near::working_minutes_between(calendar, start, get(task, "reend_date")) {
                     if minutes > 0 {
                         for (field, units) in [("target_qty_per_hr", "target_qty"), ("remain_qty_per_hr", "remain_qty")] {
                             if let Ok(quantity) = get(row, units).parse::<f64>() {
@@ -1905,7 +1905,7 @@ impl<'a> Calculated<'a> {
                 } else {
                     self.calendars.get(activity).and_then(|calendar| {
                         let crew = self.resource_calendars.get(resource).map(|crew| &**crew).unwrap_or(&**calendar);
-                        sam_engine::compat::working_minutes_between(crew, get(row, "restart_date"), get(row, "reend_date")).ok()
+                        crate::near::working_minutes_between(crew, get(row, "restart_date"), get(row, "reend_date")).ok()
                     }).map(|minutes| minutes as f64 / 60.0).filter(|hours| *hours > 0.0)
                 };
                 set(row, "remain_qty", &planned_text);
@@ -1931,7 +1931,7 @@ impl<'a> Calculated<'a> {
             set(row, "rem_late_end_date", get(task, "rem_late_end_date"));
         } else if !late_placed && let Some((_, window)) = moved_with_activity
             && let Some(calendar) = self.calendars.get(activity)
-            && let Ok((_, late)) = sam_engine::compat::assignment_span(calendar, get(task, "restart_date"), get(task, "rem_late_end_date"), window)
+            && let Ok((_, late)) = crate::near::assignment_span(calendar, get(task, "restart_date"), get(task, "rem_late_end_date"), window)
         {
             // Its late finish is the activity's, its late start the window's hours before that (9 of 9: EC2150 Paint 2013-10-29 13:40 to
             // 2014-02-24 11:40, where its early finish is 1,073 h before the activity's).
@@ -1958,7 +1958,7 @@ impl<'a> Calculated<'a> {
         if let Some((after, window)) = moved_with_activity
             && let Some(calendar) = self.calendars.get(activity)
             && let Ok(start) = sam_engine::compat::lagged_start(calendar, get(task, "restart_date"), after)
-            && let Ok((_, Some(finish))) = sam_engine::compat::started_planned_dates(calendar, &start, window, true)
+            && let Ok((_, Some(finish))) = crate::near::started_planned_dates(calendar, &start, window, true)
         {
             for (field, date) in [("restart_date", &start), ("reend_date", &finish), ("target_start_date", &start), ("target_end_date", &finish)] {
                 set(row, field, date);
@@ -2021,9 +2021,9 @@ impl<'a> Calculated<'a> {
             let minutes = get(task, "target_drtn_hr_cnt").parse::<f64>().map(|h| (h * 60.0).round() as i64);
             if let (false, false, Some(calendar), Ok(minutes), Ok(units)) =
                 (planned_start.is_empty(), actual.is_empty(), self.calendars.get(activity), minutes, get(row, "target_qty").parse::<f64>())
-                && let Ok((start, Some(finish))) = sam_engine::compat::started_planned_dates(calendar, &planned_start, minutes, true)
-                && sam_engine::compat::started_planned_dates(calendar, &actual, 0, false).is_ok_and(|(from_actual, _)| from_actual != start)
-                && let Ok(span) = sam_engine::compat::working_minutes_between(
+                && let Ok((start, Some(finish))) = crate::near::started_planned_dates(calendar, &planned_start, minutes, true)
+                && crate::near::started_planned_dates(calendar, &actual, 0, false).is_ok_and(|(from_actual, _)| from_actual != start)
+                && let Ok(span) = crate::near::working_minutes_between(
                     self.crew(activity, resource).unwrap_or(calendar), &start, &finish)
                 && span > 0 && units > 0.0
             {
@@ -2035,7 +2035,7 @@ impl<'a> Calculated<'a> {
         // `planned_assignment_dates`); without a span the file's Units/Time stays.
         if own_rd_span {
             let span = self.calendars.get(activity).and_then(|calendar| {
-                sam_engine::compat::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar),
+                crate::near::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar),
                     get(row, "target_start_date"), get(row, "target_end_date")).ok()
             });
             match (span, get(row, "target_qty").parse::<f64>()) {
@@ -2088,7 +2088,7 @@ impl<'a> Calculated<'a> {
             && let Some(minutes) = self.input_duration.borrow().get(activity).and_then(|h| h.parse::<f64>().ok()).map(|h| (h * 60.0).round() as i64)
             && minutes > 0
             && let Ok(end) = sam_engine::compat::finish_after(calendar, &import_from, minutes)
-            && let Ok(window) = sam_engine::compat::working_minutes_between(crew, &import_from, &end)
+            && let Ok(window) = crate::near::working_minutes_between(crew, &import_from, &end)
         {
             Some(window - lag_minutes)
         } else {
@@ -2162,7 +2162,7 @@ impl<'a> Calculated<'a> {
         if link_off_rd
             && let (Some(crew), Some(from), Some(units)) = (crew, rate_from, planned_units)
             && units > 0.0
-            && let Ok(span) = sam_engine::compat::working_minutes_between(crew, &from, get(task, "target_end_date"))
+            && let Ok(span) = crate::near::working_minutes_between(crew, &from, get(task, "target_end_date"))
             && span > 0
         {
             set(row, "target_qty_per_hr", &compat_number(units / (span as f64 / 60.0)));

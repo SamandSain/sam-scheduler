@@ -71,6 +71,12 @@ pub(crate) fn reidentify(mut state: ProjectState, current: &str) -> Result<Proje
 .map_err(|e| format!("This revision was saved as project {}; {e}", state.document.input.project.id))
 }
 
+/// SAM's code of each WBS element by its row in the project's file, as the file is read now; none without a file.
+fn file_wbs(doc: &sam_domain::workspace::ProjectDocument) -> std::collections::BTreeMap<String, String> {
+    if doc.source_xer.is_none() { return Default::default(); }
+    crate::source_report(doc).ok().and_then(|mut report| report.identity_maps.remove("PROJWBS")).unwrap_or_default()
+}
+
 fn rename(state: &ProjectState, new: &str) -> Result<(ProjectState, Vec<String>)> {
     let old = state.document.input.project.id.clone();
     check_project_id(new)?;
@@ -93,7 +99,13 @@ fn rename(state: &ProjectState, new: &str) -> Result<(ProjectState, Vec<String>)
     // file finds the project by its new ID and the XER write-backs export it, as the standard behaviour exports a renamed project.
     // `source_project_ids` remembers the ID the file gives it, for the records read from the archive.
     // A project that keeps its XML: the XML's working copy is rewritten (its Project Id; ObjectIds stay) and read back.
+    let before = file_wbs(&next.document);
     sam_exchange::source_names::carry_working_project(&mut next.document, new)?;
+    // The project's own WBS element is coded with the Project ID in the file, and the elements named by their path from it
+    // are read under the new one: they follow, so each is still found at its own row.
+    let after = file_wbs(&next.document);
+    let moved = before.into_iter().filter_map(|(row, code)| after.get(&row).filter(|now| **now != code).map(|now| (code, now.clone()))).collect();
+    crate::renames::follow_file_wbs(&mut next.document, &moved)?;
     // Its relationships with other projects' activities name it by its ID (links by internal key: they follow).
     for link in &mut next.document.interproject_relationships {
         link.rekey_project(&old, new);

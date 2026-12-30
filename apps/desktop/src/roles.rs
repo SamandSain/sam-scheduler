@@ -281,12 +281,12 @@ impl App {
                 Ok(r) if r.is_empty() => Some("No roles yet. Choose Add to create the first role."),
                 _ => None,
             };
-            let (panel, ()) = crate::kit::list_window(
+            let (_, ()) = crate::kit::list_window(
                 ui,
                 "roles",
                 &cols,
                 9,
-                Some("Display: Current Project's Roles"),
+                Some("Current Project's Roles"),
                 empty,
                 |ui| match &rows {
                     Err(e) => {
@@ -340,11 +340,6 @@ impl App {
                     crate::dialog_help::column_help(col, "dlg-dictionaries");
                 },
 );
-            if let Some(bar) = &panel.display {
-                egui::Popup::menu(bar).show(|ui| {
-                    ui.add_enabled(false, egui::Button::selectable(true, tr("Current Project's Roles")));
-                });
-            }
             if let Some(id) = pick {
                 m.selected = Some(id);
                 m.qualification = None;

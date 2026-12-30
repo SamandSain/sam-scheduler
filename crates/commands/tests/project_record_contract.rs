@@ -91,6 +91,44 @@ fn the_reviewed_request_previews_then_commits_the_same_record_and_a_stale_revisi
     assert!(pr::stage(current(), &serde_json::from_value(json!({"expected_revision": s.revision(), "changes": []})).unwrap()).is_err());
 }
 
+/// Must Finish By, Auto-numbering and Define Critical Activities on the shared route (0.5.5): each does what the same command does
+/// in a project of one's own, together or alone, and the other schedule settings stay as they are.
+#[test]
+fn the_shared_route_takes_must_finish_by_numbering_and_the_critical_settings() {
+    let mut w = store();
+    session().save(&mut w).unwrap();
+    let s = Session::open(&mut w, "REC").unwrap();
+    let stage = |changes: serde_json::Value| {
+        let request: pr::Request = serde_json::from_value(json!({"expected_revision": s.revision(), "changes": changes})).unwrap();
+        pr::stage(ProjectRevision { revision: s.revision(), state: s.state().clone() }, &request)
+    };
+    let staged = stage(json!([
+        {"command":"set_critical_activities","method":"longest_path","threshold_hours":16},
+        {"command":"set_activity_numbering","numbering":{"prefix":"JOB-","base":"0100","step":"5"}},
+        {"command":"set_project_must_finish_by","date":"2170-06-30 17:00"},
+    ])).unwrap();
+    let (now, before) = (staged.document(), s.document());
+    assert_eq!((now.settings.critical_method.as_str(), now.settings.critical_threshold_hours), ("longest_path", 16));
+    assert_eq!(serde_json::to_value(&now.settings).unwrap(), {
+        let mut settings = before.settings.clone();
+        settings.critical_method = "longest_path".into();
+        settings.critical_threshold_hours = 16;
+        serde_json::to_value(settings).unwrap()
+    });
+    assert_eq!(pr::preview(&staged).unwrap().new_activity.unwrap().id, "JOB-0100");
+    assert_eq!(now.input.project.must_finish_by.as_deref(), Some("2170-06-30 17:00"));
+    let cleared = stage(json!([{"command":"set_project_must_finish_by","date":null}])).unwrap();
+    assert_eq!(cleared.document().input.project.must_finish_by, None);
+    // A value the command refuses is refused here, whole.
+    for bad in [
+        json!({"command":"set_critical_activities","method":"by_feel","threshold_hours":0}),
+        json!({"command":"set_activity_numbering","numbering":{"prefix":"","base":"x","step":"5"}}),
+        json!({"command":"set_project_must_finish_by","date":"2170-13-40 17:00"}),
+    ] {
+        assert!(stage(json!([bad.clone()])).is_err(), "{bad}");
+    }
+}
+
 /// the desktop opens it) used to refuse that with "wbs changes require their reviewed Preview and Commit" on both
 /// the desktop's Review step and the shared project-record route. Both now carry the rename, with one Undo.
 #[test]

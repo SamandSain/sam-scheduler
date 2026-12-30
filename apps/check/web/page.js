@@ -15,7 +15,7 @@ const say = (text) => words[text] ?? text;
 const title = document.title;
 
 function speak({ words: said, language }) {
-  words = said; document.documentElement.lang = language; at('language').value = language;
+  words = said; document.documentElement.lang = language; document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr'; at('language').value = language;
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = say(node.dataset.t);
   // English keeps the page's own title, the one search engines show.
   document.title = language === 'en' ? title : `${say('Check your schedule')} | Sam&Sain`;
@@ -95,3 +95,16 @@ for (const button of document.querySelectorAll('[data-again]')) button.onclick =
 // A file may be dropped anywhere on the page, also over the results of the one before.
 let over = 0; addEventListener('dragenter', (e) => { e.preventDefault(); over += 1; at('drop').classList.add('over'); }); addEventListener('dragleave', () => { over -= 1; if (over <= 0) at('drop').classList.remove('over'); });
 addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', async (e) => { e.preventDefault(); over = 0; at('drop').classList.remove('over'); await started; pick(e.dataTransfer.files[0]); });
+
+// The free tools on samandsain.com open this page beside themselves and hand over the file they show, from one browser tab to the other, so
+// it never leaves the computer: {sam: 'ready'} from here, then {sam: 'open', name, bytes} from there, as the try-out has it
+// (apps/desktop/src/tryout.rs, listen_to_the_viewer). One file is taken, and nothing from any other address.
+const TOOLS = 'https://samandsain.com';
+if (window.opener) {
+  const taken = async ({ origin, data }) => {
+    if (origin !== TOOLS || data?.sam !== 'open' || typeof data.name !== 'string' || !(data.bytes instanceof ArrayBuffer)) return;
+    removeEventListener('message', taken); await started; take(data.bytes, data.name);
+  };
+  // The browser gives this to the opener only while it still shows a page of that address.
+  addEventListener('message', taken); window.opener.postMessage({ sam: 'ready' }, TOOLS);
+}

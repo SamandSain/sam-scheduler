@@ -723,9 +723,7 @@ impl App {
                             m.remove = Some((row.id.clone(), Some(v.id.clone())));
                         }
                     }
-                    crate::kit::display_menu(ui, "Display: Current Project's Values", |ui| {
-                        ui.add_enabled(false, crate::kit::cmd("Current Project's Values").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)).selected(true));
-                    });
+                    crate::kit::display_caption(ui, "Current Project's Values");
                 });
                 egui::ScrollArea::vertical()
 .id_salt("activity-code-values")

@@ -489,7 +489,7 @@ fn started_planned_finish(state: &ProjectState, a: &Activity, cache: &mut Option
                 let source_code = doc.activity_source_codes.get(&started.id).map_or(started.id.as_str(), String::as_str);
                 let Some(start) = retained.get(source_code).and_then(|(start, _)| start.clone()).or_else(|| started.actual_start.clone()) else { continue };
                 let Ok(calendar) = calendar_of(state, started).and_then(|c| doc.input.resolved(c)) else { continue };
-                if let Ok((_, Some(finish))) = sam_engine::compat::started_planned_dates(&calendar, &start, i64::from(started.duration_hours.minutes()), true) {
+                if let Ok((_, Some(finish))) = sam_exchange::near::started_planned_dates(&calendar, &start, i64::from(started.duration_hours.minutes()), true) {
                     out.insert(started.id.clone(), finish);
                 }
             }
@@ -539,7 +539,7 @@ fn unscheduled_import_dates(state: &ProjectState) -> Result<BTreeMap<String, BTr
         let refuse = |why: String| refused(&format!("Activity {}: {why}", a.id));
         let hours = if a.status == "in_progress" { a.remaining_duration_hours.unwrap_or(a.duration_hours) } else { a.duration_hours };
         let calendar = doc.input.resolved(calendar_of(state, a).map_err(&refuse)?).map_err(&refuse)?;
-        let (start, finish) = sam_engine::compat::started_planned_dates(&calendar, data_date, i64::from(hours.minutes()), true).map_err(&refuse)?;
+        let (start, finish) = sam_exchange::near::started_planned_dates(&calendar, data_date, i64::from(hours.minutes()), true).map_err(&refuse)?;
         let mut values = BTreeMap::new();
         values.insert("early_start_date".to_owned(), start.clone());
         values.insert("early_end_date".to_owned(), finish.unwrap_or(start));

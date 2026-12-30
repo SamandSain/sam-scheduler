@@ -73,6 +73,20 @@ pub(crate) fn route_of(command: &Command) -> Result<Route, String> {
 .map_err(|()| "This change is unavailable for a shared project.".into())
 }
 
+/// The one route of all the field commands of an action (Fill Down over a field's column), with their changes in order.
+fn route_of_all(commands: &[Command]) -> Result<Route, String> {
+    let mut commands = commands.iter();
+    let mut route = route_of(commands.next().ok_or("Enter at least one field change.")?)?;
+    for command in commands {
+        match (&mut route, route_of(command)?) {
+            (Route::Activity(all), Route::Activity(one)) => all.changes.extend(one.changes),
+            (Route::Subject(all), Route::Subject(one)) => all.changes.extend(one.changes),
+            _ => return Err("This action's changes go to different shared Previews: make them one at a time. Nothing was sent.".into()),
+        }
+    }
+    Ok(route)
+}
+
 impl super::Lan {
     /// True while a field change waits for its server Preview or Commit.
     pub(crate) fn has_queued_udfs(&self) -> bool {
@@ -83,7 +97,7 @@ impl super::Lan {
 impl App {
     /// A field edit in a shared project: remember it. The next frame asks the server for its Preview,
     /// because only the server can stage and approve it.
-    pub(crate) fn queue_shared_udfs(&mut self, command: Command) -> Result<(), String> {
+    pub(crate) fn queue_shared_udfs(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if !self.lan.can_edit() {
             return Err("Shared editing is not available. Refresh to check access, or ask for Editor access.".into());
         }
@@ -93,8 +107,8 @@ impl App {
         if self.lan.has_queued_change() {
             return Err("A shared change is already waiting for its preview.".into());
         }
-        route_of(&command)?;
-        self.lan.queued_udfs = Some(command);
+        route_of_all(&commands)?;
+        self.lan.queued_udfs = Some(commands);
         Ok(())
     }
 
@@ -118,9 +132,9 @@ impl App {
             }
             return;
         }
-        let Some(command) = self.lan.queued_udfs.take() else { return };
+        let Some(commands) = self.lan.queued_udfs.take() else { return };
         let prepared = (|| {
-            let mut route = route_of(&command)?;
+            let mut route = route_of_all(&commands)?;
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
             let revision = remote.full()?.revision;
             match &mut route {
@@ -140,7 +154,7 @@ impl App {
 .map(|p| (p.project, p.definitions_report, p.preview_sha256)),
                 Route::Subject(request) => crate::jobs::wait!(client.preview_udfs(&id, request)).map(|p| (p.project, p.udf_report, p.preview_sha256)),
             };
-            Reply::UdfsPreview(Box::new(PreviewReply { route, commands: vec![command], result }))
+            Reply::UdfsPreview(Box::new(PreviewReply { route, commands, result }))
         }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),

@@ -167,61 +167,19 @@ enum EpsAct {
     Paste,
 }
 
-/// The standard EPS grid menu, in its order
-/// and groups: Cut, Copy, Paste and Add, Delete act as the buttons do. Details, Chart View, Fill Down, Columns, Table
-/// Font and Row, Chart Box Template, Chart Font and Colors and Zoom are the standard too; SAM's EPS window always shows the
-/// selected node's details under the tree and has no chart, so they are shown greyed.
-/// Why an EPS menu entry is greyed (r13-uiwalk3): the EPS window is a table of the structure, with no chart, find or print view of its own.
-const EPS_GREYED: &str = "Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.";
-
+/// The menu of an EPS row and of the grid's heading: Cut, Copy, Paste and Add, Delete act as the buttons do.
 fn eps_menu(ui: &mut egui::Ui, on: bool, can_paste: bool, act: &mut Option<EpsAct>) {
-    let greyed = |ui: &mut egui::Ui, label: &str| {
-        ui.add_enabled(false, crate::kit::cmd(label)).on_disabled_hover_text(told(EPS_GREYED));
-    };
-    greyed(ui, "Details");
-    greyed(ui, "Chart View");
-    crate::kit::rule(ui);
     for (label, keys, enabled, what) in [("Cut", "Ctrl+X", on, EpsAct::Cut), ("Copy", "Ctrl+C", on, EpsAct::Copy), ("Paste", "Ctrl+V", can_paste, EpsAct::Paste)] {
         if ui.add_enabled(enabled, crate::kit::cmd(label).shortcut_text(crate::menus::key_label(keys))).clicked() {
             *act = Some(what);
             ui.close();
         }
     }
-    greyed(ui, "Fill Down");
     crate::kit::rule(ui);
     for (label, keys, enabled, what) in [("Add", "Ins", true, EpsAct::Add), ("Delete", "Del", on, EpsAct::Delete)] {
         if ui.add_enabled(enabled, crate::kit::cmd(label).shortcut_text(crate::menus::key_label(keys))).clicked() {
             *act = Some(what);
             ui.close();
-        }
-    }
-    crate::kit::rule(ui);
-    for label in ["Columns", "Table Font and Row...", "Chart Box Template", "Chart Font and Colors..."] {
-        greyed(ui, label);
-    }
-    crate::kit::rule(ui);
-    greyed(ui, "Zoom");
-}
-
-/// Next, Print Preview, Arrange Children, Align Children, Columns, Table Font and Row..., Chart Box Template, Chart
-/// Font and Colors..., Zoom). SAM's EPS window is a plain table, so the items are shown greyed; the editing
-/// commands stay on the buttons and the rows' right-click menu.
-fn eps_display_menu(ui: &mut egui::Ui) {
-    let groups: [&[&str]; 6] = [
-        &["Details", "Chart View"],
-        &["Find", "Find Next"],
-        &["Print Preview"],
-        &["Arrange Children", "Align Children"],
-        &["Columns", "Table Font and Row...", "Chart Box Template", "Chart Font and Colors..."],
-        &["Zoom"],
-    ];
-    for (i, group) in groups.iter().enumerate() {
-        if i > 0 { crate::kit::rule(ui); }
-        for label in *group {
-            let shortcut = match *label { "Find" => "Ctrl+F", _ => "" };
-            // No shortcut text when there is none: an empty one leaves a trailing space in the item's name.
-            let button = crate::kit::cmd(*label);
-            ui.add_enabled(false, if shortcut.is_empty() { button } else { button.shortcut_text(crate::menus::key_label(shortcut)) }).on_disabled_hover_text(told(EPS_GREYED));
         }
     }
 }
@@ -371,7 +329,7 @@ impl Editor {
                 let can_paste = clip.is_some() && pending.is_none();
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
-                        crate::kit::display_menu(ui, "Display: EPS", eps_display_menu);
+                        crate::kit::display_caption(ui, "Display: EPS");
                         // The tree: EPS ID and EPS Name, indented by level; a row click selects it. As wide as the column
                         // (the fields under it), as the reference's (r18 walk: the list stopped short of its Display bar and fields).
                         let list_w = crate::kit::column_fill(ui, 420. + 2. * crate::layout::SP_SM + 3.) - 2. * crate::layout::SP_SM - 3.;
@@ -500,10 +458,6 @@ impl Editor {
                                 ui.set_min_width(300.);
                                 crate::theme::heading(ui, "Select Responsible Manager");
                                 crate::kit::display_menu(ui, "Display: Current EPS/Projects", |ui| {
-                                    for off in ["Columns", "Table Font and Row...", "Filter By", "Expand All", "Collapse All"] {
-                                        ui.add_enabled(false, egui::Button::new(off)).on_disabled_hover_text(tr("Not in SAM's version of this window: the list keeps its own columns, font and order"));
-                                    }
-                                    crate::kit::rule(ui);
                                     if ui.add(crate::kit::cmd("Remove Manager")).clicked() {
                                         *choice = None;
                                         done = Some(true);

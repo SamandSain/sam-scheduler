@@ -139,6 +139,8 @@ impl App {
     pub(crate) fn run_menu_command(&mut self, cmd: Cmd, ctx: &egui::Context) -> bool {
         match cmd {
             Cmd::LinkActivities => self.link_selected_activities(),
+            Cmd::IndentActivities => self.move_selected_activities(true),
+            Cmd::OutdentActivities => self.move_selected_activities(false),
             Cmd::SelectAll => self.select_all_activities(),
             Cmd::Eps => self.open_enterprise_project_structure(),
             Cmd::ResourceCurves => {
@@ -273,6 +275,41 @@ impl App {
         if let Err(error) = self.apply(Command::AddRelationships { links: links_in_order(&ids) }) {
             self.report(Err(error));
         }
+    }
+
+    /// Alt+Shift+Minus folds the summary the selection is under (the one above it when that is folded already), Alt+Shift+Plus opens
+    /// it again, as in Microsoft Project. Only in a table grouped by the WBS.
+    pub(crate) fn fold_summary(&mut self, open: bool) {
+        let layout = self.visible_layout();
+        if layout.grouping != sam_domain::layouts::ActivityGrouping::Wbs || !layout.group_by.is_empty() { return; }
+        let Some(session) = &self.session else { return };
+        let input = &session.document().input;
+        let mut band = input.activities.iter().find(|a| a.id == self.selected).map_or_else(|| self.selected_wbs.clone(), |a| a.wbs.clone());
+        if open {
+            if !self.collapsed_activity_groups.remove(&band) { return; }
+        } else {
+            while self.collapsed_activity_groups.contains(&band) {
+                let Some(above) = input.wbs.iter().find(|w| w.id == band).and_then(|w| w.parent.clone()) else { return };
+                band = above;
+            }
+            if band.is_empty() || !self.select_activity(String::new()) { return; }
+            self.selected_activities.clear();
+            self.selection_anchor.clear();
+            self.collapsed_activity_groups.insert(band.clone());
+            self.selected_wbs = band;
+        }
+        self.refresh_layout();
+    }
+
+    /// Indent or Outdent, as one step to undo. The activity above is the one on the table's line above the first selected.
+    fn move_selected_activities(&mut self, inward: bool) {
+        let ids = self.ordered_activity_selection();
+        let rows = &self.cells.get(crate::cell_edit::Table::Activities).rows;
+        let above = ids.first().and_then(|first| rows.iter().position(|row| row == first)).and_then(|at| rows.get(at.checked_sub(1)?)).cloned();
+        let commands = self.session.as_ref().ok_or_else(|| "Open a project first.".to_owned()).and_then(|s| {
+            if inward { sam_commands::outline::indent(s.document(), above.as_deref(), &ids) } else { sam_commands::outline::outdent(s.document(), &ids) }
+        });
+        if let Err(error) = commands.and_then(|commands| self.apply_all(commands)) { self.report(Err(error)); }
     }
 
     fn select_all_activities(&mut self) {

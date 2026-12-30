@@ -574,6 +574,7 @@ fn end_quietly_when_output_is_closed() {
         if is_closed_output(message) {
             std::process::exit(1);
         }
+        if sam_domain::problem_report::is_expected() { return; }
         default(info);
     }));
 }

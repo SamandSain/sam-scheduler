@@ -228,6 +228,15 @@ fn each_catalog_column_reports_its_value_and_basis() {
     assert_eq!(cell(&r, "A", C::Start), (Some("2116-01-05 08:00".into()), B::Actual));
     assert_eq!(cell(&r, "C", C::Start).1, B::IndependentCpm);
     assert_eq!(cell(&r, "C", C::ExpectedFinish).0, None);
+    // A constraint's date is a column of its own beside its kind.
+    assert_eq!([cell(&r, "C", C::PrimaryConstraintDate).0, cell(&r, "C", C::SecondaryConstraintDate).0], [None, None]);
+    s.execute(sam_commands::Command::FinishOnOrBefore { id: "C".into(), date: Some("2116-02-05 17:00".into()) }).unwrap();
+    let r = s.activity_report().unwrap();
+    assert_eq!(cell(&r, "C", C::PrimaryConstraint).0.as_deref(), Some("finish_on_or_before"));
+    assert_eq!(cell(&r, "C", C::PrimaryConstraintDate), (Some("2116-02-05 17:00".into()), B::Input));
+    for (field, column) in [("cstr_date", C::PrimaryConstraintDate), ("cstr_date2", C::SecondaryConstraintDate)] {
+        assert_eq!((sam_domain::compat_layout::field_of(column), sam_domain::compat_layout::column_of(field)), (Some(field), Some(column)));
+    }
 }
 
 #[test]

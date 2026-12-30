@@ -21,8 +21,8 @@ pub fn on_command_stack<T: Send>(work: impl FnOnce() -> Result<T, String> + Send
         COMMAND_STACK.set(true);
         let result = {
             let _database = database.as_ref().map(sam_exchange::project_import::enter_global_data);
-            match &actor {
-                Some(actor) => crate::constraint_descriptions::with_actor(actor, work),
+            match actor {
+                Some(actor) => crate::constraint_descriptions::as_actor(actor, work),
                 None => work(),
             }
         };
@@ -35,7 +35,7 @@ pub fn on_command_stack<T: Send>(work: impl FnOnce() -> Result<T, String> + Send
                 COMMAND_STACK.set(true);
                 let _database = database.as_ref().map(sam_exchange::project_import::enter_global_data);
                 match actor {
-                    Some(actor) => crate::constraint_descriptions::with_actor(&actor, work),
+                    Some(actor) => crate::constraint_descriptions::as_actor(actor, work),
                     None => work(),
                 }
             }).map_err(|e| format!("Cannot start command worker: {e}"))?

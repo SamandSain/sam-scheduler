@@ -1766,8 +1766,8 @@ fn rd_import_window(
         None => activity_calendar.clone(),
     };
     let remaining = i64::from(activity.remaining_duration_hours.unwrap_or(activity.duration_hours).minutes());
-    let (_, end) = sam_engine::compat::started_planned_dates(&activity_calendar, data_date, remaining, true).ok()?;
-    let minutes = sam_engine::compat::working_minutes_between(&resource_calendar, data_date, &end?).ok()?;
+    let (_, end) = sam_exchange::near::started_planned_dates(&activity_calendar, data_date, remaining, true).ok()?;
+    let minutes = sam_exchange::near::working_minutes_between(&resource_calendar, data_date, &end?).ok()?;
     let lag = ["relag_drtn_hr_cnt", "target_lag_drtn_hr_cnt"].iter()
 .filter_map(|field| row.unknown_columns.get(*field))
 .find(|v| !v.is_empty() && !sam_domain::assignments::zero_hours(v))

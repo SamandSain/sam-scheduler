@@ -670,9 +670,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         if let Some(s) = read_date(field(4), "Project header Start Date")? {
             starts.push(s);
         }
-        if field(6) == "1" {
-            return Err("The project is scheduled from its finish date, which SAM does not import. Nothing was imported.".into());
-        }
+        p.from_finish = field(6) == "1";
         p.status = read_date(field(7), "Project header Current Date")?;
     }
     starts.sort();
@@ -747,7 +745,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
             });
             let rate = Some(money(&rget(row, "standardrate"))).filter(|v| !v.is_empty());
             let notes = resource_notes.remove(&n).filter(|v| !v.trim().is_empty());
-            p.resources.push(Resource { uid, name: rget(row, "name"), kind: 1, max_units, rate, calendar: None, rates: None, notes });
+            p.resources.push(Resource { uid, name: rget(row, "name"), kind: 1, max_units, label: None, rate, calendar: None, rates: None, notes, ..Resource::default() });
             by_id.insert(if id.is_empty() { uid.to_string() } else { id }, uid);
         }
         for (task_row, f) in &assignment_rows {

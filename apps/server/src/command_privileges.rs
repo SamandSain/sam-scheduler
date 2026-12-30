@@ -58,7 +58,7 @@ pub(crate) fn activity_network(request: &activity_network::Request) -> Needs {
         match change {
             C::UpsertActivityPrecise { .. } | C::DeleteActivity { .. } | C::DissolveActivity { .. } | C::EditActivityDetails { .. } | C::SaveNote { .. }
             | C::RemoveNote { .. } | C::SaveStep { .. } | C::RemoveStep { .. } | C::MoveStep { .. } | C::RenumberActivities { .. }
-            | C::AddRelationship { .. } | C::SetRelationship { .. } | C::Unlink { .. } | C::UnlinkActivities { .. } | C::AddActivities { .. } | C::AssignActivityCalendar { .. }
+            | C::AddRelationship { .. } | C::SetRelationship { .. } | C::Unlink { .. } | C::UnlinkActivities { .. } | C::AddActivities { .. } | C::AddWbs { .. } | C::AssignActivityCalendar { .. } | C::SetActivityWorkType { .. }
             | C::StartOn { .. } | C::FinishOn { .. } | C::StartOnOrAfter { .. } | C::StartOnOrBefore { .. }
             | C::FinishOnOrAfter { .. } | C::FinishOnOrBefore { .. } | C::MandatoryStart { .. } | C::MandatoryFinish { .. }
             | C::AsLateAsPossible { .. } | C::ActivityProgress { .. } | C::ActivityProgressDetails { .. } | C::RepairActivityProgress { .. } | C::SetActivityConstraints { .. }
@@ -247,7 +247,11 @@ pub(crate) fn project_record_request(request: &project_record::Request) -> Needs
     let mut needs = Needs::new();
     for change in &request.changes {
         match change {
-            C::EditProjectRecord { .. } | C::ProjectDetails { .. } => need(&mut needs, Privilege::EditActivities, || because(&name(change))),
+            C::EditProjectRecord { .. } | C::ProjectDetails { .. } | C::SetProjectMustFinishBy { .. } | C::SetActivityNumbering { .. } => {
+                need(&mut needs, Privilege::EditActivities, || because(&name(change)))
+            }
+            // What counts as critical is a schedule setting: the right Schedule Options need on /activity-network.
+            C::SetCriticalActivities { .. } => need(&mut needs, Privilege::Schedule, || because(&name(change))),
         }
     }
     needs
@@ -563,6 +567,9 @@ mod tests {
         row("activity-network: activity commands", an(plain.clone(), false), &[EditActivities]);
         row("activity-network: global_names (Replace, Spell Check, Global Names)", an(json!([{"command":"global_names","changes":[{"activity_id":"A","old_name":"a","new_name":"b"}]}]), false), &[EditActivities]);
         row("activity-network: delete_activity", an(json!([{"command":"delete_activity","id":"A"}]), false), &[EditActivities]);
+        // Indent: the new summary goes with the activities under it, for the same right as on the WBS route.
+        row("activity-network: add_wbs", an(json!([{"command":"add_wbs","id":"W","name":"W","parent":"ROOT"}]), false), &[EditActivities]);
+        row("activity-network: set_activity_work_type", an(json!([{"command":"set_activity_work_type","activity_id":"A","activity_type":"task_dependent","duration_type":"fixed_duration"}]), false), &[EditActivities]);
         row("activity-network: start_on", an(json!([{"command":"start_on","id":"A","date":null}]), false), &[EditActivities]);
         // N19: a constraint description is an activity edit like the constraint it describes.
         row("activity-network: set_activity_constraints with descriptions", an(json!([{"command":"set_activity_constraints","id":"A",
@@ -633,6 +640,13 @@ mod tests {
         row("baseline-maintenance: capture", baseline(json!([{"command":"capture","name":"B"}])), &[EditBaselines]);
         row("baseline-maintenance: remove", baseline(json!([{"command":"remove","id":"B"}])), &[EditBaselines]);
         let wbs = |changes: Value, schedule: bool| wbs_request(&serde_json::from_value(json!({"expected_revision": 1, "changes": changes, "schedule": schedule})).unwrap());
+        let record = |changes: Value| project_record_request(&serde_json::from_value(json!({"expected_revision": 1, "changes": changes})).unwrap());
+        let must_finish = json!({"command":"set_project_must_finish_by","date":"2027-06-30 17:00"});
+        let critical = json!({"command":"set_critical_activities","method":"longest_path","threshold_hours":0});
+        row("project-record: set_project_must_finish_by", record(json!([must_finish])), &[EditActivities]);
+        row("project-record: set_activity_numbering", record(json!([{"command":"set_activity_numbering","numbering":{"prefix":"B-","base":"0020","step":"5"}}])), &[EditActivities]);
+        row("project-record: set_critical_activities", record(json!([critical])), &[Schedule]);
+        row("project-record: mixed", record(json!([critical, must_finish])), &[EditActivities, Schedule]);
         row("wbs: add_wbs", wbs(json!([{"command":"add_wbs","id":"W","name":"W","parent":"ROOT"}]), false), &[EditActivities]);
         row("wbs: rename_wbs_code", wbs(json!([{"command":"rename_wbs_code","id":"W","new_id":"W2"}]), false), &[EditActivities]);
         row("wbs: schedule flag", wbs(json!([{"command":"delete_wbs","id":"W"}]), true), &[EditActivities, Schedule]);

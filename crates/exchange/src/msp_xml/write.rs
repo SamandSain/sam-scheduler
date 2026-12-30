@@ -27,6 +27,12 @@ pub struct MspExportReport {
     pub assignments: usize,
     pub assignments_left_out: usize,
     pub assignments_left_out_reason: String,
+    /// Codes and fields for which Microsoft Project has no custom field left (ten outline codes, twenty-six texts and so on), by name.
+    pub fields_left_out: Vec<String>,
+    /// What a person should know about the file, each a sentence of its own; nothing when all of the project is in it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub remarks: Vec<String>,
+    #[serde(skip_serializing_if = "str::is_empty")]
     pub note: &'static str,
 }
 pub struct MspExport {
@@ -92,5 +98,5 @@ pub fn export_version(doc: &ProjectDocument, version: MspVersion) -> Result<MspE
     let now = chrono::Utc::now().format("%Y-%m-%d %H:%M").to_string();
     let xer = crate::project_export::export(doc, &now[..10], "USD")?;
     let records = super::assignment_records(&doc.input);
-    super::super::msp_compat::export_typed(&xer.bytes, &now, version, &records)
+    super::super::msp_compat::export_typed(&xer.bytes, &now, version, &records, None, crate::msp_xml::is_xml_origin(doc))
 }

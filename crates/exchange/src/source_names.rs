@@ -418,13 +418,13 @@ pub fn export(doc: &ProjectDocument) -> Result<Export> {
     if current_input != original_input {
         let changed = changed_input_fields(&current_input, &original_input).join(", ");
         return Err(format!(
-            "Source XER export supports names, project dates, numbering defaults and WBS parent changes. Changed unsupported input sections: {changed}. {REQUIRED_UNCHANGED} Export SAM project (.sam.json) to preserve all edits."
+            "Source XER export supports names, project dates, numbering defaults and WBS parent changes. Changed unsupported input sections: {changed}. {REQUIRED_UNCHANGED} Export SAM project (.schd) to preserve all edits."
 ));
     }
     let mut settings = doc.settings.clone();
     settings.origin.clone_from(&baseline.settings.origin);
     if value(&settings)? != value(&baseline.settings)? {
-        return Err("Source XER export cannot write changed scheduling options. Export SAM project (.sam.json) to preserve them.".into());
+        return Err("Source XER export cannot write changed scheduling options. Export SAM project (.schd) to preserve them.".into());
     }
     if let Some(own) = &doc.wbs_details {
         let file = baseline.wbs_details.as_ref().map(|f| sam_domain::wbs_details::in_current_codes(doc, f)).unwrap_or_default();
@@ -610,7 +610,7 @@ pub fn export(doc: &ProjectDocument) -> Result<Export> {
         warnings: vec![
             "Only edited project dates, numbering defaults, WBS parent references and existing name cells are changed. Missing PROJECT date/numbering or PROJWBS parent columns are appended when needed; other source data stays unchanged.".into(),
             "Imported dates are retained reference values, not SAM calculations. This operation does not schedule a project.".into(),
-            "Local automatic-scheduling, leveling, assignment-cost recalculation and calendar-conversion choices are not exported. SAM project (.sam.json) retains the complete editable document.".into(),
+            "Local automatic-scheduling, leveling, assignment-cost recalculation and calendar-conversion choices are not exported. SAM project (.schd) retains the complete editable document.".into(),
         ] };
     Ok(Export {
         bytes: output,
@@ -766,16 +766,16 @@ pub(crate) fn require_no_local_data(doc: &ProjectDocument, resources_allowed: bo
 );
     }
     if !resources_allowed && !doc.cost_accounts.is_empty() {
-        return Err("XER export cannot carry local cost accounts. Export SAM project (.sam.json) to preserve them.".into());
+        return Err("XER export cannot carry local cost accounts. Export SAM project (.schd) to preserve them.".into());
     }
     if !resources_allowed && !doc.expense_categories.is_empty() {
-        return Err("XER export cannot carry local expense categories. Export SAM project (.sam.json) to preserve them.".into());
+        return Err("XER export cannot carry local expense categories. Export SAM project (.schd) to preserve them.".into());
     }
     if !resources_allowed && !doc.activity_expenses.is_empty() {
-        return Err("XER export cannot carry local expenses. Export SAM project (.sam.json) to preserve all expense records.".into());
+        return Err("XER export cannot carry local expenses. Export SAM project (.schd) to preserve all expense records.".into());
     }
     if !resources_allowed && !doc.resource_directory.is_empty() {
-        return Err("XER export cannot carry local resource directory records. Export SAM project (.sam.json) to preserve them; original source export remains unchanged.".into());
+        return Err("XER export cannot carry local resource directory records. Export SAM project (.schd) to preserve them; original source export remains unchanged.".into());
     }
     Ok(())
 }

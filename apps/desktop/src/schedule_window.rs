@@ -79,14 +79,7 @@ pub(crate) fn data_date_section(ui: &mut egui::Ui, projects: usize, own: &mut bo
         // so it is always typeable; the date is used only with "Apply selected data date to all open projects".
         ui.add(crate::date_picker::DateEdit::new(date, crate::date_picker::Kind::DateTime).name("Current Data Date").width(160.));
         ui.end_row();
-        let caption = ui.label(tr("Project Forecast Start Date"));
-        crate::compat_fields::greyed_field(ui, "", "Project Forecast Start Date", 137.).labelled_by(caption.id);
-        ui.end_row();
     });
-    // SAM keeps no project forecast start, so the standard check box stays greyed as the standard behaviour shows it without one.
-    let mut set_forecast = false;
-    ui.add_enabled(false, egui::Checkbox::new(&mut set_forecast, tr("Set Data Date and Planned Start to Project Forecast Start during scheduling")))
-.on_disabled_hover_text(tr("The project has no Project Forecast Start Date."));
 }
 
 /// The log file box with its "...", shared by the Schedule and Level Resources windows: The standard behaviour keeps the box typeable with

@@ -14,7 +14,7 @@ fn held(doc: &ProjectDocument) -> bool {
 
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     let source = doc.source_xer.as_ref()?;
-    let xer = sam_exchange::source_families::packet(source, doc.source_project_code()).ok()?;
+    let xer = sam_exchange::source_families::packet(source, &doc.input.project.id).ok()?;
     let review = crate::resource_copy::accounts::review(&xer, &[]).ok()?;
     let accounts: Vec<serde_json::Value> = review.project_accounts().iter().filter_map(|a| serde_json::to_value(a).ok()).collect();
     if accounts.is_empty() {
@@ -26,6 +26,6 @@ fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
 /// The SAM account ID of each file `acct_id` (for the expenses that name an account).
 pub(super) fn by_source(doc: &ProjectDocument) -> std::collections::BTreeMap<String, String> {
     let Some(source) = doc.source_xer.as_ref() else { return Default::default() };
-    let Ok(xer) = sam_exchange::source_families::packet(source, doc.source_project_code()) else { return Default::default() };
+    let Ok(xer) = sam_exchange::source_families::packet(source, &doc.input.project.id) else { return Default::default() };
     crate::resource_copy::accounts::review(&xer, &[]).map(|r| r.by_source).unwrap_or_default()
 }

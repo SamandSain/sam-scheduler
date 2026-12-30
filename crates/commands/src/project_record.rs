@@ -121,6 +121,26 @@ pub enum Change {
     EditProjectRecord { details: Details },
     /// The older Project Details command (name and the two dates; the rest of the record stays): the same save, reviewed.
     ProjectDetails { name: String, planned_start: String, data_date: String },
+    /// Must Finish By on its own; `null` clears it. Servers from 0.5.5 take this one and the two below.
+    SetProjectMustFinishBy {
+        #[serde(deserialize_with = "Option::deserialize")]
+        date: Option<String>,
+    },
+    /// Defaults > Auto-numbering: prefix, suffix and increment of new Activity IDs.
+    SetActivityNumbering { numbering: sam_domain::workspace::ActivityNumbering },
+    /// Settings > Define Critical Activities. A schedule setting: it needs the right to schedule.
+    SetCriticalActivities { method: String, threshold_hours: i32 },
+}
+impl From<Change> for Command {
+    fn from(change: Change) -> Self {
+        match change {
+            Change::EditProjectRecord { details } => Self::EditProjectRecord { details },
+            Change::ProjectDetails { name, planned_start, data_date } => Self::ProjectDetails { name, planned_start, data_date },
+            Change::SetProjectMustFinishBy { date } => Self::SetProjectMustFinishBy { date },
+            Change::SetActivityNumbering { numbering } => Self::SetActivityNumbering { numbering },
+            Change::SetCriticalActivities { method, threshold_hours } => Self::SetCriticalActivities { method, threshold_hours },
+        }
+    }
 }
 #[derive(Serialize, Deserialize)]
 pub struct Preview {
@@ -141,14 +161,14 @@ pub fn stage(current: ProjectRevision, r: &Request) -> Result<Session> {
         return Err("Save current state before editing project details".into());
     }
     for change in &r.changes {
-        match change {
-            Change::EditProjectRecord { details } => {
-                s.execute_reviewed(Command::EditProjectRecord { details: details.clone() })?
-            }
-            Change::ProjectDetails { name, planned_start, data_date } => {
-                s.execute_reviewed(Command::ProjectDetails { name: name.clone(), planned_start: planned_start.clone(), data_date: data_date.clone() })?
-            }
+        s.execute_reviewed(change.clone().into())?;
+    }
+    // Schedule automatically (AUTO-1): a new Must Finish By moves the late dates, here as in a project of one's own.
+    if crate::activity_network::automatic_due(&s, r.changes.iter().any(crate::activity_network::change_affects_dates)) {
+        if !s.document().interproject_relationships.is_empty() {
+            return Err("Automatic scheduling of linked projects requires a reviewed group workflow.".into());
         }
+        s.schedule()?;
     }
     Ok(s)
 }

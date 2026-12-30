@@ -155,7 +155,11 @@ impl App {
     pub(crate) fn project_general_in_place(&mut self, ui: &mut egui::Ui, d: &ProjectDocument, editable: bool) {
         let record = project_record::effective(d);
         let id = d.input.project.id.clone();
-        let manager = self.planner_project_extra.get(&id).map(|e| e.manager.clone()).unwrap_or_default();
+        // The Projects list knows the name; a shared project has no row of its own there with it.
+        let manager = match record.responsible_managers.get("project").filter(|_| self.lan.active()) {
+            Some(node) => crate::planner_table::manager_name(node, crate::obs_ui::known(self).as_ref()),
+            None => self.planner_project_extra.get(&id).map(|e| e.manager.clone()).unwrap_or_default(),
+        };
         let lock = self.store.as_ref().and_then(|s| s.project_lock(&id).ok().flatten())
 .filter(|l| l.kind == sam_storage::locks::LockKind::CheckedOut);
         let url = record.web_site_url.clone().unwrap_or_default();
@@ -848,7 +852,7 @@ impl App {
         let record = project_record::effective(d);
         let key = format!("wbs:{}", w.id);
         let manager_id = record.responsible_managers.get(&key).cloned();
-        let obs = if manager_id.is_some() { crate::obs_ui::load(self).ok() } else { None };
+        let obs = if manager_id.is_some() { crate::obs_ui::known(self) } else { None };
         let manager = manager_id.as_deref().map(|id| crate::planner_table::manager_name(id, obs.as_ref())).unwrap_or_default();
         let mut category = false;
         let details = sam_domain::wbs_details::of(d, &w.id);

@@ -76,10 +76,10 @@ impl App {
             Ok(clip) => {
                 self.activity_clipboard = Some(clip);
                 self.report(Ok(match (cut, count) {
-                    (true, 1) => "Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.".to_owned(),
-                    (true, _) => format!("Cut {count} activities. Click the WBS group to put them under, then choose Edit > Paste."),
-                    (false, 1) => "Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.".to_owned(),
-                    (false, _) => format!("Copied {count} activities. Click the WBS group to put them under, then choose Edit > Paste."),
+                    (true, 1) => "Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.".to_owned(),
+                    (true, _) => format!("Cut {count} activities. Click the activity or WBS group to put them with, then choose Edit > Paste."),
+                    (false, 1) => "Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.".to_owned(),
+                    (false, _) => format!("Copied {count} activities. Click the activity or WBS group to put them with, then choose Edit > Paste."),
                 }));
             }
             Err(e) => self.report(Err(e)),
@@ -87,13 +87,15 @@ impl App {
     }
 
     pub fn paste_selected_activities(&mut self) {
-        if self.view != View::Activities || !self.selected.is_empty() {
-            self.report(Err("Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.".into()));
+        if self.view != View::Activities {
+            self.report(Err("Activities are pasted in the Activities window.".into()));
             return;
         }
         match self.activity_clipboard.clone() {
             Some(clipboard) => {
-                let wbs = self.selected_wbs.clone();
+                // On a selected activity the pasted ones go into its group, as rows are pasted beside a row elsewhere.
+                let beside = self.session.as_ref().and_then(|s| s.document().input.activities.iter().find(|a| a.id == self.selected)).map(|a| a.wbs.clone());
+                let wbs = beside.unwrap_or_else(|| self.selected_wbs.clone());
                 if let Some(options) = self.copy_options_preference.clone() {
                     let destination = Destination::Paste {
                         clipboard: clipboard.clone(),

@@ -17,9 +17,9 @@ fn held(doc: &ProjectDocument) -> bool {
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     let source = doc.source_xer.as_ref()?;
     // A file with no PRORISK table has no register to type (the read says so as an error).
-    let xer = sam_exchange::source_families::packet(source, doc.source_project_code()).ok()?;
+    let xer = sam_exchange::source_families::packet(source, &doc.input.project.id).ok()?;
     xer.table(sam_exchange::risk_compat::table_of(&xer)).ok()?;
-    let imported = sam_exchange::source_families::risks(source, doc.source_project_code()).ok()?;
+    let imported = sam_exchange::source_families::risks(source, &doc.input.project.id).ok()?;
     let mut records: Vec<serde_json::Value> = imported.risks.iter().filter_map(|r| sam_domain::risk::write_risk(r).ok()).collect();
     if records.is_empty() {
         return None;

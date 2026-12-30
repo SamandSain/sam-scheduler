@@ -135,7 +135,7 @@ fn source_text(s: &Source) -> String {
 // ---------- XLSX ----------
 
 fn sheet(name: &str, headers: &[&str], rows: Vec<Vec<String>>) -> SheetData {
-    SheetData { name: crate::report_page::sheet_title(tr(name)), headers: headers.iter().map(|h| tr(h).to_owned()).collect(), rows }
+    SheetData { name: crate::report_page::sheet_title(tr(name)), headers: headers.iter().map(|h| tr(h).to_owned()).collect(), rows: crate::report_page::dated_cells(rows) }
 }
 
 /// The first column of a list of items holds SAM's words.
@@ -254,7 +254,7 @@ fn table(out: &mut String, headers: &[&str], rows: &[Vec<String>]) {
     for r in rows {
         out.push_str("<tr>");
         for c in r {
-            let _ = write!(out, "<td>{}</td>", esc(c));
+            let _ = write!(out, "<td>{}</td>", esc(&sam_lang::stored(c)));
         }
         out.push_str("</tr>");
     }
@@ -307,12 +307,12 @@ pub fn chart_svg(r: &Report) -> String {
         let _ = write!(s, "<line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"#c0392b\" stroke-width=\"4\"/>", x(db), y(fa), x(db), y(half));
         let _ = write!(s, "<line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"#2471a3\" stroke-width=\"4\"/>", x(db), y(half), x(db), y(fb));
         let _ = write!(s, "<text x=\"{:.1}\" y=\"{}\" font-size=\"11\" text-anchor=\"middle\">{}</text>", (x(da) + x(db)) / 2.0, h - bottom + 16.0, esc(&w_.id));
-        let _ = write!(s, "<text x=\"{:.1}\" y=\"{:.1}\" font-size=\"10\" text-anchor=\"end\">{}</text>", left - 4.0, y(fa) + 3.0, esc(w_.finish_at_start.as_deref().and_then(|d| d.get(..10)).unwrap_or("")));
+        let _ = write!(s, "<text x=\"{:.1}\" y=\"{:.1}\" font-size=\"10\" text-anchor=\"end\">{}</text>", left - 4.0, y(fa) + 3.0, esc(&sam_lang::stored(w_.finish_at_start.as_deref().and_then(|d| d.get(..10)).unwrap_or(""))));
     }
     if let Some(last) = r.windows.last()
         && let Some(f) = last.finish_at_end.as_deref().and_then(|d| parse_day(d).ok())
     {
-        let _ = write!(s, "<text x=\"{:.1}\" y=\"{:.1}\" font-size=\"10\" text-anchor=\"end\">{}</text>", left - 4.0, y(f.num_days_from_ce() as i64) + 3.0, esc(last.finish_at_end.as_deref().and_then(|d| d.get(..10)).unwrap_or("")));
+        let _ = write!(s, "<text x=\"{:.1}\" y=\"{:.1}\" font-size=\"10\" text-anchor=\"end\">{}</text>", left - 4.0, y(f.num_days_from_ce() as i64) + 3.0, esc(&sam_lang::stored(last.finish_at_end.as_deref().and_then(|d| d.get(..10)).unwrap_or(""))));
     }
     let _ = write!(s, "<text x=\"{left}\" y=\"{}\" font-size=\"11\" fill=\"#c0392b\">{}</text><text x=\"{}\" y=\"{}\" font-size=\"11\" fill=\"#2471a3\">{}</text>", h - 6.0, esc(tr("Progress effect")), left + 180.0, h - 6.0, esc(tr("Revision effect")));
     s.push_str("</svg>");

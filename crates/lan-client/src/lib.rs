@@ -428,6 +428,15 @@ impl Client {
         visible_from_response(id, status, &headers, &body, &self.token)
     }
 
+    /// What was done to a live project since version `revision`; None when the project has to be read whole (an older server, a
+    /// step it does not keep, something hidden from this account).
+    pub async fn steps_since(&self, id: &str, revision: i64) -> Option<sam_commands::live_steps::Steps> {
+        let mut url = self.project_url(id, Some("steps")).ok()?;
+        url.query_pairs_mut().append_pair("since", &revision.to_string());
+        let answer: Result<Option<sam_commands::live_steps::Steps>, RequestError> = self.project_response(self.send(self.http.get(url)).await.ok()?).await;
+        answer.ok().flatten()
+    }
+
     /// The saved versions of a shared project, newest first (read only; View on the project).
     pub async fn revision_history(&self, id: &str) -> Result<sam_commands::lan::RevisionHistory, RequestError> {
         self.project_response(self.send(self.http.get(self.project_url(id, Some("revisions"))?)).await?).await
@@ -444,6 +453,11 @@ impl Client {
         let mut url = self.revision_url(id, revision, None)?;
         if let Some(since) = since { url.query_pairs_mut().append_pair("since", &since.to_string()); }
         self.project_response(self.send(self.http.get(url)).await?).await
+    }
+
+    /// A saved version of a shared project, whole, to look at.
+    pub async fn revision_state(&self, id: &str, revision: i64) -> Result<ProjectRevision, RequestError> {
+        self.project_response(self.send(self.http.get(self.revision_url(id, revision, Some("state"))?)).await?).await
     }
 
     /// What bringing `revision` back would change, while `expected` is the latest version. Saves nothing.

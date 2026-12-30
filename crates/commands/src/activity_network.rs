@@ -34,7 +34,13 @@ pub enum Change {
     UnlinkActivities { activities: Vec<sam_domain::ActivityKey> },
     /// Rows pasted from a table: new activities with what comes before them. Servers from 0.5 take it.
     AddActivities { wbs: String, rows: Vec<crate::editing_batches::NewActivity> },
+    /// The summary Indent makes, in one change with the activities that go under it (outline.rs). Servers from 0.5.5 take it; a
+    /// WBS element on its own goes to the WBS route.
+    AddWbs { id: String, name: String, parent: String },
     AssignActivityCalendar { activity_id: String, calendar_id: String },
+    /// Activity Type and Duration Type from the activity's window, with its other fields. Servers from 0.5.5 take it here; on its
+    /// own it goes to the resource route.
+    SetActivityWorkType { activity_id: String, activity_type: String, duration_type: String },
     AddResourceAssignment { activity_id: String, resource_id: String, planned_units_hours: String, remaining_units_hours: String },
     StartOn { id: String, date: Option<String> },
     FinishOn { id: String, date: Option<String> },
@@ -123,7 +129,9 @@ impl From<Change> for Command {
             Change::Unlink { predecessor, successor } => Self::Unlink { predecessor, successor },
             Change::UnlinkActivities { activities } => Self::UnlinkActivities { activities },
             Change::AddActivities { wbs, rows } => Self::AddActivities { wbs, rows },
+            Change::AddWbs { id, name, parent } => Self::AddWbs { id, name, parent },
             Change::AssignActivityCalendar { activity_id, calendar_id } => Self::AssignActivityCalendar { activity_id, calendar_id },
+            Change::SetActivityWorkType { activity_id, activity_type, duration_type } => Self::SetActivityWorkType { activity_id, activity_type, duration_type },
             Change::AddResourceAssignment { activity_id, resource_id, planned_units_hours, remaining_units_hours } =>
                 Self::AddResourceAssignment { activity_id, resource_id, planned_units_hours, remaining_units_hours },
             Change::StartOn { id, date } => Self::StartOn { id, date },

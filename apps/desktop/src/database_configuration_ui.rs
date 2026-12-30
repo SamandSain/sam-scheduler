@@ -315,7 +315,13 @@ impl DatabaseConfiguration {
         ui.checkbox(&mut self.draft.new.load_sample, tr("Add two sample projects"))
 .on_hover_text(tr("An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them."));
         ui.add_space(crate::layout::SP_MD);
-        if ui.add_sized([160., 34.], crate::theme::main_button("Start", true)).clicked() {
+        // SAM was started with a double click on a project file.
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(file) = crate::schd_ui::request::waiting() {
+            ui.label(trs(format!("{} opens right after this step.", file)));
+            ui.add_space(crate::layout::SP_SM);
+        }
+        if ui.add_sized([160., 34.], crate::theme::main_button("Start SAM", true)).clicked() {
             let (file, samples) = (self.draft.new.file.trim().to_owned(), self.draft.new.load_sample);
             self.error = None;
             self.starting = true;
@@ -446,7 +452,7 @@ impl DatabaseConfiguration {
         if before != (self.draft.name.clone(), self.draft.driver, self.draft.standalone, self.draft.connection.clone()) {
             self.error = None;
         }
-        let pressed = footer(ui, &[("Back", false, false), ("Next", true, true), ("Cancel", true, false)]);
+        let pressed = page_footer(ui, &[("Back", false, false), ("Next", true, true), ("Cancel", true, false)]);
         if pressed[1] {
             match self.draft.check_driver_page(&self.book) {
                 Ok(()) => {
@@ -490,7 +496,7 @@ impl DatabaseConfiguration {
                 ui.end_row();
             });
         });
-        let pressed = footer(ui, &[("Back", true, false), ("Next", true, true), ("Cancel", true, false)]);
+        let pressed = page_footer(ui, &[("Back", true, false), ("Next", true, true), ("Cancel", true, false)]);
         if pressed[0] {
             self.error = None;
             self.page = Page::DriverType;
@@ -523,7 +529,7 @@ impl DatabaseConfiguration {
         }
         self.test_result(ui);
         let passed = matches!(self.test, Some(Ok(_)));
-        let pressed = footer(ui, &[("Back", true, false), ("Test", true, false), ("Save", passed, true), ("Cancel", true, false)]);
+        let pressed = page_footer(ui, &[("Back", true, false), ("Test", true, false), ("Save", passed, true), ("Cancel", true, false)]);
         if pressed[0] {
             self.page = Page::NewLogin;
             self.test = None;
@@ -555,7 +561,7 @@ impl DatabaseConfiguration {
         }
         self.test_result(ui);
         let passed = matches!(self.test, Some(Ok(_)));
-        let pressed = footer(ui, &[("Back", true, false), ("Test", true, false), ("Save", passed, true), ("Cancel", true, false)]);
+        let pressed = page_footer(ui, &[("Back", true, false), ("Test", true, false), ("Save", passed, true), ("Cancel", true, false)]);
         if pressed[0] {
             self.page = Page::DriverType;
             self.test = None;
@@ -596,7 +602,7 @@ impl DatabaseConfiguration {
         }
         self.test_result(ui);
         let passed = matches!(self.test, Some(Ok(_)));
-        let pressed = footer(ui, &[("Back", true, false), ("Test", true, false), ("Save", passed, true), ("Cancel", true, false)]);
+        let pressed = page_footer(ui, &[("Back", true, false), ("Test", true, false), ("Save", passed, true), ("Cancel", true, false)]);
         if pressed[0] {
             self.page = Page::DriverType;
             self.test = None;
@@ -690,7 +696,15 @@ fn primary(ui: &mut egui::Ui, caption: &str, enabled: bool) -> bool {
 .clicked()
 }
 
-/// The bottom row: (caption, enabled, primary) buttons from left to right, right-aligned. Returns which were clicked.
+/// The bottom row of a page of the set-up: at the window's foot, so the buttons stay where they are from page to page.
+fn page_footer(ui: &mut egui::Ui, buttons: &[(&str, bool, bool)]) -> Vec<bool> {
+    // Its own line and buttons, and a line for "Working..." or an error under them.
+    let foot = crate::layout::SP_MD + crate::dialogs::COLUMN_BUTTON.y + ui.spacing().interact_size.y + 6. * ui.spacing().item_spacing.y;
+    ui.add_space((ui.clip_rect().bottom() - foot - ui.cursor().top()).max(0.));
+    footer(ui, buttons)
+}
+
+/// A row of buttons under a line: (caption, enabled, primary) from left to right, right-aligned. Returns which were clicked.
 fn footer(ui: &mut egui::Ui, buttons: &[(&str, bool, bool)]) -> Vec<bool> {
     ui.add_space(crate::layout::SP_MD);
     crate::kit::rule(ui);
@@ -743,7 +757,8 @@ impl SignInWindow {
         // SAM 0.1 opened %LOCALAPPDATA%\Sam Scheduler\workspaces\sam-scheduler.db from the Start menu: keep opening it,
         // as alias PMDB, as configures PMDB for a migrated standalone database.
         let mut error = None;
-        if let Some(legacy) = dbc::legacy_workspace()
+        // A test must not find the one of the computer it runs on.
+        if let Some(legacy) = if cfg!(test) { None } else { dbc::legacy_workspace() }
             && book.adopt_legacy(&legacy)
             && let Err(e) = book.save(&book_path)
         {

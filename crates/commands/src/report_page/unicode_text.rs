@@ -31,6 +31,8 @@ const NAMES: [&str; 6] = [
     "NotoSansHebrew-Bold",
 ];
 pub(super) const FONT_COUNT: usize = 6;
+/// The embedded Noto Sans Arabic (it has the Persian letters), for the screen where the computer or the browser gives no font for them.
+pub fn arabic_font(bold: bool) -> &'static [u8] { DATA[2 + usize::from(bold)] }
 /// The font of this computer for the scripts the embedded ones lack (Chinese, Japanese, Korean...). It is far too large to carry in
 /// the program or to put whole into a PDF, so the PDF holds the shapes of the letters it uses (`pdf_out`, `outline`).
 pub(super) const SCRIPT_FONT: usize = 6;

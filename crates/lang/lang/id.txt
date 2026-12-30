@@ -381,6 +381,15 @@ predecessor dan successor
 &Change
 &Ubah
 
+saved analyses: {}
+analisis tersimpan: {}
+
+submissions: {}
+pengajuan: {}
+
+marked items: {}
+item yang ditandai: {}
+
 {}: not summarized: {}
 {}: tidak diringkas: {}
 
@@ -678,20 +687,20 @@ Pengaturan tampilan tidak dapat disimpan: {}
 No project is open
 Tidak ada proyek yang terbuka
 
-Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 aktivitas dipotong. Klik grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
+Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 aktivitas dipotong. Klik aktivitas atau grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
 
-Cut {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} aktivitas dipotong. Klik grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
+Cut {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} aktivitas dipotong. Klik aktivitas atau grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
 
-Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 aktivitas disalin. Klik grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
+Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 aktivitas disalin. Klik aktivitas atau grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
 
-Copied {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} aktivitas disalin. Klik grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
+Copied {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} aktivitas disalin. Klik aktivitas atau grup WBS tempat meletakkannya, lalu pilih Edit > Tempel.
 
-Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.
-Klik grup WBS tujuan tempel (tanpa memilih aktivitas), lalu pilih Edit > Tempel.
+Activities are pasted in the Activities window.
+Aktivitas ditempel di jendela Aktivitas.
 
 Copy or cut activities first
 Salin atau potong aktivitas terlebih dahulu
@@ -2640,6 +2649,9 @@ Simpan atau buang isu yang sedang Anda edit sebelum mengekspor proyek SAM.
 Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.
 Tambahkan atau ganti entri notebook dan langkah yang sedang Anda edit, atau buang, sebelum mengekspor proyek SAM.
 
+Exported {}
+{} diekspor
+
 Use Commit Changes for the shared workspace.
 Gunakan Commit Perubahan untuk ruang kerja bersama.
 
@@ -3228,6 +3240,9 @@ Buka Kode Aktivitas untuk menambahkan nilai kode
 Value {} of code type {} sent for activity {}; Review Changes shows the shared Preview.
 Nilai {} dari tipe kode {} dikirim untuk aktivitas {}; Tinjau Perubahan menampilkan Pratinjau bersama.
 
+Value {} of code type {} sent for {} activities; Review Changes shows the shared Preview.
+Nilai {} dari tipe kode {} dikirim untuk {} aktivitas; Tinjau Perubahan menampilkan Pratinjau bersama.
+
 The project takes a copy of code type {} to assign value {}: Review Changes shows it; Confirm assigns it to 1 activity.
 Proyek mengambil salinan tipe kode {} untuk menugaskan nilai {}: Tinjau Perubahan menampilkannya; Konfirmasi menugaskannya ke 1 aktivitas.
 
@@ -3242,6 +3257,9 @@ Nilai {} dari tipe kode {} ditugaskan ke {} aktivitas. Commit menyimpannya; Urun
 
 Code type {} sent for removal from activity {}; Review Changes shows the shared Preview.
 Tipe kode {} dikirim untuk dihapus dari aktivitas {}; Tinjau Perubahan menampilkan Pratinjau bersama.
+
+Code type {} sent for removal from {} activities; Review Changes shows the shared Preview.
+Tipe kode {} dikirim untuk dihapus dari {} aktivitas; Tinjau Perubahan menampilkan Pratinjau bersama.
 
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 Tipe kode {} dihapus dari aktivitas terpilih. Commit menyimpannya; Urungkan dan Ulangi tersedia.
@@ -6159,6 +6177,15 @@ Tugas dan milestone, sudah dimulai atau belum (milestone mulai menerima constrai
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 Constraint sekunder adalah batas pada-atau-setelah atau pada-atau-sebelum pada sisi lain dari mulai dan selesai, dan hanya constraint utama jenis itu yang menerimanya. Constraint mulai tidak menggeser aktivitas yang sudah dimulai.
 
+The activity is completed: a constraint no longer moves it.
+Aktivitas sudah selesai: constraint tidak lagi menggesernya.
+
+Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.
+Pilih dulu constraint-nya di kolom sebelahnya. Tenggat adalah Finish On or Before.
+
+A secondary constraint goes with a primary Start or Finish On or After, or On or Before.
+Constraint sekunder menyertai constraint primer Start atau Finish On or After, atau On or Before.
+
 Changed by {} at {}
 Diubah oleh {} pada {}
 
@@ -6746,6 +6773,12 @@ Tambahkan dua proyek contoh
 
 An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.
 Penataan kantor dan peningkatan rak gudang, untuk melihat-lihat. Anda dapat menghapusnya.
+
+{} opens right after this step.
+{} terbuka tepat setelah langkah ini.
+
+Start SAM
+Mulai SAM
 
 Want a password, or do you have a database already?
 Ingin kata sandi, atau sudah punya database?
@@ -7710,8 +7743,8 @@ Ruang Kerja Baru
 Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.
 Menyimpan file asal proyek diimpor, persis seperti aslinya. Edit Anda sesudahnya dan tanggal hasil perhitungan SAM tidak disertakan.
 
-SAM project (.sam.json)
-Proyek SAM (.sam.json)
+SAM project (.schd)
+Proyek SAM (.schd)
 
 Schedule table (.csv)
 Tabel jadwal (.csv)
@@ -7737,8 +7770,8 @@ Tulis tanggal proyek, default penomoran, perubahan induk WBS, serta edit nama pr
 Everything else in the file is kept as it was, including data SAM does not use.
 Semua isi file lainnya dipertahankan apa adanya, termasuk data yang tidak dipakai SAM.
 
-Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.
-Tanggal dari file asli disimpan sebagai nilai referensi; tanggal terhitung SAM sendiri tidak disertakan. Pilihan penjadwalan otomatis, leveling, biaya penugasan, dan konversi kalender tidak diekspor. Gunakan Proyek SAM (.sam.json) untuk menyimpan semua edit Anda.
+Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits.
+Tanggal dari file asli disimpan sebagai nilai referensi; tanggal terhitung SAM sendiri tidak disertakan. Pilihan penjadwalan otomatis, leveling, biaya penugasan, dan konversi kalender tidak diekspor. Gunakan Proyek SAM (.schd) untuk menyimpan semua edit Anda.
 
 Export date
 Tanggal ekspor
@@ -7779,6 +7812,9 @@ Pratinjau ekspor berubah. Tinjau lagi sebelum menyimpan XER. Tidak ada yang disi
 Exported {} XER to {}.
 XER {} diekspor ke {}.
 
+Exported {} XER to {}. Notes on what the file leaves out: {}. To read them, choose Options... in File > Export, then Preview.
+XER {} diekspor ke {}. Catatan tentang hal yang tidak dimuat dalam file: {}. Untuk membacanya, pilih Opsi... di File > Ekspor, lalu Pratinjau.
+
 Exported unchanged original source schedule: {}
 Jadwal sumber asli tanpa perubahan diekspor: {}
 
@@ -7808,9 +7844,6 @@ Could not create {}: {}. An existing file is never replaced.
 
 Exported {} to {}.
 {} diekspor ke {}.
-
-Exported {}
-{} diekspor
 
 Revision History — {}
 Riwayat Revisi — {}
@@ -8067,11 +8100,29 @@ Diskusi hanya tersedia di server SAM bersama. Ruang kerja mandiri tidak memiliki
 Discussion · {}
 Diskusi · {}
 
-Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
-Komentar dan pemilik disimpan di server SAM bersama. Komentar tidak dapat diedit atau dihapus setelah dikirim.
+Sort
+Urutkan
 
 The discussion could not be read: {}
 Diskusi tidak dapat dibaca: {}
+
+Reading the discussion…
+Membaca diskusi…
+
+Write a comment
+Tulis komentar
+
+Post comment
+Kirim komentar
+
+Your profile does not include posting comments (post_comments).
+Profil Anda tidak mencakup pengiriman komentar (post_comments).
+
+No comments yet.
+Belum ada komentar.
+
+No comments match this filter.
+Tidak ada komentar yang cocok dengan filter ini.
 
 Owner
 Pemilik
@@ -8091,35 +8142,14 @@ Kosongkan pemilik
 Only an Editor account assigns or changes an owner.
 Hanya akun Editor yang dapat menugaskan atau mengubah pemilik.
 
-Sort
-Urutkan
-
-Reading the discussion…
-Membaca diskusi…
-
-No comments yet.
-Belum ada komentar.
-
-No comments match this filter.
-Tidak ada komentar yang cocok dengan filter ini.
-
-Write a comment
-Tulis komentar
-
-Post comment
-Kirim komentar
-
-Your profile does not include posting comments (post_comments).
-Profil Anda tidak mencakup pengiriman komentar (post_comments).
+Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
+Komentar dan pemilik disimpan di server SAM bersama. Komentar tidak dapat diedit atau dihapus setelah dikirim.
 
 Select an activity in the Activities window to dissolve it.
 Pilih aktivitas di jendela Aktivitas untuk meleburkannya.
 
 Select an activity to dissolve.
 Pilih aktivitas yang akan dileburkan.
-
-Dissolve one activity at a time in a shared project. Nothing was changed.
-Leburkan satu aktivitas sekaligus di proyek bersama. Tidak ada yang diubah.
 
 Dissolved 1 activity. Undo is available.
 1 aktivitas dileburkan. Urungkan tersedia.
@@ -8435,6 +8465,9 @@ Perubahan ini tidak tersedia untuk proyek bersama. Tidak ada yang disimpan.
 
 This action's changes go to different shared Previews: make them one at a time. Nothing was sent.
 Perubahan dari tindakan ini masuk ke Pratinjau bersama yang berbeda: lakukan satu per satu. Tidak ada yang dikirim.
+
+This is an older version, open to look at only.
+Ini versi lama, dibuka hanya untuk dilihat.
 
 This shared project is open read-only.
 Proyek bersama ini dibuka hanya baca.
@@ -9273,8 +9306,11 @@ Namespace EPS bersama {}
 XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.
 Impor XER: pratinjau proyek dan periksa dukungan perhitungan; SAM menyimpan XER asli bersama proyek.
 
-SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
-Proyek SAM (.sam.json): menyimpan seluruh proyek dalam satu file: setiap input, baseline, layout, hasil leveling, dan tanggal terjadwalnya. Gunakan untuk menyerahkan proyek kepada orang yang juga memiliki SAM. Dengan baseline, layout, atau hasil leveling, kedua pihak memerlukan versi 0.4.8 atau lebih baru.
+SAM project (.schd): the whole project in one file: every input, its baselines, layouts, leveled result, scheduled dates and original XER, and with the tick its saved analyses, submission records and the items marked in Schedule Health. Use it to keep a project or hand it to someone who also has SAM.
+Proyek SAM (.schd): seluruh proyek dalam satu berkas: semua masukan, baseline, tata letak, hasil perataan, tanggal terjadwal, dan XER asli, dan bila dicentang juga analisis tersimpan, catatan pengajuan, dan item yang ditandai di Kesehatan Jadwal. Gunakan untuk menyimpan proyek atau memberikannya kepada orang yang juga punya SAM.
+
+Opening a .schd (a double click on it, File > Import, or dropping it on the window) shows what it holds first. A project that is already on this computer is never replaced. Files with the older ending .sam.json still open.
+Membuka .schd (klik dua kali, File > Impor, atau menjatuhkannya ke jendela) menampilkan isinya lebih dulu. Proyek yang sudah ada di komputer ini tidak pernah digantikan. Berkas dengan akhiran lama .sam.json tetap bisa dibuka.
 
 CSV: the current calculated dates.
 CSV: tanggal terhitung saat ini.
@@ -9315,6 +9351,9 @@ Microsoft Project XML (.xml)
 Microsoft Project MPX (.mpx)
 Microsoft Project MPX (.mpx)
 
+Microsoft Project (.mpp)
+Microsoft Project (.mpp)
+
 Microsoft Project
 Microsoft Project
 
@@ -9345,17 +9384,23 @@ Menampilkan pratinjau file SDEF sebagai satu proyek baru tanpa sumber daya. Comm
 Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.
 Menulis proyek sebagai workbook Excel: satu lembar kerja per subjek, atau hanya lembar kerja dan kolom dari templat. Tidak ada yang ditulis dalam kasus ketika ekspor XER tidak akan menulis (baseline hanya disimpan di ruang kerja ini, leveling yang diterima, jadwal usang, proyek yang berasal dari SDEF atau Microsoft Project). Proyek SAM juga memerlukan tanggal ekspor dan kode mata uang.
 
-Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
-Menulis Microsoft Project XML dengan sumber daya, tabel tarif A sampai E, penugasan, dan pengecualian kalender berulang. Tidak ada yang ditulis jika proyek memiliki tautan ke proyek lain, kalender yang mewarisi dari kalender global, detail sumber daya tambahan yang dipertahankan dari file sumber, mata uang kedua, aktivitas Level of Effort atau Ringkasan WBS, Mandatory Start atau Mandatory Finish atau constraint kedua, perkiraan selesai, tanggal lanjut atau eksternal, override per jam pada penugasan, baseline hanya disimpan di ruang kerja ini, leveling yang diterima, WBS tanpa satu akar tunggal, atau bulan yang bukan jumlah hari penuh.
+Writes Microsoft Project XML in the version you choose, with the project's resources, prices, assignments, baselines, notes, codes and fields. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Menulis Microsoft Project XML dalam versi yang Anda pilih, dengan sumber daya, harga, penugasan, baseline, catatan, kode, dan bidang proyek. Jika proyek memiliki aktivitas Level of Effort atau Ringkasan WBS, jadwalkan terlebih dahulu. Berkas yang sudah ada tidak pernah diganti.
 
-Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
-Menampilkan pratinjau proyek baru dengan sumber daya, pilihan tarif penugasan, dan pengecualian bertanggal atau berulang. Impor Proyek memuat file yang disetujui dan Commit Perubahan menyimpannya. Pratinjau menolak persis apa yang ditolak impor, dan tidak ada yang diimpor: proyek yang dijadwalkan dari tanggal selesainya, proyek kedua atau elemen asing, kalender yang berbasis pada kalender lain dan minggu kerja alternatif, tugas tidak aktif, tautan ke proyek lain, lag waktu berlalu dan persen, ID aktivitas berulang atau kosong, detik dalam tanggal atau durasi, penugasan pada tugas ringkasan, atau sumber daya yang ditugaskan dua kali pada satu tugas.
+Previews a Microsoft Project XML file as one new project with its resources, assignments, calendars, baselines and notes. SAM calculates the dates itself and says what it could not take. Commit Changes (F10) saves it. Nothing is imported if the file is damaged or gives two tasks the same activity ID.
+Menampilkan pratinjau berkas Microsoft Project XML sebagai satu proyek baru dengan sumber daya, penugasan, kalender, baseline, dan catatannya. SAM menghitung sendiri tanggalnya dan menyebutkan apa yang tidak dapat diambil. Komit Perubahan (F10) menyimpannya. Tidak ada yang diimpor jika berkas rusak atau memberi dua tugas ID aktivitas yang sama.
 
 Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.
 Menulis proyek terbuka sebagai MPX: aktivitas, hubungan, kalender dengan pengecualian, sumber daya, dan penugasan. Baris hasil menghitung catatan yang ditulis dan yang dikeluarkan. Tidak ada yang ditulis jika proyek memiliki leveling yang diterima atau file keluaran sudah ada.
 
 Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.
 Menampilkan pratinjau file MPX sebagai satu proyek baru dengan header, kalender dan pengecualian, sumber daya, penugasan, serta catatan tugas dan sumber daya. Commit Perubahan (F10) menyimpannya. Tidak ada yang diimpor jika file memiliki tugas berulang, durasi waktu berlalu, catatan yang tidak mengikuti tugas atau sumber daya apa pun, atau ID tugas berulang. File tanpa kalender dasar mendapat kalender Standard, dan hasilnya menyatakan hal itu.
+
+Writes the project as a Microsoft Project .mpp file with its resources, prices, assignments, baselines, notes, codes and fields. This computer does not need Microsoft Project. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Menulis proyek sebagai berkas .mpp Microsoft Project dengan sumber daya, harga, penugasan, baseline, catatan, kode, dan bidangnya. Komputer ini tidak memerlukan Microsoft Project. Jika proyek memiliki aktivitas Level of Effort atau Ringkasan WBS, jadwalkan terlebih dahulu. Berkas yang sudah ada tidak pernah diganti.
+
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged.
+Menampilkan pratinjau berkas .mpp Microsoft Project (Project 98 sampai sekarang) sebagai satu proyek baru dengan sumber daya, penugasan, kalender, dan catatannya. SAM membaca berkas di komputer ini dan menghitung sendiri tanggalnya. Komit Perubahan (F10) menyimpannya. Tidak ada yang diimpor jika berkas dikunci dengan kata sandi atau rusak.
 
 Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.
 Menampilkan pratinjau workbook Excel dalam layout SAM sendiri (tabel atau subjek; dengan templat, workbook yang ditulis dari templat itu). Aturan impor XER biasa berlaku untuk data di workbook; apa pun yang tidak dapat diambil ditolak, dan sel penyebabnya disebutkan. Tinjau proyek dan pilih Commit Impor untuk menyimpannya.
@@ -9420,8 +9465,8 @@ SDEF tidak punya tempat untuk ini, jadi tidak ada di dalam file: {}.
 SAM's SDEF files have not been tried in a government system yet, so check the first one there.
 File SDEF dari SAM belum pernah dicoba di sistem pemerintah, jadi periksa file pertama di sana.
 
-Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
-Microsoft Project {} diekspor ({} aktivitas, {} tugas ringkasan, {} hubungan, {} kalender, {} catatan tidak dibawa, {} byte): {}. {}
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} bytes): {}.
+Microsoft Project {} diekspor ({} aktivitas, {} tugas ringkasan, {} hubungan, {} kalender, {} byte): {}.
 
 Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {}. {}
 MPX diekspor ({} aktivitas, {} hubungan, {} kalender, {} catatan ditulis, {} catatan dikeluarkan, {} byte): {}. {}
@@ -9444,11 +9489,11 @@ Proyek dengan ID itu sudah ada. Impor tidak menimpa proyek yang sudah ada.
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} aktivitas, {} hubungan, {} kalender, {} tugas ringkasan sebagai WBS
 
-{} bytes
-{} byte
-
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} sumber daya, {} penugasan, {} baris tarif, dan {} pengecualian berulang
+
+{} bytes
+{} byte
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} sumber daya dan {} penugasan; catatan yang disimpan: {} catatan notebook aktivitas, {} catatan sumber daya
@@ -12177,8 +12222,8 @@ Di server SAM yang setiap orangnya hanya membuka proyek sendiri, administrator a
 History of a shared project
 Riwayat proyek bersama
 
-History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
-Riwayat (di samping Bagikan di ujung kanan bilah menu, atau Admin > Riwayat Revisi Proyek) menunjukkan siapa mengubah apa di proyek bersama yang sedang Anda buka, dari yang terbaru. Perubahan yang dibuat satu orang dalam waktu berdekatan menjadi satu baris; aplikasi AI disebut bersama orang yang diwakilinya. Pilih sebuah baris untuk melihat tiap perubahan beserta nilai sebelum dan sesudahnya; klik sebuah aktivitas untuk membukanya. Tampilkan membatasi daftar pada satu orang. Pulihkan Versi Ini mengembalikan versi sebelumnya: SAM lebih dahulu menunjukkan apa yang akan berubah, lalu menyimpannya sebagai versi baru, sehingga tidak ada yang hilang dan Anda dapat kembali dengan cara yang sama. Tanggal hasil perhitungan kembali saat Jadwalkan berikutnya. Memulihkan memerlukan hak untuk mengedit setiap bagian proyek, serta melihat biaya dan sumber dayanya. Kode dan field proyek, WBS, dan sumber daya, ambang batas, serta refleksi tetap seperti sekarang. Orang yang tidak boleh melihat biaya atau sumber daya melihat perubahan tanpa keduanya, dan orang yang hanya membuka tautan proyek tidak melihat riwayat.
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+Riwayat (di samping Bagikan di ujung kanan bilah menu, atau Admin > Riwayat Revisi Proyek) menunjukkan siapa mengubah apa di proyek bersama yang sedang Anda buka, dari yang terbaru. Perubahan yang dibuat satu orang dalam waktu berdekatan menjadi satu baris; aplikasi AI disebut bersama orang yang diwakilinya. Pilih sebuah baris untuk melihat tiap perubahan beserta nilai sebelum dan sesudahnya; klik sebuah aktivitas untuk membukanya. Tampilkan membatasi daftar pada satu orang. Buka Versi Ini membuka versi sebelumnya untuk dilihat, dicetak, atau diekspor: tidak ada yang dapat diubah di dalamnya, dan Kembali ke Versi Terbaru membawa Anda ke proyek seperti sekarang. Pulihkan Versi Ini mengembalikan versi sebelumnya: SAM lebih dahulu menunjukkan apa yang akan berubah, lalu menyimpannya sebagai versi baru, sehingga tidak ada yang hilang dan Anda dapat kembali dengan cara yang sama. Tanggal hasil perhitungan kembali saat Jadwalkan berikutnya. Memulihkan memerlukan hak untuk mengedit setiap bagian proyek, serta melihat biaya dan sumber dayanya. Kode dan field proyek, WBS, dan sumber daya, ambang batas, serta refleksi tetap seperti sekarang. Orang yang tidak boleh melihat biaya atau sumber daya melihat perubahan tanpa keduanya, dan orang yang hanya membuka tautan proyek tidak melihat riwayat.
 
 Scheduling and leveling options
 Opsi penjadwalan dan leveling
@@ -12804,6 +12849,12 @@ Versi {} sudah kembali, disimpan sebagai versi {}. Jadwalkan untuk mendapatkan t
 History: {}
 Riwayat: {}
 
+Version {}, saved {} by {}.
+Versi {}, disimpan {} oleh {}.
+
+Version {}.
+Versi {}.
+
 This is the project as it is now.
 Ini adalah proyek dalam keadaan sekarang.
 
@@ -12815,6 +12866,12 @@ P&ulihkan Versi Ini...
 
 Shows what would change first
 Menunjukkan dahulu apa yang akan berubah
+
+&Open This Version
+&Buka Versi Ini
+
+Opens it to look at, print or export. Nothing in it can be changed
+Membukanya untuk dilihat, dicetak, atau diekspor. Tidak ada yang dapat diubah di dalamnya
 
 Everybody
 Semua Orang
@@ -12936,9 +12993,6 @@ SDEF (Standard Data Exchange Format)
 Microsoft Project binary (MPP)
 Biner Microsoft Project (MPP)
 
-SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that.
-SAM tidak membaca format biner Microsoft Project (.mpp). Simpan rencana dari Microsoft Project sebagai XML atau MPX lalu impor.
-
 Spreadsheet (XLS)
 Spreadsheet (XLS)
 
@@ -12977,9 +13031,6 @@ Profil ekspor SAM CPP 1
 
 Shared export requires full project view. Shared template edits require the CPP template privilege.
 Ekspor bersama memerlukan akses tampilan penuh proyek. Edit templat bersama memerlukan hak templat CPP.
-
-SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
-SAM tidak menulis format biner Microsoft Project (.mpp). Ekspor Microsoft Project XML saja.
 
 SAM does not write the older Excel .xls format. Export .xlsx instead.
 SAM tidak menulis format Excel lama .xls. Ekspor .xlsx saja.
@@ -13496,6 +13547,21 @@ Membuka proyek bersama…
 
 Reading the current shared version…
 Membaca versi bersama saat ini…
+
+Opening the older version…
+Membuka versi lama…
+
+This server is older than your SAM and cannot open older versions yet.
+Server ini lebih lama daripada SAM Anda dan belum dapat membuka versi lama.
+
+An older version is open to look at. Nothing in it can be changed.
+Versi lama terbuka untuk dilihat. Tidak ada yang dapat diubah di dalamnya.
+
+Back to the Latest Version
+Kembali ke Versi Terbaru
+
+You can look at it, print it and export it. Nothing in it can be changed.
+Anda dapat melihat, mencetak, dan mengekspornya. Tidak ada yang dapat diubah di dalamnya.
 
 Commit or discard the pending activity edit before changing another activity.
 Commit atau buang edit aktivitas yang tertunda sebelum mengubah aktivitas lain.
@@ -14097,6 +14163,9 @@ Proyek bersama di-commit. Tanggal terhitung dikosongkan; jalankan Jadwalkan (F9)
 Choose between one and 2000 activities to link.
 Pilih antara satu dan 2000 aktivitas untuk ditautkan.
 
+This server is older than your SAM and cannot take this change yet. Nothing was changed.
+Server ini lebih lama daripada SAM Anda dan belum dapat menerima perubahan ini. Tidak ada yang diubah.
+
 The server's result for {} no longer matches the review you confirmed. Nothing was saved. Refresh, then make the change again.
 Hasil server untuk {} tidak lagi cocok dengan tinjauan yang Anda konfirmasi. Tidak ada yang disimpan. Segarkan, lalu buat lagi perubahannya.
 
@@ -14126,6 +14195,9 @@ Commit (F10) atau buang edit bersama yang tertunda sebelum mengubah isu.
 
 This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
 Server ini lebih lama daripada SAM Anda dan belum dapat menerima baris yang ditempel. Tidak ada yang diubah.
+
+This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
+Server ini lebih lama daripada SAM Anda dan belum dapat membuat ringkasan dari tabel aktivitas. Tidak ada yang diubah.
 
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Yang disimpan server tidak cocok dengan perubahan yang Anda konfirmasi. Segarkan sebelum mencoba ulang.
@@ -15543,6 +15615,9 @@ Geser baris masuk satu level, di bawah baris di atasnya
 Live with {}{}
 Langsung bersama {}{}
 
+{} commented on {}.
+{} mengomentari {}.
+
 What you can do in this project has changed.
 Apa yang dapat Anda lakukan di proyek ini sudah berubah.
 
@@ -15554,9 +15629,6 @@ Seseorang
 
 {} changed the project.
 {} mengubah proyek.
-
-{} commented on {}.
-{} mengomentari {}.
 
 You
 Anda
@@ -15641,9 +15713,6 @@ Tidak ada pesan yang ditangkap.
 
 #{} {} to {}: {} (via {}:{}, {})
 #{} {} kepada {}: {} (lewat {}:{}, {})
-
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
-Penggunaan: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 
 SAM Scheduler could not find its drawing area on this page. Reload the page.
 SAM Scheduler tidak dapat menemukan area gambarnya di halaman ini. Muat ulang halaman.
@@ -15993,6 +16062,9 @@ Belum ada EPS yang dipilih
 Select EPS: the enterprise folder the project is created in
 Pilih EPS: folder enterprise tempat proyek dibuat
 
+Finish creates the project. EPS: {}. Planned Start: {}.
+Selesai membuat proyek. EPS: {}. Mulai Rencana: {}.
+
 Finish still needs {}.
 Selesai masih memerlukan {}.
 
@@ -16004,9 +16076,6 @@ Akun Anda tidak mengelola EPS di server.
 
 Add EPS nodes on the server in Enterprise > Enterprise Project Structure.
 Tambahkan node EPS di server lewat Enterprise > Enterprise Project Structure.
-
-Create Project
-Buat Proyek
 
 Load notebook topics
 Muat topik notebook
@@ -18059,6 +18128,15 @@ Semua Kolom
 
 Grid Lines
 Garis Grid
+
+Heading Color
+Warna Judul Kolom
+
+Code and field columns after
+Kolom kode dan bidang setelah
+
+The last column
+Kolom terakhir
 
 Gantt Chart
 Gantt Chart
@@ -20901,6 +20979,57 @@ Aktivitas {}: ganti {} dengan peran lain
 Replace role on this activity
 Ganti peran pada aktivitas ini
 
+Open SAM Project
+Buka Proyek SAM
+
+With it
+Beserta
+
+Made by
+Dibuat oleh
+
+Add it to your projects to work on it. The file itself stays as it is.
+Tambahkan ke proyek Anda untuk mengerjakannya. Berkasnya sendiri tetap seperti semula.
+
+This project is already on this computer, the same as in the file.
+Proyek ini sudah ada di komputer ini, sama seperti di berkas.
+
+This project is already on this computer, the same as in the file. The file also has saved work that is not here.
+Proyek ini sudah ada di komputer ini, sama seperti di berkas. Berkas juga berisi pekerjaan tersimpan yang tidak ada di sini.
+
+{} is already on this computer, and it is not the same as in the file. Open the one here, or add the file as a new project {}. Neither replaces the other.
+{} sudah ada di komputer ini dan tidak sama dengan yang di berkas. Buka yang ada di sini, atau tambahkan berkas sebagai proyek baru {}. Keduanya tidak saling menggantikan.
+
+Add the Saved Work
+Tambahkan Pekerjaan Tersimpan
+
+Open the One Here
+Buka yang Ada di Sini
+
+Add as a New Project
+Tambahkan sebagai Proyek Baru
+
+Include saved analyses, submission records and items marked in Schedule Health
+Sertakan analisis tersimpan, catatan pengajuan, dan item yang ditandai di Kesehatan Jadwal
+
+Leave them out when the file goes to someone who should not see them, such as the other side of a claim.
+Jangan sertakan jika berkas dikirim kepada orang yang tidak boleh melihatnya, misalnya pihak lawan dalam klaim.
+
+Close the shared project first, then open the file again.
+Tutup dulu proyek bersama, lalu buka berkas lagi.
+
+A .schd file opens in SAM Scheduler on a computer. Export an XER to bring the project into the browser.
+Berkas .schd dibuka di SAM Scheduler pada komputer. Ekspor XER untuk membawa proyek ke peramban.
+
+{} is added, but not all of its saved analyses, submissions and marks: {}
+{} ditambahkan, tetapi tidak semua analisis tersimpan, pengajuan, dan tandanya: {}
+
+{} is on this computer now, with {}.
+{} sekarang ada di komputer ini, dengan {}.
+
+Exported {}, with {}.
+{} diekspor, dengan {}.
+
 {}, this update (open)
 {}, pembaruan ini (terbuka)
 
@@ -22419,6 +22548,12 @@ Pilih baris sumber daya.
 Leveling Priority of an imported source file comes from the file; change it in the source file.
 Prioritas Leveling file sumber impor berasal dari file; ubah di file sumber.
 
+A finish milestone has a finish and no start.
+Milestone selesai memiliki tanggal selesai dan tidak memiliki tanggal mulai.
+
+A start milestone has a start and no finish.
+Milestone mulai memiliki tanggal mulai dan tidak memiliki tanggal selesai.
+
 The WBS element's name: change it in the WBS window or the WBS column's element.
 Nama elemen WBS: ubah di jendela WBS atau elemen kolom WBS.
 
@@ -22434,14 +22569,8 @@ Umpan balik sumber daya: baca di tab Umpan Balik.
 Compared or derived; not typed in.
 Dibandingkan atau diturunkan; tidak diketik.
 
-Constraints: set them in Activity Details > Status.
-Constraint: atur di Detail Aktivitas > Status.
-
 Project Status: set it in the Projects window's General tab.
 Status Proyek: atur di tab Umum jendela Proyek.
-
-Resources: assign them in Activity Details > Resources.
-Sumber daya: tugaskan di Detail Aktivitas > Sumber Daya.
 
 Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.
 Total Biaya Anggaran: atur anggaran di Detail Aktivitas > Sumber Daya dan Pengeluaran.
@@ -22466,9 +22595,6 @@ ID Proyek diubah menjadi {}; Commit menyimpan proyek baru dengannya.
 
 Edit WBS sends the new code with its edit.
 Edit WBS mengirim kode baru bersama editnya.
-
-A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
-Proyek bersama menampilkan pratinjau satu perubahan WBS sekaligus: terapkan Kode WBS baru dahulu, lalu nama atau induknya.
 
 The activity code is no longer in the project.
 Kode aktivitas sudah tidak ada di proyek.
@@ -22511,6 +22637,12 @@ Nama aktivitas diubah. Urungkan tersedia.
 
 Activity moved to WBS 
 Aktivitas dipindahkan ke WBS
+
+Relationships changed. F9 recalculates; F10 commits.
+Hubungan diubah. F9 menghitung ulang; F10 melakukan commit.
+
+Resources changed. F9 recalculates; F10 commits.
+Sumber daya diubah. F9 menghitung ulang; F10 meng-commit.
 
 Original Duration changed. F9 recalculates; F10 commits.
 Durasi Awal diubah. F9 menghitung ulang; F10 melakukan commit.
@@ -23313,8 +23445,14 @@ Yang disimpan browser ini untuk SAM dibuat oleh versi lain.
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
 Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file XER.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
-Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan ke SAM Cloud atau sebagai file XER untuk menyimpannya di tempat lain.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file MPP.
+
+Your changes are gone when you leave this page.
+Perubahan Anda hilang saat Anda meninggalkan halaman ini.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan ke SAM Cloud atau sebagai file untuk menyimpannya di tempat lain.
 
 Opening a shared project
 Membuka proyek bersama
@@ -23568,6 +23706,12 @@ Simpan ke SAM Cloud
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Buka di komputer mana pun, dicadangkan setiap malam, sendiri atau bersama tim Anda. Mulai {} per bulan.
 
+Save as an MPP file
+Simpan sebagai file MPP
+
+Opens in Microsoft Project and in SAM.
+Terbuka di Microsoft Project dan di SAM.
+
 Save as an XER file
 Simpan sebagai file XER
 
@@ -23591,6 +23735,9 @@ Proyek ini menggantikan proyek Anda. Browser ini menyimpan satu proyek dalam sat
 
 Save mine, then open it
 Simpan milik saya, lalu buka
+
+Yours downloads as an MPP file.
+Milik Anda diunduh sebagai file MPP.
 
 Yours downloads as an XER file.
 Milik Anda diunduh sebagai file XER.
@@ -24024,6 +24171,12 @@ Dua Baris
 Three Lines
 Tiga Baris
 
+Years on a row of their own
+Tahun pada baris tersendiri
+
+Choose a Date Interval such as Month/Week first.
+Pilih dulu Interval Tanggal seperti Bulan/Minggu.
+
 PS is the earliest project start. Choose the arrow for the other choices.
 PS adalah mulai proyek paling awal. Pilih panah untuk pilihan lain.
 
@@ -24321,6 +24474,9 @@ Terbitkan
 Website published: {} files in {}
 Situs web diterbitkan: {} file di {}
 
+Your schedules on any computer, backed up every night, alone or with your team.
+Jadwal Anda di komputer mana pun, dicadangkan setiap malam, sendiri atau bersama tim Anda.
+
 Open an existing project…
 Buka proyek yang ada…
 
@@ -24335,9 +24491,6 @@ Ruang kerja ini belum memiliki proyek tersimpan. Buat satu terlebih dahulu.
 
 Open a shared project…
 Buka proyek bersama…
-
-Your schedules on any computer, backed up every night, alone or with your team.
-Jadwal Anda di komputer mana pun, dicadangkan setiap malam, sendiri atau bersama tim Anda.
 
 Turn this window off in Edit > User Preferences > Application.
 Nonaktifkan jendela ini di Edit > Preferensi Pengguna > Aplikasi.
@@ -25574,6 +25727,12 @@ Tautkan Aktivitas
 
 Unlink Activities
 Lepas Tautan Aktivitas
+
+Indent Activities
+Masukkan Indentasi Aktivitas
+
+Outdent Activities
+Keluarkan Indentasi Aktivitas
 
 Select All
 Pilih Semua
@@ -31731,6 +31890,24 @@ Impor OBS hanya dapat menambahkan elemen baru.
 The OBS import changed since Preview. Nothing was saved.
 Impor OBS berubah sejak Pratinjau. Tidak ada yang disimpan.
 
+Select one or more activities first.
+Pilih satu aktivitas atau lebih terlebih dahulu.
+
+Select activities that stand under one WBS element.
+Pilih aktivitas yang berada di bawah satu elemen WBS.
+
+The {} link between {} and {} cannot stand on a summary of several activities. Change it first, then indent.
+Tautan {} antara {} dan {} tidak dapat berada pada ringkasan beberapa aktivitas. Ubah dulu, lalu masukkan indentasi.
+
+Indent puts activities under the one above them, and there is none here. Select the ones below it.
+Indentasi menempatkan aktivitas di bawah aktivitas di atasnya, dan di sini tidak ada. Pilih aktivitas di bawahnya.
+
+{} {} has progress, which a summary takes from the activities under it. Clear it first, then indent.
+{} {} memiliki progres, yang diambil ringkasan dari aktivitas di bawahnya. Hapus dulu, lalu masukkan indentasi.
+
+These activities stand at the top of the project already.
+Aktivitas ini sudah berada di tingkat teratas proyek.
+
 In progress
 Berjalan
 
@@ -32829,6 +33006,9 @@ Proyek ini tidak memiliki refleksi untuk dibuang
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Dengan refleksi ini proyek akan menjadi {} byte, melebihi batas penyimpanan 16 MiB ({} byte). Tidak ada yang ditulis
 
+WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
+Kode WBS {} sudah ada di proyek ini; satu kode WBS menamai satu elemen. Tidak ada yang diubah.
+
 Unknown WBS {}
 WBS tidak dikenal {}
 
@@ -32840,9 +33020,6 @@ Elemen WBS milik proyek dinamai oleh proyek: ubah ID Proyek atau Nama Proyek saj
 
 WBS code {}: {}
 Kode WBS {}: {}
-
-WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
-Kode WBS {} sudah ada di proyek ini; satu kode WBS menamai satu elemen. Tidak ada yang diubah.
 
 WBS {} is named by its path through {}, because its code repeats elsewhere in the project, which is allowed; SAM cannot yet give it the new path in the original XML. Nothing was changed.
 WBS {} dinamai menurut jalurnya melalui {}, karena kodenya berulang di bagian lain proyek, yang diperbolehkan; SAM belum dapat memberinya jalur baru di XML asli. Tidak ada yang diubah.
@@ -33881,6 +34058,36 @@ Uji beban dan persetujuan
 
 Upgrade complete
 Peningkatan selesai
+
+This .schd file was not made by SAM Scheduler. Other programs use the same ending. Nothing was opened.
+Berkas .schd ini tidak dibuat oleh SAM Scheduler. Program lain memakai akhiran yang sama. Tidak ada yang dibuka.
+
+This file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was opened.
+Berkas ini dibuat oleh versi SAM Scheduler yang lebih baru. Perbarui SAM Scheduler untuk membukanya. Tidak ada yang dibuka.
+
+A record changed while the file was being made. Nothing was written; try again.
+Sebuah catatan berubah saat berkas dibuat. Tidak ada yang ditulis; coba lagi.
+
+With its submissions and analyses this project is larger than one file can hold. Leave them out, or use Workspace > Backup instead. Nothing was written.
+Dengan pengajuan dan analisisnya, proyek ini terlalu besar untuk satu berkas. Jangan sertakan, atau gunakan Ruang kerja > Cadangkan. Tidak ada yang ditulis.
+
+Cannot write {} into the file: {}
+Tidak dapat menulis {} ke dalam berkas: {}
+
+Cannot finish the file: {}
+Tidak dapat menyelesaikan berkas: {}
+
+This file is damaged, or it was changed outside SAM Scheduler ({}). Nothing was opened. Ask for the file again.
+Berkas ini rusak, atau diubah di luar SAM Scheduler ({}). Tidak ada yang dibuka. Minta berkasnya lagi.
+
+This file unpacks to more than SAM Scheduler opens. Nothing was opened.
+Setelah diekstrak, berkas ini lebih besar dari yang dibuka SAM Scheduler. Tidak ada yang dibuka.
+
+This file is larger than SAM Scheduler opens. Nothing was opened.
+Berkas ini lebih besar dari yang dibuka SAM Scheduler. Tidak ada yang dibuka.
+
+The workspace changed while the project was being added.
+Ruang kerja berubah saat proyek ditambahkan.
 
 Critical Method
 Metode Kritis
@@ -36107,6 +36314,42 @@ Baris yang diurutkan dicantumkan rata; tingkat WBS tetap ditampilkan di setiap b
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 Layout Pelacakan {} ({}), periode ringkasan {}, data date {}{}\n
+
+The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
+ID {} memuat koma, yang di sini memisahkan ID. Ubah ini di Detail Aktivitas > Hubungan.
+
+{} is this activity itself.
+{} adalah aktivitas ini sendiri.
+
+The lag in {} could not be read. Write it like FS+2d or SS-4h.
+Lag pada {} tidak dapat dibaca. Tulis seperti FS+2d atau SS-4h.
+
+{} is no Activity ID and no line of the table. Write it like A1010, A1020SS+2d.
+{} bukan ID Aktivitas dan bukan baris tabel. Tulis seperti A1010, A1020SS+2d.
+
+More than one relationship between {} and {}: change that in Activity Details > Relationships.
+{} dan {} akan memiliki lebih dari satu hubungan. Ubah itu di Detail Aktivitas > Hubungan.
+
+{} has a bracket too few. Write it like Crew[50%].
+{} kekurangan satu kurung siku. Tulis seperti Regu[50%].
+
+{} names no resource. Write it like Crew[50%].
+{} tidak menyebut sumber daya. Tulis seperti Regu[50%].
+
+More than one resource is called {}. Write the ID of the one you mean.
+Lebih dari satu sumber daya bernama {}. Tulis ID yang Anda maksud.
+
+The brackets in {} could not be read. Write how much of the time, like Crew[50%], or how much of a material, like Concrete[20].
+Kurung siku di {} tidak dapat dibaca. Tulis berapa bagian waktunya, seperti Regu[50%], atau berapa banyak materialnya, seperti Beton[20].
+
+{} has no unit of measure yet. Give it one in the Resources window first.
+{} belum memiliki satuan ukuran. Berikan satuannya dahulu di jendela Sumber Daya.
+
+{} is there twice.
+{} ada dua kali.
+
+This activity has started. Change its resources in Activity Details > Resources, with the hours done and left.
+Aktivitas ini sudah dimulai. Ubah sumber dayanya di Detail Aktivitas > Sumber Daya, dengan jam yang sudah dan yang tersisa.
 
 The clock is outside the supported date range
 Jam berada di luar rentang tanggal yang didukung
@@ -40683,6 +40926,15 @@ Tanpa Halaman
 Filter List
 Daftar Filter
 
+Project Start
+Mulai Proyek
+
+Project Finish
+Selesai Proyek
+
+Program and Version
+Program dan Versi
+
 Time
 Waktu
 
@@ -40754,6 +41006,72 @@ Persen selesai melampaui rentang aritmetika
 
 Units exceed the arithmetic range
 Unit melampaui rentang aritmetika
+
+Farvardin
+Farvardin
+
+Ordibehesht
+Ordibehesht
+
+Khordad
+Khordad
+
+Tir
+Tir
+
+Mordad
+Mordad
+
+Shahrivar
+Shahrivar
+
+Mehr
+Mehr
+
+Aban
+Aban
+
+Azar
+Azar
+
+Dey
+Dey
+
+Bahman
+Bahman
+
+Esfand
+Esfand
+
+Far
+Far
+
+Ord
+Ord
+
+Kho
+Kho
+
+Mor
+Mor
+
+Sha
+Sha
+
+Meh
+Meh
+
+Aba
+Aba
+
+Aza
+Aza
+
+Bah
+Bah
+
+Esf
+Esf
 
 Local resource-only planned value at the explicit current Data Date. Frozen unstarted Task Dependent assignment windows, activity-calendar whole working hours and flat Labor/Nonlabor prices. Exact fractions, clamped cutoff, no rounding or FX. Unknown money/dates remain unknown, including before start. No total source BAC, expenses, curves, manual buckets, performance inference or compatibility. Historical snapshots and current state are unchanged.
 Planned value lokal hanya sumber daya pada Data Date saat ini yang eksplisit. Window penugasan Task Dependent belum dimulai yang beku, jam kerja penuh kalender aktivitas, dan harga tetap Tenaga kerja/Non-tenaga kerja. Pecahan eksak, batas potong dijepit, tanpa pembulatan atau kurs. Uang/tanggal yang tidak diketahui tetap tidak diketahui, termasuk sebelum mulai. Tanpa total BAC sumber, pengeluaran, kurva, bucket manual, penyimpulan performa, atau kompatibilitas. Snapshot historis dan status saat ini tidak berubah.
@@ -42440,6 +42758,12 @@ Tampilkan sebagai persentase (50%)
 
 Show as units/duration (4h/d)
 Tampilkan sebagai unit/durasi (4h/d)
+
+Gregorian (27-Dec-26)
+Gregorian (27-Des-26)
+
+Persian (1405/10/06)
+Persia (1405/10/06)
 
 Financial Periods: {} must be a real date as YYYY-MM-DD, or blank.
 Periode Keuangan: {} harus tanggal nyata sebagai YYYY-MM-DD, atau kosong.
@@ -45513,6 +45837,9 @@ Kamus sumber dana tersimpan gagal pada pemeriksaan integritasnya.
 The saved global security settings failed their integrity check.
 Pengaturan keamanan global tersimpan gagal pada pemeriksaan integritasnya.
 
+This version is from before the project got the ID it has now, so it cannot be opened.
+Versi ini berasal dari sebelum proyek memiliki ID yang sekarang, sehingga tidak dapat dibuka.
+
 The consent message must not be empty.
 Pesan persetujuan tidak boleh kosong.
 
@@ -46524,9 +46851,6 @@ File kata sandi {} tidak dapat dibaca: {}
 The password file {}: {}
 File kata sandi {}: {}
 
-Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
-Ketik kata sandi administrator pertama dan tekan Enter. Kata sandi akan terlihat di layar saat diketik; untuk menghindarinya, masukkan ke file dan gunakan --password-file.
-
 The password could not be read from standard input: {}
 Kata sandi tidak dapat dibaca dari input standar: {}
 
@@ -47415,8 +47739,8 @@ File berakhir sebelum baris terakhirnya, jadi mungkin terpotong. Ekspor lagi dan
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 File ini disimpan sebagai teks UTF-16, yang tidak dibaca SAM. Simpan lagi sebagai teks UTF-8 (atau Windows-1252), lalu gunakan.
 
-This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.
-Ini file .mpp Microsoft Project, bukan XER, dan SAM tidak membaca file .mpp. Di Microsoft Project gunakan File > Save As dan pilih XML Format, lalu impor file itu.
+This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.
+Ini adalah berkas .mpp Microsoft Project, bukan XER. Buka dengan File > Impor, Microsoft Project.
 
 This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.
 Ini paket zip (workbook atau file yang di-zip), bukan file teks XER. Ekstrak, atau pilih XER di dalamnya.
@@ -47517,9 +47841,6 @@ XER tidak memiliki proyek
 The project has no root WBS
 Proyek tidak memiliki WBS root
 
-Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
-Microsoft Project XML memiliki sepuluh kode outline masing-masing untuk tugas dan sumber daya. Proyek ini memiliki {} tipe kode aktivitas proyek dan {} tipe kode sumber daya. Kurangi tiap grup menjadi sepuluh sebelum mengekspor.
-
 Outline Code{}
 Outline Code{}
 
@@ -47544,20 +47865,32 @@ Tarif
 Rate
 Tarif
 
-Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Tata letak Microsoft Project XML 2002/3 sumber; Microsoft Project menyimpan satu hubungan antara dua tugas, jadi hubungan kedua antara dua tugas yang sama (tipe atau lag lain) tidak disertakan; UID tugas dan sumber daya adalah milik SAM (id database tidak ditulis); impor Microsoft Project milik SAM sendiri dapat membaca kembali tata letak ini.
+{} assignments name an activity or resource that is not in the project, so they were left out.
+{} penugasan menyebut aktivitas atau sumber daya yang tidak ada di proyek, jadi dikeluarkan.
 
-Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Tata letak Microsoft Project XML 2002/3 sumber; UID tugas dan sumber daya adalah milik SAM (id database tidak ditulis); impor Microsoft Project milik SAM sendiri dapat membaca kembali tata letak ini.
+{} assignments repeat a resource on the same activity. Microsoft Project holds one, so their work and costs were added to the first.
+{} penugasan mengulang sumber daya pada aktivitas yang sama. Microsoft Project hanya menyimpan satu, jadi pekerjaan dan biayanya ditambahkan ke yang pertama.
 
-Format must be xml, mpx or sdef
-Format harus xml, mpx, atau sdef
+{} links were left out, because the same two activities are already linked and Microsoft Project holds one link between them.
+{} hubungan dikeluarkan, karena dua aktivitas yang sama sudah terhubung dan Microsoft Project hanya menyimpan satu hubungan di antaranya.
+
+Microsoft Project has no custom field left for: {}.
+Microsoft Project tidak punya bidang khusus lagi untuk: {}.
 
 {} holds a tab or line break, which a SAM project cannot keep
 {} berisi tab atau ganti baris, yang tidak dapat disimpan proyek SAM
 
 {} {} is not a date and time (YYYY-MM-DDTHH:MM:SS)
 {} {} bukan tanggal dan waktu (YYYY-MM-DDTHH:MM:SS)
+
+Resource {}'s name
+Nama Sumber Daya {}
+
+Resource {}: its ID {} is repeated
+Sumber Daya {}: ID-nya {} berulang
+
+Resource UID {} appears twice
+UID Sumber Daya {} muncul dua kali
 
 The project name
 Nama proyek
@@ -47637,17 +47970,11 @@ Proyek ini terlalu besar untuk slot proyek {} byte milik SAM (proyeksi bertipeny
 {}: {}. It was not imported.
 {}: {}. Tidak diimpor.
 
-Task {} ({}): its notes cannot be kept ({}). It was not imported.
-Tugas {} ({}): catatannya tidak dapat disimpan ({}). Tidak diimpor.
-
 Independent input projection from a {} file
 Proyeksi input independen dari file {}
 
 {} fields plus explicitly supplied local calculation context
 Field {} ditambah konteks perhitungan lokal yang diberikan secara eksplisit
-
-Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
-Tabel tarif A sampai E dan pilihan penugasan Microsoft Project disimpan. SAM menghitung harga tarif per jam yang didukung dengan tipe harga bertanggalnya. Tarif lembur, biaya per pemakaian, dan unit lain dipertahankan untuk ekspor XML.
 
 Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.
 Definisi kalender disimpan beserta tanggal efektifnya. Pengecualian yang belakangan diutamakan pada tanggal yang tumpang tindih.
@@ -47657,12 +47984,6 @@ Definisi kalender disimpan beserta tanggal efektifnya. Pengecualian yang belakan
 
 {} {} is not a non-negative number
 {} {} bukan angka non-negatif
-
-Resource {}'s name
-Nama Sumber Daya {}
-
-Resource {}: its ID {} is repeated
-Sumber Daya {}: ID-nya {} berulang
 
 Resource {} ({}): type {} is not 0, 1 or 2
 Sumber Daya {} ({}): tipe {} bukan 0, 1, atau 2
@@ -47684,9 +48005,6 @@ Kalender sumber daya {}: kalender dasar {} tidak ada
 
 Resource {} ({}): {}
 Sumber Daya {} ({}): {}
-
-Resource UID {} appears twice
-UID Sumber Daya {} muncul dua kali
 
 An assignment names resource {} that the file does not hold
 Sebuah penugasan menyebut sumber daya {} yang tidak ada di file
@@ -47712,6 +48030,9 @@ Aktivitas {}, sumber daya {}: SAM tidak dapat menggunakan penugasan tersimpan. S
 Task {}: CostRateTable must select A through E (0 through 4)
 Tugas {}: CostRateTable harus memilih A sampai E (0 sampai 4)
 
+Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.
+Sumber daya pada aktivitas Level of Effort atau Ringkasan WBS: {}. SAM tidak mengambilnya untuk aktivitas ini dari berkas seperti itu, jadi dikeluarkan: {}.
+
 The retained Microsoft Project record is damaged
 Rekaman Microsoft Project yang dipertahankan rusak
 
@@ -47723,6 +48044,45 @@ Proyek ini berasal dari file SDEF, jadi tidak memiliki XER asli. Gunakan ekspor 
 
 This project came from a Microsoft Project file, so it has no original XER. Use the Microsoft Project XML export (workspace export-msp).
 Proyek ini berasal dari file Microsoft Project, jadi tidak memiliki XER asli. Gunakan ekspor Microsoft Project XML (workspace export-msp).
+
+Tasks placed by hand in Microsoft Project: {}. They keep their dates as Start On or After, and their links can still push them later: {}.
+Tugas yang ditempatkan manual di Microsoft Project: {}. Tanggalnya dipertahankan sebagai Start On or After, dan tautannya masih dapat memundurkannya: {}.
+
+This project is planned backwards from its finish date. SAM plans forwards from its start date. Tasks that keep their dates from the file as Start On or After: {}.
+Proyek ini direncanakan mundur dari tanggal selesainya. SAM merencanakan maju dari tanggal mulainya. Tugas yang mempertahankan tanggal dari berkas sebagai Start On or After: {}.
+
+Tasks later in the file than their links and constraints say, for example after leveling: {}. They keep their dates as Start On or After: {}.
+Tugas yang di file lebih lambat daripada menurut tautan dan batasannya, misalnya setelah perataan: {}. Tanggalnya dipertahankan sebagai Start On or After: {}.
+
+Work not yet done begins on {} in the file, before the project's own start of {}. SAM uses that date as the project start and the data date.
+Pekerjaan yang belum selesai dimulai pada {} di file, sebelum awal proyek itu sendiri pada {}. SAM memakai tanggal itu sebagai awal proyek dan tanggal data.
+
+The file has progress but no status date. SAM uses {}, where the first work not yet done begins, as the data date.
+File ini berisi kemajuan tetapi tanpa tanggal status. SAM memakai {}, saat pekerjaan pertama yang belum selesai dimulai, sebagai tanggal data.
+
+SAM's dates are the same as in the file for all {} tasks.
+Tanggal SAM sama dengan di file untuk semua {} tugas.
+
+SAM's dates are the same as in the file for {} of {} tasks. Check the others before you rely on them: {}. The last task finishes on {} in the file and on {} in SAM.
+Tanggal SAM sama dengan di file untuk {} dari {} tugas. Periksa yang lain sebelum mengandalkannya: {}. Tugas terakhir selesai pada {} di file dan pada {} di SAM.
+
+Exceptions
+Pengecualian
+
+Task {} ({}): its notes cannot be kept ({}). It was not imported.
+Tugas {} ({}): catatannya tidak dapat disimpan ({}). Tidak diimpor.
+
+SAM could not read this .mpp file: it is damaged, or of a version SAM does not know. In Microsoft Project use File > Save As, choose XML Format and import that file. Nothing was imported.
+SAM tidak dapat membaca berkas .mpp ini: berkasnya rusak atau dari versi yang tidak dikenal SAM. Di Microsoft Project gunakan File > Simpan Sebagai, pilih Format XML, lalu impor berkas itu. Tidak ada yang diimpor.
+
+This is not an .mpp file. Nothing was imported.
+Ini bukan berkas .mpp. Tidak ada yang diimpor.
+
+This .mpp file is locked with a password. Open it in Microsoft Project, save it without the password and import it again. Nothing was imported.
+Berkas .mpp ini dikunci dengan kata sandi. Buka di Microsoft Project, simpan tanpa kata sandi, lalu impor lagi. Tidak ada yang diimpor.
+
+Occurrences
+Kemunculan
 
 A quoted field that starts before line {} is not closed. Nothing was imported.
 Field bertanda kutip yang dimulai sebelum baris {} tidak ditutup. Tidak ada yang diimpor.
@@ -47874,9 +48234,6 @@ Tugas {}: predecessor {} bukan tugas di file. File mungkin terpotong sebelum tug
 Project header Start Date
 Start Date header proyek
 
-The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
-Proyek dijadwalkan dari tanggal selesainya, yang tidak diimpor SAM. Tidak ada yang diimpor.
-
 Project header Current Date
 Current Date header proyek
 
@@ -47991,9 +48348,6 @@ Diharapkan root Project Microsoft Project XML dalam namespace {}
 Element {} is outside the Microsoft Project namespace
 Elemen {} berada di luar namespace Microsoft Project
 
-The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
-Proyek dijadwalkan dari tanggal selesainya; SAM hanya mengimpor proyek yang dijadwalkan maju. Tidak ada yang diimpor.
-
 The project has no StartDate
 Proyek tidak memiliki StartDate
 
@@ -48042,9 +48396,6 @@ Aktivitas {}: SAM tidak dapat membaca penugasan tersimpan. Periksa field work da
 Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.
 Hasil mulai, selesai, slack, dan biaya milik Microsoft Project tidak diimpor: SAM menghitung tanggal sendiri saat Anda menjadwalkan.
 
-Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
-Tanpa Tipe SAM, Fixed Units dipetakan ke Fixed Units/Time, Fixed Duration ke Fixed Duration and Units/Time, dan Fixed Work ke Fixed Units. Must Start On dan Must Finish On dipetakan ke Start On dan Finish On. Milestone dengan constraint selesai menjadi Finish Milestone, selain itu Start Milestone.
-
 No lag calendar was supplied. SAM uses the predecessor's calendar.
 Kalender lag tidak diberikan. SAM menggunakan kalender predecessor.
 
@@ -48078,14 +48429,8 @@ Sebuah Calendar tidak memiliki UID
 Calendar UID
 UID Calendar
 
-Exceptions
-Pengecualian
-
 Calendar exception has no TimePeriod
 Pengecualian kalender tidak memiliki TimePeriod
-
-Occurrences
-Kemunculan
 
 Calendar {}: a dated WeekDay's period does not run forward within ten years
 Kalender {}: periode WeekDay bertanggal tidak berjalan maju dalam sepuluh tahun
@@ -48186,6 +48531,9 @@ File tidak berisi tanggal awal untuk menghitung {} dari lag tersebut, jadi dipak
 1 link
 1 hubungan
 
+Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.
+Tugas bertanda tonggak yang memerlukan waktu: {}. Tugas itu masuk sebagai tugas biasa dengan durasinya: {}.
+
 {} no usable date and left out: {}.
 {} tanggal yang dapat dipakai dan tidak disertakan: {}.
 
@@ -48221,6 +48569,12 @@ Tugas yang terpecah di file, yang pekerjaannya berhenti lalu mulai lagi: {}. SAM
 
 {} assignments are
 {} penugasan
+
+Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.
+Sumber daya pada tonggak: {}. Tonggak tidak memerlukan waktu, jadi di SAM tidak membawa sumber daya dan tidak disertakan: {}.
+
+Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.
+Biaya yang sudah dibayar pada tugas yang belum dimulai: {}. SAM tidak menyimpan biaya aktual sebelum tugas dimulai, jadi tidak disertakan: {}.
 
 {} a task or resource that was not imported and left out.
 {} tugas atau sumber daya yang tidak diimpor dan tidak disertakan.
@@ -48417,8 +48771,8 @@ Tanggal ekspor harus YYYY-MM-DD (misalnya 2027-03-01); {} bukan tanggal.
 Currency must be a three-letter uppercase code such as USD; {} is not.
 Mata uang harus kode tiga huruf besar seperti USD; {} bukan.
 
-This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.
-Pengekspor input ini menerima proyek asli SAM. Untuk proyek yang diimpor, gunakan edit nama sumber (.xer) untuk nama, nama sumber + ID Aktivitas (.xer) untuk perubahan ID terbatas, proyek SAM (.sam.json) untuk semua edit, atau Ekspor Sumber Asli.
+This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.
+Pengekspor input ini menerima proyek asli SAM. Untuk proyek yang diimpor, gunakan edit nama sumber (.xer) untuk nama, nama sumber + ID Aktivitas (.xer) untuk perubahan ID terbatas, proyek SAM (.schd) untuk semua edit, atau Ekspor Sumber Asli.
 
 Export date must be YYYY-MM-DD
 Tanggal ekspor harus YYYY-MM-DD
@@ -48465,8 +48819,8 @@ XER menyatakan kode/nama WBS root sebagai ID/Nama Proyek; laporan menunjukkan pe
 Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.
 Periksa pengaturan aplikasi/admin asli pada tujuan: penjadwalan otomatis mati, leveling mati, perhitungan ulang biaya penugasan mati, proyek ini sebagai default, konversi kalender yang ditugaskan hidup. Pengaturan ini tidak dibawa dalam XER ini.
 
-XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.
-XER tidak menyertakan riwayat SAM, asal input, dan asal-usul perhitungan. Simpan ruang kerja untuk riwayat yang sudah di-commit dan proyek SAM (.sam.json) untuk input yang dapat diedit. Urungkan tetap ada di memori.
+XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.
+XER tidak menyertakan riwayat SAM, asal input, dan asal-usul perhitungan. Simpan ruang kerja untuk riwayat yang sudah di-commit dan proyek SAM (.schd) untuk input yang dapat diedit. Urungkan tetap ada di memori.
 
 This project levels resources during scheduling. XER cannot carry that option: turn on Level resources during scheduling in the Schedule Options of the program that opens the file before scheduling there.
 Proyek ini melakukan leveling sumber daya saat penjadwalan. XER tidak dapat membawa opsi itu: aktifkan leveling sumber daya saat penjadwalan di Opsi Jadwal pada program yang membuka file ini sebelum menjadwalkan di sana.
@@ -48486,8 +48840,8 @@ Kuantitas sumber daya WBS ditulis sebagai baris WBSRSRC dan WBSRSRC_QTY ({} buck
 A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.
 Nama atau ID di proyek ini berisi huruf yang tidak dapat ditulis Windows-1252, jadi seluruh file ditulis sebagai UTF-8 dan diberi label utf8 (tidak ada huruf yang menjadi ?). SAM membacanya kembali dengan ID dan nama yang sama; program yang hanya membaca Windows-1252 akan menampilkan huruf itu dengan salah.
 
-The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.
-XER tidak menyertakan riwayat pemeriksaan dan penghapusan ambang batas, asal-usul persis masalah yang dibuat, pengguna penanggung jawab dan sumber daya pemilik tiap ambang batas, serta tata letak Pelacakannya; simpan ruang kerja atau proyek SAM (.sam.json) untuk mempertahankannya.
+The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
+XER tidak menyertakan riwayat pemeriksaan dan penghapusan ambang batas, asal-usul persis masalah yang dibuat, pengguna penanggung jawab dan sumber daya pemilik tiap ambang batas, serta tata letak Pelacakannya; simpan ruang kerja atau proyek SAM (.schd) untuk mempertahankannya.
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 Tanggal selesai rencana yang dipakai Periksa Jadwal tidak disertakan dalam XER khusus input ini; simpan proyek SAM atau ruang kerja untuk mempertahankannya.
@@ -48501,8 +48855,8 @@ Tanggal selesai rencana yang dipakai Periksa Jadwal tidak disertakan dalam XER k
 SAM code and user-field defaults are kept in the SAM project or dictionary. XER carries the supported definitions and assigned values without these defaults.
 Default kode dan field pengguna SAM disimpan di proyek SAM atau kamus. XER membawa definisi yang didukung dan nilai yang ditugaskan tanpa default ini.
 
-XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)
-Ekspor XER tidak dapat membawa baris akun biaya yang tidak dikenali SAM; gunakan proyek SAM (.sam.json)
+XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)
+Ekspor XER tidak dapat membawa baris akun biaya yang tidak dikenali SAM; gunakan proyek SAM (.schd)
 
 XER Cost Account ID
 ID Akun Biaya XER
@@ -48519,8 +48873,8 @@ Sebuah material memakai unit {}, yang tidak ada di daftar satuan ukur kamus.
 A resource names a unit that has no UMEASURE row.
 Sebuah sumber daya menyebut unit yang tidak memiliki baris UMEASURE.
 
-XER export cannot carry the budget records: {}. Use SAM project (.sam.json) to keep them
-Ekspor XER tidak dapat membawa rekaman anggaran: {}. Gunakan proyek SAM (.sam.json) untuk mempertahankannya
+XER export cannot carry the budget records: {}. Use SAM project (.schd) to keep them
+Ekspor XER tidak dapat membawa rekaman anggaran: {}. Gunakan proyek SAM (.schd) untuk mempertahankannya
 
 {}: the project has no root WBS node to carry it
 {}: proyek tidak memiliki node WBS root untuk membawanya
@@ -48528,8 +48882,8 @@ Ekspor XER tidak dapat membawa rekaman anggaran: {}. Gunakan proyek SAM (.sam.js
 {}: its WBS {} is not exported
 {}: WBS-nya {} tidak diekspor
 
-{}: XER holds up to {} characters; shorten it or use SAM project (.sam.json)
-{}: XER menampung sampai {} karakter; persingkat atau gunakan proyek SAM (.sam.json)
+{}: XER holds up to {} characters; shorten it or use SAM project (.schd)
+{}: XER menampung sampai {} karakter; persingkat atau gunakan proyek SAM (.schd)
 
 {} responsible name
 Nama penanggung jawab {}
@@ -48585,8 +48939,8 @@ Aktivitas {}: XER menyimpan constraint utama dan constraint sekunder yang berbed
 Activity {}: An activity holds at most a primary and a secondary constraint
 Aktivitas {}: Sebuah aktivitas menampung paling banyak satu constraint utama dan satu sekunder
 
-XER export cannot carry the project issues: {}. Use SAM project (.sam.json) to keep them
-Ekspor XER tidak dapat membawa masalah proyek: {}. Gunakan proyek SAM (.sam.json) untuk mempertahankannya
+XER export cannot carry the project issues: {}. Use SAM project (.schd) to keep them
+Ekspor XER tidak dapat membawa masalah proyek: {}. Gunakan proyek SAM (.schd) untuk mempertahankannya
 
 XER export needs exactly one root WBS
 Ekspor XER memerlukan tepat satu WBS root
@@ -48615,8 +48969,8 @@ Topik notebook Proyek XER
 XER WBS notebook topic
 Topik notebook WBS XER
 
-XER export cannot carry the notebook: {}. Use SAM project (.sam.json) to keep it
-Ekspor XER tidak dapat membawa notebook: {}. Gunakan proyek SAM (.sam.json) untuk mempertahankannya
+XER export cannot carry the notebook: {}. Use SAM project (.schd) to keep it
+Ekspor XER tidak dapat membawa notebook: {}. Gunakan proyek SAM (.schd) untuk mempertahankannya
 
 XER Notebook topic ({})
 Topik Notebook XER ({})
@@ -48636,11 +48990,11 @@ Sebuah topik notebook tidak ada di MEMOTYPE
 XER WBS notebook ({}): the value holds a tab or line break
 Notebook WBS XER ({}): nilainya berisi tab atau ganti baris
 
-XER export cannot carry the financial periods: {}. Use SAM project (.sam.json) to keep them
-Ekspor XER tidak dapat membawa periode keuangan: {}. Gunakan proyek SAM (.sam.json) untuk mempertahankannya
+XER export cannot carry the financial periods: {}. Use SAM project (.schd) to keep them
+Ekspor XER tidak dapat membawa periode keuangan: {}. Gunakan proyek SAM (.schd) untuk mempertahankannya
 
-Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.sam.json)
-Periode keuangan {}: XER menampung nama periode sampai {} karakter; persingkat atau gunakan proyek SAM (.sam.json)
+Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.schd)
+Periode keuangan {}: XER menampung nama periode sampai {} karakter; persingkat atau gunakan proyek SAM (.schd)
 
 Financial period {}: its financial calendar {} is missing
 Periode keuangan {}: kalender keuangannya {} tidak ada
@@ -48648,8 +49002,8 @@ Periode keuangan {}: kalender keuangannya {} tidak ada
 Stored performance of period {}: the period is missing
 Kinerja tersimpan periode {}: periodenya tidak ada
 
-Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it
-Kinerja tersimpan periode {}: aktivitas {} tidak memiliki penugasan sumber daya {} yang diekspor; gunakan proyek SAM (.sam.json) untuk mempertahankannya
+Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it
+Kinerja tersimpan periode {}: aktivitas {} tidak memiliki penugasan sumber daya {} yang diekspor; gunakan proyek SAM (.schd) untuk mempertahankannya
 
 Stored performance of period {}: the cost of {} on {} is in {} but the export currency is {}; XER holds one currency per file
 Kinerja tersimpan periode {}: biaya {} pada {} dalam {} tetapi mata uang ekspor {}; XER hanya memuat satu mata uang per file
@@ -48681,8 +49035,8 @@ Fin Var
 Start Var
 Start Var
 
-XER export cannot carry the thresholds: {}. Use SAM project (.sam.json) to keep them
-Ekspor XER tidak dapat membawa ambang batas: {}. Gunakan proyek SAM (.sam.json) untuk mempertahankannya
+XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
+Ekspor XER tidak dapat membawa ambang batas: {}. Gunakan proyek SAM (.schd) untuk mempertahankannya
 
 Threshold {}: its WBS {} is not in the project
 Ambang batas {}: WBS-nya {} tidak ada di proyek
@@ -48690,29 +49044,29 @@ Ambang batas {}: WBS-nya {} tidak ada di proyek
 Issue {}: its threshold {} is missing
 Masalah {}: ambang batasnya {} tidak ada
 
-XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them
-Ekspor XER belum menulis tabel {}, jadi tidak dapat membawa field buatan penggunanya; ekspor proyek SAM (.sam.json) untuk mempertahankannya
+XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
+Ekspor XER belum menulis tabel {}, jadi tidak dapat membawa field buatan penggunanya; ekspor proyek SAM (.schd) untuk mempertahankannya
 
-{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it
-{} field {} adalah Indikator; penyimpanan indikator belum ditangkap, jadi XER tidak dapat membawanya. Ekspor proyek SAM (.sam.json) untuk mempertahankannya
+{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it
+{} field {} adalah Indikator; penyimpanan indikator belum ditangkap, jadi XER tidak dapat membawanya. Ekspor proyek SAM (.schd) untuk mempertahankannya
 
-XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)
-Ekspor XER tidak dapat membawa definisi field aktivitas yang tidak dikenali SAM; gunakan proyek SAM (.sam.json)
+XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)
+Ekspor XER tidak dapat membawa definisi field aktivitas yang tidak dikenali SAM; gunakan proyek SAM (.schd)
 
-XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)
-Ekspor XER tidak dapat membawa rekaman field proyek, WBS, atau sumber daya yang tidak dikenali SAM; gunakan proyek SAM (.sam.json)
+XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)
+Ekspor XER tidak dapat membawa rekaman field proyek, WBS, atau sumber daya yang tidak dikenali SAM; gunakan proyek SAM (.schd)
 
 XER User Defined Field name
 Nama Field Buatan Pengguna XER
 
-XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)
-XER tidak dapat membawa nilai field Teks kosong (sel kosong dibaca sebagai tanpa nilai); hapus nilainya atau ekspor proyek SAM (.sam.json)
+XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)
+XER tidak dapat membawa nilai field Teks kosong (sel kosong dibaca sebagai tanpa nilai); hapus nilainya atau ekspor proyek SAM (.schd)
 
 A field value names the {} {}, which is not in the exported project
 Sebuah nilai field menyebut {} {}, yang tidak ada di proyek yang diekspor
 
-XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)
-Ekspor XER tidak dapat membawa nilai field aktivitas yang tidak dikenali SAM; gunakan proyek SAM (.sam.json)
+XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)
+Ekspor XER tidak dapat membawa nilai field aktivitas yang tidak dikenali SAM; gunakan proyek SAM (.schd)
 
 Activity field value names the unknown field {}
 Nilai field aktivitas menyebut field yang tidak dikenal {}
@@ -48867,8 +49221,8 @@ Kode WBS {} berulang di bawah satu induk (rekaman {}); kode WBS sesaudara harus 
 WBS record {} is in a parent loop
 Rekaman WBS {} berada dalam loop induk
 
-WBS code {} repeats under different parents, which is allowed; record {} has projected path {}
-Kode WBS {} berulang di bawah induk berbeda, yang diperbolehkan; rekaman {} memiliki jalur proyeksi {}
+WBS codes that stand under more than one parent: {}. That is allowed. SAM tells such elements apart by their path.
+Kode WBS yang berada di bawah lebih dari satu induk: {}. Itu diperbolehkan. SAM membedakan elemen tersebut dari jalurnya.
 
 Too many WBS identity collisions
 Terlalu banyak tabrakan identitas WBS
@@ -49005,8 +49359,8 @@ Tanggal/float yang diimpor hanya diarsipkan. Jadwalkan secara eksplisit untuk me
 The project-root WBS parent is an external EPS link; the editable root has no parent.
 Induk WBS root proyek adalah hubungan EPS eksternal; root yang dapat diedit tidak memiliki induk.
 
-Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.
-Gunakan edit nama Sumber (.xer) untuk nama, tanggal proyek, penomoran, dan edit induk WBS, atau nama Sumber + ID Aktivitas (.xer) untuk perubahan itu ditambah edit ID terbatas. Byte sumber lainnya tidak berubah. Gunakan proyek SAM (.sam.json) untuk semua edit, atau ekspor XER asli tanpa perubahan.
+Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.
+Gunakan edit nama Sumber (.xer) untuk nama, tanggal proyek, penomoran, dan edit induk WBS, atau nama Sumber + ID Aktivitas (.xer) untuk perubahan itu ditambah edit ID terbatas. Byte sumber lainnya tidak berubah. Gunakan proyek SAM (.schd) untuk semua edit, atau ekspor XER asli tanpa perubahan.
 
 PROJECT.critical_drtn_hr_cnt is blank: read as the default, Total Float less than or equal to 0 h.
 PROJECT.critical_drtn_hr_cnt kosong: dibaca sebagai default, Total Float kurang dari atau sama dengan 0 j.
@@ -49823,6 +50177,9 @@ Pilih workbook khusus WBS yang diekspor SAM. Diharapkan satu worksheet WBS SAM.
 
 The WBS worksheet contains no data rows.
 Worksheet WBS tidak berisi baris data.
+
+This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.
+Ini adalah berkas .mpp Microsoft Project. Buka dengan File > Impor, Microsoft Project. Tidak ada yang diimpor.
 
 Only the elements named in edits changed; every other byte is the imported file. Dates and float in the file are the imported ones: SAM does not write calculated dates into XML yet, so they are recalculated when the file is scheduled again.
 Hanya elemen yang disebut di edit yang berubah; setiap byte lain adalah file yang diimpor. Tanggal dan float di file adalah yang diimpor: SAM belum menulis tanggal hasil hitung ke XML, jadi tanggal itu dihitung ulang saat file dijadwalkan lagi.
@@ -51219,6 +51576,9 @@ Rekaman {} terlalu besar.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Constraint keras (Mandatory Start, Mandatory Finish, Mulai Pada, Selesai Pada) mematok aktivitas pada tanggal dan mengabaikan logikanya, sehingga keterlambatan sebelumnya tidak lagi tampak pada tanggal sesudahnya.
 
+A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
+Proyek bersama menampilkan pratinjau satu perubahan WBS sekaligus: terapkan Kode WBS baru dahulu, lalu nama atau induknya.
+
 A subscription gives your team one shared place for its schedules, lists and settings.
 Langganan memberi tim Anda satu tempat bersama untuk jadwal, daftar, dan pengaturannya.
 
@@ -51237,17 +51597,29 @@ Hubungkan aplikasi ke cloud tim Anda.
 Connecting an AI agent comes with the free app or your team's cloud.
 Menghubungkan agen AI tersedia dengan aplikasi gratis atau cloud tim Anda.
 
+Constraints: set them in Activity Details > Status.
+Constraint: atur di Detail Aktivitas > Status.
+
 Data date: {}\n
 Data date: {}\n
 
 Delete Relationship...
 Hapus Hubungan...
 
+Dissolve one activity at a time in a shared project. Nothing was changed.
+Leburkan satu aktivitas sekaligus di proyek bersama. Tidak ada yang diubah.
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Setiap versi tersimpan proyek ini di server, terbaru lebih dulu. Jendela ini hanya menampilkannya: tidak mengubah proyek.
 
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
+Microsoft Project {} diekspor ({} aktivitas, {} tugas ringkasan, {} hubungan, {} kalender, {} catatan tidak dibawa, {} byte): {}. {}
+
 Finishing later than the baseline finish
 Selesai lebih lambat dari selesai baseline
+
+Format must be xml, mpx or sdef
+Format harus xml, mpx, atau sdef
 
 From CA$19 a month.
 Mulai CA$19 per bulan.
@@ -51266,6 +51638,12 @@ Lanjutkan bekerja di browser
 
 Make it yours
 Jadikan milik Anda
+
+Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
+Microsoft Project XML memiliki sepuluh kode outline masing-masing untuk tugas dan sumber daya. Proyek ini memiliki {} tipe kode aktivitas proyek dan {} tipe kode sumber daya. Kurangi tiap grup menjadi sepuluh sebelum mengekspor.
+
+Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
+Tabel tarif A sampai E dan pilihan penugasan Microsoft Project disimpan. SAM menghitung harga tarif per jam yang didukung dengan tipe harga bertanggalnya. Tarif lembur, biaya per pemakaian, dan unit lain dipertahankan untuk ekspor XML.
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Geser dahulu data date ke {}: progres lembar berjalan sampai tanggal itu. Masuk ke Tinjau Perubahan yang sama; lalu jadwalkan (F9).
@@ -51288,14 +51666,26 @@ Dikemas: {}\n
 Planned by
 Direncanakan paling lambat
 
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
+Menampilkan pratinjau berkas .mpp Microsoft Project (Project 98 sampai sekarang) sebagai satu proyek baru dengan sumber daya, penugasan, kalender, dan catatannya. SAM membaca berkas di komputer ini dan menghitung sendiri tanggalnya. Komit Perubahan (F10) menyimpannya. Tidak ada yang diimpor jika berkas dikunci dengan kata sandi atau rusak. SAM tidak menulis berkas .mpp: ekspor Microsoft Project XML, yang dapat dibuka Microsoft Project.
+
+Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
+Menampilkan pratinjau proyek baru dengan sumber daya, pilihan tarif penugasan, dan pengecualian bertanggal atau berulang. Impor Proyek memuat file yang disetujui dan Commit Perubahan menyimpannya. Pratinjau menolak persis apa yang ditolak impor, dan tidak ada yang diimpor: proyek yang dijadwalkan dari tanggal selesainya, proyek kedua atau elemen asing, kalender yang berbasis pada kalender lain dan minggu kerja alternatif, tugas tidak aktif, tautan ke proyek lain, lag waktu berlalu dan persen, ID aktivitas berulang atau kosong, detik dalam tanggal atau durasi, penugasan pada tugas ringkasan, atau sumber daya yang ditugaskan dua kali pada satu tugas.
+
 Project: {} {}\n
 Proyek: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Dibaca terhadap data date baru {}. Terapkan memindahkan data date proyek ke sana terlebih dahulu, dalam Tinjau Perubahan yang sama.
 
+Relationships: set them in Activity Details > Relationships.
+Hubungan: atur di Detail Aktivitas > Hubungan.
+
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Ganti masing-masing dengan logika. Jika tanggalnya tanggal kontrak, gunakan constraint Finish On or Before (atau Start On or After) agar keterlambatan tampil sebagai float negatif, atau tandai disengaja beserta alasannya.
+
+Resources: assign them in Activity Details > Resources.
+Sumber daya: tugaskan di Detail Aktivitas > Sumber Daya.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nVersi coba di browser
@@ -51305,6 +51695,12 @@ SAM Scheduler 0.1.0\nSistem operasi: {} {}\nRuang kerja: {}
 
 SAM Scheduler stopped because of an error. Reload the page to open it again. What you saved to the server is safe; changes not yet saved are lost.
 SAM Scheduler berhenti karena kesalahan. Muat ulang halaman untuk membukanya lagi. Yang Anda simpan di server aman; perubahan yang belum disimpan hilang.
+
+SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
+SAM tidak menulis format biner Microsoft Project (.mpp). Ekspor Microsoft Project XML saja.
+
+SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
+Proyek SAM (.schd): menyimpan seluruh proyek dalam satu file: setiap input, baseline, layout, hasil leveling, dan tanggal terjadwalnya. Gunakan untuk menyerahkan proyek kepada orang yang juga memiliki SAM. Dengan baseline, layout, atau hasil leveling, kedua pihak memerlukan versi 0.4.8 atau lebih baru.
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM terhenti tak terduga terakhir kali. Laporan crash disimpan di {}. Tidak ada yang dikirim ke mana pun.
@@ -51330,6 +51726,12 @@ Lihat paket
 Showing the newest {} versions.
 Menampilkan {} versi terbaru.
 
+Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Tata letak Microsoft Project XML 2002/3 sumber; Microsoft Project menyimpan satu hubungan antara dua tugas, jadi hubungan kedua antara dua tugas yang sama (tipe atau lag lain) tidak disertakan; UID tugas dan sumber daya adalah milik SAM (id database tidak ditulis); impor Microsoft Project milik SAM sendiri dapat membaca kembali tata letak ini.
+
+Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Tata letak Microsoft Project XML 2002/3 sumber; UID tugas dan sumber daya adalah milik SAM (id database tidak ditulis); impor Microsoft Project milik SAM sendiri dapat membaca kembali tata letak ini.
+
 Submission Pack {}\n
 Paket Pengajuan {}\n
 
@@ -51354,6 +51756,12 @@ File XER untuk proyek {} terlampir.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Jalur terpanjang tidak tersedia: proyek ini menentukan aktivitas kritis menurut total float. Atur opsi jadwal critical_method ke longest_path dan jadwalkan lagi, lalu baca jalur terpanjang.
 
+The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
+Proyek dijadwalkan dari tanggal selesainya, yang tidak diimpor SAM. Tidak ada yang diimpor.
+
+The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
+Proyek dijadwalkan dari tanggal selesainya; SAM hanya mengimpor proyek yang dijadwalkan maju. Tidak ada yang diimpor.
+
 The request stopped before the server answered. Close this window and open it again.
 Permintaan terhenti sebelum server menjawab. Tutup jendela ini dan buka lagi.
 
@@ -51363,6 +51771,12 @@ Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Bia
 Try-out · your work is kept in this browser
 Uji coba · pekerjaan Anda disimpan di browser ini
 
+Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
+Ketik kata sandi administrator pertama dan tekan Enter. Kata sandi akan terlihat di layar saat diketik; untuk menghindarinya, masukkan ke file dan gunakan --password-file.
+
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+Penggunaan: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
 WBS {}{}
 WBS {}{}
 
@@ -51371,6 +51785,12 @@ Ingin memperbaikinya? SAM Scheduler gratis. Impor saja file ini di sana.
 
 Windows and Mac. Your project comes along.
 Windows dan Mac. Proyek Anda ikut.
+
+Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
+Tanpa Tipe SAM, Fixed Units dipetakan ke Fixed Units/Time, Fixed Duration ke Fixed Duration and Units/Time, dan Fixed Work ke Fixed Units. Must Start On dan Must Finish On dipetakan ke Start On dan Finish On. Milestone dengan constraint selesai menjadi Finish Milestone, selain itu Start Milestone.
+
+Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
+Menulis Microsoft Project XML dengan sumber daya, tabel tarif A sampai E, penugasan, dan pengecualian kalender berulang. Tidak ada yang ditulis jika proyek memiliki tautan ke proyek lain, kalender yang mewarisi dari kalender global, detail sumber daya tambahan yang dipertahankan dari file sumber, mata uang kedua, aktivitas Level of Effort atau Ringkasan WBS, Mandatory Start atau Mandatory Finish atau constraint kedua, perkiraan selesai, tanggal lanjut atau eksternal, override per jam pada penugasan, baseline hanya disimpan di ruang kerja ini, leveling yang diterima, WBS tanpa satu akar tunggal, atau bulan yang bukan jumlah hari penuh.
 
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Untuk menyimpannya di tempat lain, pasang SAM gratis atau berlangganan.
@@ -51422,3 +51842,42 @@ standar 14 poin yang dipublikasikan
 
 {} started, {} finished, {} moved on{}
 {} dimulai, {} selesai, {} berlanjut{}
+
+It stays in this browser, and it comes along either way.
+Proyek tetap di browser ini dan ikut serta di kedua pilihan.
+
+Yours goes along. From {} a month.
+Proyek Anda ikut serta. Mulai {} per bulan.
+
+Your project downloads with it, and the other one opens.
+Proyek Anda terunduh bersamanya, lalu yang lain dibuka.
+
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selagi Anda bekerja. Simpan menyimpannya di SAM Cloud atau di komputer Anda.
+
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan juga menyimpannya di SAM Cloud atau di komputer Anda.
+
+Your project stays in this browser until you save it.
+Proyek Anda tetap di browser ini sampai Anda menyimpannya.
+
+This list has nothing to expand or collapse.
+Daftar ini tidak memiliki apa pun untuk dibentangkan atau diciutkan.
+
+All Analyses
+Semua Analisis
+
+All Windows
+Semua Jendela
+
+All Reports
+Semua Laporan
+
+Project Gantt/Profile
+Gantt/Profil Proyek
+
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Bantuan > Bantuan Online membuka panduan SAM di web. Perusahaan dapat memiliki halaman bantuan sendiri: ketik alamatnya di Preferensi Admin, pada Opsi. Bantuan Online lalu membuka halaman itu, begitu juga F1 bila opsi itu menentukannya.
+
+Opens what this person works on. You can look, comment, and work in it together
+Membuka yang sedang dikerjakan orang ini. Anda dapat melihat, memberi komentar, dan mengerjakannya bersama

@@ -87,7 +87,7 @@ impl WaList {
         let chosen = self.chosen.min(self.listed.len().saturating_sub(1));
         let empty = self.listed.is_empty().then_some(crate::app::words_for("There are no window analyses in this workspace yet. New... compares a project's schedule updates one period at a time.", "There are no window analyses yet. New... compares a project's schedule updates one period at a time."));
         let mut open = false;
-        let (_, (do_open, do_new, do_delete, do_copy)) = kit::list_window(ui, "wa-list", &cols, 8, Some("Display: All Analyses"), empty, |ui| {
+        let (_, (do_open, do_new, do_delete, do_copy)) = kit::list_window(ui, "wa-list", &cols, 8, Some("All Analyses"), empty, |ui| {
             for (i, r) in rows.iter().enumerate() {
                 let cells: Vec<&str> = r.iter().map(String::as_str).collect();
                 let response = kit::list_row(ui, &cols, i == chosen, None, &cells);
@@ -378,22 +378,25 @@ impl WaWizard {
             ctx.request_repaint_after(std::time::Duration::from_millis(80));
         }
         theme::heading(ui, "New Window Analysis");
-        let (title, step) = match self.page {
+        let words = |page: usize| match page {
             0 => ("Updates", "Step 1 of 3 \u{b7} The schedule updates to compare, oldest first"),
             1 => ("Windows and measures", "Step 2 of 3 \u{b7} Where each window starts and ends, and which finish is measured"),
             _ => ("Calculation", "Step 3 of 3 \u{b7} How each update is calculated and how each window is split"),
         };
-        ui.label(egui::RichText::new(told(title)).font(theme::semibold(theme::TITLE)));
-        ui.label(egui::RichText::new(told(step)).color(theme::SECONDARY));
-        ui.add_space(SP_SM);
-        match self.page {
-            0 => self.page_updates(app, ui),
-            1 => self.page_windows(ui),
-            _ => self.page_calculation(ui),
-        }
-        if let Some(p) = &self.problem {
-            ui.label(egui::RichText::new(told(p)).color(theme::LATE_TEXT));
-        }
+        crate::dialogs::wizard_pages(ui, "window-analysis", 3, self.page, |ui, page| {
+            let (title, step) = words(page);
+            ui.label(egui::RichText::new(told(title)).font(theme::semibold(theme::TITLE)));
+            ui.label(egui::RichText::new(told(step)).color(theme::SECONDARY));
+            ui.add_space(SP_SM);
+            match page {
+                0 => self.page_updates(app, ui),
+                1 => self.page_windows(ui),
+                _ => self.page_calculation(ui),
+            }
+            if let Some(p) = &self.problem {
+                ui.label(egui::RichText::new(told(p)).color(theme::LATE_TEXT));
+            }
+        });
         ui.add_space(SP_SM);
         let blocked = self.blocked();
         let clicks = crate::dialogs::wizard_footer(ui, ("Back", self.page > 0), self.page < 2 && blocked.is_none(), Some(("Finish", blocked.is_none())), Some("Cancel"));

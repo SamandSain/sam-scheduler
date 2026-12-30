@@ -106,16 +106,20 @@ fn load_first(cands: &[Cand]) -> Option<egui::FontData> {
     cands.iter().find_map(|&(file, index)| {
         let mut data = egui::FontData::from_owned(read_font_file(file)?);
         data.index = index;
-        // Crisp rows: light hinting snaps stems, baseline and x-height to the pixel rows and leaves the horizontal shapes and spacing alone
-        // (egui's default is the normal mode with position-independent rendering, which was softer).
-        data.tweak.hinting = Some(true);
-        data.tweak.hinting_target = egui::epaint::text::HintingTarget::Smooth(egui::epaint::text::SmoothHinting {
-            light: true,
-            symmetric_rendering: false,
-            preserve_linear_metrics: true,
-        });
-        Some(data)
+        Some(crisp(data))
     })
+}
+
+fn crisp(mut data: egui::FontData) -> egui::FontData {
+    // Crisp rows: light hinting snaps stems, baseline and x-height to the pixel rows and leaves the horizontal shapes and spacing alone
+    // (egui's default is the normal mode with position-independent rendering, which was softer).
+    data.tweak.hinting = Some(true);
+    data.tweak.hinting_target = egui::epaint::text::HintingTarget::Smooth(egui::epaint::text::SmoothHinting {
+        light: true,
+        symmetric_rendering: false,
+        preserve_linear_metrics: true,
+    });
+    data
 }
 
 /// SAM's own interface faces on this machine (DESIGN-MEMORY.md "Type"): Segoe UI and Segoe UI Semibold on Windows;
@@ -155,9 +159,16 @@ pub struct ScriptFonts {
 
 impl egui::epaint::text::FontProvider for ScriptFonts {
     fn font_for(&self, request: &egui::FallbackRequest<'_>) -> Option<egui::FontInsert> {
+        let family = format!("{:?}", request.family);
+        // Persian and Arabic: the face the PDFs use is in the program already, so it looks the same on every computer and in the browser.
+        if matches!(request.cluster.chars().next()?, '\u{0600}'..='\u{06FF}' | '\u{0750}'..='\u{077F}' | '\u{08A0}'..='\u{08FF}' | '\u{FB50}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}') {
+            let bold = family.contains(crate::theme::SEMIBOLD);
+            let name = if bold { "NotoSansArabic-Bold" } else { "NotoSansArabic-Regular" };
+            let first = self.given.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert((family.clone(), name));
+            if first { return Some(egui::FontInsert { name: name.into(), data: crisp(egui::FontData::from_static(sam_commands::report_page::arabic_font(bold))), families: Vec::new() }); }
+        }
         #[cfg(target_arch = "wasm32")]
         browser::met(request.cluster.chars().next()?);
-        let family = format!("{:?}", request.family);
         for &(file, index) in script_files(request.cluster.chars().next()?, crate::lang::spoken()) {
             if !self.given.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert((family.clone(), file)) { continue; }
             if let Some(data) = load_first(&[(file, index)]) {

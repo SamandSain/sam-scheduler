@@ -281,8 +281,8 @@ pub(super) fn wbs_path(id: &str, nodes: &BTreeMap<&str, &Wbs>) -> Option<Cell> {
         if parts.len() == nodes.len() {
             return None;
         }
-        parts.push(node.id.as_str());
         next = node.parent.as_deref();
+        parts.push(next.and_then(|above| sam_domain::wbs::own_part(&node.id, above)).unwrap_or(&node.id));
     }
     parts.reverse();
     Some(Cell::Text(parts.join(".")))

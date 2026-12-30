@@ -193,7 +193,7 @@ impl Measure {
     /// Time from `from` to `to` (`YYYY-MM-DD HH:MM`), negative when `to` is earlier.
     pub fn amount(&self, from: &str, to: &str) -> Result<Amount> {
         let minutes = match &self.calendar {
-            Some(calendar) => sam_engine::compat::working_minutes_between(calendar, clip(from), clip(to))?,
+            Some(calendar) => sam_exchange::near::working_minutes_between(calendar, clip(from), clip(to))?,
             None => (parse_time(to)? - parse_time(from)?).num_minutes(),
         };
         let calendar_days = (parse_day(to)? - parse_day(from)?).num_days();

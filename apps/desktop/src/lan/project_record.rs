@@ -4,7 +4,7 @@
 //! like a standalone Apply, and Confirm commits exactly that Preview's approval with the expected revision.
 //! Cancel, a stale revision, a Preview that no longer matches and a lost permission leave the saved project
 //! untouched.
-use super::network::refusal;
+use super::network::{OLDER_SERVER, older_server, refusal};
 use super::{App, Reply, session_for};
 use crate::review::Staged;
 use eframe::egui;
@@ -14,6 +14,9 @@ use sam_commands::{
     project_record::{Change, Details, NewActivityDefaults, Request},
 };
 use sam_lan_client::{RequestError, Role};
+
+/// The changes a server before 0.5.5 does not take on this route.
+const NEW_IN_055: [&str; 3] = ["set_project_must_finish_by", "set_activity_numbering", "set_critical_activities"];
 
 pub(super) struct PreviewReply {
     request: Request,
@@ -35,6 +38,9 @@ fn identity(revision: i64, project: &ProjectRevision, details: &Details, new_act
 pub(crate) fn change_of(command: &Command) -> Result<Change, String> {
     match command {
         Command::EditProjectRecord { details } => Ok(Change::EditProjectRecord { details: details.clone() }),
+        Command::SetProjectMustFinishBy { date } => Ok(Change::SetProjectMustFinishBy { date: date.clone() }),
+        Command::SetActivityNumbering { numbering } => Ok(Change::SetActivityNumbering { numbering: numbering.clone() }),
+        Command::SetCriticalActivities { method, threshold_hours } => Ok(Change::SetCriticalActivities { method: method.clone(), threshold_hours: *threshold_hours }),
         _ => Err("This change is unavailable for a shared project.".into()),
     }
 }
@@ -46,7 +52,8 @@ impl super::Lan {
 }
 
 impl App {
-    pub(crate) fn queue_shared_project_record(&mut self, command: Command) -> Result<(), String> {
+    /// The changes of one OK (Project Details with Define Critical Activities, Must Finish By, Auto-numbering): one Preview.
+    pub(crate) fn queue_shared_project_record(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if !self.lan.can_edit() {
             return Err("Shared editing is not available. Refresh to check access.".into());
         }
@@ -56,8 +63,10 @@ impl App {
         if self.lan.has_queued_change() {
             return Err("A shared change is already waiting for its preview.".into());
         }
-        change_of(&command)?;
-        self.lan.queued_project_record = Some(command);
+        for command in &commands {
+            change_of(command)?;
+        }
+        self.lan.queued_project_record = Some(commands);
         Ok(())
     }
 
@@ -75,11 +84,11 @@ impl App {
             }
             return;
         }
-        let Some(command) = self.lan.queued_project_record.take() else { return };
+        let Some(commands) = self.lan.queued_project_record.take() else { return };
         let prepared = (|| {
-            let change = change_of(&command)?;
+            let changes = commands.iter().map(change_of).collect::<Result<Vec<_>, _>>()?;
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
-            let request = Request { expected_revision: remote.full()?.revision, changes: vec![change] };
+            let request = Request { expected_revision: remote.full()?.revision, changes };
             Ok((remote.client.clone(), remote.id.clone(), request))
         })();
         let (client, id, request) = match prepared {
@@ -88,7 +97,7 @@ impl App {
         };
         let started = self.lan.start(ctx, crate::jobs::job!(move {
             let result = crate::jobs::wait!(client.preview_project_record(&id, &request));
-            Reply::ProjectRecordPreview(Box::new(PreviewReply { request, commands: vec![command], result }))
+            Reply::ProjectRecordPreview(Box::new(PreviewReply { request, commands, result }))
         }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
@@ -111,6 +120,9 @@ impl App {
             }
             if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
+            }
+            if NEW_IN_055.iter().any(|command| older_server(&error, command)) {
+                return OLDER_SERVER.into();
             }
             refusal(&error, "this change")
         })?;

@@ -296,6 +296,7 @@ pub(crate) async fn watch(store: Store) {
     for turn in 1u64.. {
         tokio::time::sleep(TICK).await;
         store.answers.tidy(&store.live);
+        store.steps.tidy(&store.live);
         if !store.live.busy() { continue; }
         let looked = if turn.is_multiple_of(3) { store.live_access().await } else { Ok(()) };
         if let Err(error) = looked.and(store.live_changes().await) { crate::logging::line(&format!("Live projects: {error}")); }

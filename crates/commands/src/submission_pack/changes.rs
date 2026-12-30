@@ -200,7 +200,7 @@ pub(super) fn pages(project_line: &str, now_name: &str, data_date: &str, compare
 /// A value in the language SAM speaks when it is one of SAM's own: a choice, a constraint with its date. A name stays as typed.
 fn value_said(change: &Change, value: &str) -> String {
     let own = matches!(change.field.as_str(), "Status" | "Constraint" | "Activity type" | "Duration type" | "Percent complete type" | "Relationship type" | "Calendar type") || change.area == "Schedule options" || matches!(value, "None" | "Yes" | "No");
-    if own { value.split("; ").map(sam_lang::with_date).collect::<Vec<_>>().join("; ") } else { value.to_owned() }
+    if own { value.split("; ").map(sam_lang::with_date).collect::<Vec<_>>().join("; ") } else { sam_lang::stored(value).into_owned() }
 }
 
 fn text(t: &str) -> Cell {
@@ -236,7 +236,7 @@ pub(super) fn moved_days(doc: &ProjectDocument, from: &str, to: &str) -> Option<
     let at = |d: &str| format!("{} 00:00", &d[..10.min(d.len())]);
     let minutes = i64::from(doc.input.calendar.hours_per_day.minutes());
     let day = if minutes > 0 { minutes } else { 480 };
-    if let Ok(m) = sam_engine::compat::working_minutes_between(&doc.input.calendar, &at(from), &at(to)) {
+    if let Ok(m) = sam_exchange::near::working_minutes_between(&doc.input.calendar, &at(from), &at(to)) {
         return Some(((m as f64 / day as f64).round() as i64, "working days"));
     }
     let parse = |d: &str| chrono::NaiveDate::parse_from_str(&d[..10.min(d.len())], "%Y-%m-%d").ok();

@@ -381,6 +381,15 @@ predecessora e sucessora
 &Change
 Al&terar
 
+saved analyses: {}
+análises salvas: {}
+
+submissions: {}
+submissões: {}
+
+marked items: {}
+itens marcados: {}
+
 {}: not summarized: {}
 {}: não resumido: {}
 
@@ -678,20 +687,20 @@ Não foi possível salvar as configurações de exibição: {}
 No project is open
 Nenhum projeto está aberto
 
-Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 atividade recortada. Clique no grupo de EAP onde colocá-la e escolha Editar > Colar.
+Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 atividade recortada. Clique na atividade ou no grupo de EAP junto ao qual colocá-la e escolha Editar > Colar.
 
-Cut {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} atividades recortadas. Clique no grupo de EAP onde colocá-las e escolha Editar > Colar.
+Cut {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} atividades recortadas. Clique na atividade ou no grupo de EAP junto ao qual colocá-las e escolha Editar > Colar.
 
-Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 atividade copiada. Clique no grupo de EAP onde colocá-la e escolha Editar > Colar.
+Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 atividade copiada. Clique na atividade ou no grupo de EAP junto ao qual colocá-la e escolha Editar > Colar.
 
-Copied {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} atividades copiadas. Clique no grupo de EAP onde colocá-las e escolha Editar > Colar.
+Copied {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} atividades copiadas. Clique na atividade ou no grupo de EAP junto ao qual colocá-las e escolha Editar > Colar.
 
-Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.
-Clique no grupo da EAP onde deseja colar (sem nenhuma atividade selecionada) e escolha Editar > Colar.
+Activities are pasted in the Activities window.
+As atividades são coladas na janela Atividades.
 
 Copy or cut activities first
 Copie ou recorte atividades primeiro
@@ -2640,6 +2649,9 @@ Salve ou descarte o problema que você está editando antes de exportar o projet
 Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.
 Adicione ou substitua a anotação do bloco de notas e a etapa que você está editando, ou descarte-as, antes de exportar o projeto SAM.
 
+Exported {}
+{} exportado
+
 Use Commit Changes for the shared workspace.
 Use Gravar alterações no espaço de trabalho compartilhado.
 
@@ -3228,6 +3240,9 @@ Aj&uda
 Value {} of code type {} sent for activity {}; Review Changes shows the shared Preview.
 Valor {} do tipo de código {} enviado para a atividade {}; Revisar alterações mostra a Prévia compartilhada.
 
+Value {} of code type {} sent for {} activities; Review Changes shows the shared Preview.
+Valor {} do tipo de código {} enviado para {} atividades; Revisar alterações mostra a Prévia compartilhada.
+
 The project takes a copy of code type {} to assign value {}: Review Changes shows it; Confirm assigns it to 1 activity.
 O projeto recebe uma cópia do tipo de código {} para atribuir o valor {}: Revisar alterações a mostra; Confirmar o atribui a 1 atividade.
 
@@ -3242,6 +3257,9 @@ Valor {} do tipo de código {} atribuído a {} atividades. Gravar salva a altera
 
 Code type {} sent for removal from activity {}; Review Changes shows the shared Preview.
 Tipo de código {} enviado para remoção da atividade {}; Revisar alterações mostra a Prévia compartilhada.
+
+Code type {} sent for removal from {} activities; Review Changes shows the shared Preview.
+Tipo de código {} enviado para remoção de {} atividades; Revisar alterações mostra a Prévia compartilhada.
 
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 Tipo de código {} removido das atividades selecionadas. Gravar salva a alteração; Desfazer e Refazer estão disponíveis.
@@ -6159,6 +6177,15 @@ Tarefas e marcos, iniciados ou não (um marco de início aceita restrições de 
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 Uma restrição secundária é um limite "em ou após" ou "em ou antes" sobre o outro entre início e término, e somente uma primária desse tipo a aceita. Restrições de início não movem uma atividade já iniciada.
 
+The activity is completed: a constraint no longer moves it.
+A atividade está concluída: uma restrição não a move mais.
+
+Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.
+Escolha primeiro a restrição, na coluna ao lado. Um prazo final é Terminar em ou antes.
+
+A secondary constraint goes with a primary Start or Finish On or After, or On or Before.
+Uma restrição secundária acompanha uma primária de iniciar ou terminar em ou após, ou em ou antes.
+
 Changed by {} at {}
 Alterado por {} em {}
 
@@ -6746,6 +6773,12 @@ Adicionar dois projetos de exemplo
 
 An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.
 Uma reforma de escritório e uma melhoria de estantes de depósito, para explorar. Você pode excluí-los.
+
+{} opens right after this step.
+{} abre logo depois desta etapa.
+
+Start SAM
+Iniciar o SAM
 
 Want a password, or do you have a database already?
 Quer uma senha ou já tem um banco de dados?
@@ -7710,8 +7743,8 @@ Novo espaço de trabalho
 Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.
 Salva o arquivo do qual o projeto foi importado, exatamente como era. Suas edições posteriores e as datas calculadas pelo SAM não são incluídas.
 
-SAM project (.sam.json)
-Projeto SAM (.sam.json)
+SAM project (.schd)
+Projeto SAM (.schd)
 
 Schedule table (.csv)
 Tabela do cronograma (.csv)
@@ -7737,8 +7770,8 @@ Gravar as datas do projeto, os padrões de numeração, as mudanças de EAP supe
 Everything else in the file is kept as it was, including data SAM does not use.
 Todo o restante do arquivo é mantido como era, inclusive os dados que o SAM não usa.
 
-Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.
-As datas do arquivo original são mantidas como valores de referência; as datas calculadas pelo SAM não são incluídas. As escolhas de cálculo automático, nivelamento, custo de atribuição e conversão de calendário não são exportadas. Use Projeto SAM (.sam.json) para manter todas as suas edições.
+Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits.
+As datas do arquivo original são mantidas como valores de referência; as datas calculadas pelo SAM não são incluídas. As escolhas de cálculo automático, nivelamento, custo de atribuição e conversão de calendário não são exportadas. Use Projeto SAM (.schd) para manter todas as suas edições.
 
 Export date
 Data de exportação
@@ -7779,6 +7812,9 @@ A prévia da exportação mudou. Revise-a novamente antes de salvar o XER. Nada 
 Exported {} XER to {}.
 {} XER exportado para {}.
 
+Exported {} XER to {}. Notes on what the file leaves out: {}. To read them, choose Options... in File > Export, then Preview.
+{} XER exportado para {}. Notas sobre o que o arquivo não inclui: {}. Para lê-las, escolha Opções... em Arquivo > Exportar e depois Prévia.
+
 Exported unchanged original source schedule: {}
 Cronograma de origem original exportado sem alterações: {}
 
@@ -7808,9 +7844,6 @@ Não foi possível criar {}: {}. Um arquivo existente nunca é substituído.
 
 Exported {} to {}.
 {} exportado para {}.
-
-Exported {}
-{} exportado
 
 Revision History — {}
 Histórico de revisões — {}
@@ -8067,11 +8100,29 @@ A discussão está disponível somente em um servidor SAM compartilhado. Um espa
 Discussion · {}
 Discussão · {}
 
-Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
-Os comentários e o responsável são mantidos no servidor SAM compartilhado. Um comentário não pode ser editado nem excluído depois de publicado.
+Sort
+Classificar
 
 The discussion could not be read: {}
 Não foi possível ler a discussão: {}
+
+Reading the discussion…
+Lendo a discussão…
+
+Write a comment
+Escreva um comentário
+
+Post comment
+Publicar comentário
+
+Your profile does not include posting comments (post_comments).
+Seu perfil não inclui a publicação de comentários (post_comments).
+
+No comments yet.
+Ainda não há comentários.
+
+No comments match this filter.
+Nenhum comentário corresponde a este filtro.
 
 Owner
 Responsável
@@ -8091,35 +8142,14 @@ Remover responsável
 Only an Editor account assigns or changes an owner.
 Somente uma conta de Editor atribui ou altera um responsável.
 
-Sort
-Classificar
-
-Reading the discussion…
-Lendo a discussão…
-
-No comments yet.
-Ainda não há comentários.
-
-No comments match this filter.
-Nenhum comentário corresponde a este filtro.
-
-Write a comment
-Escreva um comentário
-
-Post comment
-Publicar comentário
-
-Your profile does not include posting comments (post_comments).
-Seu perfil não inclui a publicação de comentários (post_comments).
+Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
+Os comentários e o responsável são mantidos no servidor SAM compartilhado. Um comentário não pode ser editado nem excluído depois de publicado.
 
 Select an activity in the Activities window to dissolve it.
 Selecione uma atividade na janela Atividades para dissolvê-la.
 
 Select an activity to dissolve.
 Selecione uma atividade para dissolver.
-
-Dissolve one activity at a time in a shared project. Nothing was changed.
-Dissolva uma atividade por vez em um projeto compartilhado. Nada foi alterado.
 
 Dissolved 1 activity. Undo is available.
 1 atividade dissolvida. Desfazer está disponível.
@@ -8435,6 +8465,9 @@ Esta alteração não está disponível para um projeto compartilhado. Nada foi 
 
 This action's changes go to different shared Previews: make them one at a time. Nothing was sent.
 As alterações desta ação vão para Prévias compartilhadas diferentes: faça uma de cada vez. Nada foi enviado.
+
+This is an older version, open to look at only.
+Esta é uma versão anterior, aberta somente para consulta.
 
 This shared project is open read-only.
 Este projeto compartilhado está aberto somente para leitura.
@@ -9273,8 +9306,11 @@ Namespace de EPS compartilhada {}
 XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.
 Importação XER: veja a prévia dos projetos e confira o suporte ao cálculo; o SAM mantém o XER original com o projeto.
 
-SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
-Projeto SAM (.sam.json): mantém o projeto inteiro em um único arquivo: todos os dados de entrada, linhas de base, layouts, resultado nivelado e datas calculadas. Use-o para entregar um projeto a alguém que também tenha o SAM. Com linhas de base, layouts ou resultado nivelado, os dois lados precisam da versão 0.4.8 ou posterior.
+SAM project (.schd): the whole project in one file: every input, its baselines, layouts, leveled result, scheduled dates and original XER, and with the tick its saved analyses, submission records and the items marked in Schedule Health. Use it to keep a project or hand it to someone who also has SAM.
+Projeto SAM (.schd): o projeto inteiro em um arquivo: todos os dados, suas linhas de base, layouts, resultado nivelado, datas programadas e o XER original, e, com a caixa marcada, suas análises salvas, registros de submissões e os itens marcados em Saúde do cronograma. Use-o para guardar um projeto ou entregá-lo a alguém que também tem o SAM.
+
+Opening a .schd (a double click on it, File > Import, or dropping it on the window) shows what it holds first. A project that is already on this computer is never replaced. Files with the older ending .sam.json still open.
+Abrir um .schd (com um clique duplo, Arquivo > Importar ou soltando-o na janela) mostra primeiro o que ele contém. Um projeto que já está neste computador nunca é substituído. Arquivos com a extensão antiga .sam.json continuam abrindo.
 
 CSV: the current calculated dates.
 CSV: as datas calculadas atuais.
@@ -9315,6 +9351,9 @@ XML do Microsoft Project (.xml)
 Microsoft Project MPX (.mpx)
 MPX do Microsoft Project (.mpx)
 
+Microsoft Project (.mpp)
+Microsoft Project (.mpp)
+
 Microsoft Project
 Microsoft Project
 
@@ -9345,17 +9384,23 @@ Mostra a prévia de um arquivo SDEF como um novo projeto sem recursos. Gravar al
 Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.
 Grava o projeto como uma pasta de trabalho do Excel: uma planilha por assunto, ou somente as planilhas e colunas de um modelo. Nada é gravado nos casos em que uma exportação XER não gravaria (linhas de base mantidas somente neste espaço de trabalho, nivelamento aceito, cronograma desatualizado, projeto vindo de SDEF ou do Microsoft Project). Um projeto SAM também precisa da data de exportação e do código da moeda.
 
-Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
-Grava XML do Microsoft Project com recursos, tabelas de taxas A a E, atribuições e exceções de calendário recorrentes. Nada é gravado se o projeto tiver vínculos com outros projetos, calendários que herdam de um calendário global, detalhes extras de recursos mantidos do arquivo de origem, uma segunda moeda, atividades de nível de esforço ou de resumo de EAP, Início obrigatório, Término obrigatório ou uma segunda restrição, datas de término esperado, retomada ou externas, uma substituição por hora em uma atribuição, linhas de base mantidas somente neste espaço de trabalho, nivelamento aceito, uma EAP sem raiz única ou um mês que não seja um número inteiro de dias.
+Writes Microsoft Project XML in the version you choose, with the project's resources, prices, assignments, baselines, notes, codes and fields. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Grava Microsoft Project XML na versão escolhida, com os recursos, preços, atribuições, linhas de base, anotações, códigos e campos do projeto. Se o projeto tiver atividades de Nível de esforço ou Resumo de EAP, calcule o cronograma primeiro. Um arquivo existente nunca é substituído.
 
-Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
-Mostra a prévia de um novo projeto com os recursos, as escolhas de taxa das atribuições e as exceções por data ou recorrentes. Importar projeto carrega o arquivo aprovado e Gravar alterações o salva. A prévia rejeita exatamente o que a importação rejeita, e nada é importado: projeto calculado a partir do término, segundo projeto ou elemento estrangeiro, calendário baseado em outro e semanas de trabalho alternativas, tarefas inativas, vínculos com outro projeto, defasagens em tempo decorrido ou percentuais, IDs de atividade repetidos ou vazios, segundos em datas ou durações, atribuição em tarefa de resumo ou recurso atribuído duas vezes à mesma tarefa.
+Previews a Microsoft Project XML file as one new project with its resources, assignments, calendars, baselines and notes. SAM calculates the dates itself and says what it could not take. Commit Changes (F10) saves it. Nothing is imported if the file is damaged or gives two tasks the same activity ID.
+Mostra a prévia de um arquivo Microsoft Project XML como um novo projeto com seus recursos, atribuições, calendários, linhas de base e notas. O SAM calcula as datas por conta própria e diz o que não conseguiu trazer. Gravar alterações (F10) o salva. Nada é importado se o arquivo estiver danificado ou der a duas tarefas o mesmo ID de atividade.
 
 Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.
 Grava o projeto aberto como MPX: atividades, relacionamentos, calendários com exceções, recursos e atribuições. A linha de resultado conta as anotações gravadas e as deixadas de fora. Nada é gravado se o projeto tiver nivelamento aceito ou se o arquivo de saída já existir.
 
 Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.
 Mostra a prévia de um arquivo MPX como um novo projeto com cabeçalho, calendários e exceções, recursos, atribuições e as anotações de tarefas e recursos. Gravar alterações (F10) o salva. Nada é importado se o arquivo tiver uma tarefa recorrente, durações em tempo decorrido, uma anotação que não segue nenhuma tarefa ou recurso, ou IDs de tarefa repetidos. Um arquivo sem calendário base recebe um calendário Padrão, e o resultado informa isso.
+
+Writes the project as a Microsoft Project .mpp file with its resources, prices, assignments, baselines, notes, codes and fields. This computer does not need Microsoft Project. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Grava o projeto como arquivo .mpp do Microsoft Project com recursos, preços, atribuições, linhas de base, anotações, códigos e campos. Este computador não precisa do Microsoft Project. Se o projeto tiver atividades de Nível de esforço ou Resumo de EAP, calcule o cronograma primeiro. Um arquivo existente nunca é substituído.
+
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged.
+Mostra a prévia de um arquivo .mpp do Microsoft Project (do Project 98 até hoje) como um novo projeto com seus recursos, atribuições, calendários e notas. O SAM lê o arquivo neste computador e calcula as datas por conta própria. Gravar alterações (F10) o salva. Nada é importado se o arquivo estiver bloqueado com uma senha ou danificado.
 
 Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.
 Mostra a prévia de uma pasta de trabalho do Excel no formato próprio do SAM (tabelas ou assuntos; com um modelo, uma pasta de trabalho gravada a partir desse modelo). As regras usuais de importação XER valem para os dados da pasta de trabalho; o que não puder ser aceito é rejeitado, e a célula responsável é citada. Revise os projetos e escolha Gravar importação para salvá-los.
@@ -9420,8 +9465,8 @@ O SDEF não tem lugar para isto, portanto não está no arquivo: {}.
 SAM's SDEF files have not been tried in a government system yet, so check the first one there.
 Os arquivos SDEF do SAM ainda não foram testados em um sistema do governo; confira o primeiro lá.
 
-Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
-Microsoft Project {} exportado ({} atividades, {} tarefas de resumo, {} relacionamentos, {} calendários, {} anotações não levadas, {} bytes): {}. {}
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} bytes): {}.
+Microsoft Project {} exportado ({} atividades, {} tarefas de resumo, {} relacionamentos, {} calendários, {} bytes): {}.
 
 Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {}. {}
 MPX exportado ({} atividades, {} relacionamentos, {} calendários, {} anotações gravadas, {} anotações deixadas de fora, {} bytes): {}. {}
@@ -9444,11 +9489,11 @@ Já existe um projeto com esse ID. A importação não substitui projetos existe
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} atividades, {} relacionamentos, {} calendários, {} tarefas de resumo como EAP
 
-{} bytes
-{} bytes
-
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} recursos, {} atribuições, {} linhas de taxa e {} exceções recorrentes
+
+{} bytes
+{} bytes
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} recursos e {} atribuições; notas mantidas: {} notas de bloco de notas de atividade, {} notas de recurso
@@ -12177,8 +12222,8 @@ Em um servidor SAM em que cada pessoa abre apenas os próprios projetos, um admi
 History of a shared project
 Histórico de um projeto compartilhado
 
-History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
-Histórico (ao lado de Compartilhar, na extremidade direita da barra de menus, ou Administração > Histórico de revisões do projeto) mostra quem alterou o quê no projeto compartilhado que está aberto, do mais recente para o mais antigo. Alterações que uma pessoa faz em sequência rápida formam uma só linha; um aplicativo de IA aparece junto com a pessoa para quem trabalha. Escolha uma linha para ver cada alteração com o valor antes e depois; clique em uma atividade para ir até ela. Mostrar limita a lista a uma pessoa. Restaurar esta versão traz de volta uma versão anterior: o SAM primeiro mostra o que mudaria e depois a salva como uma nova versão, de modo que nada se perde e você pode voltar do mesmo jeito. As datas calculadas voltam no próximo Calcular cronograma. Restaurar exige o direito de editar todas as partes do projeto e de ver seus custos e recursos. Os códigos e campos do projeto, a EAP e os recursos, os limites de alerta e as reflexões continuam como estão hoje. Quem não pode ver custos ou recursos vê as alterações sem eles, e quem apenas abriu o link do projeto não vê histórico nenhum.
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+Histórico (ao lado de Compartilhar, na extremidade direita da barra de menus, ou Administração > Histórico de revisões do projeto) mostra quem alterou o quê no projeto compartilhado que está aberto, do mais recente para o mais antigo. Alterações que uma pessoa faz em sequência rápida formam uma só linha; um aplicativo de IA aparece junto com a pessoa para quem trabalha. Escolha uma linha para ver cada alteração com o valor antes e depois; clique em uma atividade para ir até ela. Mostrar limita a lista a uma pessoa. Abrir esta versão abre uma versão anterior para ver, imprimir ou exportar: nada nela pode ser alterado, e Voltar à versão mais recente retorna ao projeto como está agora. Restaurar esta versão traz de volta uma versão anterior: o SAM primeiro mostra o que mudaria e depois a salva como uma nova versão, de modo que nada se perde e você pode voltar do mesmo jeito. As datas calculadas voltam no próximo Calcular cronograma. Restaurar exige o direito de editar todas as partes do projeto e de ver seus custos e recursos. Os códigos e campos do projeto, a EAP e os recursos, os limites de alerta e as reflexões continuam como estão hoje. Quem não pode ver custos ou recursos vê as alterações sem eles, e quem apenas abriu o link do projeto não vê histórico nenhum.
 
 Scheduling and leveling options
 Opções de cálculo e nivelamento
@@ -12804,6 +12849,12 @@ A versão {} voltou, salva como versão {}. Calcule o cronograma para obter as d
 History: {}
 Histórico: {}
 
+Version {}, saved {} by {}.
+Versão {}, salva {} por {}.
+
+Version {}.
+Versão {}.
+
 This is the project as it is now.
 Este é o projeto como está agora.
 
@@ -12815,6 +12866,12 @@ Salve primeiro suas próprias alterações.
 
 Shows what would change first
 Mostra primeiro o que mudaria
+
+&Open This Version
+&Abrir esta versão
+
+Opens it to look at, print or export. Nothing in it can be changed
+Abre para ver, imprimir ou exportar. Nada nela pode ser alterado
 
 Everybody
 Todos
@@ -12936,9 +12993,6 @@ SDEF (Standard Data Exchange Format)
 Microsoft Project binary (MPP)
 Binário do Microsoft Project (MPP)
 
-SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that.
-O SAM não lê o formato binário do Microsoft Project (.mpp). No Microsoft Project, salve o plano como XML ou MPX e importe esse arquivo.
-
 Spreadsheet (XLS)
 Planilha (XLS)
 
@@ -12977,9 +13031,6 @@ Perfil de exportação CPP do SAM 1
 
 Shared export requires full project view. Shared template edits require the CPP template privilege.
 A exportação compartilhada exige visão completa do projeto. Edições de modelos compartilhados exigem o privilégio de modelos CPP.
-
-SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
-O SAM não grava o formato binário do Microsoft Project (.mpp). Em vez disso, exporte XML do Microsoft Project.
 
 SAM does not write the older Excel .xls format. Export .xlsx instead.
 O SAM não grava o formato antigo .xls do Excel. Em vez disso, exporte .xlsx.
@@ -13496,6 +13547,21 @@ Abrindo projeto compartilhado…
 
 Reading the current shared version…
 Lendo a versão compartilhada atual…
+
+Opening the older version…
+Abrindo a versão anterior…
+
+This server is older than your SAM and cannot open older versions yet.
+Este servidor é mais antigo que o seu SAM e ainda não pode abrir versões anteriores.
+
+An older version is open to look at. Nothing in it can be changed.
+Uma versão anterior está aberta para consulta. Nada nela pode ser alterado.
+
+Back to the Latest Version
+Voltar à versão mais recente
+
+You can look at it, print it and export it. Nothing in it can be changed.
+Você pode vê-la, imprimi-la e exportá-la. Nada nela pode ser alterado.
 
 Commit or discard the pending activity edit before changing another activity.
 Grave ou descarte a edição pendente da atividade antes de alterar outra atividade.
@@ -14097,6 +14163,9 @@ Projeto compartilhado gravado. As datas calculadas foram limpas; execute Calcula
 Choose between one and 2000 activities to link.
 Escolha entre uma e 2000 atividades para vincular.
 
+This server is older than your SAM and cannot take this change yet. Nothing was changed.
+Este servidor é mais antigo que o seu SAM e ainda não pode aceitar esta alteração. Nada foi alterado.
+
 The server's result for {} no longer matches the review you confirmed. Nothing was saved. Refresh, then make the change again.
 O resultado do servidor para {} não corresponde mais à revisão que você confirmou. Nada foi salvo. Atualize e faça a alteração novamente.
 
@@ -14126,6 +14195,9 @@ Grave (F10) ou descarte a edição compartilhada pendente antes de alterar probl
 
 This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
 Este servidor é mais antigo que o seu SAM e ainda não pode receber linhas coladas. Nada foi alterado.
+
+This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
+Este servidor é mais antigo que o seu SAM e ainda não pode criar resumos a partir da tabela de atividades. Nada foi alterado.
 
 What the server saved does not match the change you confirmed. Refresh before retrying.
 O que o servidor salvou não corresponde à alteração que você confirmou. Atualize antes de tentar de novo.
@@ -15543,6 +15615,9 @@ Mover a linha um nível para dentro, sob a linha acima
 Live with {}{}
 Ao vivo com {}{}
 
+{} commented on {}.
+{} comentou em {}.
+
 What you can do in this project has changed.
 O que você pode fazer neste projeto mudou.
 
@@ -15554,9 +15629,6 @@ Alguém
 
 {} changed the project.
 {} alterou o projeto.
-
-{} commented on {}.
-{} comentou em {}.
 
 You
 Você
@@ -15641,9 +15713,6 @@ Nenhuma mensagem capturada.
 
 #{} {} to {}: {} (via {}:{}, {})
 #{} {} para {}: {} (via {}:{}, {})
-
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 
 SAM Scheduler could not find its drawing area on this page. Reload the page.
 O SAM Scheduler não encontrou a área de desenho nesta página. Recarregue a página.
@@ -15993,6 +16062,9 @@ Nenhuma EPS escolhida ainda
 Select EPS: the enterprise folder the project is created in
 Selecionar EPS: a pasta corporativa em que o projeto é criado
 
+Finish creates the project. EPS: {}. Planned Start: {}.
+Concluir cria o projeto. EPS: {}. Início planejado: {}.
+
 Finish still needs {}.
 Concluir ainda precisa de {}.
 
@@ -16004,9 +16076,6 @@ Sua conta não gerencia uma EPS no servidor.
 
 Add EPS nodes on the server in Enterprise > Enterprise Project Structure.
 Adicione nós de EPS no servidor em Empresa > Estrutura de projetos da empresa.
-
-Create Project
-Criar projeto
 
 Load notebook topics
 Carregar tópicos do bloco de notas
@@ -18059,6 +18128,15 @@ Todas as colunas
 
 Grid Lines
 Linhas de grade
+
+Heading Color
+Cor do cabeçalho
+
+Code and field columns after
+Colunas de códigos e campos depois de
+
+The last column
+A última coluna
 
 Gantt Chart
 Gráfico de Gantt
@@ -20901,6 +20979,57 @@ Atividade {}: substituir {} por outra função
 Replace role on this activity
 Substituir função nesta atividade
 
+Open SAM Project
+Abrir projeto SAM
+
+With it
+Com ele
+
+Made by
+Criado por
+
+Add it to your projects to work on it. The file itself stays as it is.
+Adicione-o aos seus projetos para trabalhar nele. O arquivo em si fica como está.
+
+This project is already on this computer, the same as in the file.
+Este projeto já está neste computador, igual ao do arquivo.
+
+This project is already on this computer, the same as in the file. The file also has saved work that is not here.
+Este projeto já está neste computador, igual ao do arquivo. O arquivo também tem trabalho salvo que não está aqui.
+
+{} is already on this computer, and it is not the same as in the file. Open the one here, or add the file as a new project {}. Neither replaces the other.
+{} já está neste computador e não é igual ao do arquivo. Abra o daqui ou adicione o arquivo como novo projeto {}. Nenhum substitui o outro.
+
+Add the Saved Work
+Adicionar o trabalho salvo
+
+Open the One Here
+Abrir o daqui
+
+Add as a New Project
+Adicionar como novo projeto
+
+Include saved analyses, submission records and items marked in Schedule Health
+Incluir as análises salvas, os registros de submissões e os itens marcados em Saúde do cronograma
+
+Leave them out when the file goes to someone who should not see them, such as the other side of a claim.
+Deixe-os de fora se o arquivo for para alguém que não deve vê-los, como a outra parte de um pleito.
+
+Close the shared project first, then open the file again.
+Feche primeiro o projeto compartilhado e abra o arquivo de novo.
+
+A .schd file opens in SAM Scheduler on a computer. Export an XER to bring the project into the browser.
+Um arquivo .schd abre no SAM Scheduler em um computador. Exporte um XER para levar o projeto ao navegador.
+
+{} is added, but not all of its saved analyses, submissions and marks: {}
+{} foi adicionado, mas nem todas as suas análises salvas, submissões e marcas: {}
+
+{} is on this computer now, with {}.
+{} está neste computador agora, com {}.
+
+Exported {}, with {}.
+{} exportado, com {}.
+
 {}, this update (open)
 {}, esta atualização (aberta)
 
@@ -22419,6 +22548,12 @@ Selecione uma linha de recurso.
 Leveling Priority of an imported source file comes from the file; change it in the source file.
 A Prioridade de nivelamento de um arquivo de origem importado vem do arquivo; altere-a no arquivo de origem.
 
+A finish milestone has a finish and no start.
+Um marco de término tem término e não tem início.
+
+A start milestone has a start and no finish.
+Um marco de início tem início e não tem término.
+
 The WBS element's name: change it in the WBS window or the WBS column's element.
 O nome do elemento da EAP: altere-o na janela EAP ou no elemento da coluna EAP.
 
@@ -22434,14 +22569,8 @@ Feedback de recurso: leia-o na guia Feedback.
 Compared or derived; not typed in.
 Comparado ou derivado; não é digitado.
 
-Constraints: set them in Activity Details > Status.
-Restrições: defina-as em Detalhes da atividade > Status.
-
 Project Status: set it in the Projects window's General tab.
 Status do projeto: defina-o na guia Geral da janela Projetos.
-
-Resources: assign them in Activity Details > Resources.
-Recursos: atribua-os em Detalhes da atividade > Recursos.
 
 Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.
 Custo total orçado: defina os orçamentos em Detalhes da atividade > Recursos e Despesas.
@@ -22466,9 +22595,6 @@ ID do projeto alterado para {}; Gravar salva o novo projeto com ele.
 
 Edit WBS sends the new code with its edit.
 Editar EAP envia o novo código junto com a edição.
-
-A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
-Um projeto compartilhado mostra a prévia de uma alteração de EAP por vez: primeiro aplique o novo código da EAP e depois o nome ou o superior.
 
 The activity code is no longer in the project.
 O código de atividade não está mais no projeto.
@@ -22511,6 +22637,12 @@ Nome da atividade alterado. Desfazer está disponível.
 
 Activity moved to WBS 
 Atividade movida para a EAP
+
+Relationships changed. F9 recalculates; F10 commits.
+Relacionamentos alterados. F9 recalcula; F10 grava.
+
+Resources changed. F9 recalculates; F10 commits.
+Recursos alterados. F9 recalcula; F10 grava.
 
 Original Duration changed. F9 recalculates; F10 commits.
 Duração original alterada. F9 recalcula; F10 grava.
@@ -23313,8 +23445,14 @@ O que este navegador guardou para o SAM foi criado por outra versão.
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
 Seu próprio projeto está aberto. O SAM o mantém neste navegador enquanto você trabalha. Salvar entrega o projeto como arquivo XER.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
-Seu trabalho fica guardado neste navegador enquanto você avança. Salve no SAM Cloud ou como arquivo XER para tê-lo em outro lugar.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Seu próprio projeto está aberto. O SAM o mantém neste navegador enquanto você trabalha. Salvar entrega o projeto como arquivo MPP.
+
+Your changes are gone when you leave this page.
+Suas alterações se perdem ao sair desta página.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Seu trabalho fica guardado neste navegador enquanto você avança. Salve no SAM Cloud ou como arquivo para tê-lo em outro lugar.
 
 Opening a shared project
 Abrir um projeto compartilhado
@@ -23568,6 +23706,12 @@ Salvar no SAM Cloud
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Abra em qualquer computador, com backup toda noite, sozinho ou com sua equipe. A partir de {} por mês.
 
+Save as an MPP file
+Salvar como arquivo MPP
+
+Opens in Microsoft Project and in SAM.
+Abre no Microsoft Project e no SAM.
+
 Save as an XER file
 Salvar como arquivo XER
 
@@ -23591,6 +23735,9 @@ Ele ocupa o lugar do seu projeto. Este navegador mantém um de cada vez.
 
 Save mine, then open it
 Salvar o meu e depois abrir
+
+Yours downloads as an MPP file.
+O seu é baixado como arquivo MPP.
 
 Yours downloads as an XER file.
 O seu é baixado como arquivo XER.
@@ -24024,6 +24171,12 @@ Duas linhas
 Three Lines
 Três linhas
 
+Years on a row of their own
+Anos em uma linha própria
+
+Choose a Date Interval such as Month/Week first.
+Escolha primeiro um intervalo de datas como Mês/Semana.
+
 PS is the earliest project start. Choose the arrow for the other choices.
 PS é o início mais cedo do projeto. Escolha a seta para as outras opções.
 
@@ -24321,6 +24474,9 @@ Publicar
 Website published: {} files in {}
 Site publicado: {} arquivos em {}
 
+Your schedules on any computer, backed up every night, alone or with your team.
+Seus cronogramas em qualquer computador, com backup toda noite, sozinho ou com sua equipe.
+
 Open an existing project…
 Abrir um projeto existente…
 
@@ -24335,9 +24491,6 @@ Este espaço de trabalho ainda não tem projetos salvos. Primeiro crie um.
 
 Open a shared project…
 Abrir um projeto compartilhado…
-
-Your schedules on any computer, backed up every night, alone or with your team.
-Seus cronogramas em qualquer computador, com backup toda noite, sozinho ou com sua equipe.
 
 Turn this window off in Edit > User Preferences > Application.
 Desative esta janela em Editar > Preferências do usuário > Aplicativo.
@@ -25574,6 +25727,12 @@ Vincular atividades
 
 Unlink Activities
 Desvincular atividades
+
+Indent Activities
+Recuar atividades
+
+Outdent Activities
+Remover recuo das atividades
 
 Select All
 Selecionar tudo
@@ -31731,6 +31890,24 @@ Uma importação de OBS só pode adicionar novos elementos.
 The OBS import changed since Preview. Nothing was saved.
 A importação de OBS mudou desde a Prévia. Nada foi salvo.
 
+Select one or more activities first.
+Primeiro selecione uma ou mais atividades.
+
+Select activities that stand under one WBS element.
+Selecione atividades que estejam sob um mesmo elemento da EAP.
+
+The {} link between {} and {} cannot stand on a summary of several activities. Change it first, then indent.
+O vínculo {} entre {} e {} não pode ficar em um resumo de várias atividades. Altere-o primeiro e depois recue.
+
+Indent puts activities under the one above them, and there is none here. Select the ones below it.
+O recuo coloca as atividades sob a que está acima, e aqui não há nenhuma. Selecione as que estão abaixo dela.
+
+{} {} has progress, which a summary takes from the activities under it. Clear it first, then indent.
+{} {} tem progresso, que um resumo obtém das atividades sob ele. Limpe-o primeiro e depois recue.
+
+These activities stand at the top of the project already.
+Estas atividades já estão no nível mais alto do projeto.
+
 In progress
 Em andamento
 
@@ -32829,6 +33006,9 @@ Este projeto não tem reflexão a descartar
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Com esta reflexão, o projeto teria {} bytes, acima do limite de armazenamento de 16 MiB ({} bytes). Nada foi gravado
 
+WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
+O código de EAP {} já existe neste projeto; um código de EAP nomeia um só elemento. Nada foi alterado.
+
 Unknown WBS {}
 EAP desconhecida {}
 
@@ -32840,9 +33020,6 @@ O elemento de EAP do próprio projeto é nomeado pelo projeto: altere o ID ou o 
 
 WBS code {}: {}
 Código de EAP {}: {}
-
-WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
-O código de EAP {} já existe neste projeto; um código de EAP nomeia um só elemento. Nada foi alterado.
 
 WBS {} is named by its path through {}, because its code repeats elsewhere in the project, which is allowed; SAM cannot yet give it the new path in the original XML. Nothing was changed.
 A EAP {} é nomeada pelo caminho através de {}, porque seu código se repete em outro lugar do projeto, o que é permitido; o SAM ainda não consegue dar a ela o novo caminho no XML original. Nada foi alterado.
@@ -33881,6 +34058,36 @@ Teste de carga e aceite
 
 Upgrade complete
 Modernização concluída
+
+This .schd file was not made by SAM Scheduler. Other programs use the same ending. Nothing was opened.
+Este arquivo .schd não foi criado pelo SAM Scheduler. Outros programas usam a mesma extensão. Nada foi aberto.
+
+This file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was opened.
+Este arquivo foi criado por uma versão mais nova do SAM Scheduler. Atualize o SAM Scheduler para abri-lo. Nada foi aberto.
+
+A record changed while the file was being made. Nothing was written; try again.
+Um registro mudou enquanto o arquivo era criado. Nada foi gravado; tente de novo.
+
+With its submissions and analyses this project is larger than one file can hold. Leave them out, or use Workspace > Backup instead. Nothing was written.
+Com suas submissões e análises, este projeto é maior do que cabe em um arquivo. Deixe-as de fora ou use Espaço de trabalho > Backup. Nada foi gravado.
+
+Cannot write {} into the file: {}
+Não é possível gravar {} no arquivo: {}
+
+Cannot finish the file: {}
+Não é possível concluir o arquivo: {}
+
+This file is damaged, or it was changed outside SAM Scheduler ({}). Nothing was opened. Ask for the file again.
+Este arquivo está danificado ou foi alterado fora do SAM Scheduler ({}). Nada foi aberto. Peça o arquivo de novo.
+
+This file unpacks to more than SAM Scheduler opens. Nothing was opened.
+Descompactado, este arquivo é maior do que o SAM Scheduler abre. Nada foi aberto.
+
+This file is larger than SAM Scheduler opens. Nothing was opened.
+Este arquivo é maior do que o SAM Scheduler abre. Nada foi aberto.
+
+The workspace changed while the project was being added.
+O espaço de trabalho mudou enquanto o projeto era adicionado.
 
 Critical Method
 Método crítico
@@ -36107,6 +36314,42 @@ As linhas classificadas são listadas sem hierarquia; o nível de EAP ainda é m
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 Layout de acompanhamento {} ({}), período do resumo {}, data de status {}{}\n
+
+The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
+O ID de {} contém uma vírgula, que aqui separa os IDs. Altere isso em Detalhes da atividade > Relacionamentos.
+
+{} is this activity itself.
+{} é esta própria atividade.
+
+The lag in {} could not be read. Write it like FS+2d or SS-4h.
+Não foi possível ler a defasagem em {}. Escreva como FS+2d ou SS-4h.
+
+{} is no Activity ID and no line of the table. Write it like A1010, A1020SS+2d.
+{} não é um ID de atividade nem uma linha da tabela. Escreva como A1010, A1020SS+2d.
+
+More than one relationship between {} and {}: change that in Activity Details > Relationships.
+{} e {} teriam mais de um relacionamento. Altere isso em Detalhes da atividade > Relacionamentos.
+
+{} has a bracket too few. Write it like Crew[50%].
+Falta um colchete em {}. Escreva como Equipe[50%].
+
+{} names no resource. Write it like Crew[50%].
+{} não indica nenhum recurso. Escreva como Equipe[50%].
+
+More than one resource is called {}. Write the ID of the one you mean.
+Mais de um recurso se chama {}. Escreva o ID do que você quer.
+
+The brackets in {} could not be read. Write how much of the time, like Crew[50%], or how much of a material, like Concrete[20].
+Não foi possível ler os colchetes de {}. Escreva quanto do tempo, como Equipe[50%], ou quanto de um material, como Concreto[20].
+
+{} has no unit of measure yet. Give it one in the Resources window first.
+{} ainda não tem unidade de medida. Defina uma primeiro na janela Recursos.
+
+{} is there twice.
+{} aparece duas vezes.
+
+This activity has started. Change its resources in Activity Details > Resources, with the hours done and left.
+Esta atividade já começou. Altere os recursos em Detalhes da atividade > Recursos, com as horas feitas e restantes.
 
 The clock is outside the supported date range
 O relógio está fora do intervalo de datas suportado
@@ -40683,6 +40926,15 @@ Nenhuma página
 Filter List
 Lista de filtros
 
+Project Start
+Início do projeto
+
+Project Finish
+Término do projeto
+
+Program and Version
+Programa e versão
+
 Time
 Hora
 
@@ -40754,6 +41006,72 @@ O percentual concluído excede o intervalo aritmético
 
 Units exceed the arithmetic range
 As unidades excedem o intervalo aritmético
+
+Farvardin
+Farvardin
+
+Ordibehesht
+Ordibehesht
+
+Khordad
+Khordad
+
+Tir
+Tir
+
+Mordad
+Mordad
+
+Shahrivar
+Shahrivar
+
+Mehr
+Mehr
+
+Aban
+Aban
+
+Azar
+Azar
+
+Dey
+Dey
+
+Bahman
+Bahman
+
+Esfand
+Esfand
+
+Far
+Far
+
+Ord
+Ord
+
+Kho
+Kho
+
+Mor
+Mor
+
+Sha
+Sha
+
+Meh
+Meh
+
+Aba
+Aba
+
+Aza
+Aza
+
+Bah
+Bah
+
+Esf
+Esf
 
 Local resource-only planned value at the explicit current Data Date. Frozen unstarted Task Dependent assignment windows, activity-calendar whole working hours and flat Labor/Nonlabor prices. Exact fractions, clamped cutoff, no rounding or FX. Unknown money/dates remain unknown, including before start. No total source BAC, expenses, curves, manual buckets, performance inference or compatibility. Historical snapshots and current state are unchanged.
 Valor planejado local somente de recursos, na Data de status atual explícita. Janelas de atribuição dependentes da tarefa não iniciadas e congeladas, horas úteis inteiras do calendário da atividade e preços únicos de Mão de obra/Não mão de obra. Frações exatas, corte limitado, sem arredondamento nem câmbio. Dinheiro/datas desconhecidos permanecem desconhecidos, inclusive antes do início. Sem BAC total da origem, despesas, curvas, intervalos manuais, inferência de desempenho ou compatibilidade. Instantâneos históricos e o estado atual não são alterados.
@@ -42440,6 +42758,12 @@ Mostrar como porcentagem (50%)
 
 Show as units/duration (4h/d)
 Mostrar como unidades/duração (4h/d)
+
+Gregorian (27-Dec-26)
+Gregoriano (27-dez-26)
+
+Persian (1405/10/06)
+Persa (1405/10/06)
 
 Financial Periods: {} must be a real date as YYYY-MM-DD, or blank.
 Períodos financeiros: {} deve ser uma data real no formato AAAA-MM-DD ou ficar em branco.
@@ -45513,6 +45837,9 @@ O dicionário de fontes de financiamento salvo falhou na verificação de integr
 The saved global security settings failed their integrity check.
 As configurações de segurança global salvas falharam na verificação de integridade.
 
+This version is from before the project got the ID it has now, so it cannot be opened.
+Esta versão é de antes de o projeto ter o ID atual, portanto não pode ser aberta.
+
 The consent message must not be empty.
 A mensagem de consentimento não pode estar vazia.
 
@@ -46524,9 +46851,6 @@ Não foi possível ler o arquivo de senha {}: {}
 The password file {}: {}
 O arquivo de senha {}: {}
 
-Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
-Digite a senha do primeiro administrador e pressione Enter. Ela será mostrada na tela enquanto você digita; para evitar isso, coloque-a em um arquivo e use --password-file.
-
 The password could not be read from standard input: {}
 Não foi possível ler a senha da entrada padrão: {}
 
@@ -47415,8 +47739,8 @@ O arquivo termina antes da última linha, portanto pode estar cortado. Exporte-o
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 Este arquivo está salvo como texto UTF-16, que o SAM não lê. Salve-o novamente como texto UTF-8 (ou Windows-1252) e depois use-o.
 
-This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.
-Este é um arquivo .mpp do Microsoft Project, não um XER, e o SAM não lê arquivos .mpp. No Microsoft Project, use Arquivo > Salvar como, escolha o formato XML e depois importe-o.
+This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.
+Este é um arquivo .mpp do Microsoft Project, não um XER. Abra-o com Arquivo > Importar, Microsoft Project.
 
 This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.
 Este é um pacote zip (uma pasta de trabalho ou um arquivo compactado), não um arquivo de texto XER. Descompacte-o ou escolha o XER que está dentro.
@@ -47517,9 +47841,6 @@ O XER não tem projeto
 The project has no root WBS
 O projeto não tem EAP raiz
 
-Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
-O XML do Microsoft Project tem dez códigos de estrutura de tópicos para tarefas e dez para recursos. Este projeto tem {} tipos de código de atividade do projeto e {} tipos de código de recurso. Reduza cada grupo a dez antes de exportar.
-
 Outline Code{}
 Código de tópicos{}
 
@@ -47544,20 +47865,32 @@ Taxas
 Rate
 Taxa
 
-Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Layout XML 2002/3 do Microsoft Project de origem; o Microsoft Project mantém um único vínculo entre duas tarefas, por isso um segundo vínculo entre as mesmas duas tarefas (outro tipo ou defasagem) foi omitido; os UIDs de tarefas e recursos são do SAM (os ids do banco de dados não são gravados); a importação de Microsoft Project do próprio SAM lê esse layout de volta.
+{} assignments name an activity or resource that is not in the project, so they were left out.
+{} atribuições indicam uma atividade ou um recurso que não está no projeto, por isso foram deixadas de fora.
 
-Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Layout XML 2002/3 do Microsoft Project de origem; os UIDs de tarefas e recursos são do SAM (os ids do banco de dados não são gravados); a importação de Microsoft Project do próprio SAM lê esse layout de volta.
+{} assignments repeat a resource on the same activity. Microsoft Project holds one, so their work and costs were added to the first.
+{} atribuições repetem um recurso na mesma atividade. O Microsoft Project guarda uma só, por isso o trabalho e os custos foram somados à primeira.
 
-Format must be xml, mpx or sdef
-O formato deve ser xml, mpx ou sdef
+{} links were left out, because the same two activities are already linked and Microsoft Project holds one link between them.
+{} relacionamentos foram deixados de fora, porque as mesmas duas atividades já estão vinculadas e o Microsoft Project guarda um só vínculo entre elas.
+
+Microsoft Project has no custom field left for: {}.
+O Microsoft Project não tem mais campo personalizado livre para: {}.
 
 {} holds a tab or line break, which a SAM project cannot keep
 {} contém uma tabulação ou quebra de linha, que um projeto do SAM não pode guardar
 
 {} {} is not a date and time (YYYY-MM-DDTHH:MM:SS)
 {} {} não é uma data e hora (YYYY-MM-DDTHH:MM:SS)
+
+Resource {}'s name
+Nome do recurso {}
+
+Resource {}: its ID {} is repeated
+Recurso {}: o ID {} está repetido
+
+Resource UID {} appears twice
+O UID de recurso {} aparece duas vezes
 
 The project name
 O nome do projeto
@@ -47637,17 +47970,11 @@ Este projeto é grande demais para o espaço de projeto de {} bytes do SAM (sua 
 {}: {}. It was not imported.
 {}: {}. Não foi importado.
 
-Task {} ({}): its notes cannot be kept ({}). It was not imported.
-Tarefa {} ({}): as observações não podem ser mantidas ({}). O projeto não foi importado.
-
 Independent input projection from a {} file
 Projeção independente de entradas a partir de um arquivo {}
 
 {} fields plus explicitly supplied local calculation context
 {} campos mais o contexto local de cálculo fornecido explicitamente
-
-Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
-As tabelas de taxas A a E do Microsoft Project e as seleções das atribuições são salvas. O SAM calcula o preço das taxas por hora aceitas usando seus tipos de preço com data. Taxas de hora extra, custos por uso e outras unidades são mantidos para a exportação XML.
 
 Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.
 As definições de calendário são salvas com suas datas de vigência. Exceções posteriores têm precedência em datas sobrepostas.
@@ -47657,12 +47984,6 @@ As definições de calendário são salvas com suas datas de vigência. Exceçõ
 
 {} {} is not a non-negative number
 {} {} não é um número não negativo
-
-Resource {}'s name
-Nome do recurso {}
-
-Resource {}: its ID {} is repeated
-Recurso {}: o ID {} está repetido
 
 Resource {} ({}): type {} is not 0, 1 or 2
 Recurso {} ({}): o tipo {} não é 0, 1 nem 2
@@ -47684,9 +48005,6 @@ Calendário do recurso {}: o calendário base {} está ausente
 
 Resource {} ({}): {}
 Recurso {} ({}): {}
-
-Resource UID {} appears twice
-O UID de recurso {} aparece duas vezes
 
 An assignment names resource {} that the file does not hold
 Uma atribuição cita o recurso {}, que o arquivo não contém
@@ -47712,6 +48030,9 @@ Atividade {}, recurso {}: o SAM não pôde usar a atribuição salva. Em vez dis
 Task {}: CostRateTable must select A through E (0 through 4)
 Tarefa {}: CostRateTable deve selecionar de A a E (0 a 4)
 
+Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.
+Recursos em atividades de Nível de esforço ou Resumo de EAP: {}. O SAM não traz nenhum para estas de um arquivo assim, por isso ficam de fora: {}.
+
 The retained Microsoft Project record is damaged
 O registro mantido do Microsoft Project está danificado
 
@@ -47723,6 +48044,45 @@ Este projeto veio de um arquivo SDEF, portanto não tem um XER original. Use a e
 
 This project came from a Microsoft Project file, so it has no original XER. Use the Microsoft Project XML export (workspace export-msp).
 Este projeto veio de um arquivo do Microsoft Project, portanto não tem um XER original. Use a exportação XML do Microsoft Project (workspace export-msp).
+
+Tasks placed by hand in Microsoft Project: {}. They keep their dates as Start On or After, and their links can still push them later: {}.
+Tarefas posicionadas à mão no Microsoft Project: {}. Elas mantêm suas datas como "Iniciar em ou após", e seus vínculos ainda podem adiá-las: {}.
+
+This project is planned backwards from its finish date. SAM plans forwards from its start date. Tasks that keep their dates from the file as Start On or After: {}.
+Este projeto é planejado de trás para frente, a partir da data de término. O SAM planeja para a frente, a partir da data de início. Tarefas que mantêm as datas do arquivo como "Iniciar em ou após": {}.
+
+Tasks later in the file than their links and constraints say, for example after leveling: {}. They keep their dates as Start On or After: {}.
+Tarefas mais tarde no arquivo do que seus vínculos e restrições indicam, por exemplo após um nivelamento: {}. Elas mantêm suas datas como "Iniciar em ou após": {}.
+
+Work not yet done begins on {} in the file, before the project's own start of {}. SAM uses that date as the project start and the data date.
+O trabalho ainda não feito começa em {} no arquivo, antes do início do próprio projeto, em {}. O SAM usa essa data como início do projeto e como data de status.
+
+The file has progress but no status date. SAM uses {}, where the first work not yet done begins, as the data date.
+O arquivo tem progresso, mas nenhuma data de status. O SAM usa {}, quando começa o primeiro trabalho ainda não feito, como data de status.
+
+SAM's dates are the same as in the file for all {} tasks.
+As datas do SAM são as mesmas do arquivo em todas as {} tarefas.
+
+SAM's dates are the same as in the file for {} of {} tasks. Check the others before you rely on them: {}. The last task finishes on {} in the file and on {} in SAM.
+As datas do SAM são as mesmas do arquivo em {} de {} tarefas. Confira as outras antes de confiar nelas: {}. A última tarefa termina em {} no arquivo e em {} no SAM.
+
+Exceptions
+Exceptions
+
+Task {} ({}): its notes cannot be kept ({}). It was not imported.
+Tarefa {} ({}): as observações não podem ser mantidas ({}). O projeto não foi importado.
+
+SAM could not read this .mpp file: it is damaged, or of a version SAM does not know. In Microsoft Project use File > Save As, choose XML Format and import that file. Nothing was imported.
+O SAM não conseguiu ler este arquivo .mpp: ele está danificado ou é de uma versão que o SAM não conhece. No Microsoft Project use Arquivo > Salvar como, escolha o formato XML e importe esse arquivo. Nada foi importado.
+
+This is not an .mpp file. Nothing was imported.
+Este não é um arquivo .mpp. Nada foi importado.
+
+This .mpp file is locked with a password. Open it in Microsoft Project, save it without the password and import it again. Nothing was imported.
+Este arquivo .mpp está bloqueado com uma senha. Abra-o no Microsoft Project, salve-o sem a senha e importe-o novamente. Nada foi importado.
+
+Occurrences
+Occurrences
 
 A quoted field that starts before line {} is not closed. Nothing was imported.
 Um campo entre aspas que começa antes da linha {} não foi fechado. Nada foi importado.
@@ -47874,9 +48234,6 @@ Tarefa {}: a predecessora {} não é uma tarefa do arquivo. O arquivo pode estar
 Project header Start Date
 Start Date do cabeçalho do projeto
 
-The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
-O projeto é programado a partir da data de término, o que o SAM não importa. Nada foi importado.
-
 Project header Current Date
 Current Date do cabeçalho do projeto
 
@@ -47991,9 +48348,6 @@ Esperava-se uma raiz Project de XML do Microsoft Project no namespace {}
 Element {} is outside the Microsoft Project namespace
 O elemento {} está fora do namespace do Microsoft Project
 
-The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
-O projeto é programado a partir da data de término; o SAM importa somente projetos programados a partir do início. Nada foi importado.
-
 The project has no StartDate
 O projeto não tem StartDate
 
@@ -48042,9 +48396,6 @@ Atividade {}: o SAM não conseguiu ler as atribuições salvas. Verifique os cam
 Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.
 Os resultados de início, término, folga e custo calculados pelo Microsoft Project não são importados: o SAM calcula as datas por conta própria quando você programa.
 
-Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
-Sem os Tipos do SAM, Fixed Units corresponde a Unidades/tempo fixas, Fixed Duration a Duração e unidades/tempo fixas, e Fixed Work a Unidades fixas. Must Start On e Must Finish On correspondem a Iniciar em e Terminar em. Um marco com uma restrição de término torna-se um Marco de término; caso contrário, um Marco de início.
-
 No lag calendar was supplied. SAM uses the predecessor's calendar.
 Nenhum calendário de defasagem foi informado. O SAM usa o calendário da predecessora.
 
@@ -48078,14 +48429,8 @@ Um Calendar não tem UID
 Calendar UID
 UID de Calendar
 
-Exceptions
-Exceptions
-
 Calendar exception has no TimePeriod
 Uma exceção de calendário não tem TimePeriod
-
-Occurrences
-Occurrences
 
 Calendar {}: a dated WeekDay's period does not run forward within ten years
 Calendário {}: o período de um WeekDay com data não avança dentro de dez anos
@@ -48186,6 +48531,9 @@ O arquivo não contém data a partir da qual contar {} dessas defasagens, por is
 1 link
 1 relacionamento
 
+Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.
+Tarefas marcadas como marcos que levam tempo: {}. Elas entraram como tarefas comuns com sua duração: {}.
+
 {} no usable date and left out: {}.
 {} nenhuma data utilizável; deixado de fora: {}.
 
@@ -48221,6 +48569,12 @@ Tarefas divididas no arquivo, em que o trabalho para e recomeça: {}. O SAM mant
 
 {} assignments are
 {} atribuições estão
+
+Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.
+Recursos em marcos: {}. Um marco não leva tempo, então não tem recursos no SAM e eles ficaram de fora: {}.
+
+Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.
+Custos já pagos em tarefas que não começaram: {}. O SAM não guarda custo real antes de a tarefa começar, então eles ficaram de fora: {}.
 
 {} a task or resource that was not imported and left out.
 {} uma tarefa ou um recurso que não foi importado; deixado de fora.
@@ -48417,8 +48771,8 @@ A data de exportação deve ser YYYY-MM-DD (por exemplo, 2027-03-01); {} não é
 Currency must be a three-letter uppercase code such as USD; {} is not.
 A moeda deve ser um código de três letras maiúsculas, como USD; {} não é.
 
-This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.
-Este exportador de entradas aceita projetos nativos do SAM. Para um projeto importado, use Edições de nomes da origem (.xer) para nomes ou Nomes da origem + IDs de atividade (.xer) para alterações limitadas de ID, Projeto SAM (.sam.json) para todas as edições ou Exportar origem original.
+This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.
+Este exportador de entradas aceita projetos nativos do SAM. Para um projeto importado, use Edições de nomes da origem (.xer) para nomes ou Nomes da origem + IDs de atividade (.xer) para alterações limitadas de ID, Projeto SAM (.schd) para todas as edições ou Exportar origem original.
 
 Export date must be YYYY-MM-DD
 A data de exportação deve ser YYYY-MM-DD
@@ -48465,8 +48819,8 @@ O XER representa o código/nome da EAP raiz como o ID/Nome do projeto; o relató
 Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.
 Verifique no aplicativo de destino as configurações originais/de administrador: cálculo automático desativado, nivelamento desativado, recálculo de custo de atribuições desativado, este projeto como padrão, conversões de calendário atribuído ativadas. Elas não são transferidas neste XER.
 
-XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.
-O XER omite o histórico do SAM, as origens das entradas e a procedência dos cálculos. Mantenha o espaço de trabalho para o histórico confirmado e o Projeto SAM (.sam.json) para as entradas editáveis. Desfazer permanece na memória.
+XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.
+O XER omite o histórico do SAM, as origens das entradas e a procedência dos cálculos. Mantenha o espaço de trabalho para o histórico confirmado e o Projeto SAM (.schd) para as entradas editáveis. Desfazer permanece na memória.
 
 This project levels resources during scheduling. XER cannot carry that option: turn on Level resources during scheduling in the Schedule Options of the program that opens the file before scheduling there.
 Este projeto nivela recursos durante o cálculo do cronograma. O XER não comporta essa opção: ative Nivelar recursos durante o cálculo do cronograma nas Opções de cálculo do programa que abrir o arquivo antes de calcular lá.
@@ -48486,8 +48840,8 @@ As quantidades de recursos da EAP são gravadas como linhas WBSRSRC e WBSRSRC_QT
 A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.
 Um nome ou ID deste projeto contém letras que o Windows-1252 não consegue gravar, por isso o arquivo inteiro é gravado como UTF-8 e rotulado utf8 (nenhuma letra virou ?). O SAM o lê de volta com os mesmos IDs e nomes; um programa que lê somente Windows-1252 mostrará essas letras de forma errada.
 
-The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.
-O XER omite o histórico de verificações e remoções dos limites de alerta, a procedência exata dos problemas gerados, o usuário responsável e o recurso proprietário de cada limite e seu layout de acompanhamento; mantenha o espaço de trabalho ou o projeto SAM (.sam.json) para conservá-los.
+The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
+O XER omite o histórico de verificações e remoções dos limites de alerta, a procedência exata dos problemas gerados, o usuário responsável e o recurso proprietário de cada limite e seu layout de acompanhamento; mantenha o espaço de trabalho ou o projeto SAM (.schd) para conservá-los.
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 As datas de término planejado usadas por Verificar cronograma não estão incluídas neste XER somente de entradas; mantenha o projeto SAM ou o espaço de trabalho para conservá-las.
@@ -48501,8 +48855,8 @@ As datas de término planejado usadas por Verificar cronograma não estão inclu
 SAM code and user-field defaults are kept in the SAM project or dictionary. XER carries the supported definitions and assigned values without these defaults.
 Os padrões de códigos e de campos de usuário do SAM são mantidos no projeto SAM ou no dicionário. O XER leva as definições aceitas e os valores atribuídos sem esses padrões.
 
-XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)
-A exportação XER não comporta uma linha de conta de custo que o SAM não reconhece; use Projeto SAM (.sam.json)
+XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)
+A exportação XER não comporta uma linha de conta de custo que o SAM não reconhece; use Projeto SAM (.schd)
 
 XER Cost Account ID
 ID de conta de custo XER
@@ -48519,8 +48873,8 @@ Um material usa a unidade {}, que não está na lista de unidades de medida do d
 A resource names a unit that has no UMEASURE row.
 Um recurso cita uma unidade que não tem linha UMEASURE.
 
-XER export cannot carry the budget records: {}. Use SAM project (.sam.json) to keep them
-A exportação XER não comporta os registros de orçamento: {}. Use Projeto SAM (.sam.json) para mantê-los
+XER export cannot carry the budget records: {}. Use SAM project (.schd) to keep them
+A exportação XER não comporta os registros de orçamento: {}. Use Projeto SAM (.schd) para mantê-los
 
 {}: the project has no root WBS node to carry it
 {}: o projeto não tem nó de EAP raiz para levá-lo
@@ -48528,8 +48882,8 @@ A exportação XER não comporta os registros de orçamento: {}. Use Projeto SAM
 {}: its WBS {} is not exported
 {}: a EAP {} não é exportada
 
-{}: XER holds up to {} characters; shorten it or use SAM project (.sam.json)
-{}: o XER comporta até {} caracteres; encurte-o ou use Projeto SAM (.sam.json)
+{}: XER holds up to {} characters; shorten it or use SAM project (.schd)
+{}: o XER comporta até {} caracteres; encurte-o ou use Projeto SAM (.schd)
 
 {} responsible name
 Nome do responsável de {}
@@ -48585,8 +48939,8 @@ Atividade {}: o XER comporta uma restrição primária e uma secundária diferen
 Activity {}: An activity holds at most a primary and a secondary constraint
 Atividade {}: uma atividade comporta no máximo uma restrição primária e uma secundária
 
-XER export cannot carry the project issues: {}. Use SAM project (.sam.json) to keep them
-A exportação XER não comporta os problemas do projeto: {}. Use Projeto SAM (.sam.json) para mantê-los
+XER export cannot carry the project issues: {}. Use SAM project (.schd) to keep them
+A exportação XER não comporta os problemas do projeto: {}. Use Projeto SAM (.schd) para mantê-los
 
 XER export needs exactly one root WBS
 A exportação XER precisa de exatamente uma EAP raiz
@@ -48615,8 +48969,8 @@ Tópico do bloco de notas do projeto XER
 XER WBS notebook topic
 Tópico do bloco de notas da EAP XER
 
-XER export cannot carry the notebook: {}. Use SAM project (.sam.json) to keep it
-A exportação XER não comporta o bloco de notas: {}. Use Projeto SAM (.sam.json) para mantê-lo
+XER export cannot carry the notebook: {}. Use SAM project (.schd) to keep it
+A exportação XER não comporta o bloco de notas: {}. Use Projeto SAM (.schd) para mantê-lo
 
 XER Notebook topic ({})
 Tópico do bloco de notas XER ({})
@@ -48636,11 +48990,11 @@ Um tópico do bloco de notas não está em MEMOTYPE
 XER WBS notebook ({}): the value holds a tab or line break
 Bloco de notas da EAP XER ({}): o valor contém uma tabulação ou quebra de linha
 
-XER export cannot carry the financial periods: {}. Use SAM project (.sam.json) to keep them
-A exportação XER não comporta os períodos financeiros: {}. Use Projeto SAM (.sam.json) para mantê-los
+XER export cannot carry the financial periods: {}. Use SAM project (.schd) to keep them
+A exportação XER não comporta os períodos financeiros: {}. Use Projeto SAM (.schd) para mantê-los
 
-Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.sam.json)
-Período financeiro {}: o XER comporta um nome de período de até {} caracteres; encurte-o ou use Projeto SAM (.sam.json)
+Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.schd)
+Período financeiro {}: o XER comporta um nome de período de até {} caracteres; encurte-o ou use Projeto SAM (.schd)
 
 Financial period {}: its financial calendar {} is missing
 Período financeiro {}: o calendário financeiro {} está ausente
@@ -48648,8 +49002,8 @@ Período financeiro {}: o calendário financeiro {} está ausente
 Stored performance of period {}: the period is missing
 Desempenho armazenado do período {}: o período está ausente
 
-Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it
-Desempenho armazenado do período {}: a atividade {} não tem atribuição exportada do recurso {}; use Projeto SAM (.sam.json) para mantê-lo
+Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it
+Desempenho armazenado do período {}: a atividade {} não tem atribuição exportada do recurso {}; use Projeto SAM (.schd) para mantê-lo
 
 Stored performance of period {}: the cost of {} on {} is in {} but the export currency is {}; XER holds one currency per file
 Desempenho armazenado do período {}: o custo de {} em {} está em {}, mas a moeda de exportação é {}; o XER comporta uma moeda por arquivo
@@ -48681,8 +49035,8 @@ Var. de término
 Start Var
 Var. de início
 
-XER export cannot carry the thresholds: {}. Use SAM project (.sam.json) to keep them
-A exportação XER não comporta os limites de alerta: {}. Use Projeto SAM (.sam.json) para mantê-los
+XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
+A exportação XER não comporta os limites de alerta: {}. Use Projeto SAM (.schd) para mantê-los
 
 Threshold {}: its WBS {} is not in the project
 Limite de alerta {}: a EAP {} não está no projeto
@@ -48690,29 +49044,29 @@ Limite de alerta {}: a EAP {} não está no projeto
 Issue {}: its threshold {} is missing
 Problema {}: o limite de alerta {} está ausente
 
-XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them
-A exportação XER ainda não grava a tabela {}, por isso não pode levar os campos definidos pelo usuário dela; exporte Projeto SAM (.sam.json) para mantê-los
+XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
+A exportação XER ainda não grava a tabela {}, por isso não pode levar os campos definidos pelo usuário dela; exporte Projeto SAM (.schd) para mantê-los
 
-{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it
-O campo {1} de {0} é um Indicador; o armazenamento de indicadores ainda não foi capturado, por isso o XER não o comporta. Exporte Projeto SAM (.sam.json) para mantê-lo
+{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it
+O campo {1} de {0} é um Indicador; o armazenamento de indicadores ainda não foi capturado, por isso o XER não o comporta. Exporte Projeto SAM (.schd) para mantê-lo
 
-XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)
-A exportação XER não comporta uma definição de campo de atividade que o SAM não reconhece; use Projeto SAM (.sam.json)
+XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)
+A exportação XER não comporta uma definição de campo de atividade que o SAM não reconhece; use Projeto SAM (.schd)
 
-XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)
-A exportação XER não comporta um registro de campo de projeto, EAP ou recurso que o SAM não reconhece; use Projeto SAM (.sam.json)
+XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)
+A exportação XER não comporta um registro de campo de projeto, EAP ou recurso que o SAM não reconhece; use Projeto SAM (.schd)
 
 XER User Defined Field name
 Nome do campo definido pelo usuário XER
 
-XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)
-O XER não comporta um valor vazio em campo de Texto (uma célula vazia é lida como sem valor); limpe o valor ou exporte Projeto SAM (.sam.json)
+XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)
+O XER não comporta um valor vazio em campo de Texto (uma célula vazia é lida como sem valor); limpe o valor ou exporte Projeto SAM (.schd)
 
 A field value names the {} {}, which is not in the exported project
 Um valor de campo cita {} {}, que não está no projeto exportado
 
-XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)
-A exportação XER não comporta um valor de campo de atividade que o SAM não reconhece; use Projeto SAM (.sam.json)
+XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)
+A exportação XER não comporta um valor de campo de atividade que o SAM não reconhece; use Projeto SAM (.schd)
 
 Activity field value names the unknown field {}
 Um valor de campo de atividade cita o campo desconhecido {}
@@ -48867,8 +49221,8 @@ O código de EAP {} se repete sob a mesma EAP superior (registro {}); os código
 WBS record {} is in a parent loop
 O registro de EAP {} está em um ciclo de EAP superiores
 
-WBS code {} repeats under different parents, which is allowed; record {} has projected path {}
-O código de EAP {} se repete sob EAP superiores diferentes, o que é permitido; o registro {} tem o caminho projetado {}
+WBS codes that stand under more than one parent: {}. That is allowed. SAM tells such elements apart by their path.
+Códigos de EAP que estão sob mais de uma EAP superior: {}. Isso é permitido. O SAM distingue esses elementos pelo caminho.
 
 Too many WBS identity collisions
 Colisões de identidade de EAP em excesso
@@ -49005,8 +49359,8 @@ As datas/folgas importadas são apenas arquivadas. Calcule o cronograma explicit
 The project-root WBS parent is an external EPS link; the editable root has no parent.
 A EAP superior da EAP raiz do projeto é um vínculo externo com a EPS; a raiz editável não tem superior.
 
-Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.
-Use Edições de nomes da origem (.xer) para nomes, datas do projeto, numeração e edições de EAP superior, ou Nomes da origem + IDs de atividade (.xer) para essas alterações mais edições limitadas de ID. Os demais bytes da origem permanecem inalterados. Use Projeto SAM (.sam.json) para todas as edições ou exporte o XER original sem alteração.
+Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.
+Use Edições de nomes da origem (.xer) para nomes, datas do projeto, numeração e edições de EAP superior, ou Nomes da origem + IDs de atividade (.xer) para essas alterações mais edições limitadas de ID. Os demais bytes da origem permanecem inalterados. Use Projeto SAM (.schd) para todas as edições ou exporte o XER original sem alteração.
 
 PROJECT.critical_drtn_hr_cnt is blank: read as the default, Total Float less than or equal to 0 h.
 PROJECT.critical_drtn_hr_cnt está em branco: lido como o padrão, Folga total menor ou igual a 0 h.
@@ -49823,6 +50177,9 @@ Escolha uma pasta de trabalho somente de EAP exportada pelo SAM. Esperava-se uma
 
 The WBS worksheet contains no data rows.
 A planilha de EAP não contém linhas de dados.
+
+This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.
+Este é um arquivo .mpp do Microsoft Project. Abra-o com Arquivo > Importar, Microsoft Project. Nada foi importado.
 
 Only the elements named in edits changed; every other byte is the imported file. Dates and float in the file are the imported ones: SAM does not write calculated dates into XML yet, so they are recalculated when the file is scheduled again.
 Somente os elementos citados nas edições mudaram; todos os demais bytes são os do arquivo importado. As datas e folgas no arquivo são as importadas: o SAM ainda não grava datas calculadas em XML, por isso elas são recalculadas quando o cronograma do arquivo é calculado novamente.
@@ -51219,6 +51576,9 @@ O registro {} é grande demais.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Uma restrição rígida (Início obrigatório, Término obrigatório, Iniciar em, Terminar em) prende a atividade a uma data e ignora sua lógica, de modo que um atraso antes dela deixa de aparecer nas datas depois dela.
 
+A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
+Um projeto compartilhado mostra a prévia de uma alteração de EAP por vez: primeiro aplique o novo código da EAP e depois o nome ou o superior.
+
 A subscription gives your team one shared place for its schedules, lists and settings.
 Uma assinatura dá à sua equipe um lugar compartilhado para cronogramas, listas e configurações.
 
@@ -51237,6 +51597,9 @@ Conecte um aplicativo à nuvem da sua equipe.
 Connecting an AI agent comes with the free app or your team's cloud.
 A conexão de um agente de IA vem com o aplicativo gratuito ou com a nuvem da sua equipe.
 
+Constraints: set them in Activity Details > Status.
+Restrições: defina-as em Detalhes da atividade > Status.
+
 Could not start the SAM sign-in request.
 Não foi possível iniciar a solicitação de login do SAM.
 
@@ -51246,11 +51609,20 @@ Data de status: {}\n
 Delete Relationship...
 Excluir relacionamento...
 
+Dissolve one activity at a time in a shared project. Nothing was changed.
+Dissolva uma atividade por vez em um projeto compartilhado. Nada foi alterado.
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Todas as versões salvas deste projeto no servidor, da mais recente para a mais antiga. Esta janela apenas as mostra: não altera o projeto.
 
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
+Microsoft Project {} exportado ({} atividades, {} tarefas de resumo, {} relacionamentos, {} calendários, {} anotações não levadas, {} bytes): {}. {}
+
 Finishing later than the baseline finish
 Terminando depois do término da linha de base
+
+Format must be xml, mpx or sdef
+O formato deve ser xml, mpx ou sdef
 
 From CA$19 a month.
 A partir de CA$19 por mês.
@@ -51269,6 +51641,12 @@ Continuar trabalhando no navegador
 
 Make it yours
 Torne-o seu
+
+Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
+O XML do Microsoft Project tem dez códigos de estrutura de tópicos para tarefas e dez para recursos. Este projeto tem {} tipos de código de atividade do projeto e {} tipos de código de recurso. Reduza cada grupo a dez antes de exportar.
+
+Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
+As tabelas de taxas A a E do Microsoft Project e as seleções das atribuições são salvas. O SAM calcula o preço das taxas por hora aceitas usando seus tipos de preço com data. Taxas de hora extra, custos por uso e outras unidades são mantidos para a exportação XML.
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Primeiro mova a data de status para {}: o progresso da planilha vai até ela. Vai para o mesmo Revisar alterações; depois, calcule o cronograma (F9).
@@ -51294,14 +51672,26 @@ Senha alterada. Faça login com a nova senha.
 Planned by
 Planejadas até
 
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
+Mostra a prévia de um arquivo .mpp do Microsoft Project (do Project 98 até hoje) como um novo projeto com seus recursos, atribuições, calendários e notas. O SAM lê o arquivo neste computador e calcula as datas por conta própria. Gravar alterações (F10) o salva. Nada é importado se o arquivo estiver bloqueado com uma senha ou danificado. O SAM não grava arquivos .mpp: exporte Microsoft Project XML, que o Microsoft Project abre.
+
+Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
+Mostra a prévia de um novo projeto com os recursos, as escolhas de taxa das atribuições e as exceções por data ou recorrentes. Importar projeto carrega o arquivo aprovado e Gravar alterações o salva. A prévia rejeita exatamente o que a importação rejeita, e nada é importado: projeto calculado a partir do término, segundo projeto ou elemento estrangeiro, calendário baseado em outro e semanas de trabalho alternativas, tarefas inativas, vínculos com outro projeto, defasagens em tempo decorrido ou percentuais, IDs de atividade repetidos ou vazios, segundos em datas ou durações, atribuição em tarefa de resumo ou recurso atribuído duas vezes à mesma tarefa.
+
 Project: {} {}\n
 Projeto: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Lido em relação à nova data de status {}. Aplicar move primeiro a data de status do projeto para lá, no mesmo Revisar alterações.
 
+Relationships: set them in Activity Details > Relationships.
+Relacionamentos: defina-os em Detalhes da atividade > Relacionamentos.
+
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Substitua cada uma por lógica. Quando a data for contratual, use uma restrição Terminar em ou antes (ou Iniciar em ou após), para que o atraso apareça como folga negativa, ou marque-a como intencional com o motivo.
+
+Resources: assign them in Activity Details > Resources.
+Recursos: atribua-os em Detalhes da atividade > Recursos.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nVersão de teste no navegador
@@ -51314,6 +51704,12 @@ O SAM Scheduler parou por causa de um erro. Recarregue a página para abri-lo no
 
 SAM Sign-In
 Login no SAM
+
+SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
+O SAM não grava o formato binário do Microsoft Project (.mpp). Em vez disso, exporte XML do Microsoft Project.
+
+SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
+Projeto SAM (.schd): mantém o projeto inteiro em um único arquivo: todos os dados de entrada, linhas de base, layouts, resultado nivelado e datas calculadas. Use-o para entregar um projeto a alguém que também tenha o SAM. Com linhas de base, layouts ou resultado nivelado, os dois lados precisam da versão 0.4.8 ou posterior.
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 O SAM parou inesperadamente da última vez. Um relatório de falha foi salvo em {}. Nada foi enviado a lugar nenhum.
@@ -51348,6 +51744,12 @@ Login feito no SAM como {}.
 Signed out of SAM.
 Você saiu do SAM.
 
+Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Layout XML 2002/3 do Microsoft Project de origem; o Microsoft Project mantém um único vínculo entre duas tarefas, por isso um segundo vínculo entre as mesmas duas tarefas (outro tipo ou defasagem) foi omitido; os UIDs de tarefas e recursos são do SAM (os ids do banco de dados não são gravados); a importação de Microsoft Project do próprio SAM lê esse layout de volta.
+
+Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Layout XML 2002/3 do Microsoft Project de origem; os UIDs de tarefas e recursos são do SAM (os ids do banco de dados não são gravados); a importação de Microsoft Project do próprio SAM lê esse layout de volta.
+
 Submission Pack {}\n
 Pacote de submissão {}\n
 
@@ -51375,6 +51777,12 @@ O arquivo XER do projeto {} está anexado.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 O caminho mais longo não está disponível: este projeto encontra as atividades críticas pela folga total. Defina a opção de cálculo critical_method como longest_path, calcule o cronograma novamente e depois leia o caminho mais longo.
 
+The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
+O projeto é programado a partir da data de término, o que o SAM não importa. Nada foi importado.
+
+The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
+O projeto é programado a partir da data de término; o SAM importa somente projetos programados a partir do início. Nada foi importado.
+
 The project root cannot be {}; select a WBS node below it
 A raiz do projeto não pode ser {}; selecione um nó da EAP abaixo dela
 
@@ -51387,6 +51795,12 @@ Esta versão: custos restantes de recursos por data em Unidades e preços do rec
 Try-out · your work is kept in this browser
 Teste · seu trabalho é mantido neste navegador
 
+Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
+Digite a senha do primeiro administrador e pressione Enter. Ela será mostrada na tela enquanto você digita; para evitar isso, coloque-a em um arquivo e use --password-file.
+
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
 WBS {}{}
 EAP {}{}
 
@@ -51395,6 +51809,12 @@ Quer corrigir? O SAM Scheduler é gratuito. Importe este arquivo lá.
 
 Windows and Mac. Your project comes along.
 Windows e Mac. Seu projeto vai junto.
+
+Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
+Sem os Tipos do SAM, Fixed Units corresponde a Unidades/tempo fixas, Fixed Duration a Duração e unidades/tempo fixas, e Fixed Work a Unidades fixas. Must Start On e Must Finish On correspondem a Iniciar em e Terminar em. Um marco com uma restrição de término torna-se um Marco de término; caso contrário, um Marco de início.
+
+Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
+Grava XML do Microsoft Project com recursos, tabelas de taxas A a E, atribuições e exceções de calendário recorrentes. Nada é gravado se o projeto tiver vínculos com outros projetos, calendários que herdam de um calendário global, detalhes extras de recursos mantidos do arquivo de origem, uma segunda moeda, atividades de nível de esforço ou de resumo de EAP, Início obrigatório, Término obrigatório ou uma segunda restrição, datas de término esperado, retomada ou externas, uma substituição por hora em uma atribuição, linhas de base mantidas somente neste espaço de trabalho, nivelamento aceito, uma EAP sem raiz única ou um mês que não seja um número inteiro de dias.
 
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Seu próprio projeto está aberto. O SAM o mantém neste navegador enquanto você trabalha. Para guardá-lo em outro lugar, instale o SAM gratuitamente ou assine.
@@ -51446,3 +51866,42 @@ padrão publicado de 14 pontos
 
 {} started, {} finished, {} moved on{}
 {} iniciadas, {} concluídas, {} avançaram{}
+
+It stays in this browser, and it comes along either way.
+Ele fica neste navegador e vai junto nos dois casos.
+
+Yours goes along. From {} a month.
+O seu vai junto. A partir de {} por mês.
+
+Your project downloads with it, and the other one opens.
+Seu projeto é baixado junto, e o outro é aberto.
+
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Seu próprio projeto está aberto. O SAM o guarda neste navegador enquanto você trabalha. Salvar o mantém no SAM Cloud ou no seu computador.
+
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Seu trabalho fica guardado neste navegador enquanto você avança. Salvar também o mantém no SAM Cloud ou no seu computador.
+
+Your project stays in this browser until you save it.
+Seu projeto fica neste navegador até você salvá-lo.
+
+This list has nothing to expand or collapse.
+Esta lista não tem nada para expandir ou recolher.
+
+All Analyses
+Todas as análises
+
+All Windows
+Todas as janelas
+
+All Reports
+Todos os relatórios
+
+Project Gantt/Profile
+Gantt/Perfil do projeto
+
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Ajuda > Ajuda online abre o guia do SAM na web. Uma empresa pode ter suas próprias páginas de ajuda: digite o endereço nas Preferências de administração, em Opções. A Ajuda online abre então essas páginas, e F1 também quando essa opção indicar.
+
+Opens what this person works on. You can look, comment, and work in it together
+Abre aquilo em que esta pessoa trabalha. Você pode olhar, comentar e trabalhar nele em conjunto

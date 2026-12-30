@@ -508,6 +508,10 @@ pub enum Cmd {
     ResetToolbars,
     /// Edit > Link Activities (U2): finish-to-start links between the selected activities in table order.
     LinkActivities,
+    /// Edit > Indent and Outdent: the selected activities go under the one above them, or out to the WBS element above theirs
+    /// (sam_commands::outline; the keys are Microsoft Project's).
+    IndentActivities,
+    OutdentActivities,
     /// Edit > Select All (U2): every activity row the Activities table shows.
     SelectAll,
     /// Enterprise > Enterprise Project Structure (U2): the EPS editor (shared: the server's EPS).
@@ -799,8 +803,10 @@ pub const EDIT: &[Entry] = &[
     Entry::Separator,
     Entry::Menu("Assign", ACTIVITY_ASSIGN),
     Entry::Separator,
-    item("Link Activities", Cmd::LinkActivities, When::ActivitySelection),
-    item("Unlink Activities", Cmd::UnlinkActivities, When::ActivitySelection),
+    keyed("Link Activities", "Ctrl+F2", Cmd::LinkActivities, When::ActivitySelection),
+    keyed("Unlink Activities", "Ctrl+Shift+F2", Cmd::UnlinkActivities, When::ActivitySelection),
+    keyed("Indent Activities", "Alt+Shift+Right", Cmd::IndentActivities, When::ActivitySelection),
+    keyed("Outdent Activities", "Alt+Shift+Left", Cmd::OutdentActivities, When::ActivitySelection),
     keyed("Fill Down", "Ctrl+E", Cmd::FillDown, When::RowRange),
     Entry::Separator,
     keyed("Select All", "Ctrl+A", Cmd::SelectAll, When::OpenOrProjects),
@@ -1257,8 +1263,10 @@ pub const ACTIVITY_TABLE_CONTEXT: &[Entry] = &[
     item("Export to Excel", Cmd::ExportToExcel, When::Open),
     Entry::Separator,
     Entry::Menu("Assign", ACTIVITY_ASSIGN),
-    item("Link Activities", Cmd::LinkActivities, When::ActivitySelection),
-    item("Unlink Activities", Cmd::UnlinkActivities, When::ActivitySelection),
+    keyed("Link Activities", "Ctrl+F2", Cmd::LinkActivities, When::ActivitySelection),
+    keyed("Unlink Activities", "Ctrl+Shift+F2", Cmd::UnlinkActivities, When::ActivitySelection),
+    keyed("Indent Activities", "Alt+Shift+Right", Cmd::IndentActivities, When::ActivitySelection),
+    keyed("Outdent Activities", "Alt+Shift+Left", Cmd::OutdentActivities, When::ActivitySelection),
     Entry::Separator,
     item("Columns...", Cmd::Columns, When::Open),
     item("Line Numbers", Cmd::LineNumbers, When::Open),

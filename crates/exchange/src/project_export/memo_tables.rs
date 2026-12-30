@@ -70,7 +70,7 @@ fn activity_notes(ctx: &Ctx) -> Result<(Vec<activity_notebook::ActivityNote>, Ve
         return Ok((Vec::new(), Vec::new()));
     }
     let mut notes = activity_notebook::edit_document(ctx.doc).map_err(|e| {
-        format!("XER export cannot carry the notebook: {e}. Use SAM project (.sam.json) to keep it")
+        format!("XER export cannot carry the notebook: {e}. Use SAM project (.schd) to keep it")
     })?;
     notes.sort_by_key(|n| (n.activity_id.to_ascii_lowercase(), n.topic_id.to_ascii_lowercase()));
     let mut names: Vec<String> = Vec::new();

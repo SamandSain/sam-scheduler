@@ -285,19 +285,16 @@ impl crate::app::App {
 
 const STATE_FILE: &str = "frame.json";
 
-/// The saved Status Bar visibility of a workspace folder; shown when nothing was saved.
+/// The person's Status Bar choice (kept_choices.rs); shown when nothing was saved.
 pub(crate) fn load_status_visible(dir: &Path) -> bool {
-    std::fs::read_to_string(dir.join(STATE_FILE)).ok()
-.and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+    crate::kept_choices::read(dir, STATE_FILE)
 .and_then(|v| v.get("status_bar_visible").and_then(serde_json::Value::as_bool))
 .unwrap_or(true)
 }
 
-/// Saves the Status Bar visibility beside the workspace. A workspace that is not a folder keeps nothing.
+/// Keeps the Status Bar choice for the person at this computer.
 pub(crate) fn save_status_visible(dir: &Path, visible: bool) -> Result<(), String> {
-    if !dir.is_dir() { return Ok(()); }
-    let text = serde_json::json!({ "status_bar_visible": visible }).to_string();
-    std::fs::write(dir.join(STATE_FILE), text).map_err(|e| format!("Could not save the Status Bar setting: {e}"))
+    crate::kept_choices::write(dir, STATE_FILE, &serde_json::json!({ "status_bar_visible": visible })).map_err(|e| format!("Could not save the Status Bar setting: {e}"))
 }
 
 #[cfg(test)]

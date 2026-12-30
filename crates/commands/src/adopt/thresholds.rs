@@ -102,7 +102,7 @@ fn wbs_of(doc: &ProjectDocument, rows: &[sam_exchange::source_families::Row]) ->
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     use sam_exchange::source_families::{cell, read};
     let source = doc.source_xer.as_ref()?;
-    let file = read(source, doc.source_project_code(), &["PROJTHRS", "THRSPARM", "PROJWBS"]).ok()?;
+    let file = read(source, &doc.input.project.id, &["PROJTHRS", "THRSPARM", "PROJWBS"]).ok()?;
     let parameters: BTreeMap<&str, Parameter> = file.rows("THRSPARM").iter()
 .filter_map(|r| Some((cell(r, "thresh_parm_id"), parameter_of(cell(r, "thresh_parm_name"))?)))
 .collect();

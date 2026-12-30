@@ -404,6 +404,8 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
             notes_left_out,
             assignments,
             assignments_left_out,
+            fields_left_out: Vec::new(),
+            remarks: Vec::new(),
             assignments_left_out_reason: if assignments_left_out == 0 {
                 String::new()
             } else {

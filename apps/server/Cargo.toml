@@ -31,7 +31,6 @@ sha2.workspace = true
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-postgres = { version = "0.7", features = ["with-serde_json-1"] }
 chrono.workspace = true
-lettre.workspace = true
 # LDAP over TLS: the exact versions already in
 # Cargo.lock through axum-server's tls-rustls-ring, with the ring provider and no default features (no new crate).
 rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }

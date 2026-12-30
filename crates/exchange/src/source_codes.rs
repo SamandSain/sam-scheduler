@@ -106,7 +106,7 @@ pub fn export(doc: &ProjectDocument) -> Result<source_names::Export> {
     if before_input != after_input {
         let detail = source_names::changed_input_fields(&before_input, &after_input).join(", ");
         return Err(format!(
-            "This export allows names, project dates, numbering defaults, WBS parent changes and Activity IDs. Changed input sections: {detail}. Export SAM project (.sam.json) to keep all edits."
+            "This export allows names, project dates, numbering defaults, WBS parent changes and Activity IDs. Changed input sections: {detail}. Export SAM project (.schd) to keep all edits."
 ));
     }
     let mut settings = normalized.settings.clone();
@@ -114,7 +114,7 @@ pub fn export(doc: &ProjectDocument) -> Result<source_names::Export> {
     let before = serde_json::to_value(&baseline.settings).map_err(|e| e.to_string())?;
     let after = serde_json::to_value(&settings).map_err(|e| e.to_string())?;
     if before != after {
-        return Err("This export allows only names and Activity IDs. Scheduling options changed. Export SAM project (.sam.json) to keep all edits.".into());
+        return Err("This export allows only names and Activity IDs. Scheduling options changed. Export SAM project (.schd) to keep all edits.".into());
     }
     // Retain the full original guard, now expressed in original identities.
     let mut output = source_names::export(&normalized)
@@ -175,7 +175,7 @@ pub fn export(doc: &ProjectDocument) -> Result<source_names::Export> {
                 for (ri, row) in t.rows.iter().enumerate() {
                     let Some(original) = identities.get(&row[id]) else { continue };
                     let Some(current) = current_of.get(original.as_str()).filter(|w| doc.wbs_source_codes.contains_key(&w.id)) else { continue };
-                    let own = current.parent.as_deref().and_then(|p| current.id.strip_prefix(p)?.strip_prefix('.')).unwrap_or(&current.id);
+                    let own = doc.wbs_own_code(current);
                     if own != row[code] {
                         cells.insert((ti, ri, code), own.as_bytes().to_vec());
                         output.report.edits.push(source_names::NameEdit {

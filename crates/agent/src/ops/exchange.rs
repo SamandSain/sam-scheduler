@@ -83,13 +83,7 @@ fn export(ask: &Ask<'_>) -> Result<Export, AgentError> {
     let session = &ask.project.session;
     let obs = match &ask.project.opened {
         Opened::Local { store, .. } => Some(store.obs().map_err(AgentError::from_storage)?),
-        Opened::Shared { .. } => {
-            // As `lan export-xer`: only a Microsoft Project or SDEF project has no XER to export (an XML project exports its XER form).
-            if let Some(source) = &session.document().source_xer {
-                sam_exchange::xml_import::xer_export_guard(source).map_err(|e| AgentError::new(Code::NotSupported, e))?;
-            }
-            None
-        }
+        Opened::Shared { .. } => None,
     };
     let version = request.version.clone().unwrap_or_else(|| session.default_xer_version().to_owned());
     Ok(Export { path, request, mode, obs, version })
@@ -146,7 +140,8 @@ impl Format {
     /// The file types this export makes: the only extensions an agent may name.
     fn extensions(self) -> &'static [&'static str] {
         match self {
-            Self::Xml | Self::Msp | Self::Uncefact => &["xml"],
+            Self::Xml | Self::Uncefact => &["xml"],
+            Self::Msp => &["mpp", "xml"],
             Self::Mpx => &["mpx"],
             Self::Sdef => &["sdef"],
             Self::Xlsx => &["xlsx"],
@@ -158,7 +153,7 @@ impl Format {
     fn label(self) -> &'static str {
         match self {
             Self::Xml => "XML file",
-            Self::Msp => "Microsoft Project XML file",
+            Self::Msp => "Microsoft Project file",
             Self::Mpx => "MPX file",
             Self::Sdef => "SDEF file",
             Self::Xlsx => "XLSX workbook",
@@ -232,7 +227,7 @@ fn file_schema(format: Format) -> Value {
 fn file_example(format: Format) -> Value {
     match format {
         Format::Xml => json!({"file": "D:\\Plans\\exports\\P1000.xml"}),
-        Format::Msp => json!({"file": "D:\\Plans\\exports\\P1000-msp.xml"}),
+        Format::Msp => json!({"file": "D:\\Plans\\exports\\P1000.mpp"}),
         Format::Mpx => json!({"file": "D:\\Plans\\exports\\P1000.mpx"}),
         Format::Sdef => json!({"file": "D:\\Plans\\exports\\P1000.sdef"}),
         Format::Xlsx => json!({"file": "D:\\Plans\\exports\\P1000.xlsx", "export_date": "2026-11-23", "currency": "USD", "layout": "subjects"}),
@@ -294,7 +289,6 @@ fn write_to(ask: &Ask<'_>, format: Format, request: &FileRequest, path: &Path) -
         Format::Mpx => util::to_json(&session.export_mpx(path, request.resources_only.unwrap_or(false)).map_err(AgentError::from_command)?)?,
         Format::Sdef => util::to_json(&session.export_sdef(path).map_err(AgentError::from_command)?)?,
         Format::Xlsx => {
-            refuse_xer(session)?;
             let (date, currency) = (need(&request.export_date, "export_date")?, need(&request.currency, "currency")?);
             let report = match (request.workbook_template.as_deref(), request.layout.as_deref()) {
                 (Some(name), _) => {
@@ -422,7 +416,7 @@ macro_rules! export_op {
 export_op!(EXPORT_XML, "export.xml", Format::Xml,
     "Export the project (or several projects of the same workspace) as a new source XML file, reviewed.", stage_xml, write_xml);
 export_op!(EXPORT_MSP, "export.msp", Format::Msp,
-    "Export the project as a new Microsoft Project XML file with its resources and assignments, reviewed.", stage_msp, write_msp);
+    "Export the project as a new Microsoft Project file with its resources and assignments, reviewed: an .mpp or XML, as the file is named.", stage_msp, write_msp);
 export_op!(EXPORT_MPX, "export.mpx", Format::Mpx,
     "Export the project as a new MPX file (or only its resources), reviewed.", stage_mpx, write_mpx);
 export_op!(EXPORT_SDEF, "export.sdef", Format::Sdef,
@@ -893,15 +887,15 @@ fn commit_xlsx_import(ask: &TargetAsk<'_>, identity: &str) -> Result<Value, Agen
     commit_obs(ask, "xlsx", "XLSX import", identity)
 }
 
-// Microsoft Project (XML or MPX) and SDEF: one new project, saved after the review.
+// Microsoft Project (.mpp, XML or MPX) and SDEF: one new project, saved after the review.
 
 pub(crate) static IMPORT_MSP: ReviewedTarget = ReviewedTarget {
     name: "import.msp",
     area: Area::Exchange,
     targets: Targets::Local,
     effect: Effect::Project,
-    summary: "Import a Microsoft Project XML or MPX file (one project with its resources and assignments) as a new project, reviewed.",
-    schema: || import_schema(json!({"format": one_of(&["xml", "mpx"], "The file's format (default xml).")})),
+    summary: "Import a Microsoft Project file, .mpp, XML or MPX (one project with its resources and assignments) as a new project, reviewed.",
+    schema: || import_schema(json!({"format": one_of(&["xml", "mpp", "mpx"], "The file's format (default xml; an .mpp file is seen by itself).")})),
     example: || json!({"file": "D:\\Plans\\incoming\\plan.xml", "context": context_example(), "format": "xml"}),
     stage: stage_msp_import,
 };
@@ -920,11 +914,11 @@ pub(crate) static IMPORT_SDEF: ReviewedTarget = ReviewedTarget {
 /// The file's project as the format's own import check builds it, and the report it shows.
 fn single_check(imported: &Imported, msp: bool) -> Result<(Value, sam_commands::Session, Option<String>), AgentError> {
     if msp {
-        let format = imported.request.format.as_deref().unwrap_or("xml");
-        let (checked, session) = sam_commands::msp_exchange::import_check(
-            sam_exchange::msp_xml::Format::parse(format).map_err(AgentError::invalid)?, imported.bytes.clone(), imported.context.clone(),
-).map_err(AgentError::from_command)?;
-        let approval = if format == "xml" { Some(sam_commands::msp_exchange::approval(&checked, &session).map_err(AgentError::from_command)?) } else { None };
+        use sam_exchange::msp_xml::Format;
+        let format = Format::parse(imported.request.format.as_deref().unwrap_or("xml")).map_err(AgentError::invalid)?;
+        let format = Format::of_file(&imported.bytes, format);
+        let (checked, session) = sam_commands::msp_exchange::import_check(format, imported.bytes.clone(), imported.context.clone()).map_err(AgentError::from_command)?;
+        let approval = if format != Format::Mpx { Some(sam_commands::msp_exchange::approval(&checked, &session).map_err(AgentError::from_command)?) } else { None };
         Ok((util::to_json(&checked.report)?, session, approval))
     } else {
         let (checked, session) = sam_commands::sdef_exchange::import_check(imported.bytes.clone(), imported.context.clone()).map_err(AgentError::from_command)?;

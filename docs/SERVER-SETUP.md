@@ -19,9 +19,9 @@ sudo apt-get update && sudo apt-get install -y postgresql curl zstd openssl
 2. Download SAM's server, check it and unpack it. The check must say `OK`:
 
 ```bash
-cd ~ && P=sam-server-0.5.3-linux-x86_64
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.3/$P.tar.zst
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.3/SHA256SUMS.txt
+cd ~ && P=sam-server-0.5.5-linux-x86_64
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.5/$P.tar.zst
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.5/SHA256SUMS.txt
 sha256sum -c --ignore-missing SHA256SUMS.txt && tar --zstd -xf $P.tar.zst && cd $P
 ```
 
@@ -156,7 +156,7 @@ Outside the database the server keeps only files you choose: its settings file, 
 - PostgreSQL: version 17 (14 or newer should work), on the same computer as the server. The server connects only to a database on this computer, through a loopback address (127.0.0.1), and refuses anything else. The connection to the database does not use TLS because it never leaves the computer.
 - Memory: 4 GB for the server and PostgreSQL together is enough for a few schedulers; use 8 GB or more for a larger group or very large projects.
 - Disk: room for the database and for the backups. A project with its full history is usually tens of megabytes; plan for the database plus the number of backups you keep (a backup holds the whole database as text files). Put the backups on a different disk from the database.
-- Network: one TCP port, 8443 in this guide (any port works). The desktops must reach it. Nothing else needs to be open. The server makes no connections out to the internet. The only connections it ever makes out are to the company's own mail server if someone sets up E-Mail in the desktop, and to the company's directory server if an administrator turns on directory sign-in. Both are off until an administrator sets them up.
+- Network: one TCP port, 8443 in this guide (any port works). The desktops must reach it. Nothing else needs to be open. The server makes two kinds of connections out, and neither carries project data: to the company's directory server, once an administrator turns on directory sign-in, and to the public address of an AI app that signs in with one, to read that app's name and return address (PRIVACY.md). E-Mail settings are only stored: the server opens no connection to a mail server.
 - A certificate for HTTPS, from the company's own certificate authority (section 3.5).
 
 ## 3. Install, step by step (Windows)
@@ -189,9 +189,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.3-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.5-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.3-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.5-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -523,7 +523,7 @@ To go back: stop the service, put the old program back, restore the backup into 
 - Access: every request is checked for the account's profile on the project; a route the program does not know has no access (default deny). Administrator actions need the administrator right.
 - Audit log: every account change (create, disable, enable, password set or changed, grants and role changes, administrator granted or removed, sessions revoked, delete) and every password sign-in is recorded with who did it, which account, what, the account's revision before and after, and a plain-words summary. Passwords, tokens and hashes are never written to it. It cannot be edited from the desktop. Project changes are recorded as revisions with the saving account.
 - Encryption at rest: the E-Mail password is stored encrypted with AES-256-GCM under the key in the secret key file, bound to its account. There is no key inside the program. The rest of the database and the backups are not encrypted by SAM: use disk encryption or PostgreSQL's own means.
-- Outside connections: none unless an administrator sets up E-Mail (the company's mail server) or directory sign-in (the company's directory server). The server does not call out to the internet and sends no usage data.
+- Outside connections: the company's directory server, once an administrator turns on directory sign-in; and, when an AI app signs in with an https address as its ID, one read of that public address (no redirects, no private addresses, at most 32 KiB; PRIVACY.md). No mail server is contacted. The server sends no usage data.
 - Files: the server writes only to the folders named in the settings, the log folder, and the database.
 - Limits: a request body must arrive within 10 seconds and is limited in size; at most two request bodies are processed at once, so a large upload cannot starve others.
 

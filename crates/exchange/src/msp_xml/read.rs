@@ -3,27 +3,38 @@
 //! Read through the same strict parser as XML (no DTD, no entities beyond the five, no foreign
 //! encodings). Everything SAM has no place for and that would change the schedule is refused;
 //! display and computed elements are counted in `ignored` and reported.
-use super::{Assignment, Calendar, Link, Project, Resource, Result, SamTypes, Task, sam_date};
+use super::{Assignment, Calendar, Link, Project, Resource, Result, SamTypes, Task, more, sam_date};
 use crate::xml::CompatXmlDocument;
 use sam_domain::mspdi::{Exception, Rate, RateSheet};
 
+/// The word among the saved settings of a file that is Microsoft Project's own with SAM's changes in it.
+pub(crate) const MERGED: &str = "merged";
 pub(crate) const NS: &str = "http://schemas.microsoft.com/project";
 
-struct Doc(CompatXmlDocument);
+pub(super) struct Doc(CompatXmlDocument);
 impl Doc {
-    fn named(&self, i: usize) -> Option<&str> {
+    pub(super) fn kids(&self, i: usize) -> &[usize] {
+        self.0.kids(i)
+    }
+    pub(super) fn named(&self, i: usize) -> Option<&str> {
         (self.0.namespace_of(i) == NS).then(|| self.0.local_name(i))
     }
-    fn kid(&self, i: usize, name: &str) -> Option<usize> {
+    pub(super) fn kid(&self, i: usize, name: &str) -> Option<usize> {
         self.0.kids(i).iter().copied().find(|&k| self.named(k) == Some(name))
     }
-    fn text(&self, i: usize, name: &str) -> Option<String> {
+    pub(super) fn text(&self, i: usize, name: &str) -> Option<String> {
         self.kid(i, name).map(|k| self.0.text_of(k).trim().to_owned())
     }
     fn custom_value(&self, node: usize, field: &str) -> Option<String> {
         self.0.kids(node).iter().copied()
 .find(|&x| self.named(x) == Some("ExtendedAttribute") && self.text(x, "FieldID").as_deref() == Some(field))
 .and_then(|x| self.text(x, "Value")).filter(|v| !v.is_empty())
+    }
+    /// Notes with their line breaks, without anything a note cannot hold; None for none.
+    fn notes(&self, i: usize) -> Option<String> {
+        let text = self.text(i, "Notes")?.replace("\r\n", "\n").replace('\r', "\n");
+        let text: String = text.trim().chars().filter(|c| !c.is_control() || matches!(c, '\n' | '\t')).collect();
+        (!text.is_empty()).then_some(text)
     }
     fn at(&self, i: usize, message: &str) -> String {
         format!("{message} (byte {})", self.0.start_of(i))
@@ -79,7 +90,7 @@ pub(crate) fn iso_minutes(text: &str, what: &str) -> Result<i64> {
 }
 
 /// `sam_date`, a date that holds seconds rounded to the nearest minute.
-fn file_date(text: &str, what: &str) -> Result<String> {
+pub(super) fn file_date(text: &str, what: &str) -> Result<String> {
     let t = text.trim();
     match chrono::NaiveDateTime::parse_from_str(t, "%Y-%m-%dT%H:%M:%S") {
         Ok(at) if chrono::Timelike::second(&at) != 0 => {
@@ -114,11 +125,12 @@ pub(super) fn shift_end(to: String) -> String {
 
 const PROJECT_READ: &[&str] = &[
     "Name", "Title", "StartDate", "StatusDate", "ScheduleFromStart", "MinutesPerDay", "MinutesPerWeek", "DaysPerMonth", "CalendarUID",
-    "Calendars", "Tasks", "Resources", "Assignments", "ExtendedAttributes", "CurrencyCode",
+    "Calendars", "Tasks", "Resources", "Assignments", "ExtendedAttributes", "CurrencyCode", "HonorConstraints", "OutlineCodes", "BuildNumber",
 ];
 const TASK_READ: &[&str] = &[
-    "UID", "ID", "Name", "Active", "Type", "IsNull", "WBS", "OutlineNumber", "OutlineLevel", "Summary", "Milestone", "Duration", "RemainingDuration",
-    "ActualStart", "ActualFinish", "PercentComplete", "PhysicalPercentComplete", "ConstraintType", "ConstraintDate", "CalendarUID", "PredecessorLink", "ExtendedAttribute",
+    "UID", "ID", "Name", "Active", "Type", "IsNull", "WBS", "OutlineNumber", "OutlineLevel", "Summary", "Milestone", "Manual", "Duration", "RemainingDuration",
+    "ActualStart", "ActualFinish", "PercentComplete", "PhysicalPercentComplete", "ConstraintType", "ConstraintDate", "CalendarUID", "IgnoreResourceCalendar", "PredecessorLink", "ExtendedAttribute",
+    "Notes", "Priority", "Deadline", "FixedCost", "FixedCostAccrual", "Baseline", "OutlineCode",
 ];
 
 pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
@@ -139,9 +151,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
             ignore(&mut p, format!("Project/{name}"));
         }
     }
-    if d.text(root, "ScheduleFromStart").is_some_and(|v| !flag(&v)) {
-        return Err("The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.".into());
-    }
+    p.from_finish = d.text(root, "ScheduleFromStart").is_some_and(|v| !flag(&v));
     p.name = d.text(root, "Name").filter(|n| !n.is_empty()).or_else(|| d.text(root, "Title")).unwrap_or_default();
     let start = d.text(root, "StartDate").ok_or("The project has no StartDate")?;
     p.start = file_date(&start, "StartDate")?;
@@ -160,6 +170,9 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
     }
     p.default_calendar = number(&d.text(root, "CalendarUID").ok_or("The project names no CalendarUID")?, "CalendarUID")?;
     p.currency = d.text(root, "CurrencyCode").filter(|c| !c.trim().is_empty());
+    // The one flag the program writes the other way round: 0 is "tasks will always honor their constraint dates".
+    p.honors = d.text(root, "HonorConstraints").is_some_and(|v| v == "0" || v == "false");
+    (p.fields, p.codes) = (more::fields(&d, root), more::codes(&d, root));
     // The aliases that carry the SAM activity ID and SAM's own types on export (Text1 and Text2 extended attributes
     // named "Activity ID" and "SAM Types"); the project summary task's "Activity ID" is the project's own ID.
     let (mut id_field, mut types_field, mut settings_field, mut assignment_field) = (None, None, None, None);
@@ -195,20 +208,33 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
             p.resources.push(Resource {
                 uid,
                 name,
-                kind: number(&d.text(res, "Type").unwrap_or_else(|| "1".into()), "Resource Type")?,
+                // A cost resource is Type 2, or a material (0) with a mark of its own.
+                kind: if d.text(res, "IsCostResource").is_some_and(|v| flag(&v)) { 2 } else { number(&d.text(res, "Type").unwrap_or_else(|| "1".into()), "Resource Type")? },
                 max_units: d.text(res, "MaxUnits").filter(|v| !v.is_empty()),
+                label: d.text(res, "MaterialLabel").filter(|v| !v.trim().is_empty()),
                 rate: d.text(res, "StandardRate").filter(|v| !v.is_empty()),
                 calendar: d.text(res, "CalendarUID").filter(|v| !matches!(v.as_str(), "" | "-1")).map(|v| number(&v, "Resource CalendarUID")).transpose()?,
                 rates: Some(rate_sheet(&d, res, p.currency.as_deref().unwrap_or("USD"))?),
-                notes: None,
+                notes: d.notes(res),
+                email: d.text(res, "EmailAddress").unwrap_or_default(),
+                code: d.text(res, "Code").unwrap_or_default(),
+                group: d.text(res, "Group").unwrap_or_default(),
             });
         }
     }
+    let mut spreads: std::collections::BTreeMap<i64, Vec<(Vec<more::Stretch>, Vec<more::Stretch>)>> = Default::default();
     if let Some(a) = d.kid(root, "Assignments") {
         for &asg in d.0.kids(a) {
             let resource_uid: i64 = number(&d.text(asg, "ResourceUID").ok_or_else(|| d.at(asg, "An Assignment has no ResourceUID"))?, "Assignment ResourceUID")?;
+            if let Some(task) = d.text(asg, "TaskUID").and_then(|v| v.parse::<i64>().ok()) {
+                let spread = more::spread(&d, asg);
+                if !spread.0.is_empty() { spreads.entry(task).or_default().push(spread); }
+            }
             if resource_uid < 0 {
-                ignore(&mut p, "Assignments/Assignment (unassigned)".into());
+                // SAM writes one itself for a paused task without resources; it says nothing the task does not.
+                if p.tasks.iter().all(|t| t.sam.is_none()) {
+                    ignore(&mut p, "Assignments/Assignment (unassigned)".into());
+                }
                 continue;
             }
             let minutes = |field: &str| -> Result<Option<i64>> {
@@ -221,7 +247,10 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 remaining: minutes("RemainingWork")?,
                 actual: minutes("ActualWork")?,
                 rate_table: optional_number(&d, asg, "CostRateTable")?.unwrap_or(0),
-                actual_cost: d.text(asg, "ActualCost").filter(|v| !v.is_empty()),
+                // Hundredths of the currency's unit, as every amount in the file that is not a price.
+                actual_cost: d.text(asg, "ActualCost").and_then(|v| more::hundredths(&v)).map(more::amount),
+                planned: more::planned(&d, asg),
+                cost: d.text(asg, "Cost").and_then(|v| more::hundredths(&v)).unwrap_or(0.),
                 units: d.text(asg, "Units").filter(|v| !v.is_empty()),
                 // Earlier exports put a single record on the assignment itself.
                 sam: assignment_field.as_deref().and_then(|field| d.custom_value(asg, field)),
@@ -273,6 +302,9 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 p.tasks.push(read);
             }
         }
+        for t in &mut p.tasks {
+            t.stops = spreads.remove(&t.uid).map(|s| more::pauses(&s)).unwrap_or_default();
+        }
         for a in &mut p.assignments {
             if let Some(row) = records.remove(&(a.task_uid, a.resource_uid)) {
                 a.sam = Some(row.to_string());
@@ -286,6 +318,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 for word in d.text(x, "Value").unwrap_or_default().split('|') {
                     let Some((name, value)) = word.split_once('=') else { continue };
                     let name = name.trim();
+                    if name == MERGED { p.merged = true; }
                     if super::SETTING_NAMES.contains(&name) || name.starts_with("cal.") {
                         p.settings.insert(name.to_owned(), value.trim().to_owned());
                     }
@@ -296,7 +329,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
     rounding_note(&mut p);
     p.id = p.tasks.iter().find(|t| t.uid == 0 || t.outline_level == 0).and_then(|t| t.ext_id.clone());
     p.notes.push("Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.".into());
-    p.notes.push("Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.".into());
+    p.notes.push("Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Mandatory Start and Mandatory Finish where the file keeps constraint dates above links, else to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.".into());
     if !p.settings.contains_key("sched_calendar_on_relationship_lag") {
         p.notes.push("No lag calendar was supplied. SAM uses the predecessor's calendar.".into());
     }
@@ -309,7 +342,7 @@ fn optional_number<T: std::str::FromStr>(d: &Doc, node: usize, field: &str) -> R
 
 fn rate_sheet(d: &Doc, resource: usize, currency: &str) -> Result<RateSheet> {
     let text = |node, field| d.text(node, field).filter(|v| !v.is_empty());
-    let mut rows = Vec::new();
+    let mut rows: Vec<Rate> = Vec::new();
     if let Some(rates) = d.kid(resource, "Rates") {
         for &r in d.0.kids(rates) {
             if d.named(r) != Some("Rate") {
@@ -326,6 +359,14 @@ fn rate_sheet(d: &Doc, resource: usize, currency: &str) -> Result<RateSheet> {
                 per_use: text(r, "CostPerUse"),
             });
         }
+    }
+    // Some programs end a price a minute before the next one begins (07:59, then 08:00). Nothing goes without a price in that minute.
+    let at = |text: &Option<String>| text.as_deref().and_then(|t| chrono::NaiveDateTime::parse_from_str(t.trim(), "%Y-%m-%dT%H:%M:%S").ok());
+    for n in 0..rows.len() {
+        let Some(ends) = at(&rows[n].to) else { continue };
+        let next = rows.iter().filter(|r| r.table == rows[n].table).filter_map(|r| at(&r.from).map(|from| (from, r.from.clone())))
+.find(|(from, _)| *from > ends && *from - ends <= chrono::Duration::minutes(1));
+        if let Some((_, from)) = next { rows[n].to = from; }
     }
     let sheet = RateSheet {
         currency: currency.to_owned(),
@@ -556,6 +597,8 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
     t.outline_level = number(&d.text(i, "OutlineLevel").unwrap_or_else(|| "1".into()), "OutlineLevel")?;
     t.summary = d.text(i, "Summary").is_some_and(|v| flag(&v));
     t.milestone = d.text(i, "Milestone").is_some_and(|v| flag(&v));
+    t.manual = d.text(i, "Manual").is_some_and(|v| flag(&v));
+    t.with_crew = d.text(i, "IgnoreResourceCalendar").is_some_and(|v| !flag(&v));
     t.wbs = d.text(i, "WBS").filter(|w| !w.is_empty()).or_else(|| d.text(i, "OutlineNumber")).unwrap_or_default();
     t.id = d.text(i, "ID").unwrap_or_else(|| uid.to_string());
     if let Some(field) = id_field {
@@ -577,9 +620,23 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
             }
         }
     }
+    t.notes = d.notes(i);
     if uid == 0 || t.outline_level == 0 {
         return Ok(Some(t));
     }
+    for &x in d.0.kids(i) {
+        let Some(field) = d.text(x, "FieldID").and_then(|v| v.parse::<i64>().ok()) else { continue };
+        match d.named(x) {
+            Some("ExtendedAttribute") => if let Some(v) = d.text(x, "Value") { t.fields.push((field, v)); },
+            Some("OutlineCode") => if let Some(v) = d.text(x, "ValueID") { t.codes.push((field, v)); },
+            _ => {}
+        }
+    }
+    t.priority = d.text(i, "Priority").and_then(|v| v.parse().ok()).filter(|n| *n <= 1000);
+    t.deadline = d.text(i, "Deadline").filter(|v| !v.is_empty() && v != "NA").and_then(|v| file_date(&v, "Deadline").ok());
+    t.fixed_cost = d.text(i, "FixedCost").and_then(|v| more::hundredths(&v)).unwrap_or(0.);
+    t.accrual = d.text(i, "FixedCostAccrual").and_then(|v| v.parse().ok()).unwrap_or(3);
+    t.planned = more::planned(d, i);
     if let Some(v) = d.text(i, "Duration") {
         t.duration = iso_minutes(&v, &format!("{what} Duration"))?;
     }
@@ -594,6 +651,9 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
     t.constraint = number(&d.text(i, "ConstraintType").unwrap_or_else(|| "0".into()), "ConstraintType")?;
     t.constraint_date = d.text(i, "ConstraintDate").filter(|v| !v.is_empty() && v != "NA").map(|v| file_date(&v, &format!("{what} ConstraintDate"))).transpose()?;
     t.calendar = d.text(i, "CalendarUID").map(|v| number(&v, "Task CalendarUID")).transpose()?;
+    if t.calendar.is_none_or(|c| c < 0) {
+        if let Some(own) = t.sam.as_ref().and_then(|own| own.calendar.parse().ok()) { t.calendar = Some(own); }
+    }
     t.task_type = number(&d.text(i, "Type").unwrap_or_else(|| "0".into()), "Task Type")?;
     for &k in d.0.kids(i) {
         if d.named(k) != Some("PredecessorLink") {
@@ -615,6 +675,10 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
         // Tenths of a minute, to the nearest minute.
         let lag: f64 = number(&d.text(k, "LinkLag").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "0".into()), "LinkLag")?;
         let lag = if matches!(lag_kind, super::LagKind::Percent | super::LagKind::ElapsedPercent) { lag } else { lag / 10. };
+        // An elapsed lag SAM wrote itself has its working hours beside it.
+        let hours = t.sam.as_ref().filter(|_| lag_kind == super::LagKind::Elapsed)
+.and_then(|own| own.lags.split(',').filter_map(|l| l.split_once('=')).find(|(minutes, _)| minutes.parse() == Ok(lag))?.1.parse::<f64>().ok());
+        let (lag, lag_kind) = hours.map_or((lag, lag_kind), |h| ((h * 60.).round(), super::LagKind::Work));
         if lag.fract() != 0. {
             ROUNDED.with(|n| n.set(n.get() + 1));
         }
@@ -624,6 +688,16 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
             lag: lag.round() as i64,
             lag_kind,
         });
+    }
+    // The other links from the same activities, as long as the file still links the two.
+    for said in t.sam.iter().flat_map(|own| own.links.split(',')).map(str::to_owned).collect::<Vec<_>>() {
+        let mut parts = said.split(':');
+        let (Some(Ok(uid)), Some(kind), Some(Ok(hours))) = (parts.next().map(str::parse::<i64>), parts.next(), parts.next().map(str::parse::<f64>)) else { continue };
+        let Some(kind) = ["FF", "FS", "SF", "SS"].iter().position(|k| *k == kind).map(|n| n as u32) else { continue };
+        let lag = (hours * 60.).round() as i64;
+        if t.links.iter().any(|l| l.uid == uid) && !t.links.iter().any(|l| l.uid == uid && l.kind == kind) {
+            t.links.push(Link { uid, kind, lag, lag_kind: super::LagKind::Work });
+        }
     }
     Ok(Some(t))
 }

@@ -112,7 +112,8 @@ impl App {
                 name: form.name.clone(),
                 wbs: form.wbs.clone(),
                 duration_hours,
-                activity_type: type_changed.then(|| form.activity_type.clone()),
+                // A new duration alone may ask for another type: 0 for a milestone.
+                activity_type: if type_changed { Some(form.activity_type.clone()) } else { existing.and_then(|a| sam_commands::type_for_duration(doc, a, duration_hours)) },
             }));
         }
         if calendar_changed {

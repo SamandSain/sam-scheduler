@@ -21,7 +21,7 @@ fn ordered_doc(doc: &sam_domain::workspace::ProjectDocument) -> Result<Vec<CostA
     let mut all = Vec::new();
     for value in &doc.cost_accounts {
         if !CostAccount::recognized(value) {
-            return Err("XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)".into());
+            return Err("XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)".into());
         }
         let a = CostAccount::read(value)?;
         field(&a.id, 40, "XER Cost Account ID")?;

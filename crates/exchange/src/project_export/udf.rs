@@ -90,7 +90,7 @@ fn table_name(subject: subject_udf::Subject) -> Result<&'static str, String> {
         S::WorkProduct => "DOCUMENT",
         S::StepTemplate => {
             return Err(format!(
-                "XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them",
+                "XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them",
                 subject.area()
 ));
         }
@@ -98,7 +98,7 @@ fn table_name(subject: subject_udf::Subject) -> Result<&'static str, String> {
 }
 
 fn refuse_indicator(label: &str, name: &str) -> String {
-    format!("{label} field {name:?} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it")
+    format!("{label} field {name:?} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it")
 }
 
 /// The definitions in file order: activity fields, then project, WBS and resource
@@ -109,7 +109,7 @@ fn types(ctx: &Ctx) -> Result<Vec<Type>, String> {
     activity_udf::validate_document(doc)?;
     for value in &doc.activity_udf_definitions {
         if !activity_udf::Definition::recognized(value) {
-            return Err("XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)".into());
+            return Err("XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)".into());
         }
         let d = activity_udf::Definition::read(value)?;
         let kind = activity_kind(&d.data_type).ok_or_else(|| refuse_indicator("Activity", &d.name))?;
@@ -118,7 +118,7 @@ fn types(ctx: &Ctx) -> Result<Vec<Type>, String> {
     if !doc.subject_udfs.is_empty() {
         subject_udf::validate_document(doc)?;
         if doc.subject_udfs.iter().any(|row| !subject_udf::recognized(row)) {
-            return Err("XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)".into());
+            return Err("XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)".into());
         }
         let fields = subject_udf::Fields::read(doc)?;
         for subject in subject_udf::Subject::ALL {
@@ -175,7 +175,7 @@ struct Value {
 /// One UDFVALUE row for a value of `kind`: the value goes to the cell its type uses.
 fn value_row(kind: Kind, v: &Value) -> Result<Record, String> {
     if kind == Kind::Text && v.cell.is_empty() {
-        return Err("XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)".into());
+        return Err("XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)".into());
     }
     let (date, number, text) = match kind {
         Kind::Text => ("", "", v.cell.as_str()),
@@ -207,7 +207,7 @@ pub(super) fn udfvalue(ctx: &Ctx) -> Result<Vec<Record>, String> {
     let doc = ctx.doc;
     // An unrecognized value is refused even with no field definitions.
     if doc.activity_udf_values.iter().any(|row| !activity_udf::FieldValue::recognized(row)) {
-        return Err("XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)".into());
+        return Err("XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)".into());
     }
     let types = types(ctx)?;
     if types.is_empty() {
@@ -218,7 +218,7 @@ pub(super) fn udfvalue(ctx: &Ctx) -> Result<Vec<Record>, String> {
     let mut values: Vec<(usize, Value)> = Vec::new();
     for row in &doc.activity_udf_values {
         if !activity_udf::FieldValue::recognized(row) {
-            return Err("XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)".into());
+            return Err("XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)".into());
         }
         let v = activity_udf::FieldValue::read(row)?;
         let i = *index

@@ -169,7 +169,7 @@ pub fn compat_band_total(
 ) -> Option<(Option<String>, &'static str)> {
     let span = |a: &Option<String>, b: &Option<String>| -> Option<i64> {
         let (a, b) = (a.as_deref()?, b.as_deref()?);
-        sam_engine::compat::working_minutes_between(calendar, a.get(..16)?, b.get(..16)?).ok()
+        sam_exchange::near::working_minutes_between(calendar, a.get(..16)?, b.get(..16)?).ok()
     };
     Some(match column {
         ActivityColumn::OriginalDurationHours => (span(&dates.start, &dates.finish).map(|m| sam_domain::work_time::format_minutes(m.max(0))), "span"),
@@ -630,7 +630,9 @@ impl Session {
         // rows 19 / 20: lists Res 1 / Res 2, Excavator where SAM's Resources column stayed empty).
         let uses_resources = [ActivityColumn::Resources, ActivityColumn::PrimaryResource].iter()
 .any(|c| layout.columns.contains(c) || layout.sort.iter().chain(&layout.sort_then).any(|s| s.field == *c));
+        // A project from Microsoft Project shows them as they stand there: "Crew[50%], Concrete[20 m3]".
         let resource_view = uses_resources.then_some(std::borrow::Cow::Borrowed(&*shown));
+        let with_units = resource_view.as_deref().filter(|_| crate::msp_exchange::came_from_project(self)).map(crate::typed_resources::Resources::of);
         let viewed: BTreeMap<&str, &sam_domain::schedule::Activity> = resource_view.as_deref()
 .map(|v| v.input.activities.iter().map(|a| (a.id.as_str(), a)).collect())
 .unwrap_or_default();
@@ -641,6 +643,22 @@ impl Session {
             crate::baseline_fields::schedule_percents(self)
         } else {
             BTreeMap::new()
+        };
+        // The IDs of each activity's predecessors and successors, in ID order and each once however many links there are. Read when a
+        // column, a sort or a filter asks for them.
+        let linked: std::cell::OnceCell<[BTreeMap<&str, std::collections::BTreeSet<(&str, String)>>; 2]> = std::cell::OnceCell::new();
+        let ids_of = |id: &str, side: usize| -> String {
+            let both = linked.get_or_init(|| {
+                let mut both = [BTreeMap::new(), BTreeMap::new()];
+                for r in &d.input.relationships {
+                    both[0].entry(r.successor.as_str()).or_insert_with(std::collections::BTreeSet::new).insert((r.predecessor.as_str(), crate::typed_links::part(d, &r.predecessor, &r.relationship_type, r.lag_hours)));
+                    both[1].entry(r.predecessor.as_str()).or_insert_with(std::collections::BTreeSet::new).insert((r.successor.as_str(), crate::typed_links::part(d, &r.successor, &r.relationship_type, r.lag_hours)));
+                }
+                both
+            });
+            let mut ids: Vec<_> = both[side].get(id).into_iter().flatten().collect();
+            ids.sort_by(|x, y| sam_domain::layouts::compare_ids(x.0, y.0));
+            ids.iter().map(|(_, text)| text.as_str()).collect::<Vec<_>>().join(", ")
         };
         // One definition of every cell, shared by the rows and by sorting on a catalog column.
         let cell_of = |a: &sam_domain::schedule::Activity, column: ActivityColumn| -> ReportCell {
@@ -730,6 +748,10 @@ impl Session {
 .and_then(|k| k.strip_prefix("sam_")).and_then(|k| k.strip_suffix("_v1")).map(str::to_owned);
                     optional_input(&kind)
                 }
+                ActivityColumn::PrimaryConstraintDate | ActivityColumn::SecondaryConstraintDate => {
+                    let slot = usize::from(column == ActivityColumn::SecondaryConstraintDate);
+                    optional_input(&a.constraints.get(slot).and_then(|v| v.get("date")).and_then(|d| d.as_str()).map(str::to_owned))
+                }
                 ActivityColumn::LongestPath => {
                     // The Longest Path request's own membership when the project asked for it; else the longest path flag
                     // every Schedule saves, as the reference marks Longest Path on every schedule whatever defines critical
@@ -776,6 +798,8 @@ impl Session {
                     &sam_domain::primary_resource::primary_of(viewed.get(a.id.as_str()).copied().unwrap_or(a)).ok().flatten(),
 ),
                 ActivityColumn::DurationPercentComplete => input(duration_percent(a)),
+                ActivityColumn::Predecessors => input(ids_of(&a.id, 0)),
+                ActivityColumn::Successors => input(ids_of(&a.id, 1)),
                 // Blank while the activity has no planned span or the project no valid data date.
                 ActivityColumn::SchedulePercentComplete => match schedule_percents.get(&a.id) {
                     Some(share) => ReportCell {
@@ -784,7 +808,10 @@ impl Session {
                     },
                     None => ReportCell { value: None, basis: ReportCellBasis::NotCalculated },
                 },
-                ActivityColumn::Resources => input(resource_names(resource_view.as_deref().unwrap_or(d), viewed.get(a.id.as_str()).copied().unwrap_or(a))),
+                ActivityColumn::Resources => {
+                    let (doc, a) = (resource_view.as_deref().unwrap_or(d), viewed.get(a.id.as_str()).copied().unwrap_or(a));
+                    input(with_units.as_ref().map_or_else(|| resource_names(doc, a), |resources| resources.written(a)))
+                }
                 // An activity with no cost lines costs nothing (the standard behaviour prints $0.00); an unknown total stays blank.
                 ActivityColumn::BudgetedTotalCost => match budgeted.get(&a.id) {
                     Some(Some(v)) => ReportCell { value: Some(v.clone()), basis: ReportCellBasis::Input },
@@ -810,7 +837,7 @@ impl Session {
         };
         let filter = layout.filter.to_lowercase();
         let find = quick_find.to_lowercase();
-        // Sort by full WBS ancestry (lexical siblings), then exact activity ID.
+        // Each element's path from the root. Rows go by it, siblings in the order the WBS has them, then by Activity ID.
         let paths: BTreeMap<_, _> = d
 .input
 .wbs
@@ -831,6 +858,8 @@ impl Session {
                 (w.id.clone(), path)
             })
 .collect();
+        let place: std::collections::HashMap<&str, usize> = d.input.wbs.iter().enumerate().map(|(i, w)| (w.id.as_str(), i)).collect();
+        let places = |wbs: &str| -> Vec<usize> { paths[wbs].iter().map(|id| place.get(id.as_str()).copied().unwrap_or(usize::MAX)).collect() };
         // "Is within": a WBS is within another when the other is on its path from the root.
         let within = |value: &str, named: &str| {
             paths.iter().any(|(id, path)| {
@@ -900,7 +929,7 @@ impl Session {
             let level = &layout.group_by[i];
             let known = |raw: &str, label: String| (0, vec![raw.to_lowercase(), raw.to_owned()], raw.to_owned(), label);
             match level.by {
-                GroupBy::Wbs => (0, paths[&a.wbs].clone(), a.wbs.clone(), format!("{} ({})", d.wbs_names[&a.wbs], a.wbs)),
+                GroupBy::Wbs => (0, places(&a.wbs).iter().map(|n| format!("{n:010}")).collect(), a.wbs.clone(), format!("{} ({})", d.wbs_names[&a.wbs], a.wbs)),
                 GroupBy::Status => known(&a.status, words(&a.status)),
                 GroupBy::Calendar => known(&a.calendar, sam_domain::calendars::display_label(&d.input, &a.calendar)),
                 GroupBy::ActivityType => known(&a.activity_type, words(&a.activity_type)),
@@ -944,8 +973,8 @@ impl Session {
         };
         // Each WBS element's place in the order of its path, so the sort compares numbers, not lists of IDs.
         let path_rank: std::collections::HashMap<&str, usize> = {
-            let mut order: Vec<(&String, &Vec<String>)> = paths.iter().map(|(id, path)| (id, path)).collect();
-            order.sort_by(|x, y| x.1.cmp(y.1));
+            let mut order: Vec<(&String, Vec<usize>)> = paths.keys().map(|id| (id, places(id))).collect();
+            order.sort_by(|x, y| x.1.cmp(&y.1));
             let mut rank = std::collections::HashMap::with_capacity(order.len());
             let mut n = 0;
             for (i, (id, path)) in order.iter().enumerate() {
@@ -974,7 +1003,7 @@ impl Session {
                 }).find(|o| o.is_ne()).unwrap_or(std::cmp::Ordering::Equal)
             } else { std::cmp::Ordering::Equal };
             group.then_with(|| {
-                let Some(first) = &layout.sort else { return a.id.cmp(&b.id); };
+                let Some(first) = &layout.sort else { return sam_domain::layouts::compare_ids(&a.id, &b.id); };
                 // Manager decision: stable multi-key sorting; ascending blanks last.
                 for sort in std::iter::once(first).chain(layout.sort_then.iter()) {
                 if let Some(field) = &sort.custom {
@@ -1003,7 +1032,7 @@ impl Session {
                     actual.as_ref().or_else(|| results.get(a.id.as_str()).and_then(|r| r.get(key)).filter(|v| !v.is_empty())).cloned()
                 };
                 let ord = match sort.field {
-                    ActivityColumn::Id => a.id.cmp(&b.id),
+                    ActivityColumn::Id => sam_domain::layouts::compare_ids(&a.id, &b.id),
                     ActivityColumn::Name => d.activity_names[&a.id].cmp(&d.activity_names[&b.id]),
                     ActivityColumn::Wbs => a.wbs.cmp(&b.wbs),
                     ActivityColumn::OriginalDurationHours => a.duration_hours.cmp(&b.duration_hours),
@@ -1188,6 +1217,22 @@ impl Session {
         // Group and Sort > Show Grand Totals (r17): the whole list's totals, for the band over every row.
         let grand_totals = (layout.is_grouped() && layout.group_display.grand_totals && !layout.group_display.hide_group_totals)
 .then(|| band_totals(&rows.iter().collect::<Vec<_>>()));
+        // The dates an activity does not have are blank, as the reference shows and prints them: a finish milestone has no start, a
+        // start milestone no finish (as Activity Details already says), and finished work no late dates. Sorting, filters and the
+        // bands above still read the calculated ones.
+        for row in &mut rows {
+            let Some(a) = activity_of.get(row.activity_id.as_str()) else { continue };
+            for (cell, column) in row.cells.iter_mut().zip(&layout.columns) {
+                use ActivityColumn as C;
+                let missing = match column {
+                    C::Start | C::ActualStart | C::EarlyStart | C::LateStart if a.activity_type == "finish_milestone" => true,
+                    C::Finish | C::ActualFinish | C::EarlyFinish | C::LateFinish if a.activity_type == "start_milestone" => true,
+                    C::LateStart | C::LateFinish => a.status == "completed",
+                    _ => false,
+                };
+                if missing { *cell = ReportCell { value: None, basis: ReportCellBasis::NotApplicable }; }
+            }
+        }
         let compat_rule = |c: &ActivityColumn| {
             (!layout.summary_rules.contains_key(c)).then(|| compat_band_total(*c, &BandDates::default(), &d.input.calendar).map(|(_, word)| word)).flatten()
         };

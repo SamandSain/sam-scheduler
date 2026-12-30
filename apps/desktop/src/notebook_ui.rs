@@ -209,7 +209,6 @@ impl App {
                 ui.add(egui::TextEdit::multiline(&mut shown).desired_rows(5).desired_width(420.).interactive(false)).accessible_name(tr("Notebook Topic text"));
                 ui.horizontal(|ui| {
                     modify = ui.add_enabled(picked_note.is_some(), crate::kit::cmd("Modify")).clicked();
-                    ui.add_enabled(false, crate::kit::cmd("Print")).on_disabled_hover_text(tr("Printing a single note is not available in SAM; use Copy."));
                     copy = ui.add_enabled(picked_note.is_some(), crate::kit::cmd("Copy")).clicked();
                 });
             });

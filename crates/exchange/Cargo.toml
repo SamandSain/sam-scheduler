@@ -11,6 +11,11 @@ sam-domain.workspace = true
 sam-engine.workspace = true
 chrono = { workspace = true, features = ["clock"] }
 zip.workspace = true
+#.mpp files (msp_xml/mpp.rs): the reader of the MPXJ library in Rust, LGPL-2.1-or-later, no unsafe code. Pinned: each version is compared with the
+# original over its sample files first (tests/mpp_samples.rs).
+mpxj-rs = "=0.1.1"
+# The container of an.mpp file, written anew when an old program left it untidy (msp_xml/container.rs); mpxj-rs reads with it too.
+cfb = "0.15"
 calamine.workspace = true
 rust_xlsxwriter.workspace = true
 serde.workspace = true

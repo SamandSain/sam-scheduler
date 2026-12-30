@@ -8,6 +8,7 @@
 use crate::lang::{told, trs};
 use crate::{app::{App, View}, guests::{self, Guest}, jobs::{job, spawn, wait}};
 use eframe::egui::{self, Color32};
+use sam_commands::lan::ProjectRead;
 use sam_domain::{layouts::ActivityColumn, live::{Change, Event, Move, Person, Place, Talk}};
 use sam_lan_client::{OpenedVisibleProject, RequestError};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
@@ -290,7 +291,17 @@ impl App {
                 ctx.request_repaint_after(std::time::Duration::from_secs_f64(self.live.read_again_at - now));
             } else {
                 let (client, id) = (client.clone(), id.to_owned());
-                self.live.reading = spawn("sam-live-version", ctx, job!(move { wait!(client.open_visible(&id)) })).ok();
+                let base = (!changed_role).then(|| self.lan.steps_base()).flatten();
+                self.live.reading = spawn("sam-live-version", ctx, job!(move {
+                    // The changes alone where the server knows them; the whole project where not, or where they lead elsewhere.
+                    if let Some(OpenedVisibleProject { read: ProjectRead::Full(project), role, baseline_match, access, .. }) = base
+                        && let Some(steps) = wait!(client.steps_since(&id, project.revision))
+                        && let Ok(project) = sam_commands::live_steps::apply(*project, steps)
+                    {
+                        return Ok(OpenedVisibleProject { read: ProjectRead::Full(Box::new(project)), role, baseline_match, access, large_text: None });
+                    }
+                    wait!(client.open_visible(&id))
+                })).ok();
             }
         }
         if self.live.ready.is_some() && self.live_can_take() && let Some(opened) = self.live.ready.take() {
@@ -316,7 +327,7 @@ impl App {
 
     /// Whether a newer version may take the place of this one now: nothing typed, open or on its way here.
     fn live_can_take(&self) -> bool {
-        self.lan.idle() && self.dialog.is_none() && self.pending.is_none() && !self.dirty() && !self.issue_draft_changed()
+        self.lan.idle() && self.lan.looking_at().is_none() && self.dialog.is_none() && self.pending.is_none() && !self.dirty() && !self.issue_draft_changed()
             && !self.notebook_draft.has_changes() && !self.step_draft.has_changes()
             // A saved cell whose change waits for this version must not wait for the next cell to be finished too.
             && (self.lan.waiting() || [crate::cell_edit::Table::Activities, crate::cell_edit::Table::Wbs].into_iter().all(|table| self.cells.get(table).editing.is_none()))

@@ -47,7 +47,7 @@ fn read(doc: &ProjectDocument, bytes: &[u8], encoding: &str) -> Option<Calculate
     let task = xer.table("TASK").ok()?;
     let code = task.field("task_code").ok()?;
     // The rows of this project only (a packet may hold others).
-    let file_project = doc.source_project_code().to_owned();
+    let file_project = doc.input.project.id.clone();
     let own_rows: Option<String> = xer.table("PROJECT").ok().and_then(|t| {
         let (id, short) = (t.field("proj_id").ok()?, t.field("proj_short_name").ok()?);
         t.rows.iter().find(|r| r[short] == file_project).map(|r| r[id].clone())

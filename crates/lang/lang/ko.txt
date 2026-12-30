@@ -381,6 +381,15 @@ predecessor and successor
 &Change
 변경
 
+saved analyses: {}
+저장된 분석: {}
+
+submissions: {}
+제출: {}
+
+marked items: {}
+표시한 항목: {}
+
 {}: not summarized: {}
 {}: 요약하지 않음: {}
 
@@ -678,20 +687,20 @@ Could not save the display settings: {}
 No project is open
 열린 프로젝트가 없습니다
 
-Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-액티비티 1개를 잘라냈습니다. 넣을 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
+Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+액티비티 1개를 잘라냈습니다. 함께 둘 액티비티나 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
 
-Cut {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-액티비티 {}개를 잘라냈습니다. 넣을 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
+Cut {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+액티비티 {}개를 잘라냈습니다. 함께 둘 액티비티나 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
 
-Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-액티비티 1개를 복사했습니다. 넣을 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
+Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+액티비티 1개를 복사했습니다. 함께 둘 액티비티나 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
 
-Copied {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-액티비티 {}개를 복사했습니다. 넣을 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
+Copied {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+액티비티 {}개를 복사했습니다. 함께 둘 액티비티나 WBS 그룹을 클릭한 다음 편집 > 붙여넣기를 선택하십시오.
 
-Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.
-붙여넣을 위치의 WBS 그룹을 클릭한 다음(액티비티는 선택하지 않은 상태) 편집 > 붙여넣기를 선택하십시오.
+Activities are pasted in the Activities window.
+액티비티는 액티비티 창에서 붙여넣습니다.
 
 Copy or cut activities first
 먼저 액티비티를 복사하거나 잘라내십시오
@@ -2640,6 +2649,9 @@ SAM 프로젝트를 내보내기 전에 편집 중인 이슈를 저장하거나 
 Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.
 SAM 프로젝트를 내보내기 전에 편집 중인 노트 항목과 단계를 추가 또는 바꾸거나 버리십시오.
 
+Exported {}
+{}을(를) 내보냈습니다
+
 Use Commit Changes for the shared workspace.
 공유 작업공간에는 변경 사항 반영을 사용하십시오.
 
@@ -3228,6 +3240,9 @@ Open Activity Codes to add a code value
 Value {} of code type {} sent for activity {}; Review Changes shows the shared Preview.
 액티비티 {2}에 코드 유형 {1}의 값 {0}을(를) 보냈습니다. 변경 검토에 공유 미리 보기가 표시됩니다.
 
+Value {} of code type {} sent for {} activities; Review Changes shows the shared Preview.
+액티비티 {2}개에 코드 유형 {1}의 값 {0}을(를) 보냈습니다. 변경 검토에 공유 미리 보기가 표시됩니다.
+
 The project takes a copy of code type {} to assign value {}: Review Changes shows it; Confirm assigns it to 1 activity.
 프로젝트가 코드 유형 {}의 사본을 가져와 값 {}을(를) 배정합니다. 변경 검토에 표시되며, 확인하면 액티비티 1개에 배정됩니다.
 
@@ -3242,6 +3257,9 @@ Value {} of code type {} assigned to {} activities. Commit saves it; Undo and Re
 
 Code type {} sent for removal from activity {}; Review Changes shows the shared Preview.
 액티비티 {1}에서 코드 유형 {0}의 제거를 보냈습니다. 변경 검토에 공유 미리 보기가 표시됩니다.
+
+Code type {} sent for removal from {} activities; Review Changes shows the shared Preview.
+액티비티 {1}개에서 코드 유형 {0}의 제거를 보냈습니다. 변경 검토에 공유 미리 보기가 표시됩니다.
 
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 선택한 액티비티에서 코드 유형 {}을(를) 제거했습니다. 반영하면 저장되며, 실행 취소와 다시 실행을 사용할 수 있습니다.
@@ -6159,6 +6177,15 @@ Tasks and milestones, started or not (a start milestone takes start constraints,
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 2차 제약조건은 시작과 종료 중 다른 쪽에 대한 '이후' 또는 '이전' 경계이며, 해당 종류의 1차 제약이 있어야 지정할 수 있습니다. 시작 제약은 이미 착수한 액티비티를 이동시키지 않습니다.
 
+The activity is completed: a constraint no longer moves it.
+이 액티비티는 완료되었습니다. 제약조건이 더 이상 옮기지 않습니다.
+
+Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.
+먼저 옆 열에서 제약조건 자체를 선택하십시오. 마감일은 지정일 이전 종료입니다.
+
+A secondary constraint goes with a primary Start or Finish On or After, or On or Before.
+2차 제약조건은 1차 제약조건이 지정일 이후 또는 이전의 착수나 종료일 때 붙습니다.
+
 Changed by {} at {}
 {}이(가) {}에 변경
 
@@ -6746,6 +6773,12 @@ Add two sample projects
 
 An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.
 둘러볼 수 있는 사무실 내장 공사와 창고 선반 개선 프로젝트입니다. 삭제할 수 있습니다.
+
+{} opens right after this step.
+이 단계 바로 다음에 {}이(가) 열립니다.
+
+Start SAM
+SAM 시작
 
 Want a password, or do you have a database already?
 암호가 필요하거나 이미 데이터베이스가 있습니까?
@@ -7710,8 +7743,8 @@ New Workspace
 Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.
 프로젝트를 가져온 파일을 원래 그대로 저장합니다. 이후의 편집 내용과 SAM이 계산한 날짜는 포함되지 않습니다.
 
-SAM project (.sam.json)
-SAM 프로젝트(.sam.json)
+SAM project (.schd)
+SAM 프로젝트(.schd)
 
 Schedule table (.csv)
 공정표(.csv)
@@ -7737,8 +7770,8 @@ Write project dates, numbering defaults, WBS parent changes and project, WBS and
 Everything else in the file is kept as it was, including data SAM does not use.
 SAM이 사용하지 않는 데이터를 포함하여 파일의 나머지 내용은 그대로 유지합니다.
 
-Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.
-원본 파일의 날짜는 참고 값으로 유지되며, SAM이 계산한 날짜는 포함되지 않습니다. 자동 일정 계산, 평준화, 배정 비용, 달력 변환 선택은 내보내지 않습니다. 모든 편집 내용을 유지하려면 SAM 프로젝트(.sam.json)를 사용하십시오.
+Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits.
+원본 파일의 날짜는 참고 값으로 유지되며, SAM이 계산한 날짜는 포함되지 않습니다. 자동 일정 계산, 평준화, 배정 비용, 달력 변환 선택은 내보내지 않습니다. 모든 편집 내용을 유지하려면 SAM 프로젝트(.schd)를 사용하십시오.
 
 Export date
 내보내기 날짜
@@ -7779,6 +7812,9 @@ The export preview changed. Review it again before saving the XER. Nothing was s
 Exported {} XER to {}.
 {} XER를 {}에 내보냈습니다.
 
+Exported {} XER to {}. Notes on what the file leaves out: {}. To read them, choose Options... in File > Export, then Preview.
+{} XER를 {}에 내보냈습니다. 파일에 포함되지 않은 내용에 대한 참고: {}개. 읽으려면 파일 > 내보내기에서 옵션...을 선택한 다음 미리 보기를 선택하세요.
+
 Exported unchanged original source schedule: {}
 변경하지 않은 원본 공정표를 내보냈습니다: {}
 
@@ -7808,9 +7844,6 @@ Could not create {}: {}. An existing file is never replaced.
 
 Exported {} to {}.
 {}을(를) {}(으)로 내보냈습니다.
-
-Exported {}
-{}을(를) 내보냈습니다
 
 Revision History — {}
 리비전 이력 — {}
@@ -8067,11 +8100,29 @@ Discussion is available on a shared SAM server only. A standalone workspace has 
 Discussion · {}
 토론 · {}
 
-Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
-댓글과 담당자는 공유 SAM 서버에 보관됩니다. 게시한 댓글은 편집하거나 삭제할 수 없습니다.
+Sort
+정렬
 
 The discussion could not be read: {}
 토론을 읽을 수 없습니다: {}
+
+Reading the discussion…
+토론을 읽는 중…
+
+Write a comment
+댓글 작성
+
+Post comment
+댓글 게시
+
+Your profile does not include posting comments (post_comments).
+프로필에 댓글 게시 권한(post_comments)이 없습니다.
+
+No comments yet.
+아직 댓글이 없습니다.
+
+No comments match this filter.
+이 필터에 일치하는 댓글이 없습니다.
 
 Owner
 담당자
@@ -8091,35 +8142,14 @@ Clear owner
 Only an Editor account assigns or changes an owner.
 편집자 계정만 담당자를 지정하거나 변경할 수 있습니다.
 
-Sort
-정렬
-
-Reading the discussion…
-토론을 읽는 중…
-
-No comments yet.
-아직 댓글이 없습니다.
-
-No comments match this filter.
-이 필터에 일치하는 댓글이 없습니다.
-
-Write a comment
-댓글 작성
-
-Post comment
-댓글 게시
-
-Your profile does not include posting comments (post_comments).
-프로필에 댓글 게시 권한(post_comments)이 없습니다.
+Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
+댓글과 담당자는 공유 SAM 서버에 보관됩니다. 게시한 댓글은 편집하거나 삭제할 수 없습니다.
 
 Select an activity in the Activities window to dissolve it.
 해체하려면 액티비티 창에서 액티비티를 선택하십시오.
 
 Select an activity to dissolve.
 해체할 액티비티를 선택하십시오.
-
-Dissolve one activity at a time in a shared project. Nothing was changed.
-공유 프로젝트에서는 액티비티를 한 번에 하나씩 해체하십시오. 변경된 내용은 없습니다.
 
 Dissolved 1 activity. Undo is available.
 액티비티 1개를 해체했습니다. 실행 취소할 수 있습니다.
@@ -8435,6 +8465,9 @@ This change is unavailable for a shared project. Nothing was saved.
 
 This action's changes go to different shared Previews: make them one at a time. Nothing was sent.
 이 작업의 변경 사항은 서로 다른 공유 미리 보기로 전달되므로 한 번에 하나씩 하십시오. 전송된 내용은 없습니다.
+
+This is an older version, open to look at only.
+이전 버전이며 보기 전용으로 열려 있습니다.
 
 This shared project is open read-only.
 이 공유 프로젝트는 읽기 전용으로 열려 있습니다.
@@ -9273,8 +9306,11 @@ Shared EPS namespace {}
 XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.
 XER 가져오기: 프로젝트를 미리 보고 계산 지원 여부를 확인하십시오. SAM은 원본 XER를 프로젝트와 함께 보관합니다.
 
-SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
-SAM 프로젝트(.sam.json): 모든 입력, 기준공정, 레이아웃, 평준화 결과, 계산된 날짜 등 프로젝트 전체를 한 파일에 보관합니다. SAM을 사용하는 사람에게 프로젝트를 넘길 때 사용하십시오. 기준공정, 레이아웃 또는 평준화 결과가 있으면 양쪽 모두 버전 0.4.8 이상이 필요합니다.
+SAM project (.schd): the whole project in one file: every input, its baselines, layouts, leveled result, scheduled dates and original XER, and with the tick its saved analyses, submission records and the items marked in Schedule Health. Use it to keep a project or hand it to someone who also has SAM.
+SAM 프로젝트(.schd): 프로젝트 전체를 한 파일에 담습니다. 모든 입력, 기준선, 레이아웃, 평준화 결과, 계산된 날짜, 원본 XER이 들어가고, 선택하면 저장된 분석, 제출 기록, 공정표 건전성에서 표시한 항목도 들어갑니다. 프로젝트를 보관하거나 SAM을 쓰는 사람에게 전달할 때 사용하세요.
+
+Opening a .schd (a double click on it, File > Import, or dropping it on the window) shows what it holds first. A project that is already on this computer is never replaced. Files with the older ending .sam.json still open.
+.schd를 열면(두 번 클릭, 파일 > 가져오기 또는 창에 끌어다 놓기) 먼저 내용이 표시됩니다. 이 컴퓨터에 이미 있는 프로젝트는 절대 대체되지 않습니다. 이전 확장자 .sam.json 파일도 계속 열립니다.
 
 CSV: the current calculated dates.
 CSV: 현재 계산된 날짜입니다.
@@ -9315,6 +9351,9 @@ Microsoft Project XML(.xml)
 Microsoft Project MPX (.mpx)
 Microsoft Project MPX(.mpx)
 
+Microsoft Project (.mpp)
+Microsoft Project (.mpp)
+
 Microsoft Project
 Microsoft Project
 
@@ -9345,17 +9384,23 @@ SDEF 파일을 자원 없는 새 프로젝트 하나로 미리 봅니다. 변경
 Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.
 프로젝트를 Excel 통합 문서로 씁니다. 주제마다 워크시트 하나이며, 템플릿을 쓰면 템플릿의 워크시트와 열만 씁니다. XER 내보내기가 쓰지 않는 경우(이 작업공간에만 있는 기준공정, 확정한 평준화, 오래된 공정표, SDEF 또는 Microsoft Project에서 온 프로젝트)에는 아무것도 쓰지 않습니다. SAM 프로젝트는 내보내기 날짜와 통화 코드도 필요합니다.
 
-Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
-자원, 단가 표 A~E, 배정, 반복 달력 예외를 포함한 Microsoft Project XML을 씁니다. 프로젝트에 다른 프로젝트와의 연결, 전역 달력에서 상속하는 달력, 원본 파일에서 유지한 추가 자원 상세, 두 번째 통화, LOE 또는 WBS 요약 액티비티, 강제 시작, 강제 종료 또는 2차 제약, 예상 종료·재개·외부 날짜, 배정의 시간별 재정의, 이 작업공간에만 있는 기준공정, 확정한 평준화, 단일 루트가 없는 WBS, 일수가 정수가 아닌 월이 있으면 아무것도 쓰지 않습니다.
+Writes Microsoft Project XML in the version you choose, with the project's resources, prices, assignments, baselines, notes, codes and fields. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+선택한 버전의 Microsoft Project XML을 프로젝트의 자원, 단가, 배정, 기준공정, 메모, 코드, 필드와 함께 씁니다. 프로젝트에 LOE 또는 WBS 요약 액티비티가 있으면 먼저 일정을 계산하십시오. 기존 파일은 덮어쓰지 않습니다.
 
-Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
-자원, 배정 단가 선택, 날짜별 또는 반복 예외를 가진 새 프로젝트를 미리 봅니다. 프로젝트 가져오기는 승인한 파일을 불러오고 변경 사항 반영으로 저장합니다. 미리 보기는 가져오기가 거부하는 것과 똑같이 거부하며 아무것도 가져오지 않습니다: 종료일 기준으로 계산한 프로젝트, 두 번째 프로젝트나 외부 요소, 다른 달력에 기반한 달력과 대체 작업 주, 비활성 작업, 다른 프로젝트와의 연결, 경과 시간 및 백분율 래그, 중복되거나 빈 액티비티 ID, 날짜나 기간의 초 단위, 요약 작업의 배정, 한 작업에 두 번 배정된 자원.
+Previews a Microsoft Project XML file as one new project with its resources, assignments, calendars, baselines and notes. SAM calculates the dates itself and says what it could not take. Commit Changes (F10) saves it. Nothing is imported if the file is damaged or gives two tasks the same activity ID.
+Microsoft Project XML 파일을 리소스, 할당, 달력, 기준선, 메모가 있는 새 프로젝트 하나로 미리 봅니다. SAM은 날짜를 직접 계산하고 가져오지 못한 내용을 알려 줍니다. 변경 사항 반영(F10)으로 저장합니다. 파일이 손상되었거나 두 작업의 활동 ID가 같으면 아무것도 가져오지 않습니다.
 
 Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.
 열린 프로젝트를 MPX로 씁니다: 액티비티, 연관관계, 예외 포함 달력, 자원, 배정. 결과 줄에 작성한 메모와 제외한 메모의 수가 표시됩니다. 프로젝트에 확정한 평준화가 있거나 출력 파일이 이미 있으면 아무것도 쓰지 않습니다.
 
 Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.
 MPX 파일을 헤더, 달력과 예외, 자원, 배정, 작업 및 자원 메모를 포함한 새 프로젝트 하나로 미리 봅니다. 변경 사항 반영(F10)으로 저장합니다. 파일에 반복 작업, 경과 시간 기간, 작업이나 자원을 따르지 않는 메모, 중복 작업 ID가 있으면 아무것도 가져오지 않습니다. 기준 달력이 없는 파일에는 Standard 달력이 만들어지며 결과에 표시됩니다.
+
+Writes the project as a Microsoft Project .mpp file with its resources, prices, assignments, baselines, notes, codes and fields. This computer does not need Microsoft Project. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+프로젝트를 자원, 단가, 배정, 기준공정, 메모, 코드, 필드와 함께 Microsoft Project .mpp 파일로 씁니다. 이 컴퓨터에 Microsoft Project가 없어도 됩니다. 프로젝트에 LOE 또는 WBS 요약 액티비티가 있으면 먼저 일정을 계산하십시오. 기존 파일은 덮어쓰지 않습니다.
+
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged.
+Microsoft Project .mpp 파일(Project 98부터 현재까지)을 리소스, 할당, 달력, 메모가 있는 새 프로젝트 하나로 미리 봅니다. SAM은 이 컴퓨터에서 파일을 읽고 날짜를 직접 계산합니다. 변경 사항 반영(F10)으로 저장합니다. 파일이 암호로 잠겨 있거나 손상된 경우 아무것도 가져오지 않습니다.
 
 Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.
 SAM 고유 레이아웃(표 또는 주제)의 Excel 통합 문서를 미리 봅니다. 템플릿을 사용하면 그 템플릿으로 작성한 통합 문서입니다. 통합 문서의 데이터에는 일반 XER 가져오기 규칙이 적용되며, 가져올 수 없는 항목은 거부하고 해당 셀을 표시합니다. 프로젝트를 검토한 후 가져오기 반영을 선택하여 저장하십시오.
@@ -9420,8 +9465,8 @@ SDEF에 넣을 자리가 없어 파일에 없는 항목: {}.
 SAM's SDEF files have not been tried in a government system yet, so check the first one there.
 SAM의 SDEF 파일은 아직 정부 시스템에서 시험하지 않았습니다. 첫 파일은 그곳에서 확인하십시오.
 
-Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
-Microsoft Project {}을(를) 내보냈습니다(액티비티 {}개, 요약 작업 {}개, 연관관계 {}개, 달력 {}개, 옮기지 않은 메모 {}개, {}바이트): {}. {}
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} bytes): {}.
+Microsoft Project {}을(를) 내보냈습니다(액티비티 {}개, 요약 작업 {}개, 연관관계 {}개, 달력 {}개, {}바이트): {}.
 
 Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {}. {}
 MPX를 내보냈습니다(액티비티 {}개, 연관관계 {}개, 달력 {}개, 작성한 메모 {}개, 제외한 메모 {}개, {}바이트): {}. {}
@@ -9444,11 +9489,11 @@ A project with that ID already exists. Import does not overwrite existing projec
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}({}): 액티비티 {}개, 연관관계 {}개, 달력 {}개, WBS로 가져온 요약 작업 {}개
 
-{} bytes
-{}바이트
-
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 자원 {}개, 배정 {}개, 단가 행 {}개, 반복 예외 {}개
+
+{} bytes
+{}바이트
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 자원 {}개, 배정 {}개. 메모 유지: 액티비티 노트 메모 {}개, 자원 메모 {}개
@@ -12177,8 +12222,8 @@ On a SAM server where people open only their own projects, an administrator is t
 History of a shared project
 공유 프로젝트의 이력
 
-History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
-이력(메뉴 모음 오른쪽 끝의 공유 옆 또는 관리 > 프로젝트 리비전 이력)은 열어 둔 공유 프로젝트에서 누가 무엇을 변경했는지 최신 항목부터 보여 줍니다. 한 사람이 짧은 간격으로 변경한 내용은 한 줄로 표시되며, AI 앱은 그 앱을 사용한 사람과 함께 표시됩니다. 줄을 선택하면 각 변경의 이전 값을 볼 수 있고, 액티비티를 클릭하면 해당 액티비티로 이동합니다. 표시에서 목록을 한 사람으로 제한할 수 있습니다. 이 버전 복원은 이전 버전을 되돌립니다. SAM은 먼저 무엇이 바뀌는지 보여 준 다음 새 버전으로 저장하므로 아무것도 잃지 않으며 같은 방법으로 되돌아갈 수 있습니다. 계산된 날짜는 다음 일정 계산 때 다시 나타납니다. 복원하려면 프로젝트의 모든 부분을 편집하고 비용과 자원을 볼 권한이 필요합니다. 프로젝트, WBS, 자원의 코드 및 필드, 임계값, 리플렉션은 현재 상태 그대로 유지됩니다. 비용이나 자원을 볼 수 없는 사람에게는 이를 제외한 변경 사항이 표시되고, 프로젝트 링크만 연 사람에게는 이력이 표시되지 않습니다.
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+이력(메뉴 모음 오른쪽 끝의 공유 옆 또는 관리 > 프로젝트 리비전 이력)은 열어 둔 공유 프로젝트에서 누가 무엇을 변경했는지 최신 항목부터 보여 줍니다. 한 사람이 짧은 간격으로 변경한 내용은 한 줄로 표시되며, AI 앱은 그 앱을 사용한 사람과 함께 표시됩니다. 줄을 선택하면 각 변경의 이전 값을 볼 수 있고, 액티비티를 클릭하면 해당 액티비티로 이동합니다. 표시에서 목록을 한 사람으로 제한할 수 있습니다. 이 버전 열기는 이전 버전을 보고 인쇄하거나 내보낼 수 있도록 엽니다. 내용은 변경할 수 없으며, 최신 버전으로 돌아가기를 누르면 현재 프로젝트로 돌아갑니다. 이 버전 복원은 이전 버전을 되돌립니다. SAM은 먼저 무엇이 바뀌는지 보여 준 다음 새 버전으로 저장하므로 아무것도 잃지 않으며 같은 방법으로 되돌아갈 수 있습니다. 계산된 날짜는 다음 일정 계산 때 다시 나타납니다. 복원하려면 프로젝트의 모든 부분을 편집하고 비용과 자원을 볼 권한이 필요합니다. 프로젝트, WBS, 자원의 코드 및 필드, 임계값, 리플렉션은 현재 상태 그대로 유지됩니다. 비용이나 자원을 볼 수 없는 사람에게는 이를 제외한 변경 사항이 표시되고, 프로젝트 링크만 연 사람에게는 이력이 표시되지 않습니다.
 
 Scheduling and leveling options
 일정 계산 및 평준화 옵션
@@ -12804,6 +12849,12 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 이력: {}
 
+Version {}, saved {} by {}.
+버전 {0}, {2}이(가) {1}에 저장.
+
+Version {}.
+버전 {}.
+
 This is the project as it is now.
 이것은 현재 프로젝트 상태입니다.
 
@@ -12815,6 +12866,12 @@ Save your own changes first.
 
 Shows what would change first
 먼저 바뀌는 내용을 표시합니다
+
+&Open This Version
+이 버전 열기
+
+Opens it to look at, print or export. Nothing in it can be changed
+보고 인쇄하거나 내보낼 수 있도록 엽니다. 내용은 변경할 수 없습니다
 
 Everybody
 모든 사람
@@ -12936,9 +12993,6 @@ SDEF(Standard Data Exchange Format)
 Microsoft Project binary (MPP)
 Microsoft Project 바이너리(MPP)
 
-SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that.
-SAM은 Microsoft Project 바이너리(.mpp) 형식을 읽지 않습니다. Microsoft Project에서 XML 또는 MPX로 저장한 다음 가져오십시오.
-
 Spreadsheet (XLS)
 스프레드시트(XLS)
 
@@ -12977,9 +13031,6 @@ SAM CPP 내보내기 프로필 1
 
 Shared export requires full project view. Shared template edits require the CPP template privilege.
 공유 내보내기에는 전체 프로젝트 보기가 필요합니다. 공유 템플릿 편집에는 CPP 템플릿 권한이 필요합니다.
-
-SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
-SAM은 Microsoft Project 바이너리(.mpp) 형식을 쓰지 않습니다. 대신 Microsoft Project XML로 내보내십시오.
 
 SAM does not write the older Excel .xls format. Export .xlsx instead.
 SAM은 이전 Excel .xls 형식을 쓰지 않습니다. 대신 .xlsx로 내보내십시오.
@@ -13496,6 +13547,21 @@ Opening shared project…
 
 Reading the current shared version…
 현재 공유 버전을 읽는 중…
+
+Opening the older version…
+이전 버전을 여는 중…
+
+This server is older than your SAM and cannot open older versions yet.
+이 서버는 사용 중인 SAM보다 오래된 버전이어서 이전 버전을 아직 열 수 없습니다.
+
+An older version is open to look at. Nothing in it can be changed.
+이전 버전이 보기용으로 열려 있습니다. 내용은 변경할 수 없습니다.
+
+Back to the Latest Version
+최신 버전으로 돌아가기
+
+You can look at it, print it and export it. Nothing in it can be changed.
+보고, 인쇄하고, 내보낼 수 있습니다. 내용은 변경할 수 없습니다.
 
 Commit or discard the pending activity edit before changing another activity.
 다른 액티비티를 변경하기 전에 대기 중인 액티비티 편집을 반영하거나 버리십시오.
@@ -14097,6 +14163,9 @@ Shared project committed. Calculated dates are cleared; run Schedule (F9) to ref
 Choose between one and 2000 activities to link.
 연결할 액티비티를 1개에서 2000개 사이로 선택하십시오.
 
+This server is older than your SAM and cannot take this change yet. Nothing was changed.
+이 서버는 사용 중인 SAM보다 오래된 버전이어서 이 변경을 아직 받을 수 없습니다. 변경된 내용이 없습니다.
+
 The server's result for {} no longer matches the review you confirmed. Nothing was saved. Refresh, then make the change again.
 {}에 대한 서버 결과가 확인한 검토 내용과 더 이상 일치하지 않습니다. 저장된 내용은 없습니다. 새로 고친 다음 다시 변경하십시오.
 
@@ -14126,6 +14195,9 @@ Commit (F10) or discard the pending shared edit before changing issues.
 
 This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
 이 서버는 사용 중인 SAM보다 오래된 버전이어서 붙여넣은 행을 아직 받을 수 없습니다. 변경된 내용이 없습니다.
+
+This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
+이 서버는 사용 중인 SAM보다 오래된 버전이어서 액티비티 표에서 요약을 아직 만들 수 없습니다. 변경된 내용이 없습니다.
 
 What the server saved does not match the change you confirmed. Refresh before retrying.
 서버에 저장된 내용이 확인한 변경 사항과 일치하지 않습니다. 다시 시도하기 전에 새로 고치십시오.
@@ -15543,6 +15615,9 @@ Move the row in one level, under the row above it
 Live with {}{}
 {}{}과(와) 실시간 연결
 
+{} commented on {}.
+{}이(가) {}에 댓글을 남겼습니다.
+
 What you can do in this project has changed.
 이 프로젝트에서 할 수 있는 작업이 변경되었습니다.
 
@@ -15554,9 +15629,6 @@ Somebody
 
 {} changed the project.
 {}이(가) 프로젝트를 변경했습니다.
-
-{} commented on {}.
-{}이(가) {}에 댓글을 남겼습니다.
 
 You
 나
@@ -15641,9 +15713,6 @@ No captured messages.
 
 #{} {} to {}: {} (via {}:{}, {})
 #{} {}, {} 앞: {}({}:{}, {} 경유)
-
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
-사용법: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 
 SAM Scheduler could not find its drawing area on this page. Reload the page.
 SAM Scheduler가 이 페이지에서 그리기 영역을 찾을 수 없습니다. 페이지를 다시 불러오십시오.
@@ -15993,6 +16062,9 @@ No EPS chosen yet
 Select EPS: the enterprise folder the project is created in
 EPS 선택: 프로젝트를 만들 전사 폴더
 
+Finish creates the project. EPS: {}. Planned Start: {}.
+마침을 누르면 프로젝트가 만들어집니다. EPS: {}. 계획 시작: {}.
+
 Finish still needs {}.
 마침에는 {}이(가) 더 필요합니다.
 
@@ -16004,9 +16076,6 @@ Your account does not manage an EPS on the server.
 
 Add EPS nodes on the server in Enterprise > Enterprise Project Structure.
 서버의 전사 > 전사 프로젝트 구조에서 EPS 노드를 추가하십시오.
-
-Create Project
-프로젝트 만들기
 
 Load notebook topics
 노트 주제 불러오기
@@ -18059,6 +18128,15 @@ All Columns
 
 Grid Lines
 눈금선
+
+Heading Color
+머리글 색
+
+Code and field columns after
+코드 및 필드 열 위치(다음 열 뒤)
+
+The last column
+마지막 열
 
 Gantt Chart
 간트 차트
@@ -20901,6 +20979,57 @@ Activity {}: replace {} with another role
 Replace role on this activity
 이 액티비티의 역할 바꾸기
 
+Open SAM Project
+SAM 프로젝트 열기
+
+With it
+함께 담긴 것
+
+Made by
+만든 프로그램
+
+Add it to your projects to work on it. The file itself stays as it is.
+작업하려면 내 프로젝트에 추가하세요. 파일 자체는 그대로 유지됩니다.
+
+This project is already on this computer, the same as in the file.
+이 프로젝트는 이미 이 컴퓨터에 있으며 파일의 내용과 같습니다.
+
+This project is already on this computer, the same as in the file. The file also has saved work that is not here.
+이 프로젝트는 이미 이 컴퓨터에 있으며 파일의 내용과 같습니다. 파일에는 여기에 없는 저장된 작업도 있습니다.
+
+{} is already on this computer, and it is not the same as in the file. Open the one here, or add the file as a new project {}. Neither replaces the other.
+{}은(는) 이미 이 컴퓨터에 있으며 파일의 내용과 다릅니다. 여기 있는 것을 열거나 파일을 새 프로젝트 {}(으)로 추가하세요. 어느 쪽도 다른 쪽을 대체하지 않습니다.
+
+Add the Saved Work
+저장된 작업 추가
+
+Open the One Here
+여기 있는 것 열기
+
+Add as a New Project
+새 프로젝트로 추가
+
+Include saved analyses, submission records and items marked in Schedule Health
+저장된 분석, 제출 기록, 공정표 건전성에서 표시한 항목 포함
+
+Leave them out when the file goes to someone who should not see them, such as the other side of a claim.
+클레임 상대방처럼 보면 안 되는 사람에게 파일을 보낼 때는 포함하지 마세요.
+
+Close the shared project first, then open the file again.
+먼저 공유 프로젝트를 닫은 다음 파일을 다시 여세요.
+
+A .schd file opens in SAM Scheduler on a computer. Export an XER to bring the project into the browser.
+.schd 파일은 컴퓨터의 SAM Scheduler에서 열립니다. 프로젝트를 브라우저로 가져오려면 XER을 내보내세요.
+
+{} is added, but not all of its saved analyses, submissions and marks: {}
+{}을(를) 추가했지만 저장된 분석, 제출, 표시가 모두 추가되지는 않았습니다: {}
+
+{} is on this computer now, with {}.
+{}이(가) 이제 이 컴퓨터에 있습니다({}).
+
+Exported {}, with {}.
+{}을(를) 내보냈습니다({}).
+
 {}, this update (open)
 {}, 이번 업데이트(열림)
 
@@ -22419,6 +22548,12 @@ Select a resource row.
 Leveling Priority of an imported source file comes from the file; change it in the source file.
 가져온 원본 파일의 평준화 우선순위는 파일에서 옵니다. 원본 파일에서 변경하십시오.
 
+A finish milestone has a finish and no start.
+종료 마일스톤에는 종료만 있고 시작은 없습니다.
+
+A start milestone has a start and no finish.
+시작 마일스톤에는 시작만 있고 종료는 없습니다.
+
 The WBS element's name: change it in the WBS window or the WBS column's element.
 WBS 요소의 이름입니다. WBS 창이나 WBS 열의 요소에서 변경하십시오.
 
@@ -22434,14 +22569,8 @@ Resource feedback: read it in the Feedback tab.
 Compared or derived; not typed in.
 비교 또는 도출한 값이며 입력하지 않습니다.
 
-Constraints: set them in Activity Details > Status.
-제약조건: 액티비티 상세 > 상태에서 설정하십시오.
-
 Project Status: set it in the Projects window's General tab.
 프로젝트 상태: 프로젝트 창의 일반 탭에서 설정하십시오.
-
-Resources: assign them in Activity Details > Resources.
-자원: 액티비티 상세 > 자원에서 배정하십시오.
 
 Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.
 총 예산 비용: 액티비티 상세 > 자원 및 경비에서 예산을 설정하십시오.
@@ -22466,9 +22595,6 @@ Project ID changed to {}; Commit saves the new project with it.
 
 Edit WBS sends the new code with its edit.
 WBS 편집은 새 코드를 편집 내용과 함께 보냅니다.
-
-A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
-공유 프로젝트는 WBS 변경을 한 번에 하나씩 미리 봅니다. 새 WBS 코드를 먼저 적용한 다음 이름이나 상위를 적용하십시오.
 
 The activity code is no longer in the project.
 해당 액티비티 코드가 더 이상 프로젝트에 없습니다.
@@ -22511,6 +22637,12 @@ Activity name changed. Undo is available.
 
 Activity moved to WBS 
 액티비티를 다음 WBS로 이동:
+
+Relationships changed. F9 recalculates; F10 commits.
+연관관계를 변경했습니다. F9는 다시 계산하고, F10은 반영합니다.
+
+Resources changed. F9 recalculates; F10 commits.
+자원을 변경했습니다. F9는 다시 계산하고 F10은 반영합니다.
 
 Original Duration changed. F9 recalculates; F10 commits.
 당초 기간을 변경했습니다. F9는 다시 계산하고, F10은 반영합니다.
@@ -23313,8 +23445,14 @@ What this browser kept for SAM was made by another version.
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
 내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 XER 파일로 받습니다.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
-작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 다른 곳에도 보관하려면 SAM Cloud 또는 XER 파일로 저장하세요.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 MPP 파일로 받습니다.
+
+Your changes are gone when you leave this page.
+이 페이지를 떠나면 변경 내용이 사라집니다.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 다른 곳에도 보관하려면 SAM Cloud 또는 파일로 저장하세요.
 
 Opening a shared project
 공유 프로젝트 열기
@@ -23568,6 +23706,12 @@ SAM Cloud에 저장
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 어느 컴퓨터에서나 열고, 매일 밤 백업되며, 혼자서도 팀과도 쓸 수 있습니다. 월 {}부터.
 
+Save as an MPP file
+MPP 파일로 저장
+
+Opens in Microsoft Project and in SAM.
+Microsoft Project와 SAM에서 열립니다.
+
 Save as an XER file
 XER 파일로 저장
 
@@ -23591,6 +23735,9 @@ It takes the place of your project. This browser keeps one at a time.
 
 Save mine, then open it
 내 프로젝트를 저장한 뒤 열기
+
+Yours downloads as an MPP file.
+내 프로젝트는 MPP 파일로 다운로드됩니다.
 
 Yours downloads as an XER file.
 내 프로젝트는 XER 파일로 다운로드됩니다.
@@ -24024,6 +24171,12 @@ Two Lines
 Three Lines
 세 줄
 
+Years on a row of their own
+연도를 별도의 줄에 표시
+
+Choose a Date Interval such as Month/Week first.
+먼저 월/주와 같은 날짜 간격을 선택하세요.
+
 PS is the earliest project start. Choose the arrow for the other choices.
 PS는 가장 빠른 프로젝트 시작입니다. 다른 선택 항목은 화살표를 선택하십시오.
 
@@ -24321,6 +24474,9 @@ Publish
 Website published: {} files in {}
 웹사이트를 게시했습니다: {1}에 파일 {0}개
 
+Your schedules on any computer, backed up every night, alone or with your team.
+어느 컴퓨터에서나 일정을 열고, 매일 밤 백업되며, 혼자서도 팀과도 쓸 수 있습니다.
+
 Open an existing project…
 기존 프로젝트 열기…
 
@@ -24335,9 +24491,6 @@ This workspace has no saved projects yet. Create one first.
 
 Open a shared project…
 공유 프로젝트 열기…
-
-Your schedules on any computer, backed up every night, alone or with your team.
-어느 컴퓨터에서나 일정을 열고, 매일 밤 백업되며, 혼자서도 팀과도 쓸 수 있습니다.
 
 Turn this window off in Edit > User Preferences > Application.
 이 창은 편집 > 사용자 환경 설정 > 애플리케이션에서 끌 수 있습니다.
@@ -25574,6 +25727,12 @@ Link Activities
 
 Unlink Activities
 액티비티 연결 해제
+
+Indent Activities
+액티비티 들여쓰기
+
+Outdent Activities
+액티비티 내어쓰기
 
 Select All
 모두 선택
@@ -30595,10 +30754,10 @@ Only the most recent global change application ({}) can be undone
 가장 최근의 전체 변경 적용({})만 실행 취소할 수 있습니다
 
 Activity {} changed by global change application {} no longer exists: it was deleted after the application, and undo never restores onto another activity given its ID; undo refused and nothing changed
-전체 변경 적용 {}에서 변경한 액티비티 {}이(가) 더 이상 없습니다. 적용 이후에 삭제되었고 실행 취소는 같은 ID를 받은 다른 액티비티에 복원하지 않습니다. 실행 취소를 거부했으며 변경된 내용이 없습니다
+전체 변경 적용 {1}에서 변경한 액티비티 {0}이(가) 더 이상 없습니다. 적용 이후에 삭제되었고 실행 취소는 같은 ID를 받은 다른 액티비티에 복원하지 않습니다. 실행 취소를 거부했으며 변경된 내용이 없습니다
 
 Activity {} changed by global change application {} no longer exists; undo refused and nothing changed
-전체 변경 적용 {}에서 변경한 액티비티 {}이(가) 더 이상 없습니다. 실행 취소를 거부했으며 변경된 내용이 없습니다
+전체 변경 적용 {1}에서 변경한 액티비티 {0}이(가) 더 이상 없습니다. 실행 취소를 거부했으며 변경된 내용이 없습니다
 
 Project values changed after global change application {}; undo refused and nothing changed
 전체 변경 적용 {} 이후에 프로젝트 값이 변경되었습니다. 실행 취소를 거부했으며 변경된 내용이 없습니다
@@ -31731,6 +31890,24 @@ OBS 가져오기는 새 요소만 추가할 수 있습니다.
 The OBS import changed since Preview. Nothing was saved.
 미리 보기 이후에 OBS 가져오기가 변경되었습니다. 저장된 내용이 없습니다.
 
+Select one or more activities first.
+먼저 액티비티를 하나 이상 선택하십시오.
+
+Select activities that stand under one WBS element.
+하나의 WBS 요소 아래에 있는 액티비티를 선택하십시오.
+
+The {} link between {} and {} cannot stand on a summary of several activities. Change it first, then indent.
+{} 연결({}와(과) {} 사이)은 여러 액티비티의 요약에 둘 수 없습니다. 먼저 변경한 다음 들여쓰십시오.
+
+Indent puts activities under the one above them, and there is none here. Select the ones below it.
+들여쓰기는 액티비티를 바로 위 액티비티 아래에 넣는데, 여기에는 위 액티비티가 없습니다. 그 아래의 액티비티를 선택하십시오.
+
+{} {} has progress, which a summary takes from the activities under it. Clear it first, then indent.
+{} {}에 진도가 있습니다. 요약은 아래 액티비티에서 진도를 가져옵니다. 먼저 진도를 지운 다음 들여쓰십시오.
+
+These activities stand at the top of the project already.
+이 액티비티는 이미 프로젝트의 최상위에 있습니다.
+
 In progress
 진행 중
 
@@ -32829,6 +33006,9 @@ This project has no reflection to discard
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 이 리플렉션을 포함하면 프로젝트가 {}바이트가 되어 저장 한도 16 MiB({}바이트)를 초과합니다. 기록된 내용이 없습니다
 
+WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
+이 프로젝트에 WBS 코드 {}이(가) 이미 있습니다. WBS 코드는 요소 하나를 가리킵니다. 변경된 내용이 없습니다.
+
 Unknown WBS {}
 알 수 없는 WBS {}
 
@@ -32840,9 +33020,6 @@ The project's own WBS element is named by the project: change the Project ID or 
 
 WBS code {}: {}
 WBS 코드 {}: {}
-
-WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
-이 프로젝트에 WBS 코드 {}이(가) 이미 있습니다. WBS 코드는 요소 하나를 가리킵니다. 변경된 내용이 없습니다.
 
 WBS {} is named by its path through {}, because its code repeats elsewhere in the project, which is allowed; SAM cannot yet give it the new path in the original XML. Nothing was changed.
 WBS {}의 코드가 프로젝트의 다른 곳에서 반복되므로 {}을(를) 거치는 경로로 이름을 지정합니다(허용되는 방식). SAM은 아직 원래 XML에 새 경로를 지정할 수 없습니다. 변경된 내용이 없습니다.
@@ -33881,6 +34058,36 @@ Load test and sign-off
 
 Upgrade complete
 개선 공사 완료
+
+This .schd file was not made by SAM Scheduler. Other programs use the same ending. Nothing was opened.
+이 .schd 파일은 SAM Scheduler에서 만든 것이 아닙니다. 다른 프로그램도 같은 확장자를 사용합니다. 아무것도 열지 않았습니다.
+
+This file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was opened.
+이 파일은 더 새로운 버전의 SAM Scheduler에서 만들었습니다. 열려면 SAM Scheduler를 업데이트하세요. 아무것도 열지 않았습니다.
+
+A record changed while the file was being made. Nothing was written; try again.
+파일을 만드는 동안 기록이 변경되었습니다. 아무것도 쓰지 않았습니다. 다시 시도하세요.
+
+With its submissions and analyses this project is larger than one file can hold. Leave them out, or use Workspace > Backup instead. Nothing was written.
+제출과 분석을 포함하면 이 프로젝트는 한 파일에 담기에 너무 큽니다. 제외하거나 작업공간 > 백업을 사용하세요. 아무것도 쓰지 않았습니다.
+
+Cannot write {} into the file: {}
+{}을(를) 파일에 쓸 수 없습니다: {}
+
+Cannot finish the file: {}
+파일을 완성할 수 없습니다: {}
+
+This file is damaged, or it was changed outside SAM Scheduler ({}). Nothing was opened. Ask for the file again.
+이 파일은 손상되었거나 SAM Scheduler 밖에서 변경되었습니다({}). 아무것도 열지 않았습니다. 파일을 다시 요청하세요.
+
+This file unpacks to more than SAM Scheduler opens. Nothing was opened.
+이 파일은 압축을 풀면 SAM Scheduler가 여는 크기를 넘습니다. 아무것도 열지 않았습니다.
+
+This file is larger than SAM Scheduler opens. Nothing was opened.
+이 파일은 SAM Scheduler가 여는 크기보다 큽니다. 아무것도 열지 않았습니다.
+
+The workspace changed while the project was being added.
+프로젝트를 추가하는 동안 작업공간이 변경되었습니다.
 
 Critical Method
 주공정 판정 방식
@@ -36107,6 +36314,42 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 추적 레이아웃 {}({}), 요약 기간 {}, 데이터 기준일 {}{}\n
+
+The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
+{}의 ID에 쉼표가 있습니다. 여기서는 쉼표가 ID를 구분합니다. 액티비티 상세 > 연관관계에서 변경하십시오.
+
+{} is this activity itself.
+{}은(는) 이 액티비티 자신입니다.
+
+The lag in {} could not be read. Write it like FS+2d or SS-4h.
+{}의 래그를 읽을 수 없습니다. FS+2d 또는 SS-4h처럼 입력하십시오.
+
+{} is no Activity ID and no line of the table. Write it like A1010, A1020SS+2d.
+{}은(는) 액티비티 ID도 표의 줄 번호도 아닙니다. A1010, A1020SS+2d처럼 입력하십시오.
+
+More than one relationship between {} and {}: change that in Activity Details > Relationships.
+{}와(과) {} 사이의 연관관계가 둘 이상이 됩니다. 액티비티 상세 > 연관관계에서 변경하십시오.
+
+{} has a bracket too few. Write it like Crew[50%].
+{}에 대괄호가 하나 빠졌습니다. 작업조[50%]처럼 입력하십시오.
+
+{} names no resource. Write it like Crew[50%].
+{}에 자원 이름이 없습니다. 작업조[50%]처럼 입력하십시오.
+
+More than one resource is called {}. Write the ID of the one you mean.
+이름이 {}인 자원이 둘 이상입니다. 원하는 자원의 ID를 입력하십시오.
+
+The brackets in {} could not be read. Write how much of the time, like Crew[50%], or how much of a material, like Concrete[20].
+{}의 대괄호 안을 읽을 수 없습니다. 작업조[50%]처럼 시간의 비율을, 또는 콘크리트[20]처럼 자재의 양을 입력하십시오.
+
+{} has no unit of measure yet. Give it one in the Resources window first.
+{}에는 아직 측정 단위가 없습니다. 먼저 자원 창에서 단위를 지정하십시오.
+
+{} is there twice.
+{}이(가) 두 번 있습니다.
+
+This activity has started. Change its resources in Activity Details > Resources, with the hours done and left.
+이 액티비티는 이미 시작되었습니다. 액티비티 상세 > 자원에서 완료한 시간과 남은 시간과 함께 자원을 변경하십시오.
 
 The clock is outside the supported date range
 시계가 지원하는 날짜 범위를 벗어났습니다
@@ -40683,6 +40926,15 @@ No Pages
 Filter List
 필터 목록
 
+Project Start
+프로젝트 시작
+
+Project Finish
+프로젝트 종료
+
+Program and Version
+프로그램 및 버전
+
 Time
 시간
 
@@ -40754,6 +41006,72 @@ Percent complete exceeds the arithmetic range
 
 Units exceed the arithmetic range
 투입량이 산술 범위를 초과합니다
+
+Farvardin
+파르바르딘
+
+Ordibehesht
+오르디베헤시트
+
+Khordad
+호르다드
+
+Tir
+티르
+
+Mordad
+모르다드
+
+Shahrivar
+샤흐리바르
+
+Mehr
+메흐르
+
+Aban
+아반
+
+Azar
+아자르
+
+Dey
+데이
+
+Bahman
+바흐만
+
+Esfand
+에스판드
+
+Far
+파르
+
+Ord
+오르
+
+Kho
+호르
+
+Mor
+모르
+
+Sha
+샤흐
+
+Meh
+메흐
+
+Aba
+아바
+
+Aza
+아자
+
+Bah
+바흐
+
+Esf
+에스
 
 Local resource-only planned value at the explicit current Data Date. Frozen unstarted Task Dependent assignment windows, activity-calendar whole working hours and flat Labor/Nonlabor prices. Exact fractions, clamped cutoff, no rounding or FX. Unknown money/dates remain unknown, including before start. No total source BAC, expenses, curves, manual buckets, performance inference or compatibility. Historical snapshots and current state are unchanged.
 명시한 현재 데이터 기준일의 로컬 자원 전용 계획 가치입니다. 고정된 착수 전 작업 종속 배정 구간, 액티비티 달력의 정시 작업 시간, 정액 노무/비노무 단가를 사용합니다. 정확한 분수, 고정된 컷오프이며 반올림이나 환산은 없습니다. 알 수 없는 금액/날짜는 시작 전을 포함해 알 수 없음으로 남습니다. 총 원본 BAC, 경비, 곡선, 수동 구간, 성과 추론, 호환성은 없습니다. 과거 스냅샷과 현재 상태는 변경되지 않습니다.
@@ -42440,6 +42758,12 @@ Show as a percentage (50%)
 
 Show as units/duration (4h/d)
 투입량/기간으로 표시(4h/d)
+
+Gregorian (27-Dec-26)
+그레고리력 (27-12월-26)
+
+Persian (1405/10/06)
+페르시아력 (1405/10/06)
 
 Financial Periods: {} must be a real date as YYYY-MM-DD, or blank.
 회계 기간: {}은(는) YYYY-MM-DD 형식의 실제 날짜이거나 비워 두어야 합니다.
@@ -45513,6 +45837,9 @@ The saved funding source dictionary failed its integrity check.
 The saved global security settings failed their integrity check.
 저장된 전역 보안 설정이 무결성 검사에 실패했습니다.
 
+This version is from before the project got the ID it has now, so it cannot be opened.
+이 버전은 프로젝트가 현재 ID를 받기 전의 것이어서 열 수 없습니다.
+
 The consent message must not be empty.
 동의 메시지는 비워 둘 수 없습니다.
 
@@ -46524,9 +46851,6 @@ The password file {} could not be read: {}
 The password file {}: {}
 암호 파일 {}: {}
 
-Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
-첫 관리자의 암호를 입력하고 Enter를 누르십시오. 입력하는 동안 화면에 표시됩니다. 피하려면 파일에 넣고 --password-file을 사용하십시오.
-
 The password could not be read from standard input: {}
 표준 입력에서 암호를 읽을 수 없습니다: {}
 
@@ -47415,8 +47739,8 @@ The file ends before its last line, so it may be cut off. Export it again and im
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 이 파일은 SAM이 읽지 못하는 UTF-16 텍스트로 저장되어 있습니다. UTF-8(또는 Windows-1252) 텍스트로 다시 저장한 뒤 사용하십시오.
 
-This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.
-이 파일은 XER이 아니라 Microsoft Project .mpp 파일이며, SAM은 .mpp 파일을 읽지 않습니다. Microsoft Project에서 파일 > 다른 이름으로 저장을 사용해 XML 형식을 선택한 다음 그 파일을 가져오십시오.
+This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.
+XER가 아니라 Microsoft Project .mpp 파일입니다. 파일 > 가져오기의 Microsoft Project로 여십시오.
 
 This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.
 이 파일은 XER 텍스트 파일이 아니라 ZIP 패키지(통합 문서 또는 압축 파일)입니다. 압축을 풀거나 안에 있는 XER을 선택하십시오.
@@ -47517,9 +47841,6 @@ XER에 프로젝트가 없습니다
 The project has no root WBS
 프로젝트에 루트 WBS가 없습니다
 
-Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
-Microsoft Project XML에는 작업과 자원에 각각 개요 코드가 10개씩 있습니다. 이 프로젝트에는 프로젝트 액티비티 코드 유형이 {}개, 자원 코드 유형이 {}개 있습니다. 내보내기 전에 각 그룹을 10개로 줄이십시오.
-
 Outline Code{}
 개요 코드{}
 
@@ -47544,20 +47865,32 @@ Rates
 Rate
 단가
 
-Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-원본 Microsoft Project XML 2002/3 레이아웃입니다. Microsoft Project는 두 작업 사이에 연결을 하나만 가지므로, 같은 두 작업 사이의 두 번째 연결(다른 유형 또는 래그)은 제외했습니다. 작업과 자원 UID는 SAM의 것입니다(데이터베이스 ID는 기록하지 않음). SAM의 Microsoft Project 가져오기가 이 레이아웃을 다시 읽습니다.
+{} assignments name an activity or resource that is not in the project, so they were left out.
+배정 {}개는 프로젝트에 없는 액티비티나 자원을 가리켜 제외되었습니다.
 
-Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-원본 Microsoft Project XML 2002/3 레이아웃입니다. 작업과 자원 UID는 SAM의 것입니다(데이터베이스 ID는 기록하지 않음). SAM의 Microsoft Project 가져오기가 이 레이아웃을 다시 읽습니다.
+{} assignments repeat a resource on the same activity. Microsoft Project holds one, so their work and costs were added to the first.
+배정 {}개는 같은 액티비티에 같은 자원을 반복합니다. Microsoft Project는 하나만 담으므로 작업량과 비용을 첫 번째 배정에 더했습니다.
 
-Format must be xml, mpx or sdef
-형식은 xml, mpx 또는 sdef여야 합니다
+{} links were left out, because the same two activities are already linked and Microsoft Project holds one link between them.
+연관관계 {}개가 제외되었습니다. 같은 두 액티비티가 이미 연결되어 있고 Microsoft Project는 그 사이에 하나만 담기 때문입니다.
+
+Microsoft Project has no custom field left for: {}.
+Microsoft Project에 다음을 위한 사용자 지정 필드가 남아 있지 않습니다: {}.
 
 {} holds a tab or line break, which a SAM project cannot keep
 {}에 SAM 프로젝트가 저장할 수 없는 탭 또는 줄 바꿈이 있습니다
 
 {} {} is not a date and time (YYYY-MM-DDTHH:MM:SS)
 {} {}은(는) 날짜와 시간(YYYY-MM-DDTHH:MM:SS)이 아닙니다
+
+Resource {}'s name
+자원 {}의 이름
+
+Resource {}: its ID {} is repeated
+자원 {}: ID {}이(가) 중복됩니다
+
+Resource UID {} appears twice
+자원 UID {}이(가) 두 번 나타납니다
 
 The project name
 프로젝트 이름
@@ -47637,17 +47970,11 @@ This project is too large for SAM's {}-byte project slot (its typed projection n
 {}: {}. It was not imported.
 {}: {}. 가져오지 않았습니다.
 
-Task {} ({}): its notes cannot be kept ({}). It was not imported.
-작업 {}({}): 메모를 보존할 수 없습니다({}). 가져오지 않았습니다.
-
 Independent input projection from a {} file
 {} 파일에서 만든 독립 입력 투영
 
 {} fields plus explicitly supplied local calculation context
 {} 필드와 명시적으로 제공한 로컬 계산 컨텍스트
-
-Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
-Microsoft Project 단가표 A~E와 배정 선택이 저장됩니다. SAM은 날짜별 단가 유형을 사용해 지원되는 시간당 단가로 가격을 계산합니다. 초과 근무 단가, 사용당 비용 및 기타 단위는 XML 내보내기를 위해 유지합니다.
 
 Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.
 달력 정의는 적용 날짜와 함께 저장됩니다. 날짜가 겹치면 나중 예외가 우선합니다.
@@ -47657,12 +47984,6 @@ Calendar definitions are saved with their effective dates. Later exceptions take
 
 {} {} is not a non-negative number
 {} {}은(는) 음수가 아닌 숫자가 아닙니다
-
-Resource {}'s name
-자원 {}의 이름
-
-Resource {}: its ID {} is repeated
-자원 {}: ID {}이(가) 중복됩니다
 
 Resource {} ({}): type {} is not 0, 1 or 2
 자원 {}({}): 유형 {}은(는) 0, 1 또는 2가 아닙니다
@@ -47684,9 +48005,6 @@ Resource calendar {}: base calendar {} is missing
 
 Resource {} ({}): {}
 자원 {}({}): {}
-
-Resource UID {} appears twice
-자원 UID {}이(가) 두 번 나타납니다
 
 An assignment names resource {} that the file does not hold
 배정이 파일에 없는 자원 {}을(를) 지정합니다
@@ -47712,6 +48030,9 @@ Activity {}, resource {}: SAM could not use the saved assignment. It used the wo
 Task {}: CostRateTable must select A through E (0 through 4)
 작업 {}: CostRateTable은 A~E(0~4) 중에서 선택해야 합니다
 
+Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.
+LOE 또는 WBS 요약 액티비티의 자원: {}. SAM은 이런 파일에서 이들 액티비티의 자원을 가져오지 않으므로 제외합니다: {}.
+
 The retained Microsoft Project record is damaged
 유지한 Microsoft Project 레코드가 손상되었습니다
 
@@ -47723,6 +48044,45 @@ This project came from an SDEF file, so it has no original XER. Use the SDEF exp
 
 This project came from a Microsoft Project file, so it has no original XER. Use the Microsoft Project XML export (workspace export-msp).
 이 프로젝트는 Microsoft Project 파일에서 왔으므로 원본 XER이 없습니다. Microsoft Project XML 내보내기(workspace export-msp)를 사용하십시오.
+
+Tasks placed by hand in Microsoft Project: {}. They keep their dates as Start On or After, and their links can still push them later: {}.
+Microsoft Project에서 직접 배치한 작업: {}개. 날짜는 '지정일 이후 착수'로 유지되며, 연결 관계 때문에 더 늦어질 수 있습니다: {}.
+
+This project is planned backwards from its finish date. SAM plans forwards from its start date. Tasks that keep their dates from the file as Start On or After: {}.
+이 프로젝트는 완료 날짜부터 거꾸로 계획되어 있습니다. SAM은 시작 날짜부터 앞으로 계획합니다. 파일의 날짜를 '지정일 이후 착수'로 유지하는 작업: {}개.
+
+Tasks later in the file than their links and constraints say, for example after leveling: {}. They keep their dates as Start On or After: {}.
+연결 관계와 제약보다 파일의 날짜가 늦은 작업(예: 평준화 후): {}개. 날짜는 '지정일 이후 착수'로 유지됩니다: {}.
+
+Work not yet done begins on {} in the file, before the project's own start of {}. SAM uses that date as the project start and the data date.
+파일에서 아직 끝나지 않은 작업이 {}에 시작하며, 이는 프로젝트 자체의 시작일 {}보다 앞섭니다. SAM은 이 날짜를 프로젝트 시작일과 데이터 기준일로 사용합니다.
+
+The file has progress but no status date. SAM uses {}, where the first work not yet done begins, as the data date.
+파일에 진척은 있지만 상태 날짜가 없습니다. SAM은 아직 끝나지 않은 첫 작업이 시작하는 {}을(를) 데이터 기준일로 사용합니다.
+
+SAM's dates are the same as in the file for all {} tasks.
+SAM의 날짜가 작업 {}개 모두에서 파일과 같습니다.
+
+SAM's dates are the same as in the file for {} of {} tasks. Check the others before you rely on them: {}. The last task finishes on {} in the file and on {} in SAM.
+SAM의 날짜가 작업 {1}개 중 {0}개에서 파일과 같습니다. 나머지는 사용하기 전에 확인하십시오: {2}. 마지막 작업은 파일에서 {3}, SAM에서 {4}에 끝납니다.
+
+Exceptions
+예외 목록
+
+Task {} ({}): its notes cannot be kept ({}). It was not imported.
+작업 {}({}): 메모를 보존할 수 없습니다({}). 가져오지 않았습니다.
+
+SAM could not read this .mpp file: it is damaged, or of a version SAM does not know. In Microsoft Project use File > Save As, choose XML Format and import that file. Nothing was imported.
+SAM이 이 .mpp 파일을 읽을 수 없습니다. 파일이 손상되었거나 SAM이 모르는 버전입니다. Microsoft Project에서 파일 > 다른 이름으로 저장을 사용해 XML 형식을 선택하고 그 파일을 가져오십시오. 가져온 것이 없습니다.
+
+This is not an .mpp file. Nothing was imported.
+.mpp 파일이 아닙니다. 가져온 것이 없습니다.
+
+This .mpp file is locked with a password. Open it in Microsoft Project, save it without the password and import it again. Nothing was imported.
+이 .mpp 파일은 암호로 잠겨 있습니다. Microsoft Project에서 열어 암호 없이 저장한 다음 다시 가져오십시오. 가져온 것이 없습니다.
+
+Occurrences
+반복 횟수
 
 A quoted field that starts before line {} is not closed. Nothing was imported.
 {}행 전에 시작하는 따옴표 필드가 닫히지 않았습니다. 가져온 내용이 없습니다.
@@ -47874,9 +48234,6 @@ Task {}: predecessor {} is not a task of the file. The file may be cut off befor
 Project header Start Date
 프로젝트 머리글 Start Date
 
-The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
-프로젝트가 종료일 기준으로 일정 계산되며 SAM은 이를 가져오지 않습니다. 가져온 내용이 없습니다.
-
 Project header Current Date
 프로젝트 머리글 Current Date
 
@@ -47991,9 +48348,6 @@ Expected a Microsoft Project XML root Project in the namespace {}
 Element {} is outside the Microsoft Project namespace
 요소 {}이(가) Microsoft Project 네임스페이스 밖에 있습니다
 
-The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
-프로젝트가 종료일 기준으로 일정 계산됩니다. SAM은 정방향 일정 계산 프로젝트만 가져옵니다. 가져온 내용이 없습니다.
-
 The project has no StartDate
 프로젝트에 StartDate가 없습니다
 
@@ -48042,9 +48396,6 @@ Activity {}: SAM could not read the saved assignments. Check the work and durati
 Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.
 Microsoft Project 자체의 시작, 종료, 여유, 원가 결과는 가져오지 않습니다. 날짜는 일정을 계산할 때 SAM이 직접 계산합니다.
 
-Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
-SAM 유형이 없으면 Fixed Units는 고정 시간당 투입량으로, Fixed Duration은 고정 기간 및 시간당 투입량으로, Fixed Work는 고정 투입량으로 대응합니다. Must Start On과 Must Finish On은 지정일 착수와 지정일 종료로 대응합니다. 종료 제약조건이 있는 마일스톤은 종료 마일스톤이 되고, 그 밖에는 시작 마일스톤이 됩니다.
-
 No lag calendar was supplied. SAM uses the predecessor's calendar.
 래그 달력이 제공되지 않았습니다. SAM은 선행 액티비티의 달력을 사용합니다.
 
@@ -48078,14 +48429,8 @@ Calendar에 UID가 없습니다
 Calendar UID
 달력 UID
 
-Exceptions
-예외 목록
-
 Calendar exception has no TimePeriod
 달력 예외에 TimePeriod가 없습니다
-
-Occurrences
-반복 횟수
 
 Calendar {}: a dated WeekDay's period does not run forward within ten years
 달력 {}: 날짜 지정 WeekDay의 기간이 10년 이내에서 앞으로 진행하지 않습니다
@@ -48186,6 +48531,9 @@ The file holds no date to count {} of those lags from, so a share of the working
 1 link
 연관관계 1개
 
+Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.
+마일스톤으로 표시되었지만 시간이 걸리는 작업: {}개. 기간이 있는 일반 작업으로 들어왔습니다: {}.
+
 {} no usable date and left out: {}.
 {} 사용할 수 있는 날짜가 없어 제외했습니다: {}.
 
@@ -48221,6 +48569,12 @@ Tasks split in the file, where work stops and starts again: {}. SAM keeps a task
 
 {} assignments are
 배정 {}개가
+
+Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.
+마일스톤에 배정된 자원: {}개. 마일스톤은 시간이 걸리지 않으므로 SAM에서는 자원을 갖지 않으며, 제외했습니다: {}.
+
+Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.
+아직 시작하지 않은 작업에 이미 지급된 비용: {}개. SAM은 작업이 시작되기 전에는 실제 비용을 두지 않으므로 제외했습니다: {}.
 
 {} a task or resource that was not imported and left out.
 {} 가져오지 않은 작업이나 자원을 가리켜 제외되었습니다.
@@ -48417,8 +48771,8 @@ Export date must be YYYY-MM-DD (for example 2027-03-01); {} is not a date.
 Currency must be a three-letter uppercase code such as USD; {} is not.
 통화는 USD 같은 대문자 세 글자 코드여야 합니다. {}은(는) 아닙니다.
 
-This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.
-이 입력 내보내기는 SAM에서 만든 프로젝트를 받습니다. 가져온 프로젝트는 이름만 고치려면 원본 이름 편집(.xer), 제한된 ID 변경까지 하려면 원본 이름 + 액티비티 ID(.xer), 모든 편집에는 SAM 프로젝트(.sam.json)를 사용하거나, 원본 내보내기를 사용하십시오.
+This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.
+이 입력 내보내기는 SAM에서 만든 프로젝트를 받습니다. 가져온 프로젝트는 이름만 고치려면 원본 이름 편집(.xer), 제한된 ID 변경까지 하려면 원본 이름 + 액티비티 ID(.xer), 모든 편집에는 SAM 프로젝트(.schd)를 사용하거나, 원본 내보내기를 사용하십시오.
 
 Export date must be YYYY-MM-DD
 내보내기 날짜는 YYYY-MM-DD 형식이어야 합니다
@@ -48465,8 +48819,8 @@ XER은 루트 WBS 코드/이름을 프로젝트 ID/이름으로 나타냅니다.
 Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.
 대상의 원본 애플리케이션/관리자 설정을 확인하십시오: 자동 일정 계산 끄기, 평준화 끄기, 배정 원가 재계산 끄기, 이 프로젝트를 기본값으로, 배정 달력 변환 켜기. 이 설정은 이 XER로 옮겨지지 않습니다.
 
-XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.
-XER에는 SAM 이력, 입력 출처, 계산 출처 정보가 빠집니다. 반영한 이력은 작업공간을, 편집 가능한 입력은 SAM 프로젝트(.sam.json)를 보관하십시오. 실행 취소 정보는 메모리에 남습니다.
+XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.
+XER에는 SAM 이력, 입력 출처, 계산 출처 정보가 빠집니다. 반영한 이력은 작업공간을, 편집 가능한 입력은 SAM 프로젝트(.schd)를 보관하십시오. 실행 취소 정보는 메모리에 남습니다.
 
 This project levels resources during scheduling. XER cannot carry that option: turn on Level resources during scheduling in the Schedule Options of the program that opens the file before scheduling there.
 이 프로젝트는 일정을 계산할 때 자원을 평준화합니다. XER에는 이 옵션을 담을 수 없습니다. 파일을 여는 프로그램의 일정 계산 옵션에서 일정 계산 중 자원 평준화를 켠 다음 일정을 계산하십시오.
@@ -48486,8 +48840,8 @@ WBS 자원 수량은 WBSRSRC 및 WBSRSRC_QTY 행(버킷 {}개)으로 기록합�
 A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.
 이 프로젝트의 이름 또는 ID에 Windows-1252로 쓸 수 없는 글자가 있어 파일 전체를 UTF-8로 기록하고 utf8로 표시했습니다(?로 바뀐 글자는 없음). SAM은 같은 ID와 이름으로 다시 읽습니다. Windows-1252만 읽는 프로그램에서는 해당 글자가 잘못 표시됩니다.
 
-The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.
-XER에는 임계값 점검 및 제거 이력, 정확한 생성 이슈 출처, 각 임계값의 담당 사용자와 소유 자원, 추적 레이아웃이 빠집니다. 유지하려면 작업공간 또는 SAM 프로젝트(.sam.json)를 보관하십시오.
+The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
+XER에는 임계값 점검 및 제거 이력, 정확한 생성 이슈 출처, 각 임계값의 담당 사용자와 소유 자원, 추적 레이아웃이 빠집니다. 유지하려면 작업공간 또는 SAM 프로젝트(.schd)를 보관하십시오.
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 공정표 점검에서 사용하는 계획 종료 날짜는 이 입력 전용 XER에 포함되지 않습니다. 유지하려면 SAM 프로젝트 또는 작업공간을 보관하십시오.
@@ -48501,8 +48855,8 @@ Planned finish dates used by Check Schedule are not included in this input-only 
 SAM code and user-field defaults are kept in the SAM project or dictionary. XER carries the supported definitions and assigned values without these defaults.
 SAM 코드 및 사용자 필드 기본값은 SAM 프로젝트 또는 사전에 유지합니다. XER에는 지원되는 정의와 지정된 값이 기본값 없이 담깁니다.
 
-XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)
-XER 내보내기에는 SAM이 인식하지 못하는 원가계정 행을 담을 수 없습니다. SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)
+XER 내보내기에는 SAM이 인식하지 못하는 원가계정 행을 담을 수 없습니다. SAM 프로젝트(.schd)를 사용하십시오
 
 XER Cost Account ID
 XER 원가계정 ID
@@ -48519,8 +48873,8 @@ A material uses the unit {}, which is not on the dictionary's units of measure l
 A resource names a unit that has no UMEASURE row.
 자원이 지정한 단위에 UMEASURE 행이 없습니다.
 
-XER export cannot carry the budget records: {}. Use SAM project (.sam.json) to keep them
-XER 내보내기에는 예산 레코드를 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry the budget records: {}. Use SAM project (.schd) to keep them
+XER 내보내기에는 예산 레코드를 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.schd)를 사용하십시오
 
 {}: the project has no root WBS node to carry it
 {}: 프로젝트에 이를 담을 루트 WBS 노드가 없습니다
@@ -48528,8 +48882,8 @@ XER 내보내기에는 예산 레코드를 담을 수 없습니다: {}. 유지�
 {}: its WBS {} is not exported
 {}: 해당 WBS {}은(는) 내보내지 않습니다
 
-{}: XER holds up to {} characters; shorten it or use SAM project (.sam.json)
-{}: XER은 최대 {}자까지 담습니다. 줄이거나 SAM 프로젝트(.sam.json)를 사용하십시오
+{}: XER holds up to {} characters; shorten it or use SAM project (.schd)
+{}: XER은 최대 {}자까지 담습니다. 줄이거나 SAM 프로젝트(.schd)를 사용하십시오
 
 {} responsible name
 {} 담당자 이름
@@ -48585,8 +48939,8 @@ Activity {}: XER holds a primary and a different secondary constraint, not {} tw
 Activity {}: An activity holds at most a primary and a secondary constraint
 액티비티 {}: 액티비티는 1차 및 2차 제약조건까지만 가질 수 있습니다
 
-XER export cannot carry the project issues: {}. Use SAM project (.sam.json) to keep them
-XER 내보내기에는 프로젝트 이슈를 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry the project issues: {}. Use SAM project (.schd) to keep them
+XER 내보내기에는 프로젝트 이슈를 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.schd)를 사용하십시오
 
 XER export needs exactly one root WBS
 XER 내보내기에는 루트 WBS가 정확히 하나 필요합니다
@@ -48615,8 +48969,8 @@ XER 프로젝트 노트 주제
 XER WBS notebook topic
 XER WBS 노트 주제
 
-XER export cannot carry the notebook: {}. Use SAM project (.sam.json) to keep it
-XER 내보내기에는 노트를 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry the notebook: {}. Use SAM project (.schd) to keep it
+XER 내보내기에는 노트를 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.schd)를 사용하십시오
 
 XER Notebook topic ({})
 XER 노트 주제({})
@@ -48636,11 +48990,11 @@ A notebook topic is not in MEMOTYPE
 XER WBS notebook ({}): the value holds a tab or line break
 XER WBS 노트({}): 값에 탭 또는 줄 바꿈이 있습니다
 
-XER export cannot carry the financial periods: {}. Use SAM project (.sam.json) to keep them
-XER 내보내기에는 회계 기간을 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry the financial periods: {}. Use SAM project (.schd) to keep them
+XER 내보내기에는 회계 기간을 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.schd)를 사용하십시오
 
-Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.sam.json)
-회계 기간 {}: XER은 최대 {}자의 기간 이름을 담습니다. 줄이거나 SAM 프로젝트(.sam.json)를 사용하십시오
+Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.schd)
+회계 기간 {}: XER은 최대 {}자의 기간 이름을 담습니다. 줄이거나 SAM 프로젝트(.schd)를 사용하십시오
 
 Financial period {}: its financial calendar {} is missing
 회계 기간 {}: 회계 달력 {}이(가) 없습니다
@@ -48648,8 +49002,8 @@ Financial period {}: its financial calendar {} is missing
 Stored performance of period {}: the period is missing
 기간 {}의 저장 성과: 기간이 없습니다
 
-Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it
-기간 {}의 저장 성과: 액티비티 {}에 내보낸 자원 {} 배정이 없습니다. 유지하려면 SAM 프로젝트(.sam.json)를 사용하십시오
+Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it
+기간 {}의 저장 성과: 액티비티 {}에 내보낸 자원 {} 배정이 없습니다. 유지하려면 SAM 프로젝트(.schd)를 사용하십시오
 
 Stored performance of period {}: the cost of {} on {} is in {} but the export currency is {}; XER holds one currency per file
 기간 {0}의 저장 성과: {2}의 {1} 원가는 {3} 통화이지만 내보내기 통화는 {4}입니다. XER은 파일당 통화 하나만 담습니다
@@ -48681,8 +49035,8 @@ Fin Var
 Start Var
 시작 편차
 
-XER export cannot carry the thresholds: {}. Use SAM project (.sam.json) to keep them
-XER 내보내기에는 임계값을 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
+XER 내보내기에는 임계값을 담을 수 없습니다: {}. 유지하려면 SAM 프로젝트(.schd)를 사용하십시오
 
 Threshold {}: its WBS {} is not in the project
 임계값 {}: WBS {}은(는) 프로젝트에 없습니다
@@ -48690,29 +49044,29 @@ Threshold {}: its WBS {} is not in the project
 Issue {}: its threshold {} is missing
 이슈 {}: 임계값 {}이(가) 없습니다
 
-XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them
-XER 내보내기는 아직 {} 테이블을 기록하지 않으므로 해당 사용자 정의 필드를 담을 수 없습니다. 유지하려면 SAM 프로젝트(.sam.json)를 내보내십시오
+XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
+XER 내보내기는 아직 {} 테이블을 기록하지 않으므로 해당 사용자 정의 필드를 담을 수 없습니다. 유지하려면 SAM 프로젝트(.schd)를 내보내십시오
 
-{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it
-{} 필드 {}은(는) 지표입니다. 지표 저장 방식은 아직 확보하지 않아 XER에 담을 수 없습니다. 유지하려면 SAM 프로젝트(.sam.json)를 내보내십시오
+{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it
+{} 필드 {}은(는) 지표입니다. 지표 저장 방식은 아직 확보하지 않아 XER에 담을 수 없습니다. 유지하려면 SAM 프로젝트(.schd)를 내보내십시오
 
-XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)
-XER 내보내기에는 SAM이 인식하지 못하는 액티비티 필드 정의를 담을 수 없습니다. SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)
+XER 내보내기에는 SAM이 인식하지 못하는 액티비티 필드 정의를 담을 수 없습니다. SAM 프로젝트(.schd)를 사용하십시오
 
-XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)
-XER 내보내기에는 SAM이 인식하지 못하는 프로젝트, WBS 또는 자원 필드 레코드를 담을 수 없습니다. SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)
+XER 내보내기에는 SAM이 인식하지 못하는 프로젝트, WBS 또는 자원 필드 레코드를 담을 수 없습니다. SAM 프로젝트(.schd)를 사용하십시오
 
 XER User Defined Field name
 XER 사용자 정의 필드 이름
 
-XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)
-XER에는 빈 Text 필드 값을 담을 수 없습니다(빈 셀은 값 없음으로 읽힘). 값을 지우거나 SAM 프로젝트(.sam.json)를 내보내십시오
+XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)
+XER에는 빈 Text 필드 값을 담을 수 없습니다(빈 셀은 값 없음으로 읽힘). 값을 지우거나 SAM 프로젝트(.schd)를 내보내십시오
 
 A field value names the {} {}, which is not in the exported project
 필드 값이 내보낸 프로젝트에 없는 {} {}을(를) 지정합니다
 
-XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)
-XER 내보내기에는 SAM이 인식하지 못하는 액티비티 필드 값을 담을 수 없습니다. SAM 프로젝트(.sam.json)를 사용하십시오
+XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)
+XER 내보내기에는 SAM이 인식하지 못하는 액티비티 필드 값을 담을 수 없습니다. SAM 프로젝트(.schd)를 사용하십시오
 
 Activity field value names the unknown field {}
 액티비티 필드 값이 알 수 없는 필드 {}을(를) 지정합니다
@@ -48867,8 +49221,8 @@ WBS 코드 {}이(가) 한 상위 아래에서 중복됩니다(레코드 {}). 형
 WBS record {} is in a parent loop
 WBS 레코드 {}이(가) 상위 순환에 있습니다
 
-WBS code {} repeats under different parents, which is allowed; record {} has projected path {}
-WBS 코드 {}이(가) 서로 다른 상위에서 중복되며 이는 허용됩니다. 레코드 {}의 투영 경로는 {}입니다
+WBS codes that stand under more than one parent: {}. That is allowed. SAM tells such elements apart by their path.
+둘 이상의 상위 아래에 있는 WBS 코드: {}. 이는 허용됩니다. SAM은 이러한 요소를 경로로 구분합니다.
 
 Too many WBS identity collisions
 WBS 식별값 충돌이 너무 많습니다
@@ -49005,8 +49359,8 @@ Imported dates/float are archived only. Schedule explicitly to calculate indepen
 The project-root WBS parent is an external EPS link; the editable root has no parent.
 프로젝트 루트 WBS의 상위는 외부 EPS 연결이며, 편집 가능한 루트에는 상위가 없습니다.
 
-Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.
-이름, 프로젝트 날짜, 번호 매기기, WBS 상위 편집에는 원본 이름 편집(.xer)을, 이 변경에 제한된 ID 편집까지 하려면 원본 이름 + 액티비티 ID(.xer)를 사용하십시오. 다른 원본 바이트는 변경되지 않습니다. 모든 편집에는 SAM 프로젝트(.sam.json)를 사용하거나 변경하지 않은 원본 XER을 내보내십시오.
+Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.
+이름, 프로젝트 날짜, 번호 매기기, WBS 상위 편집에는 원본 이름 편집(.xer)을, 이 변경에 제한된 ID 편집까지 하려면 원본 이름 + 액티비티 ID(.xer)를 사용하십시오. 다른 원본 바이트는 변경되지 않습니다. 모든 편집에는 SAM 프로젝트(.schd)를 사용하거나 변경하지 않은 원본 XER을 내보내십시오.
 
 PROJECT.critical_drtn_hr_cnt is blank: read as the default, Total Float less than or equal to 0 h.
 PROJECT.critical_drtn_hr_cnt가 비어 있어 기본값인 총여유 0시간 이하로 읽었습니다.
@@ -49823,6 +50177,9 @@ SAM에서 내보낸 WBS 전용 통합 문서를 선택하십시오. SAM WBS 워�
 
 The WBS worksheet contains no data rows.
 WBS 워크시트에 데이터 행이 없습니다.
+
+This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.
+Microsoft Project .mpp 파일입니다. 파일 > 가져오기의 Microsoft Project로 여십시오. 가져온 것이 없습니다.
 
 Only the elements named in edits changed; every other byte is the imported file. Dates and float in the file are the imported ones: SAM does not write calculated dates into XML yet, so they are recalculated when the file is scheduled again.
 edits에 지정한 요소만 바뀌었고 나머지 모든 바이트는 가져온 파일 그대로입니다. 파일의 날짜와 여유는 가져온 값입니다. SAM은 아직 계산된 날짜를 XML에 기록하지 않으므로, 파일의 일정을 다시 계산할 때 새로 계산됩니다.
@@ -51219,6 +51576,9 @@ WBS 위치 1개
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 강제 제약조건(강제 시작, 강제 종료, 지정일 착수, 지정일 종료)은 로직을 무시하고 액티비티를 날짜에 고정하므로, 그 앞의 지연이 이후 날짜에 나타나지 않습니다.
 
+A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
+공유 프로젝트는 WBS 변경을 한 번에 하나씩 미리 봅니다. 새 WBS 코드를 먼저 적용한 다음 이름이나 상위를 적용하십시오.
+
 A subscription gives your team one shared place for its schedules, lists and settings.
 구독하면 팀이 공정표, 목록, 설정을 함께 쓰는 하나의 공간을 사용합니다.
 
@@ -51237,17 +51597,29 @@ Connect an app to your team's cloud.
 Connecting an AI agent comes with the free app or your team's cloud.
 AI 에이전트 연결은 무료 앱이나 팀 클라우드에서 제공됩니다.
 
+Constraints: set them in Activity Details > Status.
+제약조건: 액티비티 상세 > 상태에서 설정하십시오.
+
 Data date: {}\n
 데이터 기준일: {}\n
 
 Delete Relationship...
 연관관계 삭제...
 
+Dissolve one activity at a time in a shared project. Nothing was changed.
+공유 프로젝트에서는 액티비티를 한 번에 하나씩 해체하십시오. 변경된 내용은 없습니다.
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 서버에 저장된 이 프로젝트의 모든 버전(최신순)입니다. 이 창은 표시만 하며 프로젝트를 변경하지 않습니다.
 
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
+Microsoft Project {}을(를) 내보냈습니다(액티비티 {}개, 요약 작업 {}개, 연관관계 {}개, 달력 {}개, 옮기지 않은 메모 {}개, {}바이트): {}. {}
+
 Finishing later than the baseline finish
 기준공정 종료일보다 늦게 종료
+
+Format must be xml, mpx or sdef
+형식은 xml, mpx 또는 sdef여야 합니다
 
 From CA$19 a month.
 월 CA$19부터.
@@ -51266,6 +51638,12 @@ Keep working in the browser
 
 Make it yours
 나만의 프로젝트로 만들기
+
+Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
+Microsoft Project XML에는 작업과 자원에 각각 개요 코드가 10개씩 있습니다. 이 프로젝트에는 프로젝트 액티비티 코드 유형이 {}개, 자원 코드 유형이 {}개 있습니다. 내보내기 전에 각 그룹을 10개로 줄이십시오.
+
+Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
+Microsoft Project 단가표 A~E와 배정 선택이 저장됩니다. SAM은 날짜별 단가 유형을 사용해 지원되는 시간당 단가로 가격을 계산합니다. 초과 근무 단가, 사용당 비용 및 기타 단위는 XML 내보내기를 위해 유지합니다.
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 먼저 데이터 기준일을 {}(으)로 옮기십시오. 시트의 진도가 그 날짜까지입니다. 같은 변경 검토에 들어가며, 그 후 일정을 계산하십시오(F9).
@@ -51288,14 +51666,26 @@ Packed: {}\n
 Planned by
 계획 기준
 
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
+Microsoft Project .mpp 파일(Project 98부터 현재까지)을 리소스, 할당, 달력, 메모가 있는 새 프로젝트 하나로 미리 봅니다. SAM은 이 컴퓨터에서 파일을 읽고 날짜를 직접 계산합니다. 변경 사항 반영(F10)으로 저장합니다. 파일이 암호로 잠겨 있거나 손상된 경우 아무것도 가져오지 않습니다. SAM은 .mpp 파일을 쓰지 않습니다. Microsoft Project에서 열리는 Microsoft Project XML을 내보내십시오.
+
+Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
+자원, 배정 단가 선택, 날짜별 또는 반복 예외를 가진 새 프로젝트를 미리 봅니다. 프로젝트 가져오기는 승인한 파일을 불러오고 변경 사항 반영으로 저장합니다. 미리 보기는 가져오기가 거부하는 것과 똑같이 거부하며 아무것도 가져오지 않습니다: 종료일 기준으로 계산한 프로젝트, 두 번째 프로젝트나 외부 요소, 다른 달력에 기반한 달력과 대체 작업 주, 비활성 작업, 다른 프로젝트와의 연결, 경과 시간 및 백분율 래그, 중복되거나 빈 액티비티 ID, 날짜나 기간의 초 단위, 요약 작업의 배정, 한 작업에 두 번 배정된 자원.
+
 Project: {} {}\n
 프로젝트: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 새 데이터 기준일 {}을(를) 기준으로 읽었습니다. 적용하면 같은 변경 검토에서 먼저 프로젝트의 데이터 기준일을 그 날짜로 옮깁니다.
 
+Relationships: set them in Activity Details > Relationships.
+연관관계: 액티비티 세부 정보 > 연관관계에서 설정하세요.
+
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 각 항목을 로직으로 바꾸십시오. 날짜가 계약 날짜이면 지정일 이전 종료(또는 지정일 이후 착수) 제약조건을 사용하여 지연이 음수 여유로 표시되게 하거나, 사유와 함께 의도적으로 표시하십시오.
+
+Resources: assign them in Activity Details > Resources.
+자원: 액티비티 상세 > 자원에서 배정하십시오.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n브라우저 체험판
@@ -51305,6 +51695,12 @@ SAM Scheduler 0.1.0\n운영 체제: {} {}\n작업공간: {}
 
 SAM Scheduler stopped because of an error. Reload the page to open it again. What you saved to the server is safe; changes not yet saved are lost.
 SAM Scheduler가 오류로 중단되었습니다. 다시 열려면 페이지를 다시 불러오십시오. 서버에 저장한 내용은 안전하며, 저장하지 않은 변경 사항은 손실됩니다.
+
+SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
+SAM은 Microsoft Project 바이너리(.mpp) 형식을 쓰지 않습니다. 대신 Microsoft Project XML로 내보내십시오.
+
+SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
+SAM 프로젝트(.schd): 모든 입력, 기준공정, 레이아웃, 평준화 결과, 계산된 날짜 등 프로젝트 전체를 한 파일에 보관합니다. SAM을 사용하는 사람에게 프로젝트를 넘길 때 사용하십시오. 기준공정, 레이아웃 또는 평준화 결과가 있으면 양쪽 모두 버전 0.4.8 이상이 필요합니다.
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 지난번에 SAM이 예기치 않게 종료되었습니다. 충돌 보고서를 {}에 저장했습니다. 어디에도 전송하지 않았습니다.
@@ -51330,6 +51726,12 @@ See plans
 Showing the newest {} versions.
 최신 버전 {}개를 표시합니다.
 
+Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+원본 Microsoft Project XML 2002/3 레이아웃입니다. Microsoft Project는 두 작업 사이에 연결을 하나만 가지므로, 같은 두 작업 사이의 두 번째 연결(다른 유형 또는 래그)은 제외했습니다. 작업과 자원 UID는 SAM의 것입니다(데이터베이스 ID는 기록하지 않음). SAM의 Microsoft Project 가져오기가 이 레이아웃을 다시 읽습니다.
+
+Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+원본 Microsoft Project XML 2002/3 레이아웃입니다. 작업과 자원 UID는 SAM의 것입니다(데이터베이스 ID는 기록하지 않음). SAM의 Microsoft Project 가져오기가 이 레이아웃을 다시 읽습니다.
+
 Submission Pack {}\n
 제출 패키지 {}\n
 
@@ -51354,6 +51756,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 최장 경로를 사용할 수 없습니다. 이 프로젝트는 총여유로 주공정 액티비티를 찾습니다. 일정 계산 옵션 critical_method를 longest_path로 설정하고 일정을 다시 계산한 후 최장 경로를 읽으십시오.
 
+The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
+프로젝트가 종료일 기준으로 일정 계산되며 SAM은 이를 가져오지 않습니다. 가져온 내용이 없습니다.
+
+The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
+프로젝트가 종료일 기준으로 일정 계산됩니다. SAM은 정방향 일정 계산 프로젝트만 가져옵니다. 가져온 내용이 없습니다.
+
 The request stopped before the server answered. Close this window and open it again.
 서버가 응답하기 전에 요청이 중단되었습니다. 이 창을 닫고 다시 여십시오.
 
@@ -51363,6 +51771,12 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 Try-out · your work is kept in this browser
 체험판 · 작업은 이 브라우저에 보관됩니다
 
+Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
+첫 관리자의 암호를 입력하고 Enter를 누르십시오. 입력하는 동안 화면에 표시됩니다. 피하려면 파일에 넣고 --password-file을 사용하십시오.
+
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+사용법: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
 WBS {}{}
 WBS {}{}
 
@@ -51371,6 +51785,12 @@ Want to fix it? SAM Scheduler is free. Import this file there.
 
 Windows and Mac. Your project comes along.
 Windows 및 Mac. 프로젝트도 함께 옮겨집니다.
+
+Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
+SAM 유형이 없으면 Fixed Units는 고정 시간당 투입량으로, Fixed Duration은 고정 기간 및 시간당 투입량으로, Fixed Work는 고정 투입량으로 대응합니다. Must Start On과 Must Finish On은 지정일 착수와 지정일 종료로 대응합니다. 종료 제약조건이 있는 마일스톤은 종료 마일스톤이 되고, 그 밖에는 시작 마일스톤이 됩니다.
+
+Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
+자원, 단가 표 A~E, 배정, 반복 달력 예외를 포함한 Microsoft Project XML을 씁니다. 프로젝트에 다른 프로젝트와의 연결, 전역 달력에서 상속하는 달력, 원본 파일에서 유지한 추가 자원 상세, 두 번째 통화, LOE 또는 WBS 요약 액티비티, 강제 시작, 강제 종료 또는 2차 제약, 예상 종료·재개·외부 날짜, 배정의 시간별 재정의, 이 작업공간에만 있는 기준공정, 확정한 평준화, 단일 루트가 없는 WBS, 일수가 정수가 아닌 월이 있으면 아무것도 쓰지 않습니다.
 
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 다른 곳에 보관하려면 무료 SAM을 설치하거나 구독하십시오.
@@ -51422,3 +51842,42 @@ the published 14-point standard
 
 {} started, {} finished, {} moved on{}
 착수 {}, 완료 {}, 진행 {}{}
+
+It stays in this browser, and it comes along either way.
+이 브라우저에 그대로 남아 있으며, 어느 쪽을 선택해도 함께 옮겨집니다.
+
+Yours goes along. From {} a month.
+내 프로젝트도 함께 옮겨집니다. 월 {}부터.
+
+Your project downloads with it, and the other one opens.
+프로젝트가 함께 다운로드되고 다른 프로젝트가 열립니다.
+
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 SAM Cloud나 내 컴퓨터에 보관됩니다.
+
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 저장을 누르면 SAM Cloud나 내 컴퓨터에도 보관됩니다.
+
+Your project stays in this browser until you save it.
+프로젝트는 저장할 때까지 이 브라우저에 남아 있습니다.
+
+This list has nothing to expand or collapse.
+이 목록에는 펼치거나 접을 항목이 없습니다.
+
+All Analyses
+모든 분석
+
+All Windows
+모든 기간
+
+All Reports
+모든 보고서
+
+Project Gantt/Profile
+프로젝트 간트/프로파일
+
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+도움말 > 온라인 도움말은 웹에 있는 SAM 안내서를 엽니다. 회사는 자체 도움말 페이지를 둘 수 있습니다. 관리자 환경설정의 옵션에 주소를 입력하면 온라인 도움말이 그 페이지를 열고, 해당 옵션을 선택하면 F1으로도 열립니다.
+
+Opens what this person works on. You can look, comment, and work in it together
+이 사람이 작업 중인 것을 엽니다. 보고, 댓글을 달고, 함께 작업할 수 있습니다

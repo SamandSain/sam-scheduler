@@ -2,9 +2,10 @@
 //! page (the radio choices, the standard PM version list, the Microsoft Project type list), a page for what is
 //! exchanged (Project, Resource Only, Role Only), for an export the page of projects (Export, Project ID, Project
 //! Name), and a page for the file. Prev, Next, Finish and Cancel behave as the standard: Prev is off on the first page and
-//! Finish is on only on the last page. Finish opens SAM's own page for the chosen format with the file name set, so
-//! the import and export engines underneath, their previews, options and refusals, are the ones SAM already has and
-//! no exported byte changes. Formats SAM builds that the standard list does not have (Sam project, the schedule table CSV and
+//! Finish is on only on the last page. The last button hands over to SAM's own page for the chosen format, which
+//! does its work at once (App::wizard_finishes): an export writes its file, an import shows what the file holds, and the
+//! button says which. Options... opens that same page for the choices most files do not need. The engines underneath,
+//! their previews and refusals, are the ones SAM already has and no exported byte changes. Formats SAM builds that the standard list does not have (Sam project, the schedule table CSV and
 //! SDEF) follow the standard radios.
 
 use crate::lang::{told, tr};
@@ -45,7 +46,7 @@ impl Choice {
             Self::Uncefact => "UN/CEFACT Format 6 - (XML)",
             Self::Ipmdar => "IPMDAR Format",
             Self::Cpp => "CPP Format",
-            Self::Sam => "SAM project (.sam.json)",
+            Self::Sam => "SAM project (.schd)",
             Self::Csv => "Schedule table (.csv)",
             Self::Sdef => "SDEF (.sdef)",
         }
@@ -124,6 +125,25 @@ impl Wizard {
         }
     }
 
+    /// The last button, named for what it does: an export is finished by it, an import is shown before it is added.
+    fn last_button(&self) -> &'static str {
+        match (self.direction, self.choice) {
+            // This format needs one of the workspace's templates, chosen on its own page.
+            (Direction::Export, Choice::Cpp) => "Continue",
+            (Direction::Export, _) => "Finish",
+            // SAM's own file says in a window of its own what it holds (an older.sam.json is opened as it is), and the browser try-out reads these straight into its one project.
+            (Direction::Import, Choice::Sam) => "Import",
+            (Direction::Import, Choice::PmXer | Choice::CompatXml) if crate::app::in_tryout() => "Import",
+            (Direction::Import, _) if self.kind != Kind::Project => "Preview",
+            (Direction::Import, _) => "Preview Import",
+        }
+    }
+
+    /// Whether the format's own page has choices beyond the file.
+    fn has_options(&self) -> bool {
+        !matches!((self.direction, self.choice), (Direction::Import, Choice::Sam) | (Direction::Export, Choice::Sam | Choice::Csv | Choice::Cpp))
+    }
+
     fn title(&self) -> &'static str {
         match self.direction {
             Direction::Import => "Import",
@@ -168,7 +188,7 @@ impl Wizard {
         None
     }
 
-    /// The SAM page this wizard hands over to on Finish.
+    /// The SAM page this wizard hands over to.
     fn target(&self, workspace: &std::path::Path) -> Result<Dialog, String> {
         if let Some(why) = self.refusal() {
             return Err(why);
@@ -223,7 +243,7 @@ impl Wizard {
             (Direction::Export, Choice::Xlsx) => page(Format::Xlsx),
             (Direction::Export, Choice::Msp) => match crate::exchange_formats_ui::msp_types(Direction::Export).get(self.msp_type) {
                 Some((_, format, version)) => Dialog::Formats(Box::new(Page::new(direction, *format, &path).with_msp_version(version.unwrap_or(MspVersion::Xml2002_3)))),
-                None => page(Format::MspXml),
+                None => page(Format::Mpp),
             },
             (Direction::Export, Choice::Uncefact) => page(Format::Uncefact),
             (Direction::Export, Choice::Ipmdar) => page(Format::IpmdarSpd),
@@ -252,15 +272,19 @@ impl Wizard {
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui) -> (bool, Option<Dialog>) {
         crate::theme::heading(ui, self.title());
         crate::kit::rule(ui);
-        match self.page {
-            1 => self.format_page(ui),
-            2 => self.kind_page(ui),
-            3 if self.direction == Direction::Export => self.projects_page(app, ui),
-            _ => self.file_page(ui),
-        }
-        if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, told(error));
-        }
+        let mut options = false;
+        let export = self.direction == Direction::Export;
+        crate::dialogs::wizard_pages(ui, self.title(), usize::from(self.last_page()), usize::from(self.page) - 1, |ui, page| {
+            match page {
+                0 => self.format_page(ui),
+                1 => self.kind_page(ui),
+                2 if export => self.projects_page(app, ui),
+                _ => options |= self.file_page(ui, &mut app.schd_with_records),
+            }
+            if let Some(error) = &self.error {
+                ui.colored_label(crate::theme::CRITICAL, told(error));
+            }
+        });
         ui.add_space(crate::layout::SP_MD);
         crate::kit::rule(ui);
         let last = self.page == self.last_page();
@@ -268,7 +292,7 @@ impl Wizard {
         let mut replacement = None;
         let can_finish = last && (self.direction == Direction::Import || self.export_current) && !self.path.trim().is_empty();
         let can_next = !last && !(self.direction == Direction::Export && self.page == 3 && !self.export_current);
-        let clicks = crate::dialogs::wizard_footer(ui, ("Prev", self.page > 1), can_next, Some(("Finish", can_finish)), Some("Cancel"));
+        let clicks = crate::dialogs::wizard_footer(ui, ("Prev", self.page > 1), can_next, Some((self.last_button(), can_finish)), Some("Cancel"));
         if clicks.cancel {
             close = true;
         }
@@ -286,7 +310,7 @@ impl Wizard {
                 self.error = None;
             }
         }
-        if clicks.finish {
+        if clicks.finish || options {
             match self.target(&app.workspace_path) {
                 Ok(dialog) => {
                     if matches!(&dialog, Dialog::File { action: FileAction::ExportXer, .. }) {
@@ -300,6 +324,8 @@ impl Wizard {
                         }
                     }
                     replacement = Some(dialog);
+                    app.wizard_finishes = !options && self.choice != Choice::Cpp;
+                    ui.ctx().request_repaint();
                 }
                 Err(why) => self.error = Some(why),
             }
@@ -392,26 +418,33 @@ impl Wizard {
         }
     }
 
-    fn file_page(&mut self, ui: &mut egui::Ui) {
+    /// The file, and whether Options... was pressed.
+    fn file_page(&mut self, ui: &mut egui::Ui, along: &mut bool) -> bool {
         let kind = match self.direction {
             Direction::Import => crate::file_picker::Kind::Open,
             Direction::Export => crate::file_picker::Kind::Save,
         };
         crate::dialogs::path_text(ui, &mut self.path, kind);
+        if self.choice == Choice::Sam && self.direction == Direction::Export { crate::schd_ui::along(ui, along); }
+        if !self.has_options() { return false; }
+        ui.add_space(crate::layout::SP_SM);
+        ui.add(crate::kit::cmd("Options...")).clicked()
     }
 }
 
 impl Wizard {
     /// File > Import opened by a file dropped on the window (r23-import, C12): the format by the file's ending (.xer and
-    ///.zip are XER,.xml is XML) and the file chosen, on the last page so Finish is ready.
+    ///.zip are XER,.xml is XML,.mpp and.mpx are Microsoft Project's) and the file chosen, on the last page so its button is ready.
     pub(crate) fn for_dropped(workspace: &std::path::Path, file: &std::path::Path) -> Option<Self> {
         let ending = file.extension()?.to_str()?.to_ascii_lowercase();
         let choice = match ending.as_str() {
             "xer" | "zip" => Choice::PmXer,
             "xml" => Choice::CompatXml,
+            "mpp" | "mpx" => Choice::Msp,
             _ => return None,
         };
         let mut wizard = Self::new(Direction::Import, workspace);
+        wizard.msp_type = crate::exchange_formats_ui::msp_types(Direction::Import).iter().position(|(name, _, _)| name.eq_ignore_ascii_case(&ending)).unwrap_or(0);
         wizard.choice = choice;
         wizard.path = file.display().to_string();
         wizard.page = wizard.last_page();
@@ -461,7 +494,9 @@ impl App {
         if dropped.is_empty() || self.lan.active() || self.dialog.is_some() {
             return;
         }
-        if let Some(wizard) = dropped.iter().find_map(|file| Wizard::for_dropped(&self.workspace_path, file)) {
+        if let Some(file) = dropped.iter().find(|file| sam_commands::schd::is_schd(file)) {
+            self.open_schd(file);
+        } else if let Some(wizard) = dropped.iter().find_map(|file| Wizard::for_dropped(&self.workspace_path, file)) {
             self.open_dialog(Dialog::FileWizard(Box::new(wizard)));
         }
     }

@@ -14,28 +14,33 @@ pub(crate) fn tidy(p: &mut Project) {
     calendars(p);
     inactive(p);
     missing(p);
+    cost_resources(p);
     assignments(p);
     elapsed(p);
     own_shifts(p);
+    between(p);
+    stops(p);
     lags(p);
     summary_links(p);
     constraints(p);
     under_way(p);
     split(p);
+    super::dates::hold(p);
+    super::more::deadlines(p);
 }
 
 /// Up to five of `items`, then how many more.
-fn some(items: &[String]) -> String {
+pub(crate) fn some(items: &[String]) -> String {
     let shown = items.iter().take(5).cloned().collect::<Vec<_>>().join(", ");
     if items.len() > 5 { format!("{shown} and {} more", items.len() - 5) } else { shown }
 }
-fn label(t: &Task) -> String {
+pub(crate) fn label(t: &Task) -> String {
     if t.name.trim().is_empty() { t.id.clone() } else { format!("{} {}", t.id, t.name.trim()) }
 }
 fn plural(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
-fn project_row(t: &Task) -> bool {
+pub(crate) fn project_row(t: &Task) -> bool {
     t.uid == 0 || t.outline_level == 0
 }
 
@@ -73,11 +78,23 @@ fn calendars(p: &mut Project) {
             c.base = Some(p.default_calendar);
         }
     }
-    let of_resources: BTreeSet<i64> = p.resource_calendars.iter().map(|c| c.uid).collect();
-    for r in &mut p.resources {
-        // A material works no hours, so a calendar on one says nothing (Microsoft Project writes them all the same).
-        r.calendar = r.calendar.filter(|c| r.kind != 0 && (known.contains(c) || of_resources.contains(c)));
+    // Every resource of the file has a calendar in its own name; one that sets no day of its own is the calendar it is based on.
+    let same: BTreeMap<i64, i64> = p.resource_calendars.iter().filter(|c| c.days.iter().all(Option::is_none) && c.holidays.is_empty() && c.special.is_empty())
+.filter_map(|c| Some((c.uid, c.base?))).collect();
+    for r in p.resources.iter_mut().filter(|r| r.kind == 1) {
+        if let Some(base) = r.calendar.and_then(|c| same.get(&c)) { r.calendar = Some(*base); }
     }
+    let used: BTreeSet<i64> = p.resources.iter().filter_map(|r| r.calendar).collect();
+    p.resource_calendars.retain(|c| !same.contains_key(&c.uid) || used.contains(&c.uid));
+    let of_resources: BTreeSet<i64> = p.resource_calendars.iter().map(|c| c.uid).collect();
+    // Neither a material nor a cost works hours, so a calendar on one says nothing (Microsoft Project writes them all the same): it
+    // is left out, unless somebody who works has it too.
+    let idle: BTreeSet<i64> = p.resources.iter().filter(|r| r.kind != 1).filter_map(|r| r.calendar).collect();
+    for r in &mut p.resources {
+        r.calendar = r.calendar.filter(|c| r.kind == 1 && (known.contains(c) || of_resources.contains(c)));
+    }
+    let working: BTreeSet<i64> = p.resources.iter().filter_map(|r| r.calendar).collect();
+    p.resource_calendars.retain(|c| !idle.contains(&c.uid) || working.contains(&c.uid));
     let mut lost = Vec::new();
     for t in &mut p.tasks {
         if t.calendar.is_some_and(|c| c >= 0 && !known.contains(&c)) {
@@ -320,16 +337,24 @@ fn summary_links(p: &mut Project) {
 /// A constraint without its date, or of a type Microsoft Project does not define, holds nothing. A task under way without an actual
 /// start takes the start the file shows.
 fn constraints(p: &mut Project) {
-    let (mut undated, mut started) = (Vec::new(), Vec::new());
+    let (mut undated, mut started, mut long) = (Vec::new(), Vec::new(), Vec::new());
     for t in p.tasks.iter_mut().filter(|t| !t.summary && !(t.uid == 0 || t.outline_level == 0)) {
         if t.constraint > 7 || t.constraint >= 2 && t.constraint_date.is_none() {
             t.constraint = 0;
             undated.push(label(t));
         }
+        // Microsoft Project lets a task that takes time carry the milestone mark; it still works through its duration.
+        if t.milestone && t.duration > 0 && t.sam.is_none() {
+            t.milestone = false;
+            long.push(label(t));
+        }
         if t.percent > 0 && t.actual_start.is_none() && t.actual_finish.is_none() && t.file_start.is_some() {
             t.actual_start.clone_from(&t.file_start);
             started.push(label(t));
         }
+    }
+    if !long.is_empty() {
+        p.notes.push(format!("Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.", long.len(), some(&long)));
     }
     if !undated.is_empty() {
         p.notes.push(format!("{} no usable date and left out: {}.", if undated.len() == 1 { "1 constraint had".to_owned() } else { format!("{} constraints had", undated.len()) }, some(&undated)));
@@ -345,6 +370,80 @@ fn under_way(p: &mut Project) {
     for t in p.tasks.iter_mut() {
         let holds = t.actual_start.is_some() && t.actual_finish.is_none() && t.percent > 0 && t.percent < 100 && !t.milestone;
         t.resume = t.resume.take().filter(|r| holds && t.actual_start.as_ref().is_some_and(|s| r > s));
+    }
+}
+
+/// A cost resource (travel, a permit) works no hours: what it costs a task is an expense of that task, in the resource's name.
+fn cost_resources(p: &mut Project) {
+    if !p.settings.is_empty() && !p.merged { return }
+    let names: BTreeMap<i64, String> = p.resources.iter().filter(|r| r.kind == 2).map(|r| (r.uid, r.name.clone())).collect();
+    if names.is_empty() { return }
+    p.resources.retain(|r| r.kind != 2);
+    let (of_cost, others): (Vec<_>, Vec<_>) = std::mem::take(&mut p.assignments).into_iter().partition(|a| names.contains_key(&a.resource_uid));
+    p.assignments = others;
+    for a in of_cost.into_iter().filter(|a| a.cost > 0.) {
+        let Some(t) = p.tasks.iter_mut().find(|t| t.uid == a.task_uid) else { continue };
+        let spent = if t.actual_finish.is_some() { a.cost } else { a.actual_cost.as_deref().and_then(|v| v.parse().ok()).unwrap_or(0.) };
+        t.costs.push((names[&a.resource_uid].clone(), a.cost, f64::min(spent, a.cost)));
+    }
+    p.notes.push(format!("Cost resources came in as expenses of their tasks: {}.", some(&names.into_values().collect::<Vec<_>>())));
+}
+
+/// The tasks of a baseline last from their planned start to their planned finish.
+fn between(p: &mut Project) {
+    let read = |text: &Option<String>| text.as_deref().and_then(|t| NaiveDateTime::parse_from_str(t, "%Y-%m-%d %H:%M").ok());
+    for t in p.tasks.iter_mut().filter(|t| t.between && !t.elapsed && !t.by_resource && !t.summary) {
+        let calendar = p.calendars.iter().find(|c| c.uid == t.calendar.filter(|c| *c >= 0).unwrap_or(p.default_calendar));
+        if let Some(minutes) = calendar.zip(read(&t.file_start).zip(read(&t.file_finish))).and_then(|(c, (from, to))| work_between(c, from, to)) { t.duration = minutes; }
+    }
+}
+
+/// A split task pauses where its calendar has working time. SAM keeps work in one piece, so the task gets a calendar of its own that is
+/// closed for that time: its dates are the file's.
+fn stops(p: &mut Project) {
+    let mut next = p.calendars.iter().map(|c| c.uid).chain(p.resource_calendars.iter().map(|c| c.uid)).max().unwrap_or(0) + 1;
+    let mut added: Vec<(Vec<super::more::Stretch>, i64, Calendar)> = Vec::new();
+    let mut paused = Vec::new();
+    for t in p.tasks.iter_mut().filter(|t| t.sam.is_none() && !t.summary && !t.milestone && !t.by_resource && !t.elapsed && t.actual_finish.is_none() && t.duration > 0) {
+        let uid = t.calendar.filter(|c| *c >= 0).unwrap_or(p.default_calendar);
+        let Some(own) = p.calendars.iter().find(|c| c.uid == uid) else { continue };
+        // Work under way: SAM takes it up again where the file does (`under_way`), so only later pauses count.
+        let begun = t.resume.as_deref().filter(|_| t.actual_start.is_some()).and_then(|r| NaiveDateTime::parse_from_str(r, "%Y-%m-%d %H:%M").ok());
+        let stops: Vec<super::more::Stretch> = t.stops.iter().copied().filter(|(from, to)| (*to - *from).num_days() < 3_660 && begun.is_none_or(|b| *from >= b))
+.filter(|(from, to)| work_between(own, *from, *to).is_some_and(|m| m > 0)).collect();
+        if stops.is_empty() { continue; }
+        paused.push(label(t));
+        if let Some((_, _, c)) = added.iter().find(|(s, of, _)| *s == stops && *of == uid) {
+            t.calendar = Some(c.uid);
+            continue;
+        }
+        let mut c = Calendar { uid: next, name: format!("{}, pause of task {}", own.name, t.id.trim()), ..own.clone() };
+        next += 1;
+        for (from, to) in &stops {
+            let mut day = from.date();
+            while day <= to.date() {
+                let shifts = c.special.iter().rev().find(|(d, _)| *d == day).map(|(_, s)| s.clone())
+.unwrap_or_else(|| if c.holidays.contains(&day) { Vec::new() } else { c.days[day.weekday().num_days_from_sunday() as usize].clone() });
+                let inside = |at: &NaiveDateTime, whole: &str| if at.date() == day { at.format("%H:%M").to_string() } else { whole.to_owned() };
+                let (begin, end) = (if from.date() == day { inside(from, "") } else { "00:00".into() }, if to.date() == day { inside(to, "") } else { "24:00".into() });
+                let left: Vec<(String, String)> = shifts.iter().flat_map(|(f, u)| [(f.clone(), u.clone().min(begin.clone())), (f.clone().max(end.clone()), u.clone())]).filter(|(f, u)| f < u).collect();
+                if left != shifts {
+                    c.special.retain(|(d, _)| *d != day);
+                    c.holidays.retain(|d| *d != day);
+                    if left.is_empty() { c.holidays.push(day); } else { c.special.push((day, left)); }
+                }
+                let Some(following) = day.succ_opt() else { break };
+                day = following;
+            }
+        }
+        // Its days are dated ones; the rules they came from no longer say them all.
+        c.exceptions.clear();
+        t.calendar = Some(c.uid);
+        added.push((stops, uid, c));
+    }
+    p.calendars.extend(added.into_iter().map(|(_, _, c)| c));
+    if !paused.is_empty() {
+        p.notes.push(format!("Tasks split in the file, where work stops and starts again: {}. Each has a calendar that is closed for the pause, so its dates are the file's: {}.", paused.len(), some(&paused)));
     }
 }
 
@@ -383,6 +482,25 @@ fn worked(p: &Project, calendar: Option<i64>) -> Option<Calendar> {
     })
 }
 
+/// The working time two calendars have in common.
+fn shared(a: &Calendar, b: &Calendar) -> Calendar {
+    type Shifts = Vec<(String, String)>;
+    let common = |a: &Shifts, b: &Shifts| -> Shifts {
+        a.iter().flat_map(|(from, to)| b.iter().map(move |(f, t)| (from.max(f).clone(), to.min(t).clone()))).filter(|(from, to)| from < to).collect()
+    };
+    let on = |c: &Calendar, day: chrono::NaiveDate| -> Shifts {
+        c.special.iter().rev().find(|(d, _)| *d == day).map(|(_, s)| s.clone())
+.unwrap_or_else(|| if c.holidays.contains(&day) { Vec::new() } else { c.days[day.weekday().num_days_from_sunday() as usize].clone() })
+    };
+    let dated: BTreeSet<chrono::NaiveDate> = [a, b].iter().flat_map(|c| c.holidays.iter().copied().chain(c.special.iter().map(|(d, _)| *d))).collect();
+    let (mut holidays, mut special) = (Vec::new(), Vec::new());
+    for day in dated {
+        let shifts = common(&on(a, day), &on(b, day));
+        if shifts.is_empty() { holidays.push(day); } else { special.push((day, shifts)); }
+    }
+    Calendar { uid: 0, name: format!("{} + {}", a.name.trim(), b.name.trim()), days: std::array::from_fn(|n| common(&a.days[n], &b.days[n])), holidays, special, exceptions: Vec::new() }
+}
+
 /// A task without a calendar of its own is worked on its resources' calendars in Microsoft Project. When they all keep the same
 /// working times and those are not the project's, the task takes that calendar; when they differ from each other, it comes in as
 /// Resource Dependent, so each resource works its own.
@@ -405,6 +523,21 @@ fn own_shifts(p: &mut Project) {
     let mut next = p.calendars.iter().map(|c| c.uid).chain(p.resource_calendars.iter().map(|c| c.uid)).max().unwrap_or(0) + 1;
     let mut added: Vec<Calendar> = Vec::new();
     let (mut placed, mut mixed) = (Vec::new(), Vec::new());
+    // A task with a calendar of its own is worked where both that calendar and its resources' have working time.
+    let bases = p.calendars.clone();
+    for t in p.tasks.iter_mut().filter(|t| t.sam.is_none() && t.with_crew && !t.elapsed && !t.milestone && !t.summary && t.duration > 0) {
+        let Some(own) = bases.iter().find(|c| t.calendar == Some(c.uid)) else { continue };
+        let Some(used) = of_task.get(&t.uid) else { continue };
+        let both: Vec<Calendar> = used.iter().map(|c| shared(own, c)).collect();
+        if both.iter().any(|c| !same(c, &both[0])) || same(&both[0], own) || both[0].days.iter().all(Vec::is_empty) { continue }
+        let known = bases.iter().chain(&added).find(|c| same(c, &both[0])).map(|c| c.uid);
+        t.calendar = Some(known.unwrap_or_else(|| {
+            added.push(Calendar { uid: next, ..both[0].clone() });
+            next += 1;
+            next - 1
+        }));
+        placed.push(label(t));
+    }
     for t in p.tasks.iter_mut().filter(|t| t.sam.is_none() && !t.milestone && !t.summary && t.duration > 0 && t.calendar.is_none_or(|c| c < 0)) {
         let Some(used) = of_task.get(&t.uid) else { continue };
         let first = used[0];
@@ -441,7 +574,9 @@ fn assignments(p: &mut Project) {
     let summaries: BTreeSet<i64> = p.tasks.iter().filter(|t| t.summary || t.uid == 0 || t.outline_level == 0).map(|t| t.uid).collect();
     let tasks: BTreeMap<i64, String> = p.tasks.iter().map(|t| (t.uid, label(t))).collect();
     let resources: BTreeSet<i64> = p.resources.iter().map(|r| r.uid).collect();
-    let (mut on_summary, mut nowhere, mut joined) = (Vec::new(), 0, Vec::new());
+    let events: BTreeSet<i64> = p.tasks.iter().filter(|t| t.milestone && t.duration == 0).map(|t| t.uid).collect();
+    let unstarted: BTreeSet<i64> = p.tasks.iter().filter(|t| t.actual_start.is_none() && t.actual_finish.is_none() && t.percent == 0).map(|t| t.uid).collect();
+    let (mut on_summary, mut nowhere, mut joined, mut paid, mut on_event) = (Vec::new(), 0, Vec::new(), Vec::new(), Vec::new());
     let mut kept: Vec<super::Assignment> = Vec::with_capacity(p.assignments.len());
     let mut place: BTreeMap<(i64, i64), usize> = BTreeMap::new();
     for a in std::mem::take(&mut p.assignments) {
@@ -452,6 +587,15 @@ fn assignments(p: &mut Project) {
         if summaries.contains(&a.task_uid) {
             on_summary.push(name.clone());
             continue;
+        }
+        if events.contains(&a.task_uid) {
+            on_event.push(name.clone());
+            continue;
+        }
+        let mut a = a;
+        if unstarted.contains(&a.task_uid) && a.actual_cost.as_deref().and_then(|v| v.trim().parse::<f64>().ok()).is_some_and(|v| v != 0.) {
+            a.actual_cost = None;
+            paid.push(name.clone());
         }
         if let Some(&at) = place.get(&(a.task_uid, a.resource_uid)) {
             let first = &mut kept[at];
@@ -476,6 +620,12 @@ fn assignments(p: &mut Project) {
     if !on_summary.is_empty() {
         p.notes.push(format!("{} on a summary task and left out, because SAM's WBS levels carry no resources: {}. Assign the work to the tasks inside.",
             if on_summary.len() == 1 { "1 assignment is".to_owned() } else { format!("{} assignments are", on_summary.len()) }, some(&on_summary)));
+    }
+    if !on_event.is_empty() {
+        p.notes.push(format!("Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.", on_event.len(), some(&on_event)));
+    }
+    if !paid.is_empty() {
+        p.notes.push(format!("Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.", paid.len(), some(&paid)));
     }
     if nowhere > 0 {
         p.notes.push(format!("{} a task or resource that was not imported and left out.", if nowhere == 1 { "1 assignment names".to_owned() } else { format!("{nowhere} assignments name") }));

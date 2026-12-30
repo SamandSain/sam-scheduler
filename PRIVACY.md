@@ -20,7 +20,7 @@ The local AI agent connection (`sam-scheduler mcp`) talks only to the program on
 
 ## The SAM server
 
-The SAM server connects to the PostgreSQL database, email (SMTP) server and directory (LDAP) server your administrator sets.
+The SAM server connects to the PostgreSQL database and, when your administrator turns on directory sign-in, to your directory (LDAP) server. It sends no email.
 
 When an AI app starts OAuth sign-in with an HTTPS address as its client ID, the SAM server uses `reqwest` to fetch the app's public client metadata document at that address. SAM checks the client ID, app name and allowed return addresses before it asks you to approve access. The request sends no project data, cookies or SAM tokens.
 

@@ -48,7 +48,7 @@ impl super::Lan {
 
 impl App {
     /// A calendar edit in a shared project: remember it. The next frame asks the server for its Preview.
-    pub(crate) fn queue_shared_calendars(&mut self, command: Command) -> Result<(), String> {
+    pub(crate) fn queue_shared_calendars(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if !self.lan.can_edit() {
             return Err("Shared editing is not available. Refresh to check access, or ask for Editor access.".into());
         }
@@ -58,8 +58,10 @@ impl App {
         if self.lan.has_queued_change() {
             return Err("A shared change is already waiting for its preview.".into());
         }
-        change_of(&command)?;
-        self.lan.queued_calendars = Some(command);
+        for command in &commands {
+            change_of(command)?;
+        }
+        self.lan.queued_calendars = Some(commands);
         Ok(())
     }
 
@@ -77,11 +79,11 @@ impl App {
             }
             return;
         }
-        let Some(command) = self.lan.queued_calendars.take() else { return };
+        let Some(commands) = self.lan.queued_calendars.take() else { return };
         let prepared = (|| {
-            let change = change_of(&command)?;
+            let changes = commands.iter().map(change_of).collect::<Result<Vec<_>, _>>()?;
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
-            let request = Request { expected_revision: remote.full()?.revision, changes: vec![change], schedule: false };
+            let request = Request { expected_revision: remote.full()?.revision, changes, schedule: false };
             Ok::<_, String>((remote.client.clone(), remote.id.clone(), request))
         })();
         let (client, id, request) = match prepared {
@@ -90,7 +92,7 @@ impl App {
         };
         let started = self.lan.start(ctx, crate::jobs::job!(move {
             let result = crate::jobs::wait!(client.preview_calendars(&id, &request));
-            Reply::CalendarsPreview(Box::new(PreviewReply { request, commands: vec![command], result }))
+            Reply::CalendarsPreview(Box::new(PreviewReply { request, commands, result }))
         }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),

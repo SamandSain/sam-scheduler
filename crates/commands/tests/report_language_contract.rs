@@ -158,7 +158,7 @@ fn all_reports(dir: &Path, keep: Option<&Path>) -> Texts {
     between_tags("health-page.html", &html, &mut out);
     workbook("health-page.xlsx", &schedule_health::export::to_xlsx(&health, &Contents::default()).unwrap(), &mut out);
     let trace = driving_path::trace(s.state(), &driving_path::Request { activity_id: "B1".into(), back: true, forward: true, near_minutes: 4800 }).unwrap();
-    paged("driving", &[driving_path::page(&trace, "Zzstation", "2027-05-03", "03-May-27", &|minutes| format!("{}d", minutes / 480), &|date| date.get(..10).unwrap_or(date).to_owned())], &mut out);
+    paged("driving", &[driving_path::page(&trace, "Zzstation", "2027-05-03", "03-May-27", &|minutes| format!("{}d", minutes / 480), &|date| sam_lang::stored(date.get(..10).unwrap_or(date)).into_owned())], &mut out);
 
     // The window analysis and the time impact of the invented updates.
     let updates = dir.join("updates");
@@ -235,7 +235,7 @@ fn every_report_speaks_the_language_and_keeps_the_names() {
             let all: Vec<String> = texts.iter().map(|(file, t)| format!("{file}\t{t}")).collect();
             std::fs::write(folder.join(format!("{}.txt", language.code)), all.join("\n")).unwrap();
         }
-        let own_letters = ["ru", "ja", "ko", "zh-CN"].contains(&language.code);
+        let own_letters = ["ru", "ja", "ko", "zh-CN", "fa"].contains(&language.code);
         let mut seen = BTreeSet::new();
         sam_lang::speak(language.code);
         for (file, text) in &texts {
@@ -248,6 +248,40 @@ fn every_report_speaks_the_language_and_keeps_the_names() {
     }
     if let Some(folder) = &keep { std::fs::write(folder.join("left.txt"), left.join("\n")).unwrap(); }
     assert!(left.is_empty(), "{} texts are still English:\n{}", left.len(), left.iter().take(60).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+/// The Persian calendar (User Preferences > Dates): no Gregorian date with a month's name is left in any report, in English and in another
+/// language, and what people typed stays. SAM_REPORT_LANG_OUT keeps the files in "fa-dates-en" and "fa-dates-de".
+#[test]
+fn every_report_has_its_dates_in_the_calendar_chosen() {
+    fn persian(year: i32, month: u32, day: u32) -> Option<String> {
+        sam_domain::persian::of(chrono::NaiveDate::from_ymd_opt(year, month, day)?).map(|(y, m, d)| format!("{y}/{m:02}/{d:02}"))
+    }
+    let keep = std::env::var_os("SAM_REPORT_LANG_OUT").map(std::path::PathBuf::from);
+    let (mut left, mut iso) = (BTreeSet::new(), BTreeSet::new());
+    for code in ["en", "de"] {
+        sam_lang::speak(code);
+        sam_lang::show_days_in(Some(persian));
+        let months: Vec<String> = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].iter().flat_map(|m| [(*m).to_owned(), sam_lang::tr(m).to_owned()]).collect();
+        let folder = keep.as_ref().map(|k| k.join(format!("fa-dates-{code}")));
+        let dir = test_temp::TempDir::new();
+        let texts = all_reports(dir.path(), folder.as_deref());
+        sam_lang::show_days_in(None);
+        sam_lang::speak("en");
+        let mut persian_dates = 0;
+        for (file, text) in &texts {
+            persian_dates += usize::from(text.contains("1406/") || text.contains("1405/"));
+            // "03-May-27", "3 May 2027", "May 2027": a month's name between numbers, or before a year.
+            let words: Vec<&str> = text.split(|c: char| !c.is_alphanumeric() && c != '.').collect();
+            let gregorian = words.windows(2).any(|w| months.iter().any(|m| m == w[0].trim_end_matches('.')) && w[1].len() >= 2 && w[1].len() <= 4 && w[1].bytes().all(|b| b.is_ascii_digit()));
+            if gregorian && !text.contains("Zz") { left.insert(format!("{code} | {file} | {text}")); }
+            if text.contains("2027-0") && !text.contains(['\\']) { iso.insert(format!("{code} | {file} | {text}")); }
+        }
+        assert!(persian_dates > 200, "{code}: only {persian_dates} texts with a Persian date");
+    }
+    if let Some(folder) = &keep { std::fs::write(folder.join("fa-dates-left.txt"), left.iter().chain(&iso).cloned().collect::<Vec<_>>().join("\n")).unwrap(); }
+    left.append(&mut iso);
+    assert!(left.is_empty(), "{} texts still have a Gregorian date:\n{}", left.len(), left.iter().take(60).cloned().collect::<Vec<_>>().join("\n"));
 }
 
 /// The names inside the invented updates (test-support/window_analysis_case.rs), which are names and stay.

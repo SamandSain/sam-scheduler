@@ -119,4 +119,20 @@ mod tests {
         }
         assert!(parse_named::<Value>(b"\xEF\xBB\xBF{not json", "REQUEST.json").unwrap_err().contains("REQUEST.json"));
     }
+
+    /// A text that hides nesting inside a private marker of the JSON library went around its depth limit and ended the
+    /// whole program (RUSTSEC-2026-0650, fixed in serde_json 1.0.157). It has to be an ordinary refusal.
+    #[test]
+    fn hidden_nesting_is_refused_and_does_not_end_the_program() {
+        let mut nested = "1".to_owned();
+        for _ in 0..400 {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120)).replace('\\', "\\u005c").replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        // As much room as a thread of the server has.
+        let refused = std::thread::Builder::new().stack_size(2 << 20).spawn(move || {
+            (serde_json::from_str::<Value>(&nested).is_err(), parse::<Value>(nested.as_bytes()).is_err())
+        }).unwrap().join().unwrap();
+        assert_eq!(refused, (true, true));
+    }
 }

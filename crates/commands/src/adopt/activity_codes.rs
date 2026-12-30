@@ -27,7 +27,7 @@ fn color(source: Option<&str>) -> Option<String> {
 
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     let source = doc.source_xer.as_ref()?;
-    let project = doc.source_project_code().to_owned();
+    let project = doc.input.project.id.clone();
     let read = sam_exchange::source_activity_code_definitions::read(source, &project).ok()?;
     // Every type of the file with the scope its copy carries: the project's own, Global, or EPS (the node's number).
     let mut definitions: Vec<(&sam_exchange::source_activity_code_definitions::Definition, Option<CodeScope>)> =

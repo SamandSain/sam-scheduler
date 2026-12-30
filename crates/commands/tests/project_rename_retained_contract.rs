@@ -190,6 +190,73 @@ fn a_new_project_id_on_an_imported_project_keeps_its_file_and_every_export_write
     assert!(column(&back, "PROJECT", "proj_id", "proj_short_name").values().all(|code| code == "IMP-A"));
 }
 
+/// A project whose WBS codes repeat (1 with 1 under it, 2 with 1 under it), as most numbered ones do.
+fn numbered(id: &str) -> Session {
+    let mut s = Session::new(new_document(id, "Plant", "2170-02-05 08:00").unwrap()).unwrap();
+    for (wbs, parent) in [("ROOT.1", "ROOT"), ("ROOT.1.1", "ROOT.1"), ("ROOT.2", "ROOT"), ("ROOT.2.1", "ROOT.2")] {
+        reviewed_seed::run(&mut s, json!({"command":"add_wbs","id":wbs,"name":format!("Part {wbs}"),"parent":parent}));
+    }
+    for (activity, wbs) in [("A100", "ROOT.1.1"), ("B200", "ROOT.2.1")] {
+        reviewed_seed::run(&mut s, json!({"command":"upsert_activity","previous_id":null,"id":activity,"name":"Work","wbs":wbs,"duration_hours":8}));
+    }
+    s
+}
+
+/// 0.5.4's trial on a clean Windows: a Microsoft Project file added as a copy showed its WBS as S27-01-1.S27-01.1.S27-01.1.1.
+#[test]
+fn a_new_project_id_leaves_repeated_wbs_codes_as_the_file_has_them() {
+    let dir = folder("repeats");
+    let bytes = sam_exchange::project_export::export(numbered("IMP-A").document(), "2170-02-05", "USD").unwrap().bytes;
+    let codes = |x: &XerDocument| column(x, "PROJWBS", "wbs_name", "wbs_short_name");
+    let mut expected = codes(&XerDocument::parse(bytes.clone(), TextEncoding::Windows1252).unwrap());
+    assert_eq!(expected.values().map(String::as_str).collect::<Vec<_>>(), ["1", "1", "2", "1", "IMP-A"], "{expected:?}");
+    let mut w = import(&dir, &bytes);
+    let mut s = Session::open(&w, "IMP-A").unwrap();
+    let ids = |s: &Session| s.document().input.wbs.iter().map(|w| w.id.clone()).collect::<Vec<_>>();
+    assert_eq!(ids(&s), ["IMP-A", "IMP-A.1", "2", "IMP-A.1.1", "2.1"]);
+    rename(&mut w, &mut s, "IMP-A-1").unwrap();
+    let mut s = Session::open(&w, "IMP-A-1").unwrap();
+    expected.insert("Plant".into(), "IMP-A-1".into());
+    assert_eq!(ids(&s), ["IMP-A-1", "IMP-A-1.1", "2", "IMP-A-1.1.1", "2.1"]);
+    let first = exported(&s, &dir.join("renamed.xer"));
+    assert_eq!(codes(&first), expected);
+    // Every element keeps its own row of the file.
+    let rows = |x: &XerDocument| column(x, "PROJWBS", "wbs_name", "wbs_id");
+    assert_eq!(rows(&first), rows(&XerDocument::parse(bytes.clone(), TextEncoding::Windows1252).unwrap()));
+    // A copy made before 0.5.5 kept the old Project ID in its elements' codes: written as the file has them all the same.
+    let old = serde_json::to_string(s.document()).unwrap().replace("\"IMP-A-1.1", "\"IMP-A.1");
+    let old = Session::new(serde_json::from_str(&old).unwrap()).unwrap();
+    assert_eq!(ids(&old), ["IMP-A-1", "IMP-A.1", "2", "IMP-A.1.1", "2.1"]);
+    let written = exported(&old, &dir.join("old-copy.xer"));
+    assert_eq!((codes(&written), rows(&written)), (expected.clone(), rows(&first)));
+    s.schedule().unwrap();
+    reviewed(&mut s, serde_json::from_value(json!({"command":"upsert_activity","previous_id":"A100","id":"A100","name":"Dig","wbs":"IMP-A-1.1.1","duration_hours":16})).unwrap()).unwrap();
+    s.save(&mut w).unwrap();
+    let mut s = Session::open(&w, "IMP-A-1").unwrap();
+    s.schedule().unwrap();
+    assert_eq!(codes(&exported(&s, &dir.join("edited.xer"))), expected);
+    reviewed(&mut s, serde_json::from_value(json!({"command":"add_wbs","id":"NEW","name":"Added","parent":"IMP-A-1.1"})).unwrap()).unwrap();
+    expected.insert("Added".into(), "NEW".into());
+    assert_eq!(codes(&exported(&s, &dir.join("added.xer"))), expected);
+    // Back to the file's own ID, everything reads as imported.
+    s.save(&mut w).unwrap();
+    rename(&mut w, &mut s, "IMP-A").unwrap();
+    assert_eq!(ids(&Session::open(&w, "IMP-A").unwrap()).iter().filter(|id| *id != "NEW").collect::<Vec<_>>(), ["IMP-A", "IMP-A.1", "2", "IMP-A.1.1", "2.1"]);
+}
+
+/// The trial's own case: a Microsoft Project file whose Project ID the workspace already holds.
+#[test]
+fn a_microsoft_project_file_added_as_a_copy_keeps_its_wbs_codes() {
+    let dir = folder("msp-copy");
+    let bytes = numbered("S27-01").export_msp_version_bytes(sam_exchange::msp_xml::MspVersion::Xml2010).unwrap().0;
+    let (_, mut s) = sam_commands::msp_exchange::import_check(sam_exchange::msp_xml::Format::Xml, bytes, context()).unwrap();
+    s.as_new_project("S27-01-1").unwrap();
+    let doc = s.document();
+    let own: Vec<&str> = doc.input.wbs.iter().map(|w| doc.wbs_own_code(w)).collect();
+    assert_eq!(own, ["S27-01-1", "1", "1", "2", "1"]);
+    assert_eq!(column(&exported(&s, &dir.join("copy.xer")), "PROJWBS", "wbs_name", "wbs_short_name").into_values().collect::<Vec<_>>(), ["1", "1", "2", "1", "S27-01-1"]);
+}
+
 #[test]
 fn a_new_project_id_in_a_two_project_file_carries_its_links_and_the_other_projects_record_of_it() {
     let dir = folder("packet");

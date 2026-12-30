@@ -297,7 +297,10 @@ fn run_export(store: &Workspace, base: &Path, job: &Job, out: &mut JobResult) ->
 
 /// One export on the route's Session call, with the XML-origin refusal every XER export has.
 pub fn export_session(session: &Session, route: Route, date: Option<&str>, currency: Option<&str>, path: &Path) -> Result<()> {
-    session.document().source_xer.as_ref().map_or(Ok(()), xml_import::xer_export_guard)?;
+    // A project from a Microsoft Project or SDEF file has no original XER; its schedule is written as any other.
+    if !matches!(route, Route::Schedule) {
+        session.document().source_xer.as_ref().map_or(Ok(()), xml_import::xer_export_guard)?;
+    }
     match route {
         Route::Source => session.export_unchanged_source(path),
         Route::Names => session.export_xer_names(path).map(|_| ()),

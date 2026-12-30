@@ -85,7 +85,7 @@ mod display {
     use sam_domain::{
         admin_preferences::{TimePeriods, Weekday},
         schedule::Calendar,
-        user_preferences::{Calculations, Currency, Dates, FinancialPeriods, Settings, TimeUnits, UnitScale, format_duration},
+        user_preferences::{Calculations, Currency, DateCalendar, Dates, FinancialPeriods, Settings, TimeUnits, UnitScale, format_duration},
     };
 
     /// The loaded choices; nothing loaded is SAM's defaults.
@@ -138,10 +138,21 @@ mod display {
     }
 
     pub fn dates() -> Option<Dates> {
-        read(|p| p.dates.clone())
+        read(|p| p.dates.as_ref().map(|d| d.shown_in(sam_lang::spoken())))
     }
 
+    /// Never `DateCalendar::Language`: what that stands for just now.
+    pub fn calendar() -> DateCalendar {
+        match read(|p| p.dates.as_ref().map(|d| d.calendar)) {
+            None => DateCalendar::Gregorian,
+            Some(DateCalendar::Language) => DateCalendar::of(sam_lang::spoken()),
+            Some(chosen) => chosen,
+        }
+    }
+
+    /// The Persian week begins on Saturday, whatever the workspace's first day is.
     pub fn week_start() -> Weekday {
+        if calendar() == DateCalendar::Persian { return Weekday::Saturday; }
         read(|p| p.week_start).unwrap_or(Weekday::Sunday)
     }
 
@@ -198,6 +209,14 @@ mod display {
             p.role_profile = Some(settings.role_profile.clone());
             p.currency = Some(settings.currency.clone());
         });
+        tell_reports();
+    }
+
+    /// The dates in reports and messages follow the calendar too; in the Gregorian one they stay as SAM writes them.
+    pub fn tell_reports() { sam_lang::show_days_in((calendar() == DateCalendar::Persian).then_some(day_as_chosen)); }
+
+    fn day_as_chosen(year: i32, month: u32, day: u32) -> Option<String> {
+        sam_domain::user_preferences::format_date(sam_domain::user_preferences::DateParts { year, month, day, hour: 0, minute: 0 }, &dates()?, false).ok()
     }
 
     /// A saved Admin Preferences > Time Periods change (hours per day, week, month, year; use assigned calendar),
@@ -578,6 +597,14 @@ pub fn set_rate_types(titles: [String; 5]) {
 pub fn date_format() -> Option<sam_domain::user_preferences::Dates> {
     display::dates()
 }
+
+/// The calendar dates are shown in (User Preferences > Dates); see `shown_calendar`.
+pub fn date_calendar() -> sam_domain::user_preferences::DateCalendar {
+    display::calendar()
+}
+
+/// SAM speaks another language: a calendar nobody chose goes with it, in reports and messages too.
+pub fn language_changed() { display::tell_reports(); }
 
 /// Admin Preferences > General > first day of week, the first column of every calendar; Sunday (the standard default) until
 /// the preferences are loaded.

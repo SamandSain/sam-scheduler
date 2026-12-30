@@ -346,7 +346,7 @@ impl Window {
             });
             kit::command_column(ui, |col| {
                 let has = one.as_ref().is_some_and(|s| s.project.is_some());
-                if col.button(Btn::new("&Open Copy").default().enabled(has).why("Pick somebody who has started.").hint("Opens what this person works on, to look at it or to write a comment")) { press = Some(Press::Open); }
+                if col.button(Btn::new("&Open Copy").default().enabled(has).why("Pick somebody who has started.").hint("Opens what this person works on. You can look, comment, and work in it together")) { press = Some(Press::Open); }
                 if col.button(Btn::new("&Export to Excel").enabled(!students.is_empty()).why("There is nothing to export yet.")) { press = Some(Press::Export); }
                 col.gap();
                 if col.button(Btn::new("&Refresh").enabled(self.comparing.is_none()).why("Reading what was handed in…")) { press = Some(Press::Refresh); }

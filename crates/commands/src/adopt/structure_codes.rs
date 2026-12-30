@@ -19,7 +19,7 @@ fn held(doc: &ProjectDocument) -> bool {
 
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     let source = doc.source_xer.as_ref()?;
-    let (types, assignments, links) = sam_exchange::source_typed::structure_codes(source, doc.source_project_code(), &doc.input.project.id).ok()?;
+    let (types, assignments, links) = sam_exchange::source_typed::structure_codes(source, &doc.input.project.id, &doc.input.project.id).ok()?;
     if types.is_empty() {
         return None;
     }

@@ -214,7 +214,7 @@ fn hand_over(_ctx: &egui::Context, name: &str, text: &str, email: bool) -> Resul
 
 #[cfg(target_arch = "wasm32")]
 fn hand_over(ctx: &egui::Context, name: &str, text: &str, email: bool) -> Result<Written, String> {
-    crate::files::write_new(name, text.as_bytes())?;
+    crate::files::write_aside(name, text.as_bytes())?;
     page::forget();
     if email { ctx.open_url(egui::OpenUrl::same_tab(mail_address(name))); }
     Ok(Written { file: name.into(), attached: false, saved_only: !email })

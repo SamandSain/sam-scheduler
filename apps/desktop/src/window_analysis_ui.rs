@@ -273,7 +273,7 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
 #[allow(clippy::too_many_arguments)]
 fn window_table(ui: &mut egui::Ui, report: &Report, rows: &[[String; 9]], total: &[String; 9], cols: &[Col], chosen: usize, pick: &mut usize, act: &mut Option<Act>) {
     let height = kit::ROW_H * (rows.len().min(12) as f32 + 3.) + 2.;
-    kit::list_panel(ui, "wa-windows", cols, height, Some("Display: All Windows"), None, |ui| {
+    kit::list_panel(ui, "wa-windows", cols, height, Some("All Windows"), None, |ui| {
         for (i, (row, w)) in rows.iter().zip(&report.windows).enumerate() {
             let cells: Vec<(&str, Color32)> = row.iter().enumerate().map(|(c, text)| {
                 let colour = match c {

@@ -295,9 +295,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         Mode::Define => {
             // The standard Resource Shifts window: "Display: Global Resource Shifts", the shift grid, and Add, Delete and
             // Modify... acting on the selected shift. Delete and Modify... start disabled.
-            crate::kit::display_menu(ui, "Display: Global Resource Shifts", |ui| {
-                ui.add_enabled(false, egui::Button::selectable(true, tr("Global Resource Shifts")));
-            });
+            crate::kit::display_caption(ui, "Global Resource Shifts");
             let picked = d.selected.as_ref().and_then(|id| d.shifts.iter().find(|s| &s.id == id)).cloned();
             // One column: Close, Add, Delete, Modify..., then Help.
             close_early = Some(crate::list_dialog::close_button(ui));

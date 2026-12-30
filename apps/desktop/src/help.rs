@@ -17,6 +17,16 @@ pub struct Topic {
 pub const TOPICS: &[Topic] = &[
     Topic { id: "start", title: "Getting started", keywords: "new open project workspace first",
         body: "Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer." },
+    Topic { id: "from-project", title: "Coming from Microsoft Project", keywords: "microsoft project ms msp mpp switch task summary subtask indent outdent predecessor link slack status date entry table row number milestone deadline constraint zoom copy paste new user",
+        body: "Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\n\
+            The same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\n\
+            Type in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\n\
+            Links: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\n\
+            Resources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\n\
+            Summaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\n\
+            Deadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\n\
+            Dates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\n\
+            Saving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export." },
     Topic { id: "problem", title: "Reporting a problem", keywords: "crash error freeze stall not responding log report email support help bug",
         body: "Help > Report a Problem... writes SAM's log to a file and opens an email to us with it. Write what you were doing, look at the whole file if you like, and send the email; SAM sends nothing by itself.\n\nWhen SAM closes because of an error, a small window offers the same straight away. When SAM did not answer for a while, or did not close normally the last time, a line under the toolbars offers it.\n\nThe log holds the version, your type of computer, the commands you used and the errors. It leaves out your schedule and the names of projects, activities and files." },
     Topic { id: "projects", title: "Projects view", keywords: "projects list eps default",
@@ -42,7 +52,7 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "exchange", title: "Importing and exporting", keywords: "import export xer xml source file",
         body: "File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out." },
     Topic { id: "online", title: "Online Help", keywords: "online help url website f1 administrator",
-        body: "Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help." },
+        body: "Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on." },
     // The topics a dialog's own Help button shows. Every dialog carries one.
     Topic { id: "dlg-dictionaries", title: "Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)", keywords: "dialog eps obs portfolio codes roles cost accounts curves shifts udf user defined fields dictionary add delete",
         body: "These dialogs keep lists that the projects of the workspace share. Add makes a new entry and Delete removes the selected one; an entry that something still uses is refused with the reason, never removed silently. Edits stay in the dialog as a draft until you review them: the review lists every difference and nothing is written until you confirm it. If someone else saved the same list in the meantime, the save is refused and you review again. Close asks before it discards unreviewed edits." },
@@ -65,7 +75,7 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "dlg-exercises", title: "Exercises for a class", keywords: "dialog exercise class teacher student hand in answer compare results school course",
         body: "On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook." },
     Topic { id: "dlg-history", title: "History of a shared project", keywords: "dialog history versions who changed what restore earlier version undo",
-        body: "History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history." },
+        body: "History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history." },
     Topic { id: "dlg-schedule", title: "Scheduling and leveling options", keywords: "dialog schedule options leveling data date calculate",
         body: "Schedule calculates dates, float and resource allocations from the Data Date you give; the options decide how relationships, constraints and float are treated. A project made on SAM's earlier rules shows Convert to SAM Scheduling Rules, which lists how its options and dates change under the current rules before anything is saved. Leveling moves activities to keep resources within their limits. Results are shown for review before they replace the saved dates." },
     // notes, so SAM's live in Help, one topic per dialog family).
@@ -348,18 +358,26 @@ impl HelpState {
     }
 }
 
-const ONLINE: &str = "sam-online-help";
+/// SAM's guide for people, on the web: what Online Help opens until a company enters the address of its own help pages.
+pub const GUIDE: &str = "https://github.com/SamandSain/sam-scheduler/blob/main/docs/getting-started.md";
+/// What Admin Preferences held before a company typed anything, up to 0.5.3: SAM's page, which is no help. Saved preferences still have it.
+const FIRST_DEFAULT: &str = "https://samandsain.com/sam-schedule";
 
-/// Remembered when Admin Preferences have been read in this session.
-pub fn remember_online_help(ctx: &egui::Context, url: &str, always: bool) {
-    let value = (url.to_string(), always);
-    ctx.data_mut(|d| d.insert_temp(egui::Id::unique(ONLINE), value));
+thread_local! {
+    static ONLINE: std::cell::RefCell<Option<(String, bool)>> = const { std::cell::RefCell::new(None) };
 }
 
-/// The Online Help URL (when it is valid) and whether F1 should open it.
-pub fn online_help(ctx: &egui::Context) -> Option<(String, bool)> {
-    let (url, always): (String, bool) = ctx.data(|d| d.get_temp(egui::Id::unique(ONLINE)))?;
-    online_target(&url).map(|u| (u.to_string(), always))
+/// Takes the address from the saved Admin Preferences: when a workspace opens (rate_display::refresh_from) and when they are read or
+/// saved in their window.
+pub fn remember_online_help(url: &str, always: bool) {
+    let own = online_target(url).filter(|url| ![FIRST_DEFAULT, GUIDE].contains(url)).map(|url| (url.to_string(), always));
+    ONLINE.with(|online| *online.borrow_mut() = own);
+}
+
+/// What Online Help opens, and whether F1 opens it too: only a company's own pages. The option is on in every new workspace, and F1 stays
+/// SAM's own help, which needs no internet, where nobody typed an address.
+pub fn online_help() -> (String, bool) {
+    ONLINE.with(|online| online.borrow().clone()).unwrap_or_else(|| (GUIDE.to_string(), false))
 }
 
 pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {

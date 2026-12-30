@@ -417,7 +417,7 @@ fn a_file_that_is_not_xml_is_said_so_in_plain_words() {
     let mut mpp = vec![0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
     mpp.extend_from_slice(&[0; 64]);
     let e = xml_import::preview(mpp, ctx()).err().unwrap();
-    assert!(e.contains(".mpp") && e.contains("Save As") && !e.contains("[byte 0]"), "{e}");
+    assert!(e.contains(".mpp") && e.contains("File > Import") && !e.contains("[byte 0]"), "{e}");
     let e = xml_import::preview(b"just some words".to_vec(), ctx()).err().unwrap();
     assert!(e.contains("not XML") && !e.contains("[byte 0]"), "{e}");
 }

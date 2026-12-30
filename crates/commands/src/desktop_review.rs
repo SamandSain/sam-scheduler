@@ -184,6 +184,8 @@ fn is_resource_change(command: &Command) -> bool {
     if reviewed_families::is_activity_family_command(command) { return true; }
     // Top-down Apply writes the activities' local hour assignments (CONTROLS-015); a weight or a saved estimate does not.
     if matches!(command, Command::TopDown { op } if crate::top_down_network::writes_assignments(op)) { return true; }
+    // A new WBS element is reviewed as WBS work here; the activity-network route takes one only for Indent.
+    if matches!(command, Command::AddWbs { .. }) { return false; }
     let Ok(value) = serde_json::to_value(command) else { return false };
     serde_json::from_value::<resource_network::Change>(value.clone()).is_ok()
         || serde_json::from_value::<crate::activity_network::Change>(value).is_ok()

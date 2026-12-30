@@ -16,6 +16,7 @@ mod exercises;
 mod week;
 mod progress_links;
 mod live;
+mod live_steps;
 mod open_answers;
 mod team_access;
 mod client_address;

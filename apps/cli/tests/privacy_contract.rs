@@ -15,7 +15,7 @@ const NETWORK: [&str; 25] = [
 const ALLOWED: [(&str, &[&str]); 3] = [
     ("crates/lan-client", &["reqwest"]),
     ("crates/storage", &["tiberius"]),
-    ("apps/server", &["axum", "axum-server", "tokio-postgres", "lettre", "ldap3", "hyper", "reqwest"]),
+    ("apps/server", &["axum", "axum-server", "tokio-postgres", "hyper", "reqwest"]),
 ];
 
 fn dependency_names(manifest: &str) -> Vec<String> {

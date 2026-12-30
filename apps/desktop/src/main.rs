@@ -212,6 +212,7 @@ mod report_batch_ui;
 mod website_ui;
 mod import_export_wizards;
 mod file_wizard;
+mod schd_ui;
 pub use sam_ui_kit::file_grid;
 mod portfolio_select_ui;
 mod new_activity_wizard;
@@ -222,6 +223,7 @@ mod column_picker;
 mod leveling;
 mod leveling_group_ui;
 pub use sam_ui_kit::menus;
+pub use sam_ui_kit::mirror;
 pub use sam_ui_kit::icons;
 pub use sam_ui_kit::kit;
 pub use sam_ui_kit::lang;
@@ -321,6 +323,7 @@ mod date_constraint;
 mod wbs_controls;
 mod theme;
 mod accessibility;
+mod kept_choices;
 mod help;
 mod frame_tabs;
 #[cfg(not(target_arch = "wasm32"))]
@@ -362,6 +365,13 @@ fn open(args: &[String]) -> eframe::Result {
         [flag, parameters @ ..] if flag == "--database-configuration" => {
             return database_configuration_ui::run_command_line(parameters);
         }
+        // A double click on a.schd: the window that is open takes it, else SAM starts as it always does and opens it.
+        [file] if sam_commands::schd::is_schd(std::path::Path::new(file)) => {
+            let file = std::path::absolute(file).unwrap_or_else(|_| std::path::PathBuf::from(file));
+            if schd_ui::request::hand_over(&file) { return Ok(()); }
+            schd_ui::request::wait_with(file);
+            return open(&[]);
+        }
         // The Start menu's SAM Scheduler: sign in to a configured database (set one up first when there is none),
         // as starts. SAM finds its databases itself; the shortcut passes nothing.
         [] => match database_configuration_ui::run_sign_in()? {
@@ -373,7 +383,7 @@ fn open(args: &[String]) -> eframe::Result {
             None => return Ok(()),
         },
         _ => {
-            eprintln!("Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]");
+            eprintln!("Usage: sam-desktop [FILE.schd | --workspace PATH | --database-configuration [/name=value ...]]");
             sam_storage::run_log::finish("Closed: the start parameters were not understood.");
             std::process::exit(2);
         }

@@ -6,6 +6,7 @@ pub mod file_messages;
 pub mod safe_files;
 pub mod text_input;
 pub mod compat_version;
+pub mod persian;
 pub mod activity_details;
 pub mod admin_preferences;
 pub mod user_preferences;

@@ -28,6 +28,7 @@ pub fn refresh_from(workspace: &sam_storage::Workspace) {
         set_display(&user.settings, &admin.settings.time_periods);
         set_first_day_of_week(admin.settings.general.first_day_of_week);
         set_rate_types(admin.settings.rate_types.clone());
+        crate::help::remember_online_help(&admin.settings.options.online_help_url, admin.settings.options.always_launch_online_help);
     }
     if let Ok(saved) = workspace.currency_dictionary() {
         set_currencies(&saved.dictionary);

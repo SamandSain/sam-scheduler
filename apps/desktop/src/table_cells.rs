@@ -74,6 +74,18 @@ fn activity_types(doc: &ProjectDocument, a: &Activity) -> Result<Vec<String>, St
     }
 }
 
+/// The constraint cell a column is, if it is one.
+fn constraint_cell(column: A) -> Option<crate::constraint_dialog::Cell> {
+    use crate::constraint_dialog::Cell;
+    Some(match column {
+        A::PrimaryConstraint => Cell::Primary,
+        A::SecondaryConstraint => Cell::Secondary,
+        A::PrimaryConstraintDate => Cell::PrimaryDate,
+        A::SecondaryConstraintDate => Cell::SecondaryDate,
+        _ => return None,
+    })
+}
+
 /// The Duration Type list: The standard four Duration Types for a Task or Resource Dependent activity (`supported_work_type`).
 fn duration_types(a: &Activity) -> Result<Vec<&'static str>, String> {
     let all = ["fixed_duration_and_units", "fixed_units", "fixed_duration", "fixed_units_per_time"];
@@ -188,6 +200,8 @@ impl App {
             A::Status => choice(labelled(&["not_started", "in_progress", "completed"]), a.status.clone()),
             A::ActualStart => date(a.actual_start.as_deref()),
             A::ActualFinish => date(a.actual_finish.as_deref()),
+            A::Start | A::ActualStart if a.activity_type == "finish_milestone" => Err("A finish milestone has a finish and no start.".into()),
+            A::Finish | A::ActualFinish if a.activity_type == "start_milestone" => Err("A start milestone has a start and no finish.".into()),
             A::Start if a.actual_start.is_some() => date(a.actual_start.as_deref()),
             A::Start => self.unstarted_date_spec(a, crate::date_constraint::Edge::Start),
             A::Finish if a.actual_finish.is_some() => date(a.actual_finish.as_deref()),
@@ -211,11 +225,21 @@ impl App {
             A::HasExternalRelationships | A::BlProjectMatch | A::Bl1Match | A::Bl2Match | A::Bl3Match => Err("Compared or derived; not typed in.".into()),
             A::EarlyStart | A::EarlyFinish | A::LateStart | A::LateFinish | A::TotalFloatHours | A::FreeFloatHours
             | A::EstimateTimeToComplete | A::EtcLaborUnits | A::LongestPath | A::Critical => Err(CALCULATED.into()),
-            A::PrimaryConstraint | A::SecondaryConstraint => Err("Constraints: set them in Activity Details > Status.".into()),
+            A::PrimaryConstraint | A::SecondaryConstraint | A::PrimaryConstraintDate | A::SecondaryConstraintDate => {
+                let cell = constraint_cell(c).ok_or("Select a cell in the table.")?;
+                let (options, value) = crate::constraint_dialog::Draft::new(&a).offered(cell)?;
+                if options.is_empty() { date(Some(&value)) } else { choice(options, value) }
+            }
             A::ProjectStatus => Err("Project Status: set it in the Projects window's General tab.".into()),
             // The standard behaviour calculates Duration % Complete from the durations, and lists Resources from the assignments.
             A::DurationPercentComplete | A::SchedulePercentComplete => Err(CALCULATED.into()),
-            A::Resources => Err("Resources: assign them in Activity Details > Resources.".into()),
+            A::Resources => {
+                let shown = sam_commands::resource_copy::view_document(&doc);
+                let a = shown.input.activities.iter().find(|x| x.id == a.id).unwrap_or(&a);
+                text(sam_commands::typed_resources::Resources::of(&shown).written(a))
+            }
+            A::Predecessors => text(sam_commands::typed_links::written(doc, &a.id, sam_commands::typed_links::Side::Predecessors)),
+            A::Successors => text(sam_commands::typed_links::written(doc, &a.id, sam_commands::typed_links::Side::Successors)),
             A::BudgetedTotalCost => Err("Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.".into()),
         }
     }
@@ -310,8 +334,7 @@ impl App {
     }
 
     /// Edit WBS with a new code: the rename and the dialog's name and parent edit on the new code,
-    /// staged together as one Review Changes and one Undo. A shared project previews one WBS change at a time, so
-    /// there the new code goes alone.
+    /// staged together as one Review Changes and one Undo, or as one Preview of the server's WBS route.
     pub(crate) fn rename_wbs_with(&mut self, original: &str, edit: Command) -> Result<(), String> {
         let Command::EditWbs { id, name, parent } = &edit else { return Err("Edit WBS sends the new code with its edit.".into()) };
         let rename = Command::RenameWbsCode { id: original.to_owned(), new_id: id.clone() };
@@ -322,7 +345,7 @@ impl App {
             return self.apply(rename);
         }
         if self.lan.active() {
-            return Err("A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.".into());
+            return self.apply_all(vec![rename, edit]);
         }
         self.require_modal_drafts_saved()?;
         let session = self.session.as_ref().ok_or("No project is open")?;
@@ -509,9 +532,27 @@ impl App {
                 self.selected_wbs = value.to_owned();
                 Ok("Activity moved to WBS ".to_owned() + value + ". Undo is available.")
             }
+            A::Predecessors | A::Successors => {
+                use sam_commands::typed_links::{Side, changes};
+                let side = if c == A::Predecessors { Side::Predecessors } else { Side::Successors };
+                let commands = changes(&doc, &a.id, side, value, |line| self.cells.get(Table::Activities).on_line(line).cloned())?;
+                if commands.is_empty() { return Ok(String::new()); }
+                self.apply_as_one(|app| commands.into_iter().try_for_each(|command| app.apply(command)))?;
+                Ok("Relationships changed. F9 recalculates; F10 commits.".into())
+            }
+            A::Resources => {
+                let commands = {
+                    let shown = sam_commands::resource_copy::view_document(&doc);
+                    let a = shown.input.activities.iter().find(|x| x.id == a.id).unwrap_or(&a);
+                    sam_commands::typed_resources::changes(&shown, a, value)?
+                };
+                if commands.is_empty() { return Ok(String::new()); }
+                self.apply_as_one(|app| commands.into_iter().try_for_each(|command| app.apply(command)))?;
+                Ok("Resources changed. F9 recalculates; F10 commits.".into())
+            }
             A::OriginalDurationHours => {
                 let hours = cell_edit::duration_hours(value, doc.input.calendar_by_id(&a.calendar))?;
-                self.upsert(&a, &name, &a.id, &a.wbs, hours, None)?;
+                self.upsert(&a, &name, &a.id, &a.wbs, hours, sam_commands::type_for_duration(&doc, &a, hours))?;
                 Ok("Original Duration changed. F9 recalculates; F10 commits.".into())
             }
             A::ActivityType => {
@@ -585,6 +626,16 @@ impl App {
                 let Some(command) = draft.command() else { return Ok(String::new()) };
                 self.apply(command)?;
                 Ok("Primary resource changed. Undo is available.".into())
+            }
+            A::PrimaryConstraint | A::SecondaryConstraint | A::PrimaryConstraintDate | A::SecondaryConstraintDate => {
+                let cell = constraint_cell(c).ok_or("This column is read-only.")?;
+                let mut draft = crate::constraint_dialog::Draft::new(&a).with_descriptions(&doc);
+                if draft.offered(cell)?.1 == value.trim() { return Ok(String::new()); }
+                let (start, finish) = self.cell_dates(&a.id);
+                let or_data_date = |date: String| if date.is_empty() { doc.input.project.data_date.clone() } else { date };
+                draft.take(cell, value, (&or_data_date(start), &or_data_date(finish)));
+                self.apply(draft.command()?)?;
+                Ok("Constraint applied. F9 recalculates; F10 commits.".into())
             }
             _ => Err("This column is read-only.".into()),
         }

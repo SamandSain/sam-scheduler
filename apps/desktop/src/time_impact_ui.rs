@@ -250,14 +250,16 @@ impl TiaWizard {
                 ui.set_width(kit::beside_commands(ui, 820.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 steps(ui, self.step);
-                match self.step {
-                    0 => self.page_event(app, ui),
-                    1 => self.page_fragment(ui),
-                    _ => self.page_calculate(ui),
-                }
-                if let Some(e) = &self.error {
-                    ui.colored_label(theme::CRITICAL, told(e));
-                }
+                crate::dialogs::wizard_pages(ui, "time-impact", 3, self.step, |ui, page| {
+                    match page {
+                        0 => self.page_event(app, ui),
+                        1 => self.page_fragment(ui),
+                        _ => self.page_calculate(ui),
+                    }
+                    if let Some(e) = &self.error {
+                        ui.colored_label(theme::CRITICAL, told(e));
+                    }
+                });
                 if self.running.is_some() {
                     ui.horizontal(|ui| {
                         ui.spinner();

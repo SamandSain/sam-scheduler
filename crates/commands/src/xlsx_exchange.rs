@@ -12,7 +12,10 @@ use std::path::Path;
 impl Session {
     /// The XER bytes the XER export (`export_xer`) would write for this project, without writing them.
     pub(crate) fn xer_export_bytes(&self, exported_on: &str, currency: &str) -> Result<Vec<u8>> {
-        self.xer_export_bytes_of(self.document(), exported_on, currency)
+        match self.as_own()? {
+            Some(own) => own.xer_export_bytes_of(own.document(), exported_on, currency),
+            None => self.xer_export_bytes_of(self.document(), exported_on, currency),
+        }
     }
 
     /// `xer_export_bytes` for `doc`, the session's project or its XER form (a Microsoft Project file's project, whose Microsoft Project XML

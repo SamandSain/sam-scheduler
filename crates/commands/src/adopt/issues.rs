@@ -24,7 +24,7 @@ fn box_value(text: &str) -> Option<String> {
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {
     use sam_exchange::source_families::{cell, read};
     let source = doc.source_xer.as_ref()?;
-    let file = read(source, doc.source_project_code(), &["TASK", "PROJISSU"]).ok()?;
+    let file = read(source, &doc.input.project.id, &["TASK", "PROJISSU"]).ok()?;
     let current_of: BTreeMap<String, String> = doc.input.activities.iter()
 .map(|a| (doc.activity_source_codes.get(&a.id).cloned().unwrap_or_else(|| a.id.clone()), a.id.clone()))
 .collect();

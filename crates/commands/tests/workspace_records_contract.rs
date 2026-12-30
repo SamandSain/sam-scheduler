@@ -163,7 +163,7 @@ fn an_older_backup_without_an_id_is_never_removed_and_is_counted() {
     let made = ws.backup_rotated_report(&destination, 1).unwrap();
     assert!(old_name.exists() && no_id.exists(), "neither was removed");
     assert_eq!(made.older_left_in_place, 2);
-    assert!(made.message.contains("2 older backups"), "{}", made.message);
+    assert!(made.message.contains("left in place: 2."), "{}", made.message);
 }
 
 /// The old folders of an earlier SAM are brought in once and left as they were; a workspace that shared a folder with a

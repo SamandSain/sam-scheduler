@@ -315,7 +315,7 @@ fn export_inner(
     reviewed_schedule: bool, only: Option<&'static [&'static str]>,
 ) -> Result<Export, String> {
     if doc.source_xer.is_some() {
-        return Err("This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.".into());
+        return Err("This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.".into());
     }
     let date = NaiveDate::parse_from_str(exported_on, "%Y-%m-%d")
 .map_err(|_| "Export date must be YYYY-MM-DD")?;
@@ -373,7 +373,7 @@ fn export_inner(
             }
         }
     }
-    // Repeated endpoint pairs are refused here: the engine keeps them as separate constraints for
+    // The same type twice between the same two activities is refused here: the engine keeps such links as separate constraints for
     // imported XER projects since X12, so it no longer refuses them for this writer.
     let mut pairs = BTreeSet::new();
     for r in &p.relationships {
@@ -382,7 +382,7 @@ fn export_inner(
                 return Err(format!("Relationship {} to {}: activity {end:?} is not in the project", r.predecessor, r.successor));
             }
         }
-        if !pairs.insert((&r.predecessor, &r.successor)) {
+        if !pairs.insert((&r.predecessor, &r.successor, &r.relationship_type)) {
             return Err(format!(
                 "Activities {} and {} are joined by more than one relationship. XER export takes one relationship per pair of activities; remove the extra one first.",
                 r.predecessor, r.successor
@@ -497,7 +497,7 @@ fn export_inner(
             "Input-only XER: calculate again after opening it; saved SAM dates and float are not exported.".into(),
             "XER represents the root WBS code/name as the Project ID/Name; the report identifies the root-code mapping.".into(),
             "Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.".into(),
-            "XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.".into()
+            "XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.".into()
         ],
     };
     // Accepted since X4 (26611dad); XER's SCHEDOPTIONS has no column for this option (the standard XER data map).
@@ -523,7 +523,7 @@ fn export_inner(
         report.warnings.push(note);
     }
     if threshold_tables::drops_data(&ctx) {
-        report.warnings.push("The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.".into());
+        report.warnings.push("The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.".into());
     }
     if !doc.activity_planned_finishes.is_empty() {
         report.warnings.push("Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.".into());

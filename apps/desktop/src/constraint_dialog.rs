@@ -58,7 +58,45 @@ pub fn edit_support(a: &Activity) -> Result<(), String> {
 .or_else(|error| if a.constraints.is_empty() { Err(error) } else { Ok(()) })
 }
 
+/// The constraint cells of the Activities table: the kind and the date of the primary and of the secondary constraint. Microsoft
+/// Project's Deadline is a Finish On or Before typed here.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Cell { Primary, Secondary, PrimaryDate, SecondaryDate }
+
 impl Draft {
+    /// What a cell offers: for a kind the activity's own list, with what is chosen now; for a date the date.
+    pub(crate) fn offered(&self, cell: Cell) -> Result<(Vec<(String, String)>, String), String> {
+        sam_engine::constraint_pair(&self.activity)?;
+        if self.activity.status == "completed" { return Err("The activity is completed: a constraint no longer moves it.".into()); }
+        edit_support(&self.activity)?;
+        let name = |kind: Option<sam_engine::PrimaryKind>| kind.map_or("", |k| k.name()).to_owned();
+        let list = |of: &[crate::compat_fields::Choice]| of.iter().map(|c| (c.key.to_owned(), c.label.to_owned())).collect();
+        let first = "Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.";
+        match cell {
+            Cell::Primary => Ok((list(&crate::compat_fields::primary_constraints_for(&self.activity.activity_type)), name(self.kind))),
+            Cell::Secondary if !self.kind.is_some_and(|k| k.can_be_secondary()) => Err("A secondary constraint goes with a primary Start or Finish On or After, or On or Before.".into()),
+            Cell::Secondary => Ok((list(&crate::compat_fields::SECONDARY_CONSTRAINTS), name(self.secondary_kind))),
+            Cell::PrimaryDate if !self.kind.is_some_and(|k| k.takes_date()) => Err(first.into()),
+            Cell::PrimaryDate => Ok((Vec::new(), self.date.clone())),
+            Cell::SecondaryDate if self.secondary_kind.is_none() => Err(first.into()),
+            Cell::SecondaryDate => Ok((Vec::new(), self.secondary_date.clone())),
+        }
+    }
+    /// Takes what was typed. A new kind keeps the date there is, else takes the activity's start or finish (`dates`) as it is now, as
+    /// the Status tab does.
+    pub(crate) fn take(&mut self, cell: Cell, value: &str, dates: (&str, &str)) {
+        let kind = sam_engine::PrimaryKind::from_name(value);
+        let date_for = |now: &str| match kind {
+            Some(k) if k.takes_date() && now.is_empty() => (if k.is_finish() { dates.1 } else { dates.0 }).to_owned(),
+            _ => now.to_owned(),
+        };
+        match cell {
+            Cell::Primary => { self.date = date_for(&self.date); self.kind = kind; }
+            Cell::Secondary => { self.secondary_date = date_for(&self.secondary_date); self.secondary_kind = kind; }
+            Cell::PrimaryDate => self.date = value.trim().to_owned(),
+            Cell::SecondaryDate => self.secondary_date = value.trim().to_owned(),
+        }
+    }
     pub fn new(activity: &Activity) -> Self {
         let (primary, secondary) = sam_engine::constraint_pair(activity).ok().unwrap_or((None, None));
         Self {

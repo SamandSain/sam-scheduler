@@ -121,6 +121,20 @@ fn a_cost_account_of_an_imported_project_is_read_and_its_edit_is_written_in_the_
     assert_eq!(cell(&out, "ACCOUNT", "acct_short_name", "CA2", "acct_name"), "Plant");
 }
 
+/// A copy added beside a stored project, as any project given a new Project ID, shows what its file holds.
+#[test]
+fn a_copy_of_an_imported_project_still_shows_what_its_file_holds() {
+    let held = |s: &Session| {
+        let d = sam_commands::adopt::typed_view(s.document());
+        [d.cost_accounts.len(), d.activity_expenses.len(), d.project_issues.len(), d.thresholds.len(), d.project_risks.len()]
+    };
+    let mut s = imported(&source());
+    let before = held(&s);
+    assert!(before.iter().all(|n| *n > 0), "{before:?}");
+    s.as_new_project("ADB-1-1").unwrap();
+    assert_eq!(held(&s), before);
+}
+
 #[test]
 fn an_expense_of_an_imported_project_is_read_edited_added_and_removed_in_the_files_own_rows() {
     let bytes = source();

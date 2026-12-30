@@ -69,7 +69,8 @@ fn calendar_parts(data: &str) -> (Vec<usize>, Vec<String>) {
         let compat_day = (iso_day + 1) % 7 + 1;
         let key = format!("(0||{compat_day}()(");
         if let Some(at) = data.find(&key) {
-            if data[at + key.len()..].starts_with("(0||0(s|") {
+            // A shift says its start or its end first.
+            if ["(0||0(s|", "(0||0(f|"].iter().any(|shift| data[at + key.len()..].trim_start_matches(['\u{7f}', ' ', '\r', '\n']).starts_with(shift)) {
                 working.push(iso_day);
             }
         }

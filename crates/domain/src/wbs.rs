@@ -99,6 +99,28 @@ pub fn move_node(wbs: &mut [Wbs], id: &str, how: Move) -> Result<(), String> {
     Ok(())
 }
 
+/// The part of `id` that is the element's own, when it is named by its path through `above` ("P1.1.2" under "P1.1": "2").
+pub fn own_part<'a>(id: &'a str, above: &str) -> Option<&'a str> {
+    id.strip_prefix(above)?.strip_prefix('.').filter(|own| !own.is_empty())
+}
+
+// Here and not in workspace.rs, which counts as calculation rules: a change there makes every saved schedule look out of date.
+impl crate::workspace::ProjectDocument {
+    /// WBS element `w`'s own code, as a file and a path have it: SAM names an element whose code repeats elsewhere after its
+    /// parent ("A.1" under "A"). Right under the project's own element the ID the file gives the project counts as well: a
+    /// copy made before 0.5.5 kept the old one in the elements' codes. (`source_project_code` is the ID in the retained
+    /// original file; the working copy names the project by its present ID, `input.project.id`.)
+    pub fn wbs_own_code<'a>(&self, w: &'a Wbs) -> &'a str {
+        let Some(above) = w.parent.as_deref() else { return &w.id };
+        own_part(&w.id, above)
+.or_else(|| {
+                let root = self.input.wbs.iter().find(|r| r.parent.is_none())?;
+                (root.id == above).then(|| own_part(&w.id, self.source_project_code())).flatten()
+            })
+.unwrap_or(&w.id)
+    }
+}
+
 /// Each node's position among its siblings (0-based): The standard behaviour `seq_num` the writer saves.
 pub fn sibling_positions(wbs: &[Wbs]) -> BTreeMap<&str, usize> {
     let mut seen: BTreeMap<Option<&str>, usize> = BTreeMap::new();

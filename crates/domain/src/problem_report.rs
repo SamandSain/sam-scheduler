@@ -57,6 +57,19 @@ fn without_paths(text: &str) -> String {
     out
 }
 
+thread_local! { static EXPECTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+
+/// Runs a reader of other people's files that may stop in the middle of a damaged one, which its caller catches: no crash report is
+/// made of that (`is_expected`).
+pub fn expected<T>(run: impl FnOnce() -> T) -> T {
+    let before = EXPECTED.replace(true);
+    let out = run();
+    EXPECTED.set(before);
+    out
+}
+/// Whether this thread is inside `expected`: SAM's crash reports, the server's log and the browser's page leave such a stop alone.
+pub fn is_expected() -> bool { EXPECTED.get() }
+
 /// The message of a crash without names. "called... on an `Err` value: "..."" carries SAM's own error sentence in
 /// quotation marks: the sentence is kept and only what it quotes is taken out.
 pub fn crash_message(message: &str) -> String {

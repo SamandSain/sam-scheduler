@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS records(\
 
 /// The meta key of the workspace's permanent ID.
 pub const META_WORKSPACE_ID: &str = "workspace_id";
+/// The meta key that says the records of projects renamed by an older SAM were given their project's new ID.
+pub const META_RENAMED_RECORDS: &str = "renamed_records_followed";
 /// The meta key that says the old side folders were brought in (its value is the plain-words note of what was done).
 pub const META_SIDE_FOLDERS: &str = "side_folders_imported";
 
@@ -133,6 +135,22 @@ fn fingerprint_in(connection: &Connection) -> Result<RecordsFingerprint, String>
     Ok(RecordsFingerprint { count, digest: sha256(text.as_bytes()) })
 }
 
+/// The records of a project follow its new ID: the marks, submissions and pack settings are kept under it, and the marks and
+/// submissions name it inside as well (their readers leave out a record that names another project). A record the new ID already
+/// has stays as it is.
+pub(crate) fn follow_project(connection: &Connection, old: &str, new: &str) -> Result<usize, String> {
+    if !has_table(connection, "records")? {
+        return Ok(0);
+    }
+    connection
+.execute(
+            "UPDATE OR IGNORE records SET project=?2, body=CASE kind WHEN 'health-marks' THEN json_set(body,'$.project',?2) \
+             WHEN 'submission' THEN json_set(body,'$.project_id',?2) ELSE body END WHERE project=?1",
+            params![old, new],
+)
+.map_err(error)
+}
+
 fn new_workspace_id() -> Result<String, String> {
     let mut bytes = [0u8; 16];
     SystemRandom::new().fill(&mut bytes).map_err(|_| "SAM could not make a secure random workspace ID.".to_owned())?;
@@ -184,6 +202,36 @@ impl Workspace {
         let tx = Transaction::new_unchecked(&self.connection, TransactionBehavior::Immediate).map_err(error)?;
         Self::ensure_schema_in(&tx, RECORDS_SCHEMA)?;
         Ok(tx)
+    }
+
+    /// Until 0.5.3 a new Project ID left the project's records under the old one. Once a workspace, they are given the ID the
+    /// project has now, unless another project uses the old ID again. Returns how many moved.
+    pub fn bring_records_of_renamed_projects(&self) -> Result<usize, String> {
+        if meta_get_in(&self.connection, META_RENAMED_RECORDS)?.is_some() || !has_table(&self.connection, "records")? || !has_table(&self.connection, "project_id_changes")? {
+            return Ok(0);
+        }
+        let tx = self.records_transaction()?;
+        let renamed: Vec<(String, String)> = tx
+.prepare("SELECT former_id, project_id FROM project_id_changes WHERE former_id NOT IN (SELECT project_id FROM projects) ORDER BY revision DESC")
+.and_then(|mut s| s.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect())
+.map_err(error)?;
+        let mut moved = 0;
+        for (old, new) in renamed {
+            moved += follow_project(&tx, &old, &new)?;
+        }
+        tx.execute("INSERT OR IGNORE INTO workspace_meta(key,value) VALUES (?1,?2)", params![META_RENAMED_RECORDS, moved.to_string()]).map_err(error)?;
+        tx.commit().map_err(error)?;
+        Ok(moved)
+    }
+
+    /// The IDs a project had before (none when it was never given a new one).
+    pub fn former_project_ids(&self, project: &str) -> Result<Vec<String>, String> {
+        if !has_table(&self.connection, "project_id_changes")? {
+            return Ok(vec![]);
+        }
+        let mut statement = self.connection.prepare("SELECT DISTINCT former_id FROM project_id_changes WHERE project_id=?1").map_err(error)?;
+        let rows = statement.query_map([project], |r| r.get(0)).map_err(error)?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(error)
     }
 
     /// A note about the workspace itself; none when it has never been written.

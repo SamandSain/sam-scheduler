@@ -181,6 +181,10 @@ fn download(path: &Path, bytes: &[u8]) -> Result<(), String> {
     if name.is_empty() {
         return Err("Type a file name for the download first.".into());
     }
+    // In the try-out a project leaves this browser with SAM Cloud or with the installed SAM: the pop-up offers both (tryout.rs).
+    if crate::tryout::keeps_in() {
+        return Err(crate::tryout::STAYS_LINE.to_owned());
+    }
     let refused = |_| "The browser would not start the download.".to_owned();
     let document = web_sys::window().and_then(|w| w.document()).ok_or("The browser would not start the download.")?;
     let data = Uint8Array::from(bytes);
@@ -219,6 +223,12 @@ pub(crate) fn write_new(path: impl AsRef<Path>, bytes: &[u8]) -> Result<(), Stri
     {
         write_new_io(path, bytes).map_err(|e| e.to_string())
     }
+}
+
+/// `write_new` for a file that is not the person's schedule (a problem report): the try-out hands it over without its pop-up.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn write_aside(path: impl AsRef<Path>, bytes: &[u8]) -> Result<(), String> {
+    crate::tryout::leaving(|| write_new(path, bytes))
 }
 
 /// A schedule file as SAM reads it: an XER (a ZIP of one is unpacked), at most the archive limit read.

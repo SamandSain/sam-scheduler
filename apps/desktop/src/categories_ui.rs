@@ -1,7 +1,7 @@
 //! Admin > Admin Categories (ADMINISTRATION-014 part 3), over the one revisioned workspace record of
 //! section 4): eight tabs in the standard order (Baseline Types, Expense Categories, WBS Categories, Document Categories,
 //! Document Status, Risk Categories, Notebook Topics, Units of Measure), each a grid with Add, Delete, Shift up and
-//! Shift down (Risk Categories also shows Shift Left and Shift Right, greyed as in the standard behaviour), Close at the foot (no Help button).
+//! Shift down, Close at the foot (no Help button).
 //! The WBS tab holds the category's own name in an edit beside the heading; Notebook Topics carries the EPS, Proj,
 //! WBS and Act check boxes. Units of Measure live in the currency dictionary: that tab shows and edits them in the standard
 //! layout and reviews them through that dictionary (screenblk; the same list as Admin > Units of Measure). Standalone, the dialog reads and saves the local workspace; with a shared server it uses SAM's own
@@ -330,8 +330,8 @@ impl AdminCategories {
     }
 }
 
-/// all eight tabs). `risk` adds the Risk tab's greyed Shift Left / Shift Right.
-fn buttons<T>(ui: &mut egui::Ui, rows: &mut Vec<T>, selected: &mut Option<usize>, make: impl FnOnce(&[T]) -> T, risk: bool) {
+/// all eight tabs).
+fn buttons<T>(ui: &mut egui::Ui, rows: &mut Vec<T>, selected: &mut Option<usize>, make: impl FnOnce(&[T]) -> T) {
     let len = rows.len();
     let sel = selected.filter(|&i| i < len);
     ui.vertical(|ui| {
@@ -353,16 +353,11 @@ fn buttons<T>(ui: &mut egui::Ui, rows: &mut Vec<T>, selected: &mut Option<usize>
         if button(ui, sel.is_some_and(|i| i + 1 < len), crate::kit::cmd("Shift down")).clicked() {
             if let Some(i) = sel { *selected = shift(rows, i, false); }
         }
-        if risk {
-            button(ui, false, crate::kit::cmd("Shift Left")).on_disabled_hover_text(tr("SAM's risk categories are a flat list."));
-            button(ui, false, crate::kit::cmd("Shift Right")).on_disabled_hover_text(tr("SAM's risk categories are a flat list."));
-        }
     });
 }
 
 fn list_page(ui: &mut egui::Ui, heading: &str, column: &str, list: &mut Vec<String>, selected: &mut Option<usize>) {
-    if !heading.is_empty() { crate::theme::strong(ui, told(heading)); }
-    // The standard "Display: <list>" button over the grid (Document Status's list is "Document Status Codes").
+    // The bar over the grid names the list (Document Status's list is "Document Status Codes").
     crate::display_menu::display_menu(ui, if heading.is_empty() { "WBS Categories" } else { heading });
     let mut pick = None;
     // The standard behaviour opens each list with its first row selected, so Delete and Shift down are enabled.
@@ -382,13 +377,11 @@ fn list_page(ui: &mut egui::Ui, heading: &str, column: &str, list: &mut Vec<Stri
         })).as_grid(ui, if heading.is_empty() { "WBS Categories" } else { heading }); });
     });
     if pick.is_some() { *selected = pick; }
-    let risk = column == "Risk Category";
-    buttons(ui, list, selected, |rows| unique(|c| has(rows, c), "New"), risk);
+    buttons(ui, list, selected, |rows| unique(|c| has(rows, c), "New"));
     });
 }
 
 fn notebook_page(ui: &mut egui::Ui, topics: &mut Vec<NotebookTopic>, selected: &mut Option<usize>) {
-    crate::theme::strong(ui, tr("Notebook"));
     crate::display_menu::display_menu(ui, "Notebook Topics");
     let mut pick = None;
     if selected.is_none() && !topics.is_empty() { *selected = Some(0); }
@@ -412,7 +405,7 @@ fn notebook_page(ui: &mut egui::Ui, topics: &mut Vec<NotebookTopic>, selected: &
     buttons(ui, topics, selected, |rows| NotebookTopic {
         name: unique(|c| rows.iter().any(|t| t.name.eq_ignore_ascii_case(c)), "New Topic"),
         eps: true, project: true, wbs: true, activity: true,
-    }, false);
+    });
     });
 }
 

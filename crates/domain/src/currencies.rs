@@ -129,6 +129,29 @@ impl Dictionary {
     }
 }
 
+/// The sign of a currency by its three-letter code, for a file whose currency SAM's dictionary may not hold; none where the code is the
+/// usual sign.
+pub fn symbol_of(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "USD" | "CAD" | "AUD" | "NZD" | "SGD" | "HKD" | "MXN" | "ARS" | "CLP" | "COP" => "$",
+        "EUR" => "\u{20ac}",
+        "GBP" => "\u{a3}",
+        "JPY" | "CNY" => "\u{a5}",
+        "KRW" => "\u{20a9}",
+        "INR" => "\u{20b9}",
+        "RUB" => "\u{20bd}",
+        "TRY" => "\u{20ba}",
+        "ILS" => "\u{20aa}",
+        "NGN" => "\u{20a6}",
+        "BRL" => "R$",
+        "ZAR" => "R",
+        "PLN" => "z\u{142}",
+        "CZK" => "K\u{10d}",
+        "SEK" | "NOK" | "DKK" => "kr",
+        _ => return None,
+    })
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Saved {

@@ -52,13 +52,13 @@ pub(crate) struct Lan {
     /// The same, for the Review Changes window that is open.
     pending_follow: Option<crate::review::Follow>,
     /// A Project Issues change waiting for the server's Preview (the controls route).
-    queued_issue: Option<sam_commands::Command>,
+    queued_issue: Option<Vec<sam_commands::Command>>,
     /// The approval of the issue Review Changes window just confirmed, waiting to be committed.
     queued_issue_commit: Option<PreviewCommit<sam_commands::controls_network::Request>>,
     /// The server's Preview behind the issue Review Changes window that is open.
     issue_approval: Option<PreviewCommit<sam_commands::controls_network::Request>>,
     /// A Project Risks change waiting for the server's Preview (the risks route).
-    queued_risk: Option<sam_commands::Command>,
+    queued_risk: Option<Vec<sam_commands::Command>>,
     /// The approval of the risk Review Changes window just confirmed, waiting to be committed.
     queued_risk_commit: Option<PreviewCommit<sam_commands::risk_network::Request>>,
     /// The server's Preview behind the risk Review Changes window that is open.
@@ -76,7 +76,7 @@ pub(crate) struct Lan {
     /// The server's Preview behind the resource Review Changes window that is open.
     resource_approval: Option<PreviewCommit<sam_commands::resource_network::Request>>,
     /// A finance change waiting for the server's Preview (the finance route).
-    queued_finance: Option<sam_commands::Command>,
+    queued_finance: Option<Vec<sam_commands::Command>>,
     /// The approval of the finance Review Changes window just confirmed, waiting to be committed.
     queued_finance_commit: Option<PreviewCommit<sam_commands::finance_network::Request>>,
     /// The server's Preview behind the finance Review Changes window that is open.
@@ -88,13 +88,13 @@ pub(crate) struct Lan {
     /// The server's Preview the Summarize dialog is showing.
     summary_ready: Option<summaries::Ready>,
     /// A threshold change, check or undo waiting for the server's Preview (the thresholds route).
-    queued_threshold: Option<sam_commands::Command>,
+    queued_threshold: Option<Vec<sam_commands::Command>>,
     /// The approval of the thresholds Review Changes window just confirmed, waiting to be committed.
     queued_threshold_commit: Option<PreviewCommit<sam_commands::thresholds::Request>>,
     /// The server's Preview behind the thresholds Review Changes window that is open.
     threshold_approval: Option<PreviewCommit<sam_commands::thresholds::Request>>,
     /// A Project Details Apply waiting for the server's Preview (the project-record route).
-    queued_project_record: Option<sam_commands::Command>,
+    queued_project_record: Option<Vec<sam_commands::Command>>,
     /// The approval of the Project Details Review Changes window just confirmed, waiting to be committed.
     queued_project_record_commit: Option<PreviewCommit<sam_commands::project_record::Request>>,
     /// The server's Preview behind the Project Details Review Changes window that is open.
@@ -106,31 +106,31 @@ pub(crate) struct Lan {
     /// The server's Preview behind the new Project ID's Review Changes window that is open.
     project_rename_approval: Option<project_rename::Approval>,
     /// A WBS change waiting for the server's Preview (the WBS route).
-    queued_wbs: Option<sam_commands::Command>,
+    queued_wbs: Option<Vec<sam_commands::Command>>,
     /// The approval of the WBS Review Changes window just confirmed, waiting to be committed.
     queued_wbs_commit: Option<PreviewCommit<sam_commands::wbs::Request>>,
     /// The server's Preview behind the WBS Review Changes window that is open.
     wbs_approval: Option<PreviewCommit<sam_commands::wbs::Request>>,
     /// An Activity Codes change waiting for the server's Preview (the activity-codes route).
-    queued_codes: Option<sam_commands::Command>,
+    queued_codes: Option<Vec<sam_commands::Command>>,
     /// The approval of the Activity Codes Review Changes window just confirmed, waiting to be committed.
     queued_codes_commit: Option<codes::Approval>,
     /// The server's Preview behind the Activity Codes Review Changes window that is open.
     codes_approval: Option<codes::Approval>,
     /// A Project, Resource, Role or Assignment Codes change waiting for the server's Preview (the codes route).
-    queued_structure_codes: Option<sam_commands::Command>,
+    queued_structure_codes: Option<Vec<sam_commands::Command>>,
     /// The approval of the codes Review Changes window just confirmed, waiting to be committed.
     queued_structure_codes_commit: Option<structure_codes::Approval>,
     /// The server's Preview behind the codes Review Changes window that is open.
     structure_codes_approval: Option<structure_codes::Approval>,
     /// A User Defined Fields edit waiting for its server Preview (UDF-3).
-    queued_udfs: Option<sam_commands::Command>,
+    queued_udfs: Option<Vec<sam_commands::Command>>,
     /// A confirmed fields Preview waiting to commit.
     queued_udfs_commit: Option<udfs::Approval>,
     /// The fields Preview shown in Review Changes.
     udfs_approval: Option<udfs::Approval>,
     /// A calendar edit waiting for its server Preview (B27).
-    queued_calendars: Option<sam_commands::Command>,
+    queued_calendars: Option<Vec<sam_commands::Command>>,
     queued_calendars_commit: Option<sam_commands::lan::PreviewCommit<sam_commands::calendars::Request>>,
     calendars_approval: Option<sam_commands::lan::PreviewCommit<sam_commands::calendars::Request>>,
 }
@@ -172,12 +172,21 @@ struct Remote {
     merge_base: Option<(i64, Box<sam_domain::workspace::ProjectState>)>,
     review: Option<OpenedProject>,
     refresh_required: bool,
+    /// Set while an older version is looked at: nothing can be changed then.
+    looking: Option<Looking>,
     /// N32/N33: the deferred large text of this open and the details read so far (empty after a full read).
     large_text: large_text::LargeText,
     /// The browser's copy of this project's shared records (Schedule Health marks, saved analyses, submissions, pack
     /// settings), loaded with the open and read again with each refresh; the desktop asks the server instead.
     #[cfg(target_arch = "wasm32")]
     records: sam_lan_client::records_cache::BrowserRecords,
+}
+
+/// An older version open to look at in the place of the project as it is now.
+struct Looking {
+    project: Box<ProjectRevision>,
+    /// "Version 35, saved yesterday at 2:31 PM by Mia Chen."
+    said: String,
 }
 
 struct Draft {
@@ -188,6 +197,8 @@ struct Draft {
 }
 
 enum Reply {
+    /// An older version asked for to look at, with the words that name it.
+    Looked(Box<(String, Result<ProjectRevision, RequestError>)>),
     SharedEps(crate::eps_ui::Response),
     CompanyCodes(crate::company_codes_ui::Response),
     EnterpriseCodes(crate::enterprise_codes_ui::Response),
@@ -306,6 +317,7 @@ impl Remote {
         self.network_approval = None;
         self.review = None;
         self.refresh_required = false;
+        self.looking = None;
         self.large_text = Default::default();
     }
 }
@@ -440,7 +452,7 @@ impl Lan {
         !self.busy()
             && self.remote.as_ref().is_some_and(|r| {
                 matches!(r.base, ProjectRead::Full(_)) && r.role == Some(Role::Editor)
-                    && !r.refresh_required && r.review.is_none() && !r.large_text.pending()
+                    && !r.refresh_required && r.looking.is_none() && r.review.is_none() && !r.large_text.pending()
             })
     }
     /// The client, the project ID and whether the account holds the Editor role, for the Discussion tab and the Owner and
@@ -451,7 +463,17 @@ impl Lan {
         Some((remote.client.clone(), remote.id.clone(), remote.role == Some(Role::Editor)))
     }
     /// The saved version this window holds of the open shared project.
+    /// The older version that is looked at, in words.
+    pub(crate) fn looking_at(&self) -> Option<&str> { self.remote.as_ref()?.looking.as_ref().map(|looking| looking.said.as_str()) }
     pub(crate) fn live_revision(&self) -> Option<i64> { self.remote.as_ref().map(|remote| remote.base.revision()) }
+    /// This window's version of the project as the server gave it, to make the others' changes on (sam_commands::live_steps); None
+    /// where something is hidden or not read yet, and in the browser's one thread, where a large project would stand still.
+    pub(crate) fn steps_base(&self) -> Option<OpenedVisibleProject> {
+        let r = self.remote.as_ref().filter(|r| r.sees_everything() && !r.large_text.pending() && !r.refresh_required)?;
+        let ProjectRead::Full(project) = &r.base else { return None };
+        if cfg!(target_arch = "wasm32") && project.state.document.input.activities.len() > 2_000 { return None; }
+        Some(OpenedVisibleProject { read: ProjectRead::Full(project.clone()), role: r.role, baseline_match: r.baseline_match, access: r.access.clone(), large_text: None })
+    }
     /// Whether `access`, what the server says this person may do and see here now, is not what the project was read with.
     pub(crate) fn access_changed(&self, access: &str) -> bool {
         let now = sam_commands::privilege_templates::ReaderAccess::from_headers(access, None).map(|a| a.header_values().0);
@@ -517,6 +539,7 @@ impl Lan {
         if r.large_text.pending() {
             return Err(large_text::REFUSAL.into());
         }
+        if let Some(looking) = &r.looking { return session_for(&r.id, &looking.project, r.sees_everything()); }
         match &r.base {
             ProjectRead::Full(project) => session_for(&r.id, project, r.sees_everything()),
             ProjectRead::Scoped(_) => Err("This shared project is open as a read-only view of part of it. Exports need the whole project, so ask for full access.".into()),
@@ -545,6 +568,7 @@ impl Lan {
             None => "Role unavailable · Read-only",
         };
         let hidden = remote.access.as_ref().and_then(|a| a.short_notice()).map(|n| format!(" · {n}")).unwrap_or_default();
+        if let Some(looking) = &remote.looking { return Some(format!("Shared · Read-only · Saved version {}{hidden}", looking.project.revision)); }
         Some(format!("Shared · {access} · Saved version {}{hidden}", project.revision))
     }
 
@@ -768,6 +792,7 @@ impl App {
                     merge_base: None,
                     review: None,
                     refresh_required: false,
+                    looking: None,
                 };
                 Ok((remote, session))
             }),
@@ -791,6 +816,45 @@ impl App {
 .start(ctx, crate::jobs::job!(move { Reply::Refresh(crate::jobs::wait!(client.open_visible(&id))) }))?;
         self.report(Ok("Reading the current shared version…".into()));
         Ok(())
+    }
+
+    /// Opens version `revision` in the place of the project as it is now, to look at. `said` names it.
+    pub(crate) fn look_at_version(&mut self, revision: i64, said: String, ctx: &egui::Context) {
+        let started = (|| {
+            if self.lan.dirty() || self.lan.has_queued_change() { return Err("Save your own changes first.".to_owned()); }
+            self.require_modal_drafts_saved()?;
+            let r = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
+            let (client, id) = (r.client.clone(), r.id.clone());
+            self.lan.start(ctx, crate::jobs::job!(move { Reply::Looked(Box::new((said, crate::jobs::wait!(client.revision_state(&id, revision))))) }))
+        })();
+        self.report(started.map(|()| "Opening the older version\u{2026}".into()));
+    }
+
+    fn handle_looked(&mut self, (said, result): (String, Result<ProjectRevision, RequestError>)) -> Result<String, String> {
+        let project = result.map_err(|error| if matches!(error.status, Some(404 | 405)) {
+            "This server is older than your SAM and cannot open older versions yet.".to_owned()
+        } else { error.plain().to_owned() })?;
+        let r = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
+        let session = session_for(&r.id, &project, r.sees_everything())?;
+        r.looking = Some(Looking { project: Box::new(project), said });
+        self.show_saved_version(Some(session));
+        Ok("An older version is open to look at. Nothing in it can be changed.".into())
+    }
+
+    /// The line over the window while an older version is looked at, with the way back.
+    pub(crate) fn looking_line(&mut self, ui: &mut egui::Ui) {
+        let Some(said) = self.lan.looking_at().map(str::to_owned) else { return };
+        let busy = self.lan.busy();
+        ui.add_space(crate::layout::SP_XS);
+        ui.horizontal(|ui| {
+            if ui.add_enabled(!busy, crate::kit::cmd("Back to the Latest Version")).clicked() {
+                let ctx = ui.ctx().clone();
+                self.request(crate::app::Action::Refresh, &ctx);
+            }
+            crate::theme::strong(ui, said);
+            ui.label(tr("You can look at it, print it and export it. Nothing in it can be changed."));
+        });
+        ui.add_space(crate::layout::SP_XS);
     }
 
     pub(crate) fn shared_activity_dialog(&mut self) {
@@ -1131,6 +1195,7 @@ impl App {
                     None => "Shared project opened.".into(),
                 })
             }),
+            Reply::Looked(reply) => self.handle_looked(*reply),
             Reply::Refresh(result) => self.handle_shared_refresh(result),
             Reply::Undo(reply) => self.handle_undo(*reply),
             Reply::SchedulePreview { request, result } => {
@@ -1211,6 +1276,7 @@ impl App {
                 r.large_text = Default::default();
                 r.role = opened.role;
                 r.refresh_required = false;
+                r.looking = None;
                 let retained = if let Some(draft) = &mut r.draft {
                     draft.preview_sha256 = None;
                     " Your duration edit is kept."

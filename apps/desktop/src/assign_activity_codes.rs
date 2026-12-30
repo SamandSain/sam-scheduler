@@ -14,8 +14,8 @@
 //! once. EPS lists only the types of the EPS nodes this project sits under. Remove takes the picked value (or, on a band,
 //! any value of that type) off the selected activities that carry it. Add opens Enterprise > Activity Codes on the
 //! chosen scope with the picked type, where values are added. On a shared project the Global and EPS types are the
-//! server's company activity codes, so those radios list only what the project holds, and Assign and Remove act on the
-//! first selected activity, through the shared activity-codes route.
+//! server's company activity codes, so those radios list only what the project holds, and Assign and Remove send one
+//! change for each selected activity in one Preview of the shared activity-codes route.
 use crate::lang::{told, tr};
 use crate::{app::App, grid_role::GridRole};
 use eframe::egui;
@@ -372,12 +372,17 @@ impl App {
         if pressed.assign && let Some(Pick { code_id, value_id: Some(value_id) }) = w.picked.clone() {
             let count = w.activities.len();
             let result = if shared {
-                // The shared activity-codes route takes one activity at a time.
-                let activity = w.activities.first().cloned().unwrap_or_default();
+                // One change for each selected activity, all in one shared Preview. Up to 0.5.4 only the first one was sent.
                 let held = own_rows.iter().find(|c| c.id.eq_ignore_ascii_case(&code_id)).map_or(code_id.clone(), |c| c.id.clone());
-                let replace = assigned.iter().any(|a| a.activity_id == activity && a.code_id == held);
-                self.apply(Command::AssignActivityCode { activity_id: activity.clone(), code_id: held, value_id: value_id.clone(), replace })
-.map(|()| format!("Value {value_id} of code type {code_id} sent for activity {activity}; Review Changes shows the shared Preview."))
+                let commands = w.activities.iter().map(|activity| Command::AssignActivityCode {
+                    activity_id: activity.clone(), code_id: held.clone(), value_id: value_id.clone(),
+                    replace: assigned.iter().any(|a| a.activity_id == *activity && a.code_id == held),
+                }).collect();
+                self.apply_all(commands).map(|()| if count == 1 {
+                    format!("Value {value_id} of code type {code_id} sent for activity {}; Review Changes shows the shared Preview.", w.activities[0])
+                } else {
+                    format!("Value {value_id} of code type {code_id} sent for {count} activities; Review Changes shows the shared Preview.")
+                })
             } else {
                 let path = gd::eps_path(&w.eps, &doc.input.project.id);
                 let reviewed_before = self.review_staged.is_some();
@@ -395,10 +400,15 @@ impl App {
         }
         if pressed.remove && let Some(pick) = w.picked.clone() {
             let result = if shared {
-                let activity = w.activities.iter().find(|id| assigned.iter().any(|a| &a.activity_id == *id && a.code_id.eq_ignore_ascii_case(&pick.code_id))).cloned().unwrap_or_default();
-                let held = assigned.iter().find(|a| a.activity_id == activity && a.code_id.eq_ignore_ascii_case(&pick.code_id)).map(|a| a.code_id.clone()).unwrap_or_default();
-                self.apply(Command::ClearActivityCode { activity_id: activity.clone(), code_id: held })
-.map(|()| format!("Code type {} sent for removal from activity {activity}; Review Changes shows the shared Preview.", pick.code_id))
+                let held: Vec<_> = assigned.iter()
+.filter(|a| a.code_id.eq_ignore_ascii_case(&pick.code_id) && pick.value_id.as_ref().is_none_or(|v| *v == a.value_id) && w.activities.contains(&a.activity_id))
+.map(|a| (a.activity_id.clone(), a.code_id.clone())).collect();
+                let (count, first) = (held.len(), held.first().map(|(activity, _)| activity.clone()).unwrap_or_default());
+                self.apply_all(held.into_iter().map(|(activity_id, code_id)| Command::ClearActivityCode { activity_id, code_id }).collect()).map(|()| if count == 1 {
+                    format!("Code type {} sent for removal from activity {first}; Review Changes shows the shared Preview.", pick.code_id)
+                } else {
+                    format!("Code type {} sent for removal from {count} activities; Review Changes shows the shared Preview.", pick.code_id)
+                })
             } else {
                 self.apply(Command::ClearActivityCodeValue { activity_ids: w.activities.clone(), code_id: pick.code_id.clone(), value_id: pick.value_id.clone() })
 .map(|()| format!("Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.", pick.code_id))
@@ -437,14 +447,6 @@ fn display_caption(w: &AssignActivityCodes) -> &'static str {
 
 fn display_items(ui: &mut egui::Ui, w: &mut AssignActivityCodes, type_keys: &[String]) {
     {
-        ui.menu_button(tr("Columns"), |ui| {
-            for column in ["Code Value", "Description"] {
-                let mut on = true;
-                ui.add_enabled(false, egui::Checkbox::new(&mut on, column)).on_disabled_hover_text(tr("SAM's Assign windows list these two columns."));
-            }
-        });
-        ui.add_enabled(false, crate::kit::cmd("Table Font and Row...")).on_disabled_hover_text(tr("SAM's lists keep one font and row height."));
-        crate::kit::rule(ui);
         ui.menu_button(tr("Filter By"), |ui| {
             for (filter, label) in [(Filter::CurrentProject, "Current Project's Values"), (Filter::All, "All Values")] {
                 if ui.selectable_label(w.filter == filter, told(label)).clicked() {
@@ -452,9 +454,6 @@ fn display_items(ui: &mut egui::Ui, w: &mut AssignActivityCodes, type_keys: &[St
                     ui.close();
                 }
             }
-        });
-        ui.menu_button(tr("Group and Sort By"), |ui| {
-            ui.add_enabled(false, crate::kit::cmd("Default")).on_disabled_hover_text(tr("SAM lists the code types and their values in their standard order."));
         });
         crate::kit::rule(ui);
         if ui.add(crate::kit::cmd("Expand All")).clicked() {

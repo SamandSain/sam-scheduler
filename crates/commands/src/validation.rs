@@ -498,6 +498,7 @@ pub fn validate(doc: &ProjectDocument) -> Result<()> {
     }
     let mut edges: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut keys = BTreeSet::new();
+    let mut kinds = BTreeSet::new();
     let mut allows_parallel_links = false;
     for r in &input.relationships {
         name(&r.relationship_type)?;
@@ -509,8 +510,11 @@ pub fn validate(doc: &ProjectDocument) -> Result<()> {
                 "Relationship has an unknown endpoint or links an activity to itself".into(),
 );
         }
-        if !allows_parallel_links && !keys.insert((&r.predecessor, &r.successor)) {
-            // XML of an XER with parallel links did not read back); a Microsoft Project or SDEF file holds one link per pair.
+        let another_kind = kinds.insert((&r.predecessor, &r.successor, &r.relationship_type));
+        if !allows_parallel_links && !keys.insert((&r.predecessor, &r.successor)) && !(compat_rules && another_kind) {
+            // Two activities may be linked by more than one type, start to start and finish to finish: SAM's own Microsoft Project files bring
+            // such links back. The same type twice is a duplicate, but a project from the reference format, XER or its XML, keeps what its
+            // file holds.
             allows_parallel_links = compat_rules && doc.source_xer.as_ref()
 .is_some_and(|source| sam_exchange::xml_import::xer_export_guard(source).is_ok());
             if !allows_parallel_links {

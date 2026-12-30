@@ -183,7 +183,7 @@ impl AdminPreferences {
         let mut outcome = None;
         // Help > Online Help and F1 use the saved location (INTERFACE-029).
         if let Some(saved) = &self.saved {
-            crate::help::remember_online_help(ctx, &saved.settings.options.online_help_url, saved.settings.options.always_launch_online_help);
+            crate::help::remember_online_help(&saved.settings.options.online_help_url, saved.settings.options.always_launch_online_help);
         }
         if let Some(receiver) = &self.waiting {
             match receiver.try_recv() {

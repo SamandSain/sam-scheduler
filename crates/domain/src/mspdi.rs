@@ -127,10 +127,14 @@ impl RateSheet {
         if kind != crate::workspace::ResourceType::Labor {
             return Ok((None, Vec::new()));
         }
-        if self.rows.is_empty() {
-            return Ok((self.hourly(self.standard.as_deref(), self.standard_format).filter(|m| m.amount != "0"), Vec::new()));
+        let flat = |amount: Option<&str>, format| self.hourly(amount, format).filter(|m| m.amount != "0");
+        // One price for all time (1984 to 2049 or later) is no price with a date.
+        let always = |row: &Rate| row.from.as_deref().is_none_or(|d| d < "1984-01-02") && row.to.as_deref().is_none_or(|d| d > "2049-01-01");
+        match self.rows.as_slice() {
+            [] => Ok((flat(self.standard.as_deref(), self.standard_format), Vec::new())),
+            [row] if row.table == 0 && always(row) => Ok((flat(row.standard.as_deref(), row.standard_format), Vec::new())),
+            _ => Ok((None, self.hourly_prices()?)),
         }
-        Ok((None, self.hourly_prices()?))
     }
 
     /// Price one working interval in the selected sheet. A boundary inside the
@@ -164,7 +168,9 @@ impl RateSheet {
     }
 
     fn hourly(&self, amount: Option<&str>, format: Option<u8>) -> Option<Money> {
-        if format.is_some_and(|unit| unit != 2) {
+        // The file keeps every price of work for an hour; the format (1 minute to 7 year) only says how the person sees it, so 400 a day is
+        // there as 50. 8 is a material's price for its own unit.
+        if format.is_some_and(|unit| !(1..=7).contains(&unit)) {
             return None;
         }
         let amount = amount?;
@@ -216,7 +222,7 @@ impl Exception {
         let position = self.position.unwrap_or(0);
         let item = self.item.unwrap_or(0);
         if to < from || (to - from).num_days() > 36_600 || interval == 0
-            || !(1..=6).contains(&kind)
+            || !(1..=7).contains(&kind)
             || (kind == 6 && !(1..=127).contains(&mask))
             || (matches!(kind, 2 | 3) && month > 11)
             || (matches!(kind, 2 | 4) && !(1..=31).contains(&month_day))
@@ -238,7 +244,8 @@ impl Exception {
             let monthly = months % interval == 0;
             let matching = match (self.kind, kind) {
                 (None, _) => true,
-                (_, 1) => offset % interval == 0,
+                // 7: every so many days, 1: every day.
+                (_, 1 | 7) => offset % interval == 0,
                 (_, 2) => yearly && at.day() == month_day,
                 (_, 3) => yearly && positional_day(at, item, position),
                 (_, 4) => monthly && at.day() == month_day,

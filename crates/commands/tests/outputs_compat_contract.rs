@@ -479,10 +479,12 @@ fn msp_xml_export_of_capdb_rich_full_is_reference() {
     }
     let elements = |t: &str| t.split('<').filter_map(|p| p.split([' ', '>', '/']).next()).filter(|n| !n.is_empty() && !n.starts_with('?') && !n.starts_with('!')).map(str::to_owned).collect::<BTreeSet<_>>();
     let (a, b) = (elements(&sam), elements(&compat));
-    for missing in b.difference(&a) {
+    // On purpose since 28 Dec 2026: a baseline only where the project has one, and what Microsoft Project needs to show the project as SAM has it.
+    let chosen = |name: &&String| !["Baseline", "Number", "Code", "ConstraintDate", "CurrencyCode", "FieldName", "OvertimeRateFormat", "StandardRateFormat"].contains(&name.as_str());
+    for missing in b.difference(&a).filter(chosen) {
         differences.push(format!("{test}: The standard behaviour writes element {missing}, SAM does not"));
     }
-    for extra in a.difference(&b) {
+    for extra in a.difference(&b).filter(chosen) {
         differences.push(format!("{test}: SAM writes element {extra}, the standard behaviour does not"));
     }
     let names = |t: &str| t.match_indices("<Name>").map(|(i, _)| t[i + 6..].split('<').next().unwrap_or_default().to_owned()).collect::<BTreeSet<_>>();

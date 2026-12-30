@@ -27,7 +27,7 @@ pub(crate) fn file_records(doc: &ProjectDocument) -> Option<(Vec<sam_domain::sub
 .map(|a| (doc.activity_source_codes.get(&a.id).map_or(a.id.as_str(), String::as_str), a.id.as_str()))
 .collect();
     let activity_of = |code: &str| -> Option<String> { current.get(code).map(|id| (*id).to_owned()) };
-    sam_exchange::source_typed::subject_udfs(source, doc.source_project_code(), &doc.input.project.id, &current_of, &activity_of).ok()
+    sam_exchange::source_typed::subject_udfs(source, &doc.input.project.id, &doc.input.project.id, &current_of, &activity_of).ok()
 }
 
 fn type_from_file(doc: &ProjectDocument) -> Option<Patch> {

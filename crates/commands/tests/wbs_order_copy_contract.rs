@@ -97,3 +97,29 @@ fn branch_copy_without_activities_and_refusals_write_nothing() {
         assert_eq!(serde_json::to_value(s.document()).unwrap(), saved);
     }
 }
+
+/// The Activities table and its prints follow the WBS's own order, not the text of the codes: 1, 2, 10. Activities whose IDs are plain
+/// numbers follow their numbers, and so do the lists of predecessors.
+#[test]
+fn the_activity_table_follows_the_order_of_the_wbs_and_of_plain_numbers() {
+    let mut s = Session::new(new_document("O", "Order", "2025-01-01 08:00").unwrap()).unwrap();
+    for id in ["1", "2", "10"] {
+        s.execute(Command::AddWbs { id: id.into(), name: format!("Phase {id}"), parent: "ROOT".into() }).unwrap();
+    }
+    for (id, wbs) in [("100", "10"), ("9", "2"), ("20", "2"), ("3", "1"), ("12", "1")] {
+        s.execute(Command::UpsertActivity { previous_id: None, id: id.into(), name: format!("Task {id}"), wbs: wbs.into(), duration_hours: 8 }).unwrap();
+    }
+    for before in ["12", "9", "20", "3"] {
+        s.execute(Command::Link { predecessor: before.into(), successor: "100".into() }).unwrap();
+    }
+    use sam_domain::layouts::{ActivityColumn, ActivityLayout};
+    let table = |s: &Session| {
+        let layout = ActivityLayout { columns: vec![ActivityColumn::Id, ActivityColumn::Predecessors], ..Default::default() };
+        let report = s.activity_report_for_layout(Some(&layout)).unwrap();
+        (report.rows.iter().map(|r| r.activity_id.clone()).collect::<Vec<_>>(), report.rows.last().unwrap().cells[1].value.clone().unwrap())
+    };
+    assert_eq!(table(&s), (["3", "12", "9", "20", "100"].map(String::from).to_vec(), "3, 9, 12, 20".to_owned()));
+    // An element moved in the WBS window moves in the table.
+    s.execute(Command::MoveWbs { id: "10".into(), direction: Move::First }).unwrap();
+    assert_eq!(table(&s).0, ["100", "3", "12", "9", "20"]);
+}

@@ -582,7 +582,7 @@ fn code_export_fails_closed_for_unknown_schema_provenance_and_other_edits() {
         Err(error) => error,
         Ok(_) => panic!("changed scheduling options must be refused"),
     };
-    assert_eq!(error, "This export allows only names and Activity IDs. Scheduling options changed. Export SAM project (.sam.json) to keep all edits.");
+    assert_eq!(error, "This export allows only names and Activity IDs. Scheduling options changed. Export SAM project (.schd) to keep all edits.");
 }
 
 #[test]

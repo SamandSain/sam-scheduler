@@ -28,6 +28,16 @@ fn identity(revision: i64, project: &ProjectRevision, report: &serde_json::Value
     serde_json::to_vec(&(revision, &project.state, report)).map(|bytes| sam_domain::sha256(&bytes)).map_err(|e| e.to_string())
 }
 
+/// The risk commands a shared project sends through the risk route.
+fn change_of(command: &Command) -> Result<Change, String> {
+    match command {
+        Command::SaveRisk { risk, replace } => Ok(Change::SaveRisk { risk: risk.clone(), replace: *replace }),
+        Command::RemoveRisk { id } => Ok(Change::RemoveRisk { id: id.clone() }),
+        Command::SaveRiskMatrix { matrix } => Ok(Change::SaveRiskMatrix { matrix: matrix.clone() }),
+        _ => Err("This change is unavailable for a shared project.".into()),
+    }
+}
+
 impl super::Lan {
     pub(crate) fn has_queued_risk(&self) -> bool {
         self.queued_risk.is_some() || self.queued_risk_commit.is_some()
@@ -36,7 +46,7 @@ impl super::Lan {
 
 impl App {
     /// A Risks Apply in a shared project: it waits for the server's Preview.
-    pub(crate) fn queue_shared_risk(&mut self, command: Command) -> Result<(), String> {
+    pub(crate) fn queue_shared_risk(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if !self.lan.can_edit() {
             return Err("Shared editing is not available. Refresh to check access.".into());
         }
@@ -46,10 +56,10 @@ impl App {
         if self.lan.has_queued_change() || self.lan.risk_approval.is_some() {
             return Err("A shared change is already waiting for its preview.".into());
         }
-        if !matches!(command, Command::SaveRisk { .. } | Command::RemoveRisk { .. } | Command::SaveRiskMatrix { .. }) {
-            return Err("This change is unavailable for a shared project.".into());
+        for command in &commands {
+            change_of(command)?;
         }
-        self.lan.queued_risk = Some(command);
+        self.lan.queued_risk = Some(commands);
         Ok(())
     }
 
@@ -67,16 +77,11 @@ impl App {
             }
             return;
         }
-        let Some(command) = self.lan.queued_risk.take() else { return };
+        let Some(commands) = self.lan.queued_risk.take() else { return };
         let prepared = (|| {
-            let change = match &command {
-                Command::SaveRisk { risk, replace } => Change::SaveRisk { risk: risk.clone(), replace: *replace },
-                Command::RemoveRisk { id } => Change::RemoveRisk { id: id.clone() },
-                Command::SaveRiskMatrix { matrix } => Change::SaveRiskMatrix { matrix: matrix.clone() },
-                _ => return Err("This change is unavailable for a shared project.".to_string()),
-            };
+            let changes = commands.iter().map(change_of).collect::<Result<Vec<_>, _>>()?;
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
-            let request = Request { expected_revision: remote.full()?.revision, changes: vec![change] };
+            let request = Request { expected_revision: remote.full()?.revision, changes };
             Ok((remote.client.clone(), remote.id.clone(), request))
         })();
         let (client, id, request) = match prepared {
@@ -85,7 +90,7 @@ impl App {
         };
         let started = self.lan.start(ctx, crate::jobs::job!(move {
             let result = crate::jobs::wait!(client.preview_risks(&id, &request));
-            Reply::RiskPreview(Box::new(PreviewReply { request, commands: vec![command], result }))
+            Reply::RiskPreview(Box::new(PreviewReply { request, commands, result }))
         }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),

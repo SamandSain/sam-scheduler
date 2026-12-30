@@ -147,7 +147,7 @@ fn left_pane(report: Option<&sam_commands::ActivityReport>, items: &[&crate::gan
         let span = rows.calendar_spans.get(item.id.as_str()).copied();
         row.cells.iter().zip(&report.layout.columns).map(|(cell, col)| match col {
             C::Start | C::Finish | C::EarlyStart | C::EarlyFinish | C::LateStart | C::LateFinish | C::ActualStart | C::ActualFinish
-            | C::ExpectedFinish => cell.value.as_ref()
+            | C::ExpectedFinish | C::PrimaryConstraintDate | C::SecondaryConstraintDate => cell.value.as_ref()
 .map(|v| crate::gantt::display_date(v, cell.basis == B::Actual)).unwrap_or_default(),
             // The user's Duration Format.
             C::RemainingDurationHours | C::FreeFloatHours | C::OriginalDurationHours => cell.value.as_ref().map(|v| crate::rate_display::hours_text(v, span)).unwrap_or_default(),

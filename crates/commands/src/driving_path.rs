@@ -109,7 +109,7 @@ impl<'a> Net<'a> {
         let (Some(from), Some(to), Some(own)) = (from, to, self.calendar(s)) else { return Ok(None) };
         let lag = i64::from(r.lag_hours.minutes());
         let asked = if lag == 0 { from.to_owned() } else { self.lagged(r, from, lag, &own)? };
-        Ok(Some(sam_engine::compat::working_minutes_between(&own, &asked, to)?.max(0)))
+        Ok(Some(sam_exchange::near::working_minutes_between(&own, &asked, to)?.max(0)))
     }
 
     fn value_driving(&self, id: &str) -> Vec<&'a str> {

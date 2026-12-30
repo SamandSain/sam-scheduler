@@ -66,6 +66,11 @@ pub(crate) fn shared_route(command: &Command) -> SharedRoute {
     if crate::lan::udfs::route_of(command).is_ok() {
         return SharedRoute::Udfs;
     }
+    // Several links at once (Link Activities, Assign Predecessors and Successors): the network route sends them as one change
+    // each in one Preview (lan/network.rs `changes_of`). Up to 0.5.4 they were refused here, with the menu items on.
+    if matches!(command, Command::AddRelationships { .. }) {
+        return SharedRoute::Network;
+    }
     if crate::lan::change_of(command).is_err() {
         // Resource, assignment and cost changes go to the resource route's own Preview.
         if crate::lan::resources::change_of(command).is_ok() {
@@ -88,6 +93,13 @@ pub(crate) fn shared_route(command: &Command) -> SharedRoute {
     // Activity, relationship and constraint changes go to the server for a Preview (`drive_shared_change`) and its
     // Review Changes window.
     SharedRoute::Network
+}
+
+/// The changes of other routes that the activity-network route takes too, when one action needs both: the progress sheet's data
+/// date, the summary Indent makes, and an activity's calendar and duration type from its window. The server asks the same rights
+/// for them there.
+fn joins_network(command: &Command) -> bool {
+    matches!(command, Command::ProjectDetails { .. } | Command::AddWbs { .. } | Command::AssignActivityCalendar { .. } | Command::SetActivityWorkType { .. })
 }
 
 impl App {
@@ -126,6 +138,12 @@ impl App {
         Ok(value)
     }
 
+    /// What a window says once its change is applied. In a shared project the change has only been sent for the server's Preview:
+    /// nothing is done yet, and the selection stays.
+    pub(crate) fn once_done(&mut self, done: impl FnOnce(&mut Self) -> String) -> String {
+        if self.lan.active() { "Reading the server's Preview...".into() } else { done(self) }
+    }
+
     /// Whether the action being gathered already sends exactly this command (a shared prerequisite, such as a workspace
     /// cost account two rows both need, is sent once).
     pub(crate) fn group_holds(&self, command: &Command) -> bool {
@@ -136,29 +154,49 @@ impl App {
 
     /// The commands of one shared action as one Preview (rule 2 in a shared project).
     fn queue_shared_batch(&mut self, commands: Vec<Command>) -> Result<(), String> {
-        let routes: Vec<SharedRoute> = commands.iter().map(shared_route).collect();
-        // The progress sheet's batch (4 Dec 2026): its data date move (Project Details) rides with the activity progress on
-        // the activity-network route, which the server checks as /project-record does (d968a11b1), so the whole sheet is
-        // one Preview and one Review Changes.
-        let routes: Vec<SharedRoute> = if routes.contains(&SharedRoute::Network) {
-            commands.iter().zip(routes).map(|(c, r)| if r == SharedRoute::ProjectRecord && matches!(c, Command::ProjectDetails { .. }) { SharedRoute::Network } else { r }).collect()
-        } else {
-            routes
-        };
-        if let Some(SharedRoute::Refused(why)) = routes.iter().find(|r| matches!(r, SharedRoute::Refused(_))) {
-            return Err((*why).into());
+        let mut routes: Vec<SharedRoute> = commands.iter().map(shared_route).collect();
+        if let Some(refused @ SharedRoute::Refused(_)) = routes.iter().find(|r| matches!(r, SharedRoute::Refused(_))) {
+            return self.queue_shared(*refused, commands);
         }
-        if routes.iter().all(|r| *r == SharedRoute::Network) {
-            let mut changes = Vec::new();
-            for command in &commands {
-                changes.extend(crate::lan::network::changes_of(command)?);
+        // Changes that belong to one action on activities ride with it on the activity-network route.
+        if routes.contains(&SharedRoute::Network) || routes.iter().any(|r| *r != routes[0]) {
+            for (route, command) in routes.iter_mut().zip(&commands) {
+                if joins_network(command) {
+                    *route = SharedRoute::Network;
+                }
             }
-            return self.queue_shared_network_changes(changes, None);
         }
-        if routes.iter().all(|r| *r == SharedRoute::Resource) {
-            return self.queue_shared_resource_changes(commands);
+        if routes.iter().any(|r| *r != routes[0]) {
+            return Err("This action's changes go to different shared Previews: make them one at a time. Nothing was sent.".into());
         }
-        Err("This action's changes go to different shared Previews: make them one at a time. Nothing was sent.".into())
+        self.queue_shared(routes[0], commands)
+    }
+
+    /// One action's commands, all of one route, waiting for that route's Preview. Up to 0.5.4 only activity and resource
+    /// changes went several at a time: Fill Down over a code, a field or a calendar was refused.
+    pub(crate) fn queue_shared(&mut self, route: SharedRoute, commands: Vec<Command>) -> Result<(), String> {
+        use SharedRoute as R;
+        match route {
+            R::Issue => self.queue_shared_issue(commands),
+            R::Risk => self.queue_shared_risk(commands),
+            R::ProjectRecord => self.queue_shared_project_record(commands),
+            R::Threshold => self.queue_shared_threshold(commands),
+            R::Codes => self.queue_shared_codes(commands),
+            R::StructureCodes => self.queue_shared_structure_codes(commands),
+            R::Calendars => self.queue_shared_calendars(commands),
+            R::Udfs => self.queue_shared_udfs(commands),
+            R::Resource => self.queue_shared_resource_changes(commands),
+            R::Wbs => self.queue_shared_wbs(commands),
+            R::Finance => self.queue_shared_finance(commands),
+            R::Network => {
+                let mut changes = Vec::new();
+                for command in &commands {
+                    changes.extend(crate::lan::network::changes_of(command)?);
+                }
+                self.queue_shared_network_changes(changes, None)
+            }
+            R::Refused(why) => Err(why.into()),
+        }
     }
 
     /// The standalone half of `apply` and `apply_all`: the drafts and currencies are checked, then the commands are
@@ -259,6 +297,9 @@ impl App {
 
     /// The read-only reason the cells and tabs show (rule 5), or None when the project can be edited.
     pub(crate) fn read_only_reason(&self) -> Option<String> {
+        if self.lan.looking_at().is_some() {
+            return Some("This is an older version, open to look at only.".to_owned());
+        }
         if self.lan.active() {
             return (!self.lan.can_edit()).then(|| "This shared project is open read-only.".to_owned());
         }

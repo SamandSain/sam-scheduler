@@ -354,31 +354,16 @@ fn sized(ui: &mut egui::Ui, enabled: bool, text: &str) -> bool {
     ui.add_enabled(enabled, crate::kit::cmd(text).min_size(BUTTON)).clicked()
 }
 
-/// The standard options menu over a grid: its captions (greyed where SAM has nothing behind them), Expand All and Collapse All,
-/// then the caller's own items after a separator. Returns (expand all, collapse all, extra picked).
+/// The options menu over a grid: Expand All and Collapse All, then the caller's own items after a separator; the caption alone when
+/// there are none. Returns (expand all, collapse all, extra picked).
 fn display_menu(ui: &mut egui::Ui, caption: &str, tree_items: bool, extras: &[&str]) -> (bool, bool, Option<usize>) {
     let (mut expand, mut collapse, mut extra) = (false, false, None);
+    if !tree_items && extras.is_empty() {
+        crate::kit::display_caption(ui, caption);
+        return (expand, collapse, extra);
+    }
     crate::kit::display_menu(ui, caption, |ui| {
-        let off = |ui: &mut egui::Ui, text: &str| {
-            ui.add_enabled(false, crate::kit::cmd(text)).on_disabled_hover_text(tr("Not in SAM's version of this window: the list keeps its own columns, font and order"));
-        };
         if tree_items {
-            off(ui, "Chart View");
-            crate::kit::rule(ui);
-        }
-        off(ui, "Find");
-        off(ui, "Find Next");
-        off(ui, "Print Preview");
-        if tree_items {
-            crate::kit::rule(ui);
-            for text in ["Arrange Children", "Align Children"] {
-                off(ui, text);
-            }
-            crate::kit::rule(ui);
-            for text in ["Columns...", "Table Font and Row...", "Chart Box Template", "Chart Font and Colors...", "Filters...", "Zoom"] {
-                off(ui, text);
-            }
-            crate::kit::rule(ui);
             if ui.add(crate::kit::cmd("Expand All")).clicked() {
                 expand = true;
                 ui.close();
@@ -389,7 +374,7 @@ fn display_menu(ui: &mut egui::Ui, caption: &str, tree_items: bool, extras: &[&s
             }
         }
         if !extras.is_empty() {
-            crate::kit::rule(ui);
+            if tree_items { crate::kit::rule(ui); }
             for (i, text) in extras.iter().enumerate() {
                 if ui.button(told(*text)).clicked() {
                     extra = Some(i);

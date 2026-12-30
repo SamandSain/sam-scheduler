@@ -381,6 +381,15 @@ voorganger en opvolger
 &Change
 &Wijzigen
 
+saved analyses: {}
+opgeslagen analyses: {}
+
+submissions: {}
+indieningen: {}
+
+marked items: {}
+gemarkeerde items: {}
+
 {}: not summarized: {}
 {}: niet samengevat: {}
 
@@ -678,20 +687,20 @@ Kan de weergave-instellingen niet opslaan: {}
 No project is open
 Er is geen project geopend
 
-Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 activiteit geknipt. Klik op de WBS-groep waaronder u deze wilt plaatsen en kies Bewerken > Plakken.
+Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 activiteit geknipt. Klik op de activiteit of WBS-groep waarbij u deze wilt plaatsen en kies Bewerken > Plakken.
 
-Cut {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} activiteiten geknipt. Klik op de WBS-groep waaronder u ze wilt plaatsen en kies Bewerken > Plakken.
+Cut {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} activiteiten geknipt. Klik op de activiteit of WBS-groep waarbij u ze wilt plaatsen en kies Bewerken > Plakken.
 
-Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 activiteit gekopieerd. Klik op de WBS-groep waaronder u deze wilt plaatsen en kies Bewerken > Plakken.
+Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 activiteit gekopieerd. Klik op de activiteit of WBS-groep waarbij u deze wilt plaatsen en kies Bewerken > Plakken.
 
-Copied {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} activiteiten gekopieerd. Klik op de WBS-groep waaronder u ze wilt plaatsen en kies Bewerken > Plakken.
+Copied {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} activiteiten gekopieerd. Klik op de activiteit of WBS-groep waarbij u ze wilt plaatsen en kies Bewerken > Plakken.
 
-Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.
-Klik op de WBS-groep waaronder u wilt plakken (zonder geselecteerde activiteit) en kies Bewerken > Plakken.
+Activities are pasted in the Activities window.
+Activiteiten worden geplakt in het venster Activiteiten.
 
 Copy or cut activities first
 Kopieer of knip eerst activiteiten
@@ -2640,6 +2649,9 @@ Sla het knelpunt dat u bewerkt op of verwerp het voordat u het SAM-project expor
 Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.
 Voeg de notitie en de stap die u bewerkt toe of vervang ze, of verwerp ze, voordat u het SAM-project exporteert.
 
+Exported {}
+{} geëxporteerd
+
 Use Commit Changes for the shared workspace.
 Gebruik Wijzigingen vastleggen voor de gedeelde werkruimte.
 
@@ -3228,6 +3240,9 @@ Open Activiteitscodes om een codewaarde toe te voegen
 Value {} of code type {} sent for activity {}; Review Changes shows the shared Preview.
 Waarde {} van codetype {} verzonden voor activiteit {}; Wijzigingen controleren toont het gedeelde voorbeeld.
 
+Value {} of code type {} sent for {} activities; Review Changes shows the shared Preview.
+Waarde {} van codetype {} verzonden voor {} activiteiten; Wijzigingen controleren toont het gedeelde voorbeeld.
+
 The project takes a copy of code type {} to assign value {}: Review Changes shows it; Confirm assigns it to 1 activity.
 Het project neemt een kopie van codetype {} om waarde {} toe te wijzen: Wijzigingen controleren toont deze; Bevestigen wijst de waarde aan 1 activiteit toe.
 
@@ -3242,6 +3257,9 @@ Waarde {} van codetype {} aan {} activiteiten toegewezen. Vastleggen slaat dit o
 
 Code type {} sent for removal from activity {}; Review Changes shows the shared Preview.
 Codetype {} verzonden voor verwijdering bij activiteit {}; Wijzigingen controleren toont het gedeelde voorbeeld.
+
+Code type {} sent for removal from {} activities; Review Changes shows the shared Preview.
+Codetype {} verzonden voor verwijdering bij {} activiteiten; Wijzigingen controleren toont het gedeelde voorbeeld.
 
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 Codetype {} verwijderd bij de geselecteerde activiteiten. Vastleggen slaat dit op; Ongedaan maken en Opnieuw zijn beschikbaar.
@@ -6159,6 +6177,15 @@ Taken en mijlpalen, al dan niet gestart (een startmijlpaal krijgt startbeperking
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 Een secundaire beperking is een grens 'op of na' of 'op of vóór' voor de andere van start en einde, en alleen een primaire van die soort laat er een toe. Startbeperkingen verplaatsen een gestarte activiteit niet.
 
+The activity is completed: a constraint no longer moves it.
+De activiteit is voltooid: een beperking verschuift deze niet meer.
+
+Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.
+Kies eerst de beperking zelf, in de kolom ernaast. Een deadline is Einde op of vóór.
+
+A secondary constraint goes with a primary Start or Finish On or After, or On or Before.
+Een secundaire beperking hoort bij een primaire start of einde op of na, of op of vóór.
+
 Changed by {} at {}
 Gewijzigd door {} op {}
 
@@ -6746,6 +6773,12 @@ Twee voorbeeldprojecten toevoegen
 
 An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.
 Een kantoorinrichting en een vernieuwing van magazijnstellingen, om rond te kijken. U kunt ze verwijderen.
+
+{} opens right after this step.
+{} wordt direct na deze stap geopend.
+
+Start SAM
+SAM starten
 
 Want a password, or do you have a database already?
 Wilt u een wachtwoord, of hebt u al een database?
@@ -7710,8 +7743,8 @@ Nieuwe werkruimte
 Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.
 Slaat het bestand op waaruit het project is geïmporteerd, precies zoals het was. Uw latere bewerkingen en de door SAM berekende datums zijn niet opgenomen.
 
-SAM project (.sam.json)
-SAM-project (.sam.json)
+SAM project (.schd)
+SAM-project (.schd)
 
 Schedule table (.csv)
 Planningstabel (.csv)
@@ -7737,8 +7770,8 @@ Projectdatums, standaardinstellingen voor nummering, wijzigingen van bovenliggen
 Everything else in the file is kept as it was, including data SAM does not use.
 Al het andere in het bestand blijft zoals het was, inclusief gegevens die SAM niet gebruikt.
 
-Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.
-Datums uit het oorspronkelijke bestand worden als referentiewaarden bewaard; de door SAM berekende datums zijn niet opgenomen. Keuzes voor automatisch doorrekenen, nivellering, toewijzingskosten en kalenderomzetting worden niet geëxporteerd. Gebruik SAM-project (.sam.json) om al uw bewerkingen te behouden.
+Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits.
+Datums uit het oorspronkelijke bestand worden als referentiewaarden bewaard; de door SAM berekende datums zijn niet opgenomen. Keuzes voor automatisch doorrekenen, nivellering, toewijzingskosten en kalenderomzetting worden niet geëxporteerd. Gebruik SAM-project (.schd) om al uw bewerkingen te behouden.
 
 Export date
 Exportdatum
@@ -7779,6 +7812,9 @@ Het exportvoorbeeld is gewijzigd. Controleer het opnieuw voordat u de XER opslaa
 Exported {} XER to {}.
 {} XER geëxporteerd naar {}.
 
+Exported {} XER to {}. Notes on what the file leaves out: {}. To read them, choose Options... in File > Export, then Preview.
+{} XER geëxporteerd naar {}. Opmerkingen over wat niet in het bestand staat: {}. Kies Opties... in Bestand > Exporteren en daarna Voorbeeld om ze te lezen.
+
 Exported unchanged original source schedule: {}
 Ongewijzigde oorspronkelijke bronplanning geëxporteerd: {}
 
@@ -7808,9 +7844,6 @@ Kan {} niet maken: {}. Een bestaand bestand wordt nooit vervangen.
 
 Exported {} to {}.
 {} geëxporteerd naar {}.
-
-Exported {}
-{} geëxporteerd
 
 Revision History — {}
 Revisiegeschiedenis — {}
@@ -8067,11 +8100,29 @@ Discussie is alleen beschikbaar op een gedeelde SAM-server. Een zelfstandige wer
 Discussion · {}
 Discussie · {}
 
-Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
-Opmerkingen en de eigenaar worden op de gedeelde SAM-server bewaard. Een geplaatste opmerking kan niet worden bewerkt of verwijderd.
+Sort
+Sorteren
 
 The discussion could not be read: {}
 De discussie kon niet worden gelezen: {}
+
+Reading the discussion…
+Discussie wordt gelezen…
+
+Write a comment
+Schrijf een opmerking
+
+Post comment
+Opmerking plaatsen
+
+Your profile does not include posting comments (post_comments).
+Uw profiel bevat niet het plaatsen van opmerkingen (post_comments).
+
+No comments yet.
+Nog geen opmerkingen.
+
+No comments match this filter.
+Geen opmerkingen voldoen aan dit filter.
 
 Owner
 Eigenaar
@@ -8091,35 +8142,14 @@ Eigenaar wissen
 Only an Editor account assigns or changes an owner.
 Alleen een bewerkersaccount wijst een eigenaar toe of wijzigt die.
 
-Sort
-Sorteren
-
-Reading the discussion…
-Discussie wordt gelezen…
-
-No comments yet.
-Nog geen opmerkingen.
-
-No comments match this filter.
-Geen opmerkingen voldoen aan dit filter.
-
-Write a comment
-Schrijf een opmerking
-
-Post comment
-Opmerking plaatsen
-
-Your profile does not include posting comments (post_comments).
-Uw profiel bevat niet het plaatsen van opmerkingen (post_comments).
+Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
+Opmerkingen en de eigenaar worden op de gedeelde SAM-server bewaard. Een geplaatste opmerking kan niet worden bewerkt of verwijderd.
 
 Select an activity in the Activities window to dissolve it.
 Selecteer een activiteit in het venster Activiteiten om deze te ontbinden.
 
 Select an activity to dissolve.
 Selecteer een activiteit om te ontbinden.
-
-Dissolve one activity at a time in a shared project. Nothing was changed.
-Ontbind in een gedeeld project één activiteit tegelijk. Er is niets gewijzigd.
 
 Dissolved 1 activity. Undo is available.
 1 activiteit ontbonden. Ongedaan maken is beschikbaar.
@@ -8435,6 +8465,9 @@ Deze wijziging is niet beschikbaar voor een gedeeld project. Er is niets opgesla
 
 This action's changes go to different shared Previews: make them one at a time. Nothing was sent.
 De wijzigingen van deze actie gaan naar verschillende gedeelde voorbeelden: voer ze een voor een uit. Er is niets verzonden.
+
+This is an older version, open to look at only.
+Dit is een oudere versie, alleen geopend om te bekijken.
 
 This shared project is open read-only.
 Dit gedeelde project is alleen-lezen geopend.
@@ -9273,8 +9306,11 @@ Gedeelde EPS-naamruimte {}
 XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.
 XER-import: bekijk de projecten vooraf en controleer de ondersteuning voor berekening; SAM bewaart de oorspronkelijke XER bij het project.
 
-SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
-SAM-project (.sam.json): bewaart het hele project in één bestand: alle invoer, de basisplanningen, lay-outs, het genivelleerde resultaat en de doorgerekende datums. Gebruik dit om een project over te dragen aan iemand die ook SAM heeft. Met basisplanningen, lay-outs of een genivelleerd resultaat hebben beide kanten versie 0.4.8 of later nodig.
+SAM project (.schd): the whole project in one file: every input, its baselines, layouts, leveled result, scheduled dates and original XER, and with the tick its saved analyses, submission records and the items marked in Schedule Health. Use it to keep a project or hand it to someone who also has SAM.
+SAM-project (.schd): het hele project in één bestand: alle invoer, de baselines, lay-outs, het genivelleerde resultaat, de geplande datums en de oorspronkelijke XER, en met het vinkje ook de opgeslagen analyses, indieningen en de in Planningskwaliteit gemarkeerde items. Gebruik het om een project te bewaren of aan iemand te geven die ook SAM heeft.
+
+Opening a .schd (a double click on it, File > Import, or dropping it on the window) shows what it holds first. A project that is already on this computer is never replaced. Files with the older ending .sam.json still open.
+Bij het openen van een .schd (dubbelklikken, Bestand > Importeren of op het venster slepen) ziet u eerst wat erin zit. Een project dat al op deze computer staat, wordt nooit vervangen. Bestanden met de oudere extensie .sam.json openen nog steeds.
 
 CSV: the current calculated dates.
 CSV: de huidige berekende datums.
@@ -9315,6 +9351,9 @@ Microsoft Project XML (.xml)
 Microsoft Project MPX (.mpx)
 Microsoft Project MPX (.mpx)
 
+Microsoft Project (.mpp)
+Microsoft Project (.mpp)
+
 Microsoft Project
 Microsoft Project
 
@@ -9345,17 +9384,23 @@ Toont een voorbeeld van een SDEF-bestand als één nieuw project zonder resource
 Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.
 Schrijft het project als Excel-werkmap: één werkblad per onderwerp, of alleen de werkbladen en kolommen van een sjabloon. Er wordt niets geschreven in de gevallen waarin ook een XER-export niet schrijft (basisplanningen die alleen in deze werkruimte worden bewaard, geaccepteerde nivellering, een verouderde planning, een project uit SDEF of Microsoft Project). Een SAM-project heeft ook de exportdatum en de valutacode nodig.
 
-Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
-Schrijft Microsoft Project XML met resources, tarieftabellen A tot E, toewijzingen en terugkerende kalenderuitzonderingen. Er wordt niets geschreven als het project koppelingen met andere projecten heeft, kalenders die van een globale kalender overnemen, extra resourcegegevens uit het bronbestand, een tweede valuta, activiteiten Level of Effort of WBS-verzameling, Verplichte start of Verplicht einde of een tweede beperking, verwacht einde, hervatdatums of externe datums, een afwijking per uur op een toewijzing, basisplanningen die alleen in deze werkruimte worden bewaard, geaccepteerde nivellering, een WBS zonder één enkele wortel, of een maand die geen geheel aantal dagen is.
+Writes Microsoft Project XML in the version you choose, with the project's resources, prices, assignments, baselines, notes, codes and fields. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Schrijft Microsoft Project XML in de gekozen versie, met de resources, prijzen, toewijzingen, basisplanningen, notities, codes en velden van het project. Heeft het project activiteiten Level of Effort of WBS-verzameling, reken het dan eerst door. Een bestaand bestand wordt nooit vervangen.
 
-Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
-Toont een voorbeeld van een nieuw project met zijn resources, tariefkeuzes van toewijzingen en gedateerde of terugkerende uitzonderingen. Project importeren laadt het goedgekeurde bestand en Wijzigingen vastleggen slaat het op. Het voorbeeld weigert precies wat de import weigert, en er wordt niets geïmporteerd: een project dat vanaf het einde is gepland, een tweede project of een vreemd element, een kalender op basis van een andere en alternatieve werkweken, inactieve taken, koppelingen met een ander project, wachttijden in kalendertijd of procenten, herhaalde of lege activiteit-ID's, seconden in datums of duren, een toewijzing op een verzameltaak of een resource die twee keer aan één taak is toegewezen.
+Previews a Microsoft Project XML file as one new project with its resources, assignments, calendars, baselines and notes. SAM calculates the dates itself and says what it could not take. Commit Changes (F10) saves it. Nothing is imported if the file is damaged or gives two tasks the same activity ID.
+Toont een voorbeeld van een Microsoft Project XML-bestand als één nieuw project met resources, toewijzingen, kalenders, baselines en notities. SAM berekent de datums zelf en zegt wat het niet kon overnemen. Wijzigingen vastleggen (F10) slaat het op. Er wordt niets geïmporteerd als het bestand beschadigd is of twee taken dezelfde activiteits-ID geeft.
 
 Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.
 Schrijft het geopende project als MPX: activiteiten, relaties, kalenders met uitzonderingen, resources en toewijzingen. De resultaatregel telt de geschreven en weggelaten notities. Er wordt niets geschreven als het project een geaccepteerde nivellering heeft of het uitvoerbestand al bestaat.
 
 Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.
 Toont een voorbeeld van een MPX-bestand als één nieuw project met kop, kalenders en uitzonderingen, resources, toewijzingen en de notities bij taken en resources. Wijzigingen vastleggen (F10) slaat het op. Er wordt niets geïmporteerd als het bestand een terugkerende taak, duren in kalendertijd, een notitie die op geen taak of resource volgt of herhaalde taak-ID's heeft. Een bestand zonder basiskalender krijgt een kalender Standard, en het resultaat vermeldt dat.
+
+Writes the project as a Microsoft Project .mpp file with its resources, prices, assignments, baselines, notes, codes and fields. This computer does not need Microsoft Project. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Schrijft het project als .mpp-bestand van Microsoft Project met resources, prijzen, toewijzingen, basisplanningen, notities, codes en velden. Deze computer heeft Microsoft Project niet nodig. Heeft het project activiteiten Level of Effort of WBS-verzameling, reken het dan eerst door. Een bestaand bestand wordt nooit vervangen.
+
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged.
+Toont een voorbeeld van een .mpp-bestand van Microsoft Project (Project 98 tot nu) als één nieuw project met resources, toewijzingen, kalenders en notities. SAM leest het bestand op deze computer en berekent de datums zelf. Wijzigingen vastleggen (F10) slaat het op. Er wordt niets geïmporteerd als het bestand met een wachtwoord is vergrendeld of beschadigd is.
 
 Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.
 Toont een voorbeeld van een Excel-werkmap in de eigen indeling van SAM (tabellen of onderwerpen; met een sjabloon een werkmap die vanuit die sjabloon is geschreven). Voor de gegevens in de werkmap gelden de gebruikelijke regels voor XER-import; wat niet kan worden overgenomen, wordt geweigerd en de betreffende cel wordt genoemd. Controleer de projecten en kies Import vastleggen om ze op te slaan.
@@ -9420,8 +9465,8 @@ SDEF heeft hier geen plaats voor, dus het staat niet in het bestand: {}.
 SAM's SDEF files have not been tried in a government system yet, so check the first one there.
 De SDEF-bestanden van SAM zijn nog niet geprobeerd in een overheidssysteem; controleer het eerste daar.
 
-Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
-Microsoft Project {} geëxporteerd ({} activiteiten, {} verzameltaken, {} relaties, {} kalenders, {} notities niet overgenomen, {} bytes): {}. {}
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} bytes): {}.
+Microsoft Project {} geëxporteerd ({} activiteiten, {} verzameltaken, {} relaties, {} kalenders, {} bytes): {}.
 
 Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {}. {}
 MPX geëxporteerd ({} activiteiten, {} relaties, {} kalenders, {} notities geschreven, {} notities weggelaten, {} bytes): {}. {}
@@ -9444,11 +9489,11 @@ Er bestaat al een project met dat ID. Import overschrijft geen bestaande project
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} activiteiten, {} relaties, {} kalenders, {} verzameltaken als WBS
 
-{} bytes
-{} bytes
-
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} resources, {} toewijzingen, {} tariefrijen en {} terugkerende uitzonderingen
+
+{} bytes
+{} bytes
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} resources en {} toewijzingen; behouden notities: {} notities van activiteiten, {} notities van resources
@@ -12177,8 +12222,8 @@ Op een SAM-server waar iedereen alleen de eigen projecten opent, is een beheerde
 History of a shared project
 Geschiedenis van een gedeeld project
 
-History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
-Geschiedenis (naast Delen aan de rechterkant van de menubalk, of Beheer > Revisiegeschiedenis van project) toont wie wat heeft gewijzigd in het geopende gedeelde project, met het nieuwste bovenaan. Wijzigingen die één persoon kort na elkaar aanbrengt, staan op één regel; een AI-app wordt genoemd met de persoon voor wie die werkt. Kies een regel om elke wijziging te zien met de waarde ervoor en erna; klik op een activiteit om ernaartoe te gaan. Tonen beperkt de lijst tot één persoon. Deze versie herstellen haalt een eerdere versie terug: SAM toont eerst wat er zou veranderen en slaat die dan op als nieuwe versie, zodat er niets verloren gaat en u op dezelfde manier terug kunt. De berekende datums komen terug bij de volgende keer doorrekenen. Voor herstellen is het recht nodig om elk deel van het project te bewerken en de kosten en resources ervan te zien. Codes en velden van het project, de WBS en de resources, drempelwaarden en reflecties blijven zoals ze nu zijn. Wie geen kosten of resources mag zien, ziet de wijzigingen zonder die gegevens, en wie alleen de link van het project heeft geopend, ziet geen geschiedenis.
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+Geschiedenis (naast Delen aan de rechterkant van de menubalk, of Beheer > Revisiegeschiedenis van project) toont wie wat heeft gewijzigd in het geopende gedeelde project, met het nieuwste bovenaan. Wijzigingen die één persoon kort na elkaar aanbrengt, staan op één regel; een AI-app wordt genoemd met de persoon voor wie die werkt. Kies een regel om elke wijziging te zien met de waarde ervoor en erna; klik op een activiteit om ernaartoe te gaan. Tonen beperkt de lijst tot één persoon. Deze versie openen opent een eerdere versie om te bekijken, af te drukken of te exporteren: er kan niets in worden gewijzigd, en Terug naar de nieuwste versie brengt u terug naar het project zoals het nu is. Deze versie herstellen haalt een eerdere versie terug: SAM toont eerst wat er zou veranderen en slaat die dan op als nieuwe versie, zodat er niets verloren gaat en u op dezelfde manier terug kunt. De berekende datums komen terug bij de volgende keer doorrekenen. Voor herstellen is het recht nodig om elk deel van het project te bewerken en de kosten en resources ervan te zien. Codes en velden van het project, de WBS en de resources, drempelwaarden en reflecties blijven zoals ze nu zijn. Wie geen kosten of resources mag zien, ziet de wijzigingen zonder die gegevens, en wie alleen de link van het project heeft geopend, ziet geen geschiedenis.
 
 Scheduling and leveling options
 Opties voor doorrekenen en nivelleren
@@ -12804,6 +12849,12 @@ Versie {} is terug, opgeslagen als versie {}. Reken door om de datums ervan te k
 History: {}
 Geschiedenis: {}
 
+Version {}, saved {} by {}.
+Versie {}, opgeslagen {} door {}.
+
+Version {}.
+Versie {}.
+
 This is the project as it is now.
 Dit is het project zoals het nu is.
 
@@ -12815,6 +12866,12 @@ Deze versie &herstellen...
 
 Shows what would change first
 Toont eerst wat er zou veranderen
+
+&Open This Version
+Deze versie &openen
+
+Opens it to look at, print or export. Nothing in it can be changed
+Opent de versie om te bekijken, af te drukken of te exporteren. Er kan niets in worden gewijzigd
 
 Everybody
 Iedereen
@@ -12936,9 +12993,6 @@ SDEF (Standard Data Exchange Format)
 Microsoft Project binary (MPP)
 Microsoft Project binair (MPP)
 
-SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that.
-SAM leest het binaire formaat van Microsoft Project (.mpp) niet. Sla het plan in Microsoft Project op als XML of MPX en importeer dat.
-
 Spreadsheet (XLS)
 Spreadsheet (XLS)
 
@@ -12977,9 +13031,6 @@ SAM CPP-exportprofiel 1
 
 Shared export requires full project view. Shared template edits require the CPP template privilege.
 Gedeelde export vereist volledige projectweergave. Gedeelde sjabloonbewerkingen vereisen de CPP-sjabloonbevoegdheid.
-
-SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
-SAM schrijft het binaire formaat van Microsoft Project (.mpp) niet. Exporteer in plaats daarvan Microsoft Project XML.
 
 SAM does not write the older Excel .xls format. Export .xlsx instead.
 SAM schrijft het oudere Excel-formaat .xls niet. Exporteer in plaats daarvan .xlsx.
@@ -13496,6 +13547,21 @@ Gedeeld project wordt geopend…
 
 Reading the current shared version…
 Huidige gedeelde versie wordt gelezen…
+
+Opening the older version…
+De oudere versie wordt geopend…
+
+This server is older than your SAM and cannot open older versions yet.
+Deze server is ouder dan uw SAM en kan nog geen oudere versies openen.
+
+An older version is open to look at. Nothing in it can be changed.
+Een oudere versie is geopend om te bekijken. Er kan niets in worden gewijzigd.
+
+Back to the Latest Version
+Terug naar de nieuwste versie
+
+You can look at it, print it and export it. Nothing in it can be changed.
+U kunt de versie bekijken, afdrukken en exporteren. Er kan niets in worden gewijzigd.
 
 Commit or discard the pending activity edit before changing another activity.
 Leg de openstaande bewerking van de activiteit vast of verwerp deze voordat u een andere activiteit wijzigt.
@@ -14097,6 +14163,9 @@ Gedeeld project vastgelegd. De berekende datums zijn gewist; voer Doorrekenen (F
 Choose between one and 2000 activities to link.
 Kies tussen één en 2000 activiteiten om te koppelen.
 
+This server is older than your SAM and cannot take this change yet. Nothing was changed.
+Deze server is ouder dan uw SAM en kan deze wijziging nog niet aannemen. Er is niets gewijzigd.
+
 The server's result for {} no longer matches the review you confirmed. Nothing was saved. Refresh, then make the change again.
 Het resultaat van de server voor {} komt niet meer overeen met de controle die u hebt bevestigd. Er is niets opgeslagen. Vernieuw en voer de wijziging opnieuw uit.
 
@@ -14126,6 +14195,9 @@ Leg de openstaande gedeelde bewerking vast (F10) of verwerp deze voordat u knelp
 
 This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
 Deze server is ouder dan uw SAM en kan nog geen geplakte rijen aannemen. Er is niets gewijzigd.
+
+This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
+Deze server is ouder dan uw SAM en kan nog geen samenvattingen maken vanuit de activiteitentabel. Er is niets gewijzigd.
 
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Wat de server heeft opgeslagen, komt niet overeen met de wijziging die u hebt bevestigd. Vernieuw voordat u het opnieuw probeert.
@@ -15543,6 +15615,9 @@ De rij één niveau naar binnen verplaatsen, onder de rij erboven
 Live with {}{}
 Live met {}{}
 
+{} commented on {}.
+{} heeft een opmerking bij {} geplaatst.
+
 What you can do in this project has changed.
 Wat u in dit project kunt doen, is gewijzigd.
 
@@ -15554,9 +15629,6 @@ Iemand
 
 {} changed the project.
 {} heeft het project gewijzigd.
-
-{} commented on {}.
-{} heeft een opmerking bij {} geplaatst.
 
 You
 U
@@ -15641,9 +15713,6 @@ Geen opgevangen berichten.
 
 #{} {} to {}: {} (via {}:{}, {})
 #{} {} aan {}: {} (via {}:{}, {})
-
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
-Gebruik: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 
 SAM Scheduler could not find its drawing area on this page. Reload the page.
 SAM Scheduler kan zijn tekengebied op deze pagina niet vinden. Laad de pagina opnieuw.
@@ -15993,6 +16062,9 @@ Nog geen EPS gekozen
 Select EPS: the enterprise folder the project is created in
 EPS selecteren: de map van de organisatie waarin het project wordt gemaakt
 
+Finish creates the project. EPS: {}. Planned Start: {}.
+Voltooien maakt het project. EPS: {}. Geplande start: {}.
+
 Finish still needs {}.
 Voltooien vereist nog {}.
 
@@ -16004,9 +16076,6 @@ Uw account beheert geen EPS op de server.
 
 Add EPS nodes on the server in Enterprise > Enterprise Project Structure.
 Voeg EPS-knooppunten op de server toe in Organisatie > Enterprise Project Structure.
-
-Create Project
-Project maken
 
 Load notebook topics
 Onderwerpen van notitieblok laden
@@ -18059,6 +18128,15 @@ Alle kolommen
 
 Grid Lines
 Rasterlijnen
+
+Heading Color
+Kleur van de kop
+
+Code and field columns after
+Code- en veldkolommen na
+
+The last column
+De laatste kolom
 
 Gantt Chart
 Gantt-diagram
@@ -20901,6 +20979,57 @@ Activiteit {}: {} door een andere rol vervangen
 Replace role on this activity
 Rol op deze activiteit vervangen
 
+Open SAM Project
+SAM-project openen
+
+With it
+Erbij
+
+Made by
+Gemaakt door
+
+Add it to your projects to work on it. The file itself stays as it is.
+Voeg het toe aan uw projecten om eraan te werken. Het bestand zelf blijft zoals het is.
+
+This project is already on this computer, the same as in the file.
+Dit project staat al op deze computer, hetzelfde als in het bestand.
+
+This project is already on this computer, the same as in the file. The file also has saved work that is not here.
+Dit project staat al op deze computer, hetzelfde als in het bestand. Het bestand bevat ook opgeslagen werk dat hier niet staat.
+
+{} is already on this computer, and it is not the same as in the file. Open the one here, or add the file as a new project {}. Neither replaces the other.
+{} staat al op deze computer en is niet hetzelfde als in het bestand. Open het project hier, of voeg het bestand toe als nieuw project {}. Geen van beide vervangt het andere.
+
+Add the Saved Work
+Opgeslagen werk toevoegen
+
+Open the One Here
+Het project hier openen
+
+Add as a New Project
+Toevoegen als nieuw project
+
+Include saved analyses, submission records and items marked in Schedule Health
+Opgeslagen analyses, indieningen en in Planningskwaliteit gemarkeerde items meenemen
+
+Leave them out when the file goes to someone who should not see them, such as the other side of a claim.
+Laat ze weg als het bestand naar iemand gaat die ze niet mag zien, zoals de tegenpartij bij een claim.
+
+Close the shared project first, then open the file again.
+Sluit eerst het gedeelde project en open het bestand dan opnieuw.
+
+A .schd file opens in SAM Scheduler on a computer. Export an XER to bring the project into the browser.
+Een .schd-bestand opent in SAM Scheduler op een computer. Exporteer een XER om het project in de browser te krijgen.
+
+{} is added, but not all of its saved analyses, submissions and marks: {}
+{} is toegevoegd, maar niet al zijn opgeslagen analyses, indieningen en markeringen: {}
+
+{} is on this computer now, with {}.
+{} staat nu op deze computer, met {}.
+
+Exported {}, with {}.
+{} geëxporteerd, met {}.
+
 {}, this update (open)
 {}, deze update (geopend)
 
@@ -22419,6 +22548,12 @@ Selecteer een resourcerij.
 Leveling Priority of an imported source file comes from the file; change it in the source file.
 De nivelleringsprioriteit van een geïmporteerd bronbestand komt uit het bestand; wijzig deze in het bronbestand.
 
+A finish milestone has a finish and no start.
+Een eindmijlpaal heeft een einde en geen begin.
+
+A start milestone has a start and no finish.
+Een startmijlpaal heeft een begin en geen einde.
+
 The WBS element's name: change it in the WBS window or the WBS column's element.
 De naam van het WBS-element: wijzig deze in het venster WBS of in het element van de kolom WBS.
 
@@ -22434,14 +22569,8 @@ Feedback van resources: lees deze op het tabblad Feedback.
 Compared or derived; not typed in.
 Vergeleken of afgeleid; wordt niet getypt.
 
-Constraints: set them in Activity Details > Status.
-Beperkingen: stel deze in bij Activiteitsdetails > Status.
-
 Project Status: set it in the Projects window's General tab.
 Projectstatus: stel deze in op het tabblad Algemeen van het venster Projecten.
-
-Resources: assign them in Activity Details > Resources.
-Resources: wijs deze toe in Activiteitsdetails > Resources.
 
 Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.
 Begrote totale kosten: stel de budgetten in bij Activiteitsdetails > Resources en Onkosten.
@@ -22466,9 +22595,6 @@ Project-ID gewijzigd in {}; Vastleggen slaat het nieuwe project ermee op.
 
 Edit WBS sends the new code with its edit.
 WBS bewerken verzendt de nieuwe code met de bewerking.
-
-A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
-Een gedeeld project toont van één WBS-wijziging tegelijk een voorbeeld: pas eerst de nieuwe WBS-code toe en dan de naam of het bovenliggende element.
 
 The activity code is no longer in the project.
 De activiteitscode staat niet meer in het project.
@@ -22511,6 +22637,12 @@ Activiteitsnaam gewijzigd. Ongedaan maken is beschikbaar.
 
 Activity moved to WBS 
 Activiteit verplaatst naar WBS
+
+Relationships changed. F9 recalculates; F10 commits.
+Relaties gewijzigd. F9 rekent opnieuw; F10 legt vast.
+
+Resources changed. F9 recalculates; F10 commits.
+Resources gewijzigd. F9 rekent opnieuw; F10 legt vast.
 
 Original Duration changed. F9 recalculates; F10 commits.
 Oorspronkelijke duur gewijzigd. F9 rekent opnieuw; F10 legt vast.
@@ -23313,8 +23445,14 @@ Wat deze browser voor SAM had bewaard, is door een andere versie gemaakt.
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
 Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als XER-bestand.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
-Uw werk wordt gaandeweg in deze browser bewaard. Sla het op in SAM Cloud of als XER-bestand om het ook ergens anders te hebben.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als MPP-bestand.
+
+Your changes are gone when you leave this page.
+Uw wijzigingen zijn weg zodra u deze pagina verlaat.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Uw werk wordt gaandeweg in deze browser bewaard. Sla het op in SAM Cloud of als bestand om het ook ergens anders te hebben.
 
 Opening a shared project
 Een gedeeld project openen
@@ -23568,6 +23706,12 @@ Opslaan in SAM Cloud
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Open het op elke computer, elke nacht een back-up, alleen of met uw team. Vanaf {} per maand.
 
+Save as an MPP file
+Opslaan als MPP-bestand
+
+Opens in Microsoft Project and in SAM.
+Opent in Microsoft Project en in SAM.
+
 Save as an XER file
 Opslaan als XER-bestand
 
@@ -23591,6 +23735,9 @@ Het komt in de plaats van uw project. Deze browser bewaart er één tegelijk.
 
 Save mine, then open it
 Het mijne opslaan en dan openen
+
+Yours downloads as an MPP file.
+Het uwe wordt gedownload als MPP-bestand.
 
 Yours downloads as an XER file.
 Het uwe wordt gedownload als XER-bestand.
@@ -24024,6 +24171,12 @@ Twee regels
 Three Lines
 Drie regels
 
+Years on a row of their own
+Jaren op een eigen regel
+
+Choose a Date Interval such as Month/Week first.
+Kies eerst een datuminterval zoals Maand/Week.
+
 PS is the earliest project start. Choose the arrow for the other choices.
 PS is de vroegste projectstart. Kies de pijl voor de andere keuzes.
 
@@ -24321,6 +24474,9 @@ Publiceren
 Website published: {} files in {}
 Website gepubliceerd: {} bestanden in {}
 
+Your schedules on any computer, backed up every night, alone or with your team.
+Uw planningen op elke computer, elke nacht een back-up, alleen of met uw team.
+
 Open an existing project…
 Een bestaand project openen…
 
@@ -24335,9 +24491,6 @@ Deze werkruimte heeft nog geen opgeslagen projecten. Maak er eerst een.
 
 Open a shared project…
 Een gedeeld project openen…
-
-Your schedules on any computer, backed up every night, alone or with your team.
-Uw planningen op elke computer, elke nacht een back-up, alleen of met uw team.
 
 Turn this window off in Edit > User Preferences > Application.
 Schakel dit venster uit in Bewerken > Gebruikersvoorkeuren > Toepassing.
@@ -25574,6 +25727,12 @@ Activiteiten koppelen
 
 Unlink Activities
 Activiteiten ontkoppelen
+
+Indent Activities
+Activiteiten inspringen
+
+Outdent Activities
+Activiteiten uitspringen
 
 Select All
 Alles selecteren
@@ -31731,6 +31890,24 @@ Een OBS-import kan alleen nieuwe elementen toevoegen.
 The OBS import changed since Preview. Nothing was saved.
 De OBS-import is sinds het voorbeeld gewijzigd. Er is niets opgeslagen.
 
+Select one or more activities first.
+Selecteer eerst een of meer activiteiten.
+
+Select activities that stand under one WBS element.
+Selecteer activiteiten die onder één WBS-element staan.
+
+The {} link between {} and {} cannot stand on a summary of several activities. Change it first, then indent.
+De koppeling {} tussen {} en {} kan niet op een samenvatting van meerdere activiteiten staan. Wijzig die eerst en spring dan in.
+
+Indent puts activities under the one above them, and there is none here. Select the ones below it.
+Inspringen zet activiteiten onder de activiteit erboven, en die is er hier niet. Selecteer de activiteiten eronder.
+
+{} {} has progress, which a summary takes from the activities under it. Clear it first, then indent.
+{} {} heeft voortgang; een samenvatting neemt die over van de activiteiten eronder. Wis die eerst en spring dan in.
+
+These activities stand at the top of the project already.
+Deze activiteiten staan al op het hoogste niveau van het project.
+
 In progress
 In uitvoering
 
@@ -32829,6 +33006,9 @@ Dit project heeft geen reflectie om te verwerpen
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Met deze reflectie zou het project {} bytes zijn, boven de opslaglimiet van 16 MiB ({} bytes). Er is niets geschreven
 
+WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
+WBS-code {} bestaat al in dit project; een WBS-code duidt één element aan. Er is niets gewijzigd.
+
 Unknown WBS {}
 Onbekende WBS {}
 
@@ -32840,9 +33020,6 @@ Het eigen WBS-element van het project wordt door het project benoemd: wijzig in 
 
 WBS code {}: {}
 WBS-code {}: {}
-
-WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
-WBS-code {} bestaat al in dit project; een WBS-code duidt één element aan. Er is niets gewijzigd.
 
 WBS {} is named by its path through {}, because its code repeats elsewhere in the project, which is allowed; SAM cannot yet give it the new path in the original XML. Nothing was changed.
 WBS {} wordt genoemd met het pad via {}, omdat de code elders in het project terugkomt, wat is toegestaan; SAM kan er nog geen nieuw pad aan geven in de oorspronkelijke XML. Er is niets gewijzigd.
@@ -33881,6 +34058,36 @@ Belastingproef en aftekening
 
 Upgrade complete
 Uitbreiding gereed
+
+This .schd file was not made by SAM Scheduler. Other programs use the same ending. Nothing was opened.
+Dit .schd-bestand is niet door SAM Scheduler gemaakt. Andere programma's gebruiken dezelfde extensie. Er is niets geopend.
+
+This file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was opened.
+Dit bestand is gemaakt met een nieuwere versie van SAM Scheduler. Werk SAM Scheduler bij om het te openen. Er is niets geopend.
+
+A record changed while the file was being made. Nothing was written; try again.
+Een record is gewijzigd terwijl het bestand werd gemaakt. Er is niets geschreven; probeer het opnieuw.
+
+With its submissions and analyses this project is larger than one file can hold. Leave them out, or use Workspace > Backup instead. Nothing was written.
+Met zijn indieningen en analyses is dit project te groot voor één bestand. Laat ze weg of gebruik Werkruimte > Back-up. Er is niets geschreven.
+
+Cannot write {} into the file: {}
+Kan {} niet in het bestand schrijven: {}
+
+Cannot finish the file: {}
+Kan het bestand niet voltooien: {}
+
+This file is damaged, or it was changed outside SAM Scheduler ({}). Nothing was opened. Ask for the file again.
+Dit bestand is beschadigd of buiten SAM Scheduler gewijzigd ({}). Er is niets geopend. Vraag het bestand opnieuw.
+
+This file unpacks to more than SAM Scheduler opens. Nothing was opened.
+Uitgepakt is dit bestand groter dan SAM Scheduler opent. Er is niets geopend.
+
+This file is larger than SAM Scheduler opens. Nothing was opened.
+Dit bestand is groter dan SAM Scheduler opent. Er is niets geopend.
+
+The workspace changed while the project was being added.
+De werkruimte is gewijzigd terwijl het project werd toegevoegd.
 
 Critical Method
 Kritieke methode
@@ -36107,6 +36314,42 @@ Gesorteerde rijen worden vlak weergegeven; het WBS-niveau staat nog in elke rij
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 Lay-out voortgangsbewaking {} ({}), samenvattingsperiode {}, peildatum {}{}\n
+
+The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
+De ID van {} bevat een komma, die hier de ID's scheidt. Wijzig dit in Activiteitsdetails > Relaties.
+
+{} is this activity itself.
+{} is deze activiteit zelf.
+
+The lag in {} could not be read. Write it like FS+2d or SS-4h.
+De wachttijd in {} kon niet worden gelezen. Schrijf die als FS+2d of SS-4h.
+
+{} is no Activity ID and no line of the table. Write it like A1010, A1020SS+2d.
+{} is geen activiteits-ID en geen regel van de tabel. Schrijf het als A1010, A1020SS+2d.
+
+More than one relationship between {} and {}: change that in Activity Details > Relationships.
+{} en {} zouden meer dan één relatie hebben. Wijzig dat in Activiteitsdetails > Relaties.
+
+{} has a bracket too few. Write it like Crew[50%].
+In {} ontbreekt een haakje. Schrijf het als Ploeg[50%].
+
+{} names no resource. Write it like Crew[50%].
+{} noemt geen resource. Schrijf het als Ploeg[50%].
+
+More than one resource is called {}. Write the ID of the one you mean.
+Meer dan één resource heet {}. Schrijf de ID van degene die u bedoelt.
+
+The brackets in {} could not be read. Write how much of the time, like Crew[50%], or how much of a material, like Concrete[20].
+De haakjes in {} konden niet worden gelezen. Schrijf hoeveel van de tijd, zoals Ploeg[50%], of hoeveel van een materiaal, zoals Beton[20].
+
+{} has no unit of measure yet. Give it one in the Resources window first.
+{} heeft nog geen maateenheid. Geef die eerst op in het venster Resources.
+
+{} is there twice.
+{} staat er twee keer.
+
+This activity has started. Change its resources in Activity Details > Resources, with the hours done and left.
+Deze activiteit is begonnen. Wijzig de resources in Activiteitsdetails > Resources, met de gewerkte en resterende uren.
 
 The clock is outside the supported date range
 De klok ligt buiten het ondersteunde datumbereik
@@ -40683,6 +40926,15 @@ Geen pagina's
 Filter List
 Filterlijst
 
+Project Start
+Begin van het project
+
+Project Finish
+Einde van het project
+
+Program and Version
+Programma en versie
+
 Time
 Tijd
 
@@ -40754,6 +41006,72 @@ Percentage gereed overschrijdt het rekenbereik
 
 Units exceed the arithmetic range
 Eenheden overschrijden het rekenbereik
+
+Farvardin
+Farvardin
+
+Ordibehesht
+Ordibehesht
+
+Khordad
+Khordad
+
+Tir
+Tir
+
+Mordad
+Mordad
+
+Shahrivar
+Shahrivar
+
+Mehr
+Mehr
+
+Aban
+Aban
+
+Azar
+Azar
+
+Dey
+Dey
+
+Bahman
+Bahman
+
+Esfand
+Esfand
+
+Far
+Far
+
+Ord
+Ord
+
+Kho
+Kho
+
+Mor
+Mor
+
+Sha
+Sha
+
+Meh
+Meh
+
+Aba
+Aba
+
+Aza
+Aza
+
+Bah
+Bah
+
+Esf
+Esf
 
 Local resource-only planned value at the explicit current Data Date. Frozen unstarted Task Dependent assignment windows, activity-calendar whole working hours and flat Labor/Nonlabor prices. Exact fractions, clamped cutoff, no rounding or FX. Unknown money/dates remain unknown, including before start. No total source BAC, expenses, curves, manual buckets, performance inference or compatibility. Historical snapshots and current state are unchanged.
 Lokale geplande waarde van alleen resources op de uitdrukkelijke huidige peildatum. Bevroren toewijzingswindows van niet-gestarte taakafhankelijke activiteiten, hele werkuren van de activiteitskalender en vaste prijzen voor Arbeid en Materieel. Exacte breuken, begrensde grenswaarde, geen afronding of wisselkoers. Onbekend geld en onbekende datums blijven onbekend, ook vóór de start. Geen totale bron-BAC, onkosten, curves, handmatige intervallen, afleiding van prestaties of compatibiliteit. Historische momentopnamen en de huidige toestand blijven ongewijzigd.
@@ -42440,6 +42758,12 @@ Als percentage tonen (50%)
 
 Show as units/duration (4h/d)
 Als eenheden/duur tonen (4u/d)
+
+Gregorian (27-Dec-26)
+Gregoriaans (27-dec-26)
+
+Persian (1405/10/06)
+Perzisch (1405/10/06)
 
 Financial Periods: {} must be a real date as YYYY-MM-DD, or blank.
 Financiële perioden: {} moet een echte datum als JJJJ-MM-DD zijn, of leeg.
@@ -45513,6 +45837,9 @@ Het opgeslagen woordenboek met financieringsbronnen is niet door de integriteits
 The saved global security settings failed their integrity check.
 De opgeslagen globale beveiligingsinstellingen zijn niet door de integriteitscontrole gekomen.
 
+This version is from before the project got the ID it has now, so it cannot be opened.
+Deze versie is van voordat het project zijn huidige ID kreeg en kan daarom niet worden geopend.
+
 The consent message must not be empty.
 Het instemmingsbericht mag niet leeg zijn.
 
@@ -46524,9 +46851,6 @@ Kan het wachtwoordbestand {} niet lezen: {}
 The password file {}: {}
 Het wachtwoordbestand {}: {}
 
-Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
-Typ het wachtwoord voor de eerste beheerder en druk op Enter. Het wordt tijdens het typen op het scherm getoond; om dat te voorkomen zet u het in een bestand en gebruikt u --password-file.
-
 The password could not be read from standard input: {}
 Kan het wachtwoord niet van de standaardinvoer lezen: {}
 
@@ -47415,8 +47739,8 @@ Het bestand eindigt vóór de laatste regel en is mogelijk afgekapt. Exporteer h
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 Dit bestand is opgeslagen als UTF-16-tekst, die SAM niet leest. Sla het opnieuw op als UTF-8-tekst (of Windows-1252) en gebruik het dan.
 
-This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.
-Dit is een Microsoft Project-.mpp-bestand, geen XER, en SAM leest geen .mpp-bestanden. Gebruik in Microsoft Project Bestand > Opslaan als, kies de XML-indeling en importeer dat bestand.
+This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.
+Dit is een .mpp-bestand van Microsoft Project, geen XER. Open het met Bestand > Importeren, Microsoft Project.
 
 This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.
 Dit is een zip-pakket (een werkmap of een gecomprimeerd bestand), geen XER-tekstbestand. Pak het uit of kies de XER erin.
@@ -47517,9 +47841,6 @@ De XER heeft geen project
 The project has no root WBS
 Het project heeft geen hoofd-WBS
 
-Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
-Microsoft Project XML heeft voor taken en resources elk tien overzichtscodes. Dit project heeft {} typen projectactiviteitscodes en {} typen resourcecodes. Beperk elke groep tot tien voordat u exporteert.
-
 Outline Code{}
 Overzichtscode{}
 
@@ -47544,20 +47865,32 @@ Tarieven
 Rate
 Tarief
 
-Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Bronindeling van Microsoft Project XML 2002/3; Microsoft Project houdt één koppeling tussen twee taken aan, dus een tweede koppeling tussen dezelfde twee taken (een ander type of andere wachttijd) is weggelaten; de UID's van taken en resources zijn die van SAM (database-id's worden niet geschreven); de eigen Microsoft Project-import van SAM leest deze indeling terug.
+{} assignments name an activity or resource that is not in the project, so they were left out.
+{} toewijzingen noemen een activiteit of resource die niet in het project zit en zijn daarom weggelaten.
 
-Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Bronindeling van Microsoft Project XML 2002/3; de UID's van taken en resources zijn die van SAM (database-id's worden niet geschreven); de eigen Microsoft Project-import van SAM leest deze indeling terug.
+{} assignments repeat a resource on the same activity. Microsoft Project holds one, so their work and costs were added to the first.
+{} toewijzingen herhalen een resource op dezelfde activiteit. Microsoft Project bewaart er één, dus hun werk en kosten zijn bij de eerste opgeteld.
 
-Format must be xml, mpx or sdef
-De indeling moet xml, mpx of sdef zijn
+{} links were left out, because the same two activities are already linked and Microsoft Project holds one link between them.
+{} relaties zijn weggelaten, omdat dezelfde twee activiteiten al gekoppeld zijn en Microsoft Project één koppeling tussen hen bewaart.
+
+Microsoft Project has no custom field left for: {}.
+Microsoft Project heeft geen aangepast veld meer over voor: {}.
 
 {} holds a tab or line break, which a SAM project cannot keep
 {} bevat een tab of regeleinde, wat een SAM-project niet kan bewaren
 
 {} {} is not a date and time (YYYY-MM-DDTHH:MM:SS)
 {} {} is geen datum en tijd (YYYY-MM-DDTHH:MM:SS)
+
+Resource {}'s name
+Naam van resource {}
+
+Resource {}: its ID {} is repeated
+Resource {}: de ID {} is herhaald
+
+Resource UID {} appears twice
+Resource-UID {} komt twee keer voor
 
 The project name
 De projectnaam
@@ -47637,17 +47970,11 @@ Dit project is te groot voor de projectruimte van {} bytes in SAM (de getypeerde
 {}: {}. It was not imported.
 {}: {}. Het is niet geïmporteerd.
 
-Task {} ({}): its notes cannot be kept ({}). It was not imported.
-Taak {} ({}): de notities kunnen niet worden bewaard ({}). Het is niet geïmporteerd.
-
 Independent input projection from a {} file
 Onafhankelijke invoerprojectie uit een {}-bestand
 
 {} fields plus explicitly supplied local calculation context
 {} velden plus uitdrukkelijk opgegeven lokale berekeningscontext
-
-Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
-De tarieftabellen A tot E van Microsoft Project en de toewijzingskeuzes worden opgeslagen. SAM prijst ondersteunde uurtarieven met zijn gedateerde prijstypen. Overwerktarieven, kosten per gebruik en andere eenheden worden bewaard voor XML-export.
 
 Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.
 Kalenderdefinities worden met hun ingangsdatums opgeslagen. Latere uitzonderingen gaan voor bij overlappende datums.
@@ -47657,12 +47984,6 @@ Kalenderdefinities worden met hun ingangsdatums opgeslagen. Latere uitzonderinge
 
 {} {} is not a non-negative number
 {} {} is geen niet-negatief getal
-
-Resource {}'s name
-Naam van resource {}
-
-Resource {}: its ID {} is repeated
-Resource {}: de ID {} is herhaald
 
 Resource {} ({}): type {} is not 0, 1 or 2
 Resource {} ({}): type {} is niet 0, 1 of 2
@@ -47684,9 +48005,6 @@ Resourcekalender {}: basiskalender {} ontbreekt
 
 Resource {} ({}): {}
 Resource {} ({}): {}
-
-Resource UID {} appears twice
-Resource-UID {} komt twee keer voor
 
 An assignment names resource {} that the file does not hold
 Een toewijzing noemt resource {}, die niet in het bestand staat
@@ -47712,6 +48030,9 @@ Activiteit {}, resource {}: SAM kon de opgeslagen toewijzing niet gebruiken. In 
 Task {}: CostRateTable must select A through E (0 through 4)
 Taak {}: CostRateTable moet A tot en met E (0 tot en met 4) kiezen
 
+Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.
+Resources op activiteiten Level of Effort of WBS-verzameling: {}. SAM neemt die voor deze niet over uit zo'n bestand, dus ze zijn weggelaten: {}.
+
 The retained Microsoft Project record is damaged
 Het bewaarde Microsoft Project-record is beschadigd
 
@@ -47723,6 +48044,45 @@ Dit project komt uit een SDEF-bestand en heeft dus geen oorspronkelijke XER. Geb
 
 This project came from a Microsoft Project file, so it has no original XER. Use the Microsoft Project XML export (workspace export-msp).
 Dit project komt uit een Microsoft Project-bestand en heeft dus geen oorspronkelijke XER. Gebruik de Microsoft Project XML-export (workspace export-msp).
+
+Tasks placed by hand in Microsoft Project: {}. They keep their dates as Start On or After, and their links can still push them later: {}.
+Taken die in Microsoft Project met de hand zijn geplaatst: {}. Ze houden hun datums als 'Start op of na', en hun koppelingen kunnen ze nog naar achteren schuiven: {}.
+
+This project is planned backwards from its finish date. SAM plans forwards from its start date. Tasks that keep their dates from the file as Start On or After: {}.
+Dit project is achterwaarts gepland vanaf de einddatum. SAM plant vooruit vanaf de startdatum. Taken die hun datums uit het bestand houden als 'Start op of na': {}.
+
+Tasks later in the file than their links and constraints say, for example after leveling: {}. They keep their dates as Start On or After: {}.
+Taken die in het bestand later liggen dan hun koppelingen en beperkingen aangeven, bijvoorbeeld na nivellering: {}. Ze houden hun datums als 'Start op of na': {}.
+
+Work not yet done begins on {} in the file, before the project's own start of {}. SAM uses that date as the project start and the data date.
+Nog niet uitgevoerd werk begint in het bestand op {}, vóór de eigen start van het project op {}. SAM gebruikt die datum als projectstart en als peildatum.
+
+The file has progress but no status date. SAM uses {}, where the first work not yet done begins, as the data date.
+Het bestand bevat voortgang maar geen statusdatum. SAM gebruikt {}, waar het eerste nog niet uitgevoerde werk begint, als peildatum.
+
+SAM's dates are the same as in the file for all {} tasks.
+De datums van SAM zijn voor alle {} taken gelijk aan die in het bestand.
+
+SAM's dates are the same as in the file for {} of {} tasks. Check the others before you rely on them: {}. The last task finishes on {} in the file and on {} in SAM.
+De datums van SAM zijn voor {} van {} taken gelijk aan die in het bestand. Controleer de andere voordat u erop vertrouwt: {}. De laatste taak eindigt in het bestand op {} en in SAM op {}.
+
+Exceptions
+Uitzonderingen
+
+Task {} ({}): its notes cannot be kept ({}). It was not imported.
+Taak {} ({}): de notities kunnen niet worden bewaard ({}). Het is niet geïmporteerd.
+
+SAM could not read this .mpp file: it is damaged, or of a version SAM does not know. In Microsoft Project use File > Save As, choose XML Format and import that file. Nothing was imported.
+SAM kon dit .mpp-bestand niet lezen: het is beschadigd of van een versie die SAM niet kent. Gebruik in Microsoft Project Bestand > Opslaan als, kies de XML-indeling en importeer dat bestand. Er is niets geïmporteerd.
+
+This is not an .mpp file. Nothing was imported.
+Dit is geen .mpp-bestand. Er is niets geïmporteerd.
+
+This .mpp file is locked with a password. Open it in Microsoft Project, save it without the password and import it again. Nothing was imported.
+Dit .mpp-bestand is met een wachtwoord vergrendeld. Open het in Microsoft Project, sla het zonder wachtwoord op en importeer het opnieuw. Er is niets geïmporteerd.
+
+Occurrences
+Herhalingen
 
 A quoted field that starts before line {} is not closed. Nothing was imported.
 Een veld tussen aanhalingstekens dat vóór regel {} begint, is niet afgesloten. Er is niets geïmporteerd.
@@ -47874,9 +48234,6 @@ Taak {}: voorganger {} is geen taak van het bestand. Het bestand is mogelijk vó
 Project header Start Date
 Start Date in de projectkop
 
-The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
-Het project is vanaf de einddatum gepland, wat SAM niet importeert. Er is niets geïmporteerd.
-
 Project header Current Date
 Current Date in de projectkop
 
@@ -47991,9 +48348,6 @@ Een Microsoft Project XML-hoofdelement Project in de naamruimte {} werd verwacht
 Element {} is outside the Microsoft Project namespace
 Element {} valt buiten de naamruimte van Microsoft Project
 
-The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
-Het project is vanaf de einddatum gepland; SAM importeert alleen vooruit geplande projecten. Er is niets geïmporteerd.
-
 The project has no StartDate
 Het project heeft geen StartDate
 
@@ -48042,9 +48396,6 @@ Activiteit {}: SAM kon de opgeslagen toewijzingen niet lezen. Controleer de veld
 Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.
 De eigen resultaten van Microsoft Project voor start, einde, speling en kosten worden niet geïmporteerd: SAM berekent de datums zelf wanneer u doorrekent.
 
-Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
-Zonder SAM-typen wordt Vaste eenheden omgezet in Vaste eenheden/tijd, Vaste duur in Vaste duur en eenheden/tijd, en Vast werk in Vaste eenheden. Must Start On en Must Finish On worden Start op en Einde op. Een mijlpaal met een eindbeperking wordt een Eindmijlpaal, anders een Startmijlpaal.
-
 No lag calendar was supplied. SAM uses the predecessor's calendar.
 Er is geen kalender voor wachttijden opgegeven. SAM gebruikt de kalender van de voorganger.
 
@@ -48078,14 +48429,8 @@ Een Calendar heeft geen UID
 Calendar UID
 Kalender-UID
 
-Exceptions
-Uitzonderingen
-
 Calendar exception has no TimePeriod
 Kalenderuitzondering heeft geen TimePeriod
-
-Occurrences
-Herhalingen
 
 Calendar {}: a dated WeekDay's period does not run forward within ten years
 Kalender {}: de periode van een gedateerde WeekDay loopt niet vooruit binnen tien jaar
@@ -48186,6 +48531,9 @@ Het bestand bevat geen datum om {} van die wachttijden vanaf te tellen, dus is e
 1 link
 1 relatie
 
+Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.
+Als mijlpaal gemarkeerde taken die tijd kosten: {}. Ze zijn als gewone taken met hun duur binnengekomen: {}.
+
 {} no usable date and left out: {}.
 {} geen bruikbare datum; weggelaten: {}.
 
@@ -48221,6 +48569,12 @@ In het bestand gesplitste taken, waarvan het werk stopt en opnieuw begint: {}. S
 
 {} assignments are
 {} toewijzingen zijn
+
+Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.
+Resources op mijlpalen: {}. Een mijlpaal kost geen tijd en heeft in SAM dus geen resources; ze zijn weggelaten: {}.
+
+Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.
+Al betaalde kosten op taken die niet zijn begonnen: {}. SAM houdt geen werkelijke kosten bij voordat een taak begint, dus ze zijn weggelaten: {}.
 
 {} a task or resource that was not imported and left out.
 {} een taak of resource die niet is geïmporteerd; weggelaten.
@@ -48417,8 +48771,8 @@ De exportdatum moet YYYY-MM-DD zijn (bijvoorbeeld 2027-03-01); {} is geen datum.
 Currency must be a three-letter uppercase code such as USD; {} is not.
 De valuta moet een code van drie hoofdletters zijn, zoals USD; {} is dat niet.
 
-This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.
-Deze invoerexport accepteert eigen SAM-projecten. Gebruik voor een geïmporteerd project bronnaambewerkingen (.xer) voor namen of bronnamen + activiteit-ID's (.xer) voor beperkte ID-wijzigingen, SAM-project (.sam.json) voor alle bewerkingen, of Oorspronkelijke bron exporteren.
+This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.
+Deze invoerexport accepteert eigen SAM-projecten. Gebruik voor een geïmporteerd project bronnaambewerkingen (.xer) voor namen of bronnamen + activiteit-ID's (.xer) voor beperkte ID-wijzigingen, SAM-project (.schd) voor alle bewerkingen, of Oorspronkelijke bron exporteren.
 
 Export date must be YYYY-MM-DD
 De exportdatum moet YYYY-MM-DD zijn
@@ -48465,8 +48819,8 @@ XER geeft de code en naam van de hoofd-WBS weer als Project-ID en projectnaam; h
 Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.
 Controleer in de instellingen van de doelapplicatie en het beheer: automatisch doorrekenen uit, nivellering uit, herberekening van toewijzingskosten uit, dit project als standaard, omrekeningen van toegewezen kalenders aan. Deze worden niet in deze XER overgedragen.
 
-XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.
-XER laat de SAM-geschiedenis, de herkomst van invoer en de herkomst van berekeningen weg. Bewaar de werkruimte voor de vastgelegde geschiedenis en SAM-project (.sam.json) voor bewerkbare invoer. Ongedaan maken blijft in het geheugen.
+XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.
+XER laat de SAM-geschiedenis, de herkomst van invoer en de herkomst van berekeningen weg. Bewaar de werkruimte voor de vastgelegde geschiedenis en SAM-project (.schd) voor bewerkbare invoer. Ongedaan maken blijft in het geheugen.
 
 This project levels resources during scheduling. XER cannot carry that option: turn on Level resources during scheduling in the Schedule Options of the program that opens the file before scheduling there.
 Dit project nivelleert resources tijdens het doorrekenen. XER kan die optie niet bevatten: zet Resources nivelleren tijdens het doorrekenen aan in de Doorrekenopties van het programma dat het bestand opent, voordat u daar doorrekent.
@@ -48486,8 +48840,8 @@ WBS-resourcehoeveelheden worden geschreven als WBSRSRC- en WBSRSRC_QTY-rijen ({}
 A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.
 Een naam of ID in dit project bevat letters die Windows-1252 niet kan schrijven, dus het hele bestand is als UTF-8 geschreven en als utf8 gemarkeerd (geen letter is ? geworden). SAM leest het terug met dezelfde ID's en namen; een programma dat alleen Windows-1252 leest, toont die letters verkeerd.
 
-The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.
-De XER laat de controle- en verwijderingsgeschiedenis van drempelwaarden, de exacte herkomst van gegenereerde knelpunten, de verantwoordelijke gebruiker en eigenaarresource van elke drempelwaarde en de trackingindeling ervan weg; bewaar de werkruimte of SAM-project (.sam.json) om ze te behouden.
+The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
+De XER laat de controle- en verwijderingsgeschiedenis van drempelwaarden, de exacte herkomst van gegenereerde knelpunten, de verantwoordelijke gebruiker en eigenaarresource van elke drempelwaarde en de trackingindeling ervan weg; bewaar de werkruimte of SAM-project (.schd) om ze te behouden.
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 Geplande einddatums die Planning controleren gebruikt, staan niet in deze XER met alleen invoer; bewaar het SAM-project of de werkruimte om ze te behouden.
@@ -48501,8 +48855,8 @@ Geplande einddatums die Planning controleren gebruikt, staan niet in deze XER me
 SAM code and user-field defaults are kept in the SAM project or dictionary. XER carries the supported definitions and assigned values without these defaults.
 Standaardwaarden van SAM-codes en gebruikersvelden worden in het SAM-project of het woordenboek bewaard. XER bevat de ondersteunde definities en toegewezen waarden zonder deze standaardwaarden.
 
-XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)
-XER-export kan geen kostenrekeningrij bevatten die SAM niet herkent; gebruik SAM-project (.sam.json)
+XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)
+XER-export kan geen kostenrekeningrij bevatten die SAM niet herkent; gebruik SAM-project (.schd)
 
 XER Cost Account ID
 XER-kostenrekening-ID
@@ -48519,8 +48873,8 @@ Een materiaal gebruikt de eenheid {}, die niet in de lijst met maateenheden van 
 A resource names a unit that has no UMEASURE row.
 Een resource noemt een eenheid zonder UMEASURE-rij.
 
-XER export cannot carry the budget records: {}. Use SAM project (.sam.json) to keep them
-XER-export kan de budgetrecords niet bevatten: {}. Gebruik SAM-project (.sam.json) om ze te behouden
+XER export cannot carry the budget records: {}. Use SAM project (.schd) to keep them
+XER-export kan de budgetrecords niet bevatten: {}. Gebruik SAM-project (.schd) om ze te behouden
 
 {}: the project has no root WBS node to carry it
 {}: het project heeft geen hoofd-WBS-knooppunt om het te bevatten
@@ -48528,8 +48882,8 @@ XER-export kan de budgetrecords niet bevatten: {}. Gebruik SAM-project (.sam.jso
 {}: its WBS {} is not exported
 {}: de WBS {} ervan wordt niet geëxporteerd
 
-{}: XER holds up to {} characters; shorten it or use SAM project (.sam.json)
-{}: XER bevat hoogstens {} tekens; kort het in of gebruik SAM-project (.sam.json)
+{}: XER holds up to {} characters; shorten it or use SAM project (.schd)
+{}: XER bevat hoogstens {} tekens; kort het in of gebruik SAM-project (.schd)
 
 {} responsible name
 Naam verantwoordelijke van {}
@@ -48585,8 +48939,8 @@ Activiteit {}: XER bevat een primaire en een andere secundaire beperking, niet t
 Activity {}: An activity holds at most a primary and a secondary constraint
 Activiteit {}: een activiteit heeft hoogstens een primaire en een secundaire beperking
 
-XER export cannot carry the project issues: {}. Use SAM project (.sam.json) to keep them
-XER-export kan de projectknelpunten niet bevatten: {}. Gebruik SAM-project (.sam.json) om ze te behouden
+XER export cannot carry the project issues: {}. Use SAM project (.schd) to keep them
+XER-export kan de projectknelpunten niet bevatten: {}. Gebruik SAM-project (.schd) om ze te behouden
 
 XER export needs exactly one root WBS
 XER-export vereist precies één hoofd-WBS
@@ -48615,8 +48969,8 @@ Onderwerp van XER-projectnotitieblok
 XER WBS notebook topic
 Onderwerp van XER-WBS-notitieblok
 
-XER export cannot carry the notebook: {}. Use SAM project (.sam.json) to keep it
-XER-export kan het notitieblok niet bevatten: {}. Gebruik SAM-project (.sam.json) om het te behouden
+XER export cannot carry the notebook: {}. Use SAM project (.schd) to keep it
+XER-export kan het notitieblok niet bevatten: {}. Gebruik SAM-project (.schd) om het te behouden
 
 XER Notebook topic ({})
 XER-notitieblokonderwerp ({})
@@ -48636,11 +48990,11 @@ Een notitieblokonderwerp staat niet in MEMOTYPE
 XER WBS notebook ({}): the value holds a tab or line break
 XER-WBS-notitieblok ({}): de waarde bevat een tab of regeleinde
 
-XER export cannot carry the financial periods: {}. Use SAM project (.sam.json) to keep them
-XER-export kan de financiële perioden niet bevatten: {}. Gebruik SAM-project (.sam.json) om ze te behouden
+XER export cannot carry the financial periods: {}. Use SAM project (.schd) to keep them
+XER-export kan de financiële perioden niet bevatten: {}. Gebruik SAM-project (.schd) om ze te behouden
 
-Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.sam.json)
-Financiële periode {}: XER bevat een periodenaam van hoogstens {} tekens; kort deze in of gebruik SAM-project (.sam.json)
+Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.schd)
+Financiële periode {}: XER bevat een periodenaam van hoogstens {} tekens; kort deze in of gebruik SAM-project (.schd)
 
 Financial period {}: its financial calendar {} is missing
 Financiële periode {}: de financiële kalender {} ervan ontbreekt
@@ -48648,8 +49002,8 @@ Financiële periode {}: de financiële kalender {} ervan ontbreekt
 Stored performance of period {}: the period is missing
 Opgeslagen prestaties van periode {}: de periode ontbreekt
 
-Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it
-Opgeslagen prestaties van periode {}: activiteit {} heeft geen geëxporteerde toewijzing van resource {}; gebruik SAM-project (.sam.json) om ze te behouden
+Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it
+Opgeslagen prestaties van periode {}: activiteit {} heeft geen geëxporteerde toewijzing van resource {}; gebruik SAM-project (.schd) om ze te behouden
 
 Stored performance of period {}: the cost of {} on {} is in {} but the export currency is {}; XER holds one currency per file
 Opgeslagen prestaties van periode {}: de kosten van {} op {} zijn in {}, maar de exportvaluta is {}; XER bevat één valuta per bestand
@@ -48681,8 +49035,8 @@ Eindafw.
 Start Var
 Startafw.
 
-XER export cannot carry the thresholds: {}. Use SAM project (.sam.json) to keep them
-XER-export kan de drempelwaarden niet bevatten: {}. Gebruik SAM-project (.sam.json) om ze te behouden
+XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
+XER-export kan de drempelwaarden niet bevatten: {}. Gebruik SAM-project (.schd) om ze te behouden
 
 Threshold {}: its WBS {} is not in the project
 Drempelwaarde {}: de WBS {} ervan staat niet in het project
@@ -48690,29 +49044,29 @@ Drempelwaarde {}: de WBS {} ervan staat niet in het project
 Issue {}: its threshold {} is missing
 Knelpunt {}: de drempelwaarde {} ervan ontbreekt
 
-XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them
-XER-export schrijft de tabel {} nog niet, dus kan de gebruikersvelden ervan niet bevatten; exporteer SAM-project (.sam.json) om ze te behouden
+XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
+XER-export schrijft de tabel {} nog niet, dus kan de gebruikersvelden ervan niet bevatten; exporteer SAM-project (.schd) om ze te behouden
 
-{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it
-{}-veld {} is een Indicator; de opslag van indicatoren is nog niet vastgelegd, dus XER kan het niet bevatten. Exporteer SAM-project (.sam.json) om het te behouden
+{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it
+{}-veld {} is een Indicator; de opslag van indicatoren is nog niet vastgelegd, dus XER kan het niet bevatten. Exporteer SAM-project (.schd) om het te behouden
 
-XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)
-XER-export kan geen definitie van een activiteitsveld bevatten die SAM niet herkent; gebruik SAM-project (.sam.json)
+XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)
+XER-export kan geen definitie van een activiteitsveld bevatten die SAM niet herkent; gebruik SAM-project (.schd)
 
-XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)
-XER-export kan geen veldrecord van project, WBS of resource bevatten dat SAM niet herkent; gebruik SAM-project (.sam.json)
+XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)
+XER-export kan geen veldrecord van project, WBS of resource bevatten dat SAM niet herkent; gebruik SAM-project (.schd)
 
 XER User Defined Field name
 Naam van XER-gebruikersveld
 
-XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)
-XER kan geen lege waarde van een tekstveld bevatten (een lege cel wordt als geen waarde gelezen); wis de waarde of exporteer SAM-project (.sam.json)
+XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)
+XER kan geen lege waarde van een tekstveld bevatten (een lege cel wordt als geen waarde gelezen); wis de waarde of exporteer SAM-project (.schd)
 
 A field value names the {} {}, which is not in the exported project
 Een veldwaarde noemt de {} {}, die niet in het geëxporteerde project staat
 
-XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)
-XER-export kan geen waarde van een activiteitsveld bevatten die SAM niet herkent; gebruik SAM-project (.sam.json)
+XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)
+XER-export kan geen waarde van een activiteitsveld bevatten die SAM niet herkent; gebruik SAM-project (.schd)
 
 Activity field value names the unknown field {}
 Waarde van activiteitsveld noemt het onbekende veld {}
@@ -48867,8 +49221,8 @@ WBS-code {} komt vaker voor onder één bovenliggend element (record {}); WBS-co
 WBS record {} is in a parent loop
 WBS-record {} zit in een lus van bovenliggende elementen
 
-WBS code {} repeats under different parents, which is allowed; record {} has projected path {}
-WBS-code {} komt voor onder verschillende bovenliggende elementen, wat is toegestaan; record {} heeft het geprojecteerde pad {}
+WBS codes that stand under more than one parent: {}. That is allowed. SAM tells such elements apart by their path.
+WBS-codes die onder meer dan één bovenliggend element staan: {}. Dat is toegestaan. SAM onderscheidt zulke elementen aan hun pad.
 
 Too many WBS identity collisions
 Te veel botsingen van WBS-identiteiten
@@ -49005,8 +49359,8 @@ Geïmporteerde datums en speling worden alleen gearchiveerd. Reken uitdrukkelijk
 The project-root WBS parent is an external EPS link; the editable root has no parent.
 Het bovenliggende element van de hoofd-WBS van het project is een externe EPS-koppeling; de bewerkbare hoofdknoop heeft geen bovenliggend element.
 
-Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.
-Gebruik Bronnaambewerkingen (.xer) voor wijzigingen van namen, projectdatums, nummering en bovenliggende WBS, of Bronnamen + activiteit-ID's (.xer) voor die wijzigingen plus beperkte ID-wijzigingen. Andere bronbytes blijven ongewijzigd. Gebruik SAM-project (.sam.json) voor alle bewerkingen, of exporteer de ongewijzigde oorspronkelijke XER.
+Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.
+Gebruik Bronnaambewerkingen (.xer) voor wijzigingen van namen, projectdatums, nummering en bovenliggende WBS, of Bronnamen + activiteit-ID's (.xer) voor die wijzigingen plus beperkte ID-wijzigingen. Andere bronbytes blijven ongewijzigd. Gebruik SAM-project (.schd) voor alle bewerkingen, of exporteer de ongewijzigde oorspronkelijke XER.
 
 PROJECT.critical_drtn_hr_cnt is blank: read as the default, Total Float less than or equal to 0 h.
 PROJECT.critical_drtn_hr_cnt is leeg: gelezen als de standaard, totale speling kleiner dan of gelijk aan 0 h.
@@ -49823,6 +50177,9 @@ Kies een door SAM geëxporteerde werkmap met alleen WBS. Eén SAM WBS-werkblad v
 
 The WBS worksheet contains no data rows.
 Het WBS-werkblad bevat geen gegevensrijen.
+
+This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.
+Dit is een .mpp-bestand van Microsoft Project. Open het met Bestand > Importeren, Microsoft Project. Er is niets geïmporteerd.
 
 Only the elements named in edits changed; every other byte is the imported file. Dates and float in the file are the imported ones: SAM does not write calculated dates into XML yet, so they are recalculated when the file is scheduled again.
 Alleen de in bewerkingen genoemde elementen zijn gewijzigd; elke andere byte is die van het geïmporteerde bestand. De datums en speling in het bestand zijn de geïmporteerde: SAM schrijft nog geen berekende datums in XML, dus ze worden opnieuw berekend wanneer het bestand weer wordt doorgerekend.
@@ -51219,6 +51576,9 @@ Het {}-record is te groot.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Een harde beperking (Verplichte start, Verplicht einde, Start op, Einde op) zet een activiteit op een datum vast en negeert de logica ervan, zodat een vertraging ervoor niet meer in de datums erna zichtbaar is.
 
+A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
+Een gedeeld project toont van één WBS-wijziging tegelijk een voorbeeld: pas eerst de nieuwe WBS-code toe en dan de naam of het bovenliggende element.
+
 A subscription gives your team one shared place for its schedules, lists and settings.
 Met een abonnement krijgt uw team één gedeelde plek voor zijn planningen, lijsten en instellingen.
 
@@ -51237,17 +51597,29 @@ Verbind een app met de cloud van uw team.
 Connecting an AI agent comes with the free app or your team's cloud.
 Een AI-agent verbinden hoort bij de gratis app of de cloud van uw team.
 
+Constraints: set them in Activity Details > Status.
+Beperkingen: stel deze in bij Activiteitsdetails > Status.
+
 Data date: {}\n
 Peildatum: {}\n
 
 Delete Relationship...
 Relatie verwijderen...
 
+Dissolve one activity at a time in a shared project. Nothing was changed.
+Ontbind in een gedeeld project één activiteit tegelijk. Er is niets gewijzigd.
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Elke opgeslagen versie van dit project op de server, nieuwste eerst. Dit venster toont ze alleen: het wijzigt het project niet.
 
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
+Microsoft Project {} geëxporteerd ({} activiteiten, {} verzameltaken, {} relaties, {} kalenders, {} notities niet overgenomen, {} bytes): {}. {}
+
 Finishing later than the baseline finish
 Later gereed dan het einde in de basisplanning
+
+Format must be xml, mpx or sdef
+De indeling moet xml, mpx of sdef zijn
 
 From CA$19 a month.
 Vanaf CA$19 per maand.
@@ -51266,6 +51638,12 @@ In de browser blijven werken
 
 Make it yours
 Maak het van u
+
+Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
+Microsoft Project XML heeft voor taken en resources elk tien overzichtscodes. Dit project heeft {} typen projectactiviteitscodes en {} typen resourcecodes. Beperk elke groep tot tien voordat u exporteert.
+
+Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
+De tarieftabellen A tot E van Microsoft Project en de toewijzingskeuzes worden opgeslagen. SAM prijst ondersteunde uurtarieven met zijn gedateerde prijstypen. Overwerktarieven, kosten per gebruik en andere eenheden worden bewaard voor XML-export.
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Zet eerst de peildatum op {}: de voortgang van het blad loopt tot die datum. Dit komt in dezelfde Wijzigingen controleren; reken daarna door (F9).
@@ -51288,14 +51666,26 @@ Ingepakt: {}\n
 Planned by
 Gepland vóór
 
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
+Toont een voorbeeld van een .mpp-bestand van Microsoft Project (Project 98 tot nu) als één nieuw project met resources, toewijzingen, kalenders en notities. SAM leest het bestand op deze computer en berekent de datums zelf. Wijzigingen vastleggen (F10) slaat het op. Er wordt niets geïmporteerd als het bestand met een wachtwoord is vergrendeld of beschadigd is. SAM schrijft geen .mpp-bestanden: exporteer Microsoft Project XML, dat Microsoft Project opent.
+
+Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
+Toont een voorbeeld van een nieuw project met zijn resources, tariefkeuzes van toewijzingen en gedateerde of terugkerende uitzonderingen. Project importeren laadt het goedgekeurde bestand en Wijzigingen vastleggen slaat het op. Het voorbeeld weigert precies wat de import weigert, en er wordt niets geïmporteerd: een project dat vanaf het einde is gepland, een tweede project of een vreemd element, een kalender op basis van een andere en alternatieve werkweken, inactieve taken, koppelingen met een ander project, wachttijden in kalendertijd of procenten, herhaalde of lege activiteit-ID's, seconden in datums of duren, een toewijzing op een verzameltaak of een resource die twee keer aan één taak is toegewezen.
+
 Project: {} {}\n
 Project: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Gelezen tegen de nieuwe peildatum {}. Toepassen zet de peildatum van het project eerst daarheen, in dezelfde Wijzigingen controleren.
 
+Relationships: set them in Activity Details > Relationships.
+Relaties: stel ze in bij Activiteitdetails > Relaties.
+
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Vervang elke door logica. Als de datum een contractdatum is, gebruik dan een beperking Einde op of vóór (of Start op of na), zodat te laat zijn als negatieve speling verschijnt, of markeer deze als bewust, met de reden.
+
+Resources: assign them in Activity Details > Resources.
+Resources: wijs deze toe in Activiteitsdetails > Resources.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nProefversie in de browser
@@ -51305,6 +51695,12 @@ SAM Scheduler 0.1.0\nBesturingssysteem: {} {}\nWerkruimte: {}
 
 SAM Scheduler stopped because of an error. Reload the page to open it again. What you saved to the server is safe; changes not yet saved are lost.
 SAM Scheduler is door een fout gestopt. Laad de pagina opnieuw om het weer te openen. Wat u op de server hebt opgeslagen, is veilig; nog niet opgeslagen wijzigingen gaan verloren.
+
+SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
+SAM schrijft het binaire formaat van Microsoft Project (.mpp) niet. Exporteer in plaats daarvan Microsoft Project XML.
+
+SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
+SAM-project (.schd): bewaart het hele project in één bestand: alle invoer, de basisplanningen, lay-outs, het genivelleerde resultaat en de doorgerekende datums. Gebruik dit om een project over te dragen aan iemand die ook SAM heeft. Met basisplanningen, lay-outs of een genivelleerd resultaat hebben beide kanten versie 0.4.8 of later nodig.
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM is de vorige keer onverwacht gestopt. Een crashrapport is opgeslagen in {}. Er is niets verzonden.
@@ -51330,6 +51726,12 @@ Abonnementen bekijken
 Showing the newest {} versions.
 De nieuwste {} versies worden getoond.
 
+Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Bronindeling van Microsoft Project XML 2002/3; Microsoft Project houdt één koppeling tussen twee taken aan, dus een tweede koppeling tussen dezelfde twee taken (een ander type of andere wachttijd) is weggelaten; de UID's van taken en resources zijn die van SAM (database-id's worden niet geschreven); de eigen Microsoft Project-import van SAM leest deze indeling terug.
+
+Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Bronindeling van Microsoft Project XML 2002/3; de UID's van taken en resources zijn die van SAM (database-id's worden niet geschreven); de eigen Microsoft Project-import van SAM leest deze indeling terug.
+
 Submission Pack {}\n
 Indieningspakket {}\n
 
@@ -51354,6 +51756,12 @@ Het XER-bestand van project {} is bijgevoegd.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Het langste pad is niet beschikbaar: dit project bepaalt kritieke activiteiten op totale speling. Zet de doorrekenoptie critical_method op longest_path, reken opnieuw door en lees dan het langste pad.
 
+The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
+Het project is vanaf de einddatum gepland, wat SAM niet importeert. Er is niets geïmporteerd.
+
+The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
+Het project is vanaf de einddatum gepland; SAM importeert alleen vooruit geplande projecten. Er is niets geïmporteerd.
+
 The request stopped before the server answered. Close this window and open it again.
 Het verzoek is gestopt voordat de server antwoordde. Sluit dit venster en open het opnieuw.
 
@@ -51363,6 +51771,12 @@ Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van res
 Try-out · your work is kept in this browser
 Proefversie · uw werk wordt in deze browser bewaard
 
+Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
+Typ het wachtwoord voor de eerste beheerder en druk op Enter. Het wordt tijdens het typen op het scherm getoond; om dat te voorkomen zet u het in een bestand en gebruikt u --password-file.
+
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+Gebruik: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
 WBS {}{}
 WBS {}{}
 
@@ -51371,6 +51785,12 @@ Wilt u het herstellen? SAM Scheduler is gratis. Importeer daar dit bestand.
 
 Windows and Mac. Your project comes along.
 Windows en Mac. Uw project gaat mee.
+
+Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
+Zonder SAM-typen wordt Vaste eenheden omgezet in Vaste eenheden/tijd, Vaste duur in Vaste duur en eenheden/tijd, en Vast werk in Vaste eenheden. Must Start On en Must Finish On worden Start op en Einde op. Een mijlpaal met een eindbeperking wordt een Eindmijlpaal, anders een Startmijlpaal.
+
+Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
+Schrijft Microsoft Project XML met resources, tarieftabellen A tot E, toewijzingen en terugkerende kalenderuitzonderingen. Er wordt niets geschreven als het project koppelingen met andere projecten heeft, kalenders die van een globale kalender overnemen, extra resourcegegevens uit het bronbestand, een tweede valuta, activiteiten Level of Effort of WBS-verzameling, Verplichte start of Verplicht einde of een tweede beperking, verwacht einde, hervatdatums of externe datums, een afwijking per uur op een toewijzing, basisplanningen die alleen in deze werkruimte worden bewaard, geaccepteerde nivellering, een WBS zonder één enkele wortel, of een maand die geen geheel aantal dagen is.
 
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Uw eigen project is geopend. SAM bewaart het tijdens uw werk in deze browser. Installeer SAM gratis of neem een abonnement om het elders te bewaren.
@@ -51422,3 +51842,42 @@ de gepubliceerde 14-puntenstandaard
 
 {} started, {} finished, {} moved on{}
 {} gestart, {} gereed, {} verder gevorderd{}
+
+It stays in this browser, and it comes along either way.
+Het blijft in deze browser en gaat in beide gevallen mee.
+
+Yours goes along. From {} a month.
+Het uwe gaat mee. Vanaf {} per maand.
+
+Your project downloads with it, and the other one opens.
+Uw project wordt mee gedownload en het andere wordt geopend.
+
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan houdt u het in SAM Cloud of op uw computer.
+
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Uw werk wordt gaandeweg in deze browser bewaard. Met Opslaan houdt u het ook in SAM Cloud of op uw computer.
+
+Your project stays in this browser until you save it.
+Uw project blijft in deze browser totdat u het opslaat.
+
+This list has nothing to expand or collapse.
+Deze lijst heeft niets om uit of samen te vouwen.
+
+All Analyses
+Alle analyses
+
+All Windows
+Alle vensters
+
+All Reports
+Alle rapporten
+
+Project Gantt/Profile
+Project-Gantt/Profiel
+
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Help > Online help opent de gids van SAM op het web. Een bedrijf kan eigen helppagina's hebben: typ het adres in de Beheervoorkeuren, onder Opties. Online help opent dan die pagina's, en F1 ook als die optie dat aangeeft.
+
+Opens what this person works on. You can look, comment, and work in it together
+Opent waaraan deze persoon werkt. U kunt kijken, reageren en er samen aan werken

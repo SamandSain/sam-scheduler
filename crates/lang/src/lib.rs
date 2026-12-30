@@ -8,7 +8,7 @@
 //! texts, checks a language and says what it lacks.
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, OnceLock, PoisonError};
 #[cfg(not(any(test, feature = "test-state")))]
 use std::sync::RwLock;
 
@@ -36,6 +36,67 @@ fn words() -> Option<&'static Words> { NOW.with(std::cell::Cell::get) }
 fn set(words: Option<&'static Words>) { *NOW.write().unwrap_or_else(PoisonError::into_inner) = words; }
 #[cfg(any(test, feature = "test-state"))]
 fn set(words: Option<&'static Words>) { NOW.with(|now| now.set(words)); }
+
+/// How a date reads in another calendar than the Gregorian one (User Preferences > Dates): from its year, month and day.
+pub type Calendar = fn(i32, u32, u32) -> Option<String>;
+#[cfg(not(any(test, feature = "test-state")))]
+static CALENDAR: RwLock<Option<Calendar>> = RwLock::new(None);
+#[cfg(any(test, feature = "test-state"))]
+thread_local! {
+    static CALENDAR: std::cell::Cell<Option<Calendar>> = const { std::cell::Cell::new(None) };
+}
+#[cfg(not(any(test, feature = "test-state")))]
+fn calendar() -> Option<Calendar> { *CALENDAR.read().unwrap_or_else(PoisonError::into_inner) }
+#[cfg(any(test, feature = "test-state"))]
+fn calendar() -> Option<Calendar> { CALENDAR.with(std::cell::Cell::get) }
+
+/// The dates SAM writes into sentences and reports ("02-Mar-26") read in this calendar from now on; None: as they are.
+pub fn show_days_in(other: Option<Calendar>) {
+    #[cfg(not(any(test, feature = "test-state")))]
+    { *CALENDAR.write().unwrap_or_else(PoisonError::into_inner) = other; }
+    #[cfg(any(test, feature = "test-state"))]
+    CALENDAR.with(|now| now.set(other));
+    // The sentences looked up before have the dates of the other calendar in them.
+    for words in READ.lock().unwrap_or_else(PoisonError::into_inner).values().copied().chain(OWN.get().copied().flatten()) {
+        for known in words.known.lock().unwrap_or_else(PoisonError::into_inner).iter_mut() { known.clear(); }
+    }
+}
+
+/// Whether dates are shown in another calendar than the Gregorian one: the Persian one, the only other SAM has.
+pub fn persian_days() -> bool { calendar().is_some() }
+
+/// The English sentences as a language of their own, for English with another calendar: only so is it known which part of a sentence is
+/// a date of SAM's and which a name a person typed. Taken from the texts of a packed language; the browser has none packed.
+static OWN: OnceLock<Option<&'static Words>> = OnceLock::new();
+
+/// The words sentences are looked up in: the language's, or the English ones when only the dates change.
+fn sayers() -> Option<&'static Words> {
+    words().or_else(|| {
+        calendar()?;
+        *OWN.get_or_init(|| {
+            let any = LANGUAGES.iter().find(|l| !l.packed.is_empty())?.text();
+            let own: String = any.replace("\r\n", "\n").split("\n\n").filter_map(|entry| entry.lines().find(|l| !l.starts_with("# name: ") && !l.is_empty())).map(|l| format!("{l}\n{l}\n\n")).collect();
+            Some(&*Box::leak(Box::new(Words::from_text("en", &own))))
+        })
+    })
+}
+
+/// "02-Mar-26", "02-Mar-26 A", "2027-05-28 17:00" in the calendar chosen, what stands after the day kept; None when it is no date or the
+/// calendar is the Gregorian one.
+fn in_calendar(text: &str) -> Option<String> {
+    let calendar = calendar()?;
+    let number = |at: std::ops::Range<usize>| text[at].parse::<u32>().ok();
+    let (year, month, day, end) = if is_day(text) {
+        // SAM writes two digits for the years 1970 to 2069.
+        let year = number(7..9)? as i32;
+        (if year < 70 { 2000 + year } else { 1900 + year }, MONTHS.iter().position(|m| *m == &text[3..6])? as u32 + 1, number(0..2)?, 9)
+    } else if is_iso(text) {
+        (number(0..4)? as i32, number(5..7)?, number(8..10)?, 10)
+    } else {
+        return None;
+    };
+    Some(calendar(year, month, day)? + &text[end..])
+}
 
 /// A text with places: what stands between them, and the translation as pieces and the number of the place after each.
 struct Pattern { around: Vec<&'static str>, told: Vec<(&'static str, Option<usize>)>, says: usize }
@@ -143,14 +204,14 @@ pub fn heading(text: &str) -> Cow<'_, str> {
 /// A sentence just made with `format!`: what was put in comes back unchanged.
 pub fn trs(text: String) -> String {
     asked(&text);
-    match words().and_then(|w| w.say(&text, true)) { Some(said) => said, None => text }
+    match sayers().and_then(|w| w.say(&text, true)) { Some(said) => said, None => text }
 }
 
 /// A variable that holds SAM's own words: a caption, a message, a reason, an answer of the calculation or of a server.
 pub fn told<'a>(text: impl Into<Cow<'a, str>>) -> Cow<'a, str> {
     let text = text.into();
     asked(&text);
-    match words().and_then(|w| w.say(&text, false)) { Some(said) => Cow::Owned(said), None => text }
+    match sayers().and_then(|w| w.say(&text, false)) { Some(said) => Cow::Owned(said), None => text }
 }
 
 /// The caption of a button. One English word can be two things ("Finish" is a date and a button), and the button's word is the
@@ -172,12 +233,18 @@ pub fn word<'a>(text: impl Into<Cow<'a, str>>) -> Cow<'a, str> {
 /// The status line: whatever stands there is an answer of SAM's, so even a short sentence is known by its pattern ("Opened {}").
 pub fn answer(text: &str) -> Cow<'_, str> {
     asked(text);
-    words().and_then(|w| w.say(text, true)).map_or(Cow::Borrowed(text), Cow::Owned)
+    sayers().and_then(|w| w.say(text, true)).map_or(Cow::Borrowed(text), Cow::Owned)
+}
+
+/// A cell that may be a date as files hold it ("2027-05-28 17:00"): in the calendar chosen. Everything else, and every date in the
+/// Gregorian calendar, stays as it is.
+pub fn stored(text: &str) -> Cow<'_, str> {
+    in_calendar(text).map_or(Cow::Borrowed(text), Cow::Owned)
 }
 
 /// A value of SAM's with a date after it: "Mandatory Finish 28-May-27", "Start On or After 2027-05-28 17:00". The date's month is said too.
 pub fn with_date(text: &str) -> Cow<'_, str> {
-    let Some(w) = words() else { return Cow::Borrowed(text) };
+    let Some(w) = sayers() else { return Cow::Borrowed(text) };
     let begins = |at: &usize| text[*at..].starts_with(|c: char| c.is_ascii_digit()) && (is_day(&text[*at..]) || is_iso(&text[*at..]));
     if let Some(at) = text.match_indices(' ').map(|(at, _)| at + 1).find(begins)
         && let Some(said) = w.exact.get(&text[..at - 1])
@@ -198,7 +265,7 @@ pub fn has(text: &str) -> bool {
 pub fn dated(text: String) -> String { month_names(text, false) }
 
 /// A date with the short month name ("02-Mar-26"). date_picker::parse_typed reads it back in the same language.
-pub fn day(text: String) -> String { month_names(text, true) }
+pub fn day(text: String) -> String { in_calendar(&text).unwrap_or_else(|| month_names(text, true)) }
 
 /// "May" is the one month whose short name is its whole name in English: elsewhere the short one is its first three letters.
 pub fn short_may() -> String {
@@ -270,6 +337,7 @@ impl Words {
         if value.bytes().all(|b| b.is_ascii_lowercase() || b == b' ') {
             return self.exact.get(value).map(|told| (*told).to_owned());
         }
+        if let Some(day) = in_calendar(value) { return Some(day); }
         if is_day(value) { return Some(self.day(value)); }
         if INSIDE.contains(&value) { return self.exact.get(value).map(|told| (*told).to_owned()); }
         (value.split_whitespace().count() >= 4).then(|| self.say(value, false)).flatten()
@@ -304,9 +372,10 @@ impl Pattern {
     }
 }
 
+const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 /// A date as SAM's reports write it: "02-Mar-26", also with its hour and with the "A" of an actual date.
 fn is_day(text: &str) -> bool {
-    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let b = text.as_bytes();
     let digits = |at: std::ops::Range<usize>| b[at].iter().all(u8::is_ascii_digit);
     if b.len() < 9 || !text.is_ascii() || b[2] != b'-' || b[6] != b'-' || !digits(0..2) || !digits(7..9) || !MONTHS.contains(&&text[3..6]) { return false; }
@@ -377,6 +446,26 @@ mod tests {
         assert_eq!(w.say("Saved 3 rows of Pont\nPont itself\nThe disk is full today", true).as_deref(), Some("Pont : 3 lignes enregistrées\nPont itself\nLe disque est plein aujourd'hui"), "a line at a time");
         assert_eq!(w.say("Finish is Finish now", false), None, "a name could read like this, so a variable is not taken for it");
         assert_eq!(w.say("Saved 3 rows of Pont, phase 2", true), w.say("Saved 3 rows of Pont, phase 2", true));
+    }
+
+    #[test]
+    fn a_date_in_a_report_is_read_in_the_calendar_chosen_and_a_name_stays() {
+        fn made_up(year: i32, month: u32, day: u32) -> Option<String> { (month != 12).then(|| format!("{}/{month:02}/{day:02}", year - 621)) }
+        let w = french();
+        let said = |text: &str| w.say(text, true).unwrap();
+        assert_eq!((day("02-Mar-26 A".into()), said("Saved 02-Mar-26")), ("02-Mar-26 A".into(), "Enregistré : 02-mars-26".into()));
+        show_days_in(Some(made_up));
+        w.known.lock().unwrap().iter_mut().for_each(HashMap::clear); // `w` is not one of the languages read
+        assert!(persian_days());
+        assert_eq!((day("02-Mar-26 A".into()), day("02-Mar-26 08:00".into()), said("Saved 02-Mar-26")), ("1405/03/02 A".into(), "1405/03/02 08:00".into(), "Enregistré : 1405/03/02".into()));
+        assert_eq!((day("1405/03/02".into()), day("02-Dec-26".into()), day("Mar".into())), ("1405/03/02".into(), "02-Dec-26".into(), "Mar".into()), "said once, or a day the calendar does not have, or no date");
+        assert_eq!(said("Saved Update 02-Mar-26"), "Enregistré : Update 02-Mar-26", "a name with a date in it stays");
+        assert_eq!((said("Saved 2026-03-02 17:00"), stored("2026-03-02").into_owned(), stored("Bridge").into_owned()), ("Enregistré : 1405/03/02 17:00".into(), "1405/03/02".into(), "Bridge".into()));
+        // English: the same, with the sentences known from a language that is packed.
+        assert_eq!((trs("Data date 02-Mar-26".into()), with_date("Mandatory Finish 28-May-27").into_owned()), ("Data date 1405/03/02".into(), "Mandatory Finish 1406/05/28".into()));
+        assert_eq!((tr("Finish"), spoken()), ("Finish", "en"));
+        show_days_in(None);
+        assert_eq!((trs("Data date 02-Mar-26".into()), day("02-Mar-26".into())), ("Data date 02-Mar-26".into(), "02-Mar-26".into()));
     }
 
     #[test]

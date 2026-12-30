@@ -42,7 +42,7 @@ pub fn run(args: &[&str]) -> Result<(), String> {
     }
     let opened = client.open(id).map_err(|e| e.to_string())?.project;
     let session = sam_commands::Session::from_persisted_state(opened.state, opened.revision)?;
-    super::xml_exchange::refuse_xer_export(&session)?;
+    if route != "schedule" { super::xml_exchange::refuse_xer_export(&session)?; }
     let path = Path::new(file);
     match (route, rest) {
         ("source", []) => {

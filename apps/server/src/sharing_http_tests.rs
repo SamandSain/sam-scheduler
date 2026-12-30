@@ -85,10 +85,18 @@ async fn what_a_version_changed_is_told_to_each_person_as_they_may_see_it() {
         assert!(whole["changes"]["total"] == 2 && whole.to_string().contains("777"), "{whole}");
         let part = version(dana.clone(), "H1", 3).await.1;
         assert!(part["changes"]["total"] == 1 && part["changes"]["rows"][0]["what"] == "Original Duration" && !part.to_string().contains("777") && !part.to_string().contains("Expenses"), "{part}");
+        // A version whole, to look at: as it was, and without the costs for somebody who does not see them.
+        let state = |token: String, revision: i64| { let (app, path) = (app.clone(), format!("/api/v1/projects/H1/revisions/{revision}/state")); async move { call(&app, Method::GET, &path, Some(&token), None).await } };
+        let (status, was) = state(boss.clone(), 1).await;
+        assert_eq!((status, was["revision"].as_i64(), was["state"]["document"]["activity_names"]["A1000"].as_str()), (StatusCode::OK, Some(1), Some("Dig")), "{was}");
+        assert!(state(boss.clone(), 3).await.1.to_string().contains("777"));
+        let (status, part) = state(dana.clone(), 3).await;
+        assert!(status == StatusCode::OK && part["revision"] == 3 && !part.to_string().contains("777"), "{part}");
+        assert_eq!((state(stranger.clone(), 2).await.0, state(boss.clone(), 9).await.0), (StatusCode::NOT_FOUND, StatusCode::NOT_FOUND));
         // Whoever only opened the link, somebody who is not on the project, and a version there is not.
         let token = share(&app, &boss, json!({"link": {"role": "viewer"}})).await.unwrap().sharing.token.unwrap();
         let visitor = call(&app, Method::POST, "/api/v1/session/link", None, Some(json!({"token": token}))).await.1["token"].as_str().unwrap().to_owned();
-        assert!(!version(visitor, "H1", 2).await.0.is_success());
+        assert!(!version(visitor.clone(), "H1", 2).await.0.is_success() && !state(visitor, 2).await.0.is_success());
         assert_eq!(version(stranger.clone(), "H1", 2).await.0, StatusCode::NOT_FOUND);
         assert_eq!(version(boss.clone(), "H1", 9).await.0, StatusCode::NOT_FOUND);
 
@@ -107,6 +115,9 @@ async fn what_a_version_changed_is_told_to_each_person_as_they_may_see_it() {
         assert_eq!(status, StatusCode::OK, "{renamed}");
         assert_eq!((kept().await.get::<_, i64>(0), kept().await.get::<_, String>(2)), (2, "H2".into()));
         assert_eq!(version(boss.clone(), "H2", 2).await.1["changes"], named["changes"]);
+        // A version from before the new ID says why it does not open.
+        let (status, said) = call(&app, Method::GET, "/api/v1/projects/H2/revisions/2/state", Some(&boss), None).await;
+        assert!(status.is_client_error() && said.to_string().contains("before the project got the ID"), "{status} {said}");
         let row = version(boss.clone(), "H2", 4).await.1["changes"]["rows"][0].clone();
         assert_eq!((row["what"].as_str(), row["before"].as_str(), row["after"].as_str()), (Some("Project ID"), Some("H1"), Some("H2")), "{row}");
         let (_, preview) = post(&app, "/api/v1/projects/H2/delete-preview", &boss, json!({"project": "H2"})).await;

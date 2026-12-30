@@ -330,8 +330,6 @@ impl StatusUpdates {
                             }
                         });
                     }
-                    let mut notify = false;
-                    ui.add_enabled(false, egui::Checkbox::new(&mut notify, tr("Notify Team Member by Email"))).on_disabled_hover_text(tr("SAM sends no email"));
                     ui.horizontal(|ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Override"), crate::kit::cmd("Override")).clicked() {
                             overrides = Some(values.clone());

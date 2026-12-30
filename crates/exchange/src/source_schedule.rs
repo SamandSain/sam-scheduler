@@ -1177,8 +1177,12 @@ impl MemberPlan<'_> {
                 // A new element given the file code of an element renamed since is a new row, not that element's.
                 let freed = current && table == "PROJWBS" && !self.doc.wbs_source_codes.contains_key(&code)
                     && self.doc.wbs_source_codes.values().any(|original| original == &code);
+                // A copy made before 0.5.5 names its elements by their path from the old Project ID, the file by the new.
+                let path = (current && table == "PROJWBS").then(|| sam_domain::wbs::own_part(original_code, self.doc.source_project_code())).flatten()
+.map(|rest| format!("{}.{rest}", self.doc.input.project.id));
                 let matched = reverse
 .get(original_code.as_str())
+.or_else(|| reverse.get(path?.as_str()))
 .filter(|id| !freed && packet_ids.contains(**id));
                 let id = match (table, matched) {
                     ("PROJECT", _) => pid.into(),
@@ -1432,7 +1436,7 @@ fn curve_progress(
         // Units/Time, which lengthened after spreading them (fz-s2491689 A3000: spread over the activity's 8 h, not its 5.6 h).
         let fixed_duration = matches!(duration_type.as_str(), "DT_FixedDUR2" | "DT_FixedDrtn" | "");
         let remaining_hours = own_spans.get(get(row, "taskrsrc_id")).filter(|_| fixed_duration)
-.and_then(|(from, to)| sam_engine::compat::working_minutes_between(&calendar_of(&task_id)?, from.get(..16)?, to.get(..16)?).ok())
+.and_then(|(from, to)| crate::near::working_minutes_between(&calendar_of(&task_id)?, from.get(..16)?, to.get(..16)?).ok())
 .filter(|m| *m > 0)
 .map_or(activity_remaining, |m| m as f64 / 60.0);
         // its four rows were two from a project that does not recalculate actuals from percent (fz-s2169792 A1670, held anyway) and two
@@ -2076,7 +2080,7 @@ fn worked_minutes(calendar: &sam_domain::schedule::Calendar, start: &str, suspen
         if from >= to {
             return Some(0);
         }
-        sam_engine::compat::working_minutes_between(calendar, from, to).ok().map(|m| m.max(0))
+        crate::near::working_minutes_between(calendar, from, to).ok().map(|m| m.max(0))
     };
     let suspended = suspend.get(..16).filter(|s| start.get(..16).is_some_and(|a| *s > a));
     match suspended {
@@ -2257,7 +2261,7 @@ fn dated_rate_costs(
         let Some(calendar) = calendar_of(get(row, "task_id")) else { return };
         let minutes = |from: &str, to: &str| -> i64 {
             if from.len() < 16 || to.len() < 16 || from[..16] >= to[..16] { 0 } else {
-                sam_engine::compat::working_minutes_between(&calendar, &from[..16], &to[..16]).unwrap_or(0).max(0)
+                crate::near::working_minutes_between(&calendar, &from[..16], &to[..16]).unwrap_or(0).max(0)
             }
         };
         let priced = |units: f64, from: &str, to: &str| -> Option<f64> {
@@ -2299,8 +2303,8 @@ fn dated_rate_costs(
                 return None;
             }
             let lag = (lag_hours.trim().parse::<f64>().unwrap_or(0.0) * 60.0).round() as i64;
-            let begin = if lag > 0 { sam_engine::compat::assignment_span(&calendar, &import_data_date[..16], &import_data_date[..16], lag).ok()?.0 } else { import_data_date[..16].to_owned() };
-            let end = sam_engine::compat::assignment_span(&calendar, &begin, &begin, length).ok()?.0;
+            let begin = if lag > 0 { crate::near::assignment_span(&calendar, &import_data_date[..16], &import_data_date[..16], lag).ok()?.0 } else { import_data_date[..16].to_owned() };
+            let end = crate::near::assignment_span(&calendar, &begin, &begin, length).ok()?.0;
             Some((begin, end))
         };
         // fz-s2633312 A1090, fz-s9256919 A1030, fz-s9758623 A1030, fz-s6519153 A1060, fz-s3955271 A1110): the import priced the

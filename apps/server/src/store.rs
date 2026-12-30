@@ -187,6 +187,8 @@ pub(crate) struct Store {
     pub(crate) live: std::sync::Arc<crate::live::Hub>,
     /// What the people in a live project are answered when they open it (open_answers.rs).
     pub(crate) answers: std::sync::Arc<crate::open_answers::Answers>,
+    /// What was lately saved to a live project, and whose save is worked out now (live_steps.rs).
+    pub(crate) steps: std::sync::Arc<crate::live_steps::Kept>,
 }
 
 #[derive(Clone)]
@@ -319,7 +321,7 @@ impl Store {
 .wait_timeout(Some(Duration::from_secs(5)))
 .build()
 .map_err(Failure::internal)?;
-        Ok(Self { pool, passwords: Default::default(), secret_key: None, live: Default::default(), answers: Default::default() })
+        Ok(Self { pool, passwords: Default::default(), secret_key: None, live: Default::default(), answers: Default::default(), steps: Default::default() })
     }
 
     /// The same store holding `key` for sealing and opening stored secrets.
@@ -999,7 +1001,7 @@ async fn insert_initial_project(
 }
 
 /// Whether the account may read every project this one holds something of; `true` when it holds nothing of another one.
-async fn require_read_scope(
+pub(crate) async fn require_read_scope(
     tx: &tokio_postgres::Transaction<'_>,
     account: &Account,
     state: &ProjectState,

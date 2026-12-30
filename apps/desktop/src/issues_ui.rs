@@ -333,9 +333,7 @@ impl App {
                     committed = true;
                 }
                 ui.horizontal(|ui| {
-                    // SAM edits the notes in place above, so the standard Modify (its notes editor) has nothing to open.
-                    ui.add_enabled(false, crate::kit::cmd("Modify")).on_disabled_hover_text(tr("Type in the Issue Notes box; SAM saves the notes when you leave it"));
-                    ui.add_enabled(false, crate::kit::cmd("Print")).on_disabled_hover_text(tr("Printing a single note is not available in SAM; use Copy"));
+                    // The notes are typed in the box above and saved when it is left.
                     if ui.add_enabled(!shown.description.is_empty(), crate::kit::cmd("Copy")).clicked() {
                         ui.ctx().copy_text(shown.description.clone());
                     }

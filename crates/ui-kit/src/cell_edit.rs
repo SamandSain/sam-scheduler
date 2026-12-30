@@ -171,6 +171,8 @@ pub struct Grid {
     pub editing: Option<Editing>,
     /// The rows (keys) and columns the table drew last, for the keys that move the current cell.
     pub rows: Vec<String>,
+    /// The line number of each of `rows` in the table, its bands counted (the activity table fills it).
+    pub numbers: Vec<usize>,
     /// Which set of rows `rows` was listed from (`on_table_keyed`), so an unchanged set is not listed again.
     pub rows_key: Option<(u64, bool)>,
     pub columns: Vec<Column>,
@@ -209,6 +211,10 @@ impl Cells {
 }
 
 impl Grid {
+    /// The row on a numbered line of the table; none for a band's.
+    pub fn on_line(&self, number: usize) -> Option<&String> {
+        self.rows.get(self.numbers.binary_search(&number).ok()?)
+    }
     /// Each frame, before its rows: the table, its row keys and its columns. Another table drops the current cell.
     pub fn on_table(&mut self, table: Table, rows: Vec<String>, columns: Vec<Column>, pass: u64) {
         self.rows_key = None;
@@ -344,7 +350,8 @@ pub fn keys(ctx: &egui::Context, grid: &Grid) -> Vec<CellEvent> {
         if take(i, shift_ctrl, Key::V) {
             out.push(CellEvent::RangePaste);
         }
-        if take(i, Modifiers::COMMAND, Key::E) {
+        // Ctrl+D fills down in Excel and Microsoft Project.
+        if take(i, Modifiers::COMMAND, Key::E) || take(i, Modifiers::COMMAND, Key::D) {
             out.push(CellEvent::FillDown);
         }
         for (modifiers, key, step) in [

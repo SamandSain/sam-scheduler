@@ -60,7 +60,7 @@ impl super::Lan {
 impl App {
     /// A WBS control in a shared project: remember the change. The next frame asks the server for
     /// its Preview, because only the server can stage and approve it.
-    pub(crate) fn queue_shared_wbs(&mut self, command: Command) -> Result<(), String> {
+    pub(crate) fn queue_shared_wbs(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if !self.lan.can_edit() {
             return Err("Shared editing is not available. Refresh to check access.".into());
         }
@@ -72,8 +72,10 @@ impl App {
         {
             return Err("A shared change is already waiting for its preview.".into());
         }
-        change_of(&command)?;
-        self.lan.queued_wbs = Some(command);
+        for command in &commands {
+            change_of(command)?;
+        }
+        self.lan.queued_wbs = Some(commands);
         Ok(())
     }
 
@@ -91,11 +93,11 @@ impl App {
             }
             return;
         }
-        let Some(command) = self.lan.queued_wbs.take() else { return };
+        let Some(commands) = self.lan.queued_wbs.take() else { return };
         let prepared = (|| {
-            let change = change_of(&command)?;
+            let changes = commands.iter().map(change_of).collect::<Result<Vec<_>, _>>()?;
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
-            let request = Request { expected_revision: remote.full()?.revision, changes: vec![change], schedule: false };
+            let request = Request { expected_revision: remote.full()?.revision, changes, schedule: false };
             Ok((remote.client.clone(), remote.id.clone(), request))
         })();
         let (client, id, request) = match prepared {
@@ -104,7 +106,7 @@ impl App {
         };
         let started = self.lan.start(ctx, crate::jobs::job!(move {
             let result = crate::jobs::wait!(client.preview_wbs(&id, &request));
-            Reply::WbsPreview(Box::new(PreviewReply { request, commands: vec![command], result }))
+            Reply::WbsPreview(Box::new(PreviewReply { request, commands, result }))
         }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),

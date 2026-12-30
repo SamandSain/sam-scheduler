@@ -146,13 +146,13 @@ impl Session {
 .and_then(|a| doc.input.calendars().find(|c| c.id == a.calendar));
             let share = match calendar {
                 Some(c) if ps.len() == 16 && pe.len() == 16 => {
-                    let total = sam_engine::compat::working_minutes_between(c, ps, pe).unwrap_or(0);
+                    let total = sam_exchange::near::working_minutes_between(c, ps, pe).unwrap_or(0);
                     if dd.as_str() <= ps {
                         0.0
                     } else if dd.as_str() >= pe || total <= 0 {
                         1.0
                     } else {
-                        sam_engine::compat::working_minutes_between(c, ps, &dd).unwrap_or(0) as f64 / total as f64
+                        sam_exchange::near::working_minutes_between(c, ps, &dd).unwrap_or(0) as f64 / total as f64
                     }
                 }
                 _ => 0.0,

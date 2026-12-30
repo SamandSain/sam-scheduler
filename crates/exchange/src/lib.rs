@@ -55,6 +55,7 @@ pub mod xer_join;
 pub mod source_leveling;
 pub mod source_clipboard;
 pub mod msp_xml;
+pub mod near;
 pub mod sdef;
 pub mod xml;
 pub mod xml_namespace;
@@ -575,7 +576,7 @@ pub(crate) fn not_an_xer_words(raw: &[u8]) -> Option<String> {
         return Some("This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.".into());
     }
     if raw.starts_with(&[0xd0, 0xcf, 0x11, 0xe0]) {
-        return Some("This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.".into());
+        return Some("This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.".into());
     }
     if raw.starts_with(b"PK\x03\x04") {
         return Some("This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.".into());

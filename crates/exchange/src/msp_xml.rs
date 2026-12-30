@@ -5,6 +5,12 @@
 //! check are shared with them. The writer (`write`) produces MSPDI XML from a typed project.
 //! MPX is read only. The project holds a typed projection and no original XER, so the XER
 //! exports refuse it (`refuse_xer_export`, called from `xml_import::refuse_xer_export`).
+mod container;
+mod dates;
+mod merge;
+pub(crate) mod more;
+mod mpp;
+mod mpp_write;
 mod mpx;
 mod read;
 mod tidy;
@@ -16,6 +22,7 @@ use sam_domain::{sha256, work_time::format_minutes, workspace::ProjectDocument};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub use dates::FileDates;
 pub use write::{MspExport, MspExportReport, MspVersion, export, export_version};
 /// Assignment records shared by direct and calculated XML exports. Imported projects cannot use resource curves.
 pub fn assignment_records(input: &sam_domain::schedule::ProjectSnapshot) -> std::collections::HashMap<(String, String), String> {
@@ -42,6 +49,7 @@ type Result<T> = std::result::Result<T, String>;
 
 pub const PROFILE_XML: &str = "msp-xml-single-project-v1";
 pub const PROFILE_MPX: &str = "msp-mpx-single-project-v1";
+pub const PROFILE_MPP: &str = "msp-mpp-single-project-v1";
 pub const PROFILE_SDEF: &str = "sdef-single-project-v1";
 /// The XER-shaped table that marks a project as Microsoft Project-origin (hash and size of the file, not its bytes).
 pub const MSP_TABLE: &str = "SAMMSP";
@@ -54,6 +62,8 @@ pub const MSP_NOTES_TOPIC: &str = "Notes";
 pub enum Format {
     Xml,
     Mpx,
+    /// The program's own binary file (mpp.rs), read through the same program's XML.
+    Mpp,
     /// SDEF (EXCHANGE-009): read by `crate::sdef`, which fills the same neutral model.
     Sdef,
 }
@@ -62,21 +72,32 @@ impl Format {
         match s {
             "xml" => Ok(Self::Xml),
             "mpx" => Ok(Self::Mpx),
+            "mpp" => Ok(Self::Mpp),
             "sdef" => Ok(Self::Sdef),
-            _ => Err("Format must be xml, mpx or sdef".into()),
+            _ => Err("Format must be xml, mpp, mpx or sdef".into()),
         }
+    }
+    /// What a file of this program is, by its first bytes, whatever was chosen: nobody has to know which of its kinds they were sent.
+    pub fn of_file(bytes: &[u8], chosen: Self) -> Self {
+        if !matches!(chosen, Self::Xml | Self::Mpx | Self::Mpp) { return chosen; }
+        let start = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes).trim_ascii_start();
+        if crate::xml::is_mpp(bytes) { Self::Mpp } else if start.starts_with(b"MPX") { Self::Mpx } else if start.starts_with(b"<") { Self::Xml } else { chosen }
     }
     fn name(self) -> &'static str {
         match self {
             Self::Xml => "mspdi-xml",
             Self::Mpx => "mpx",
+            Self::Mpp => "mpp",
             Self::Sdef => "sdef",
         }
     }
+    /// Read as the program's XML, whatever the file was: what is kept with the project is that XML, so every SAM treats it as such.
+    fn is_xml(self) -> bool { matches!(self, Self::Xml | Self::Mpp) }
     fn profile(self) -> &'static str {
         match self {
             Self::Xml => PROFILE_XML,
             Self::Mpx => PROFILE_MPX,
+            Self::Mpp => PROFILE_MPP,
             Self::Sdef => PROFILE_SDEF,
         }
     }
@@ -111,6 +132,12 @@ pub(crate) struct Task {
     pub outline_level: u32,
     pub summary: bool,
     pub milestone: bool,
+    /// Placed by hand (Manually Scheduled): Microsoft Project leaves it at its own dates.
+    pub manual: bool,
+    /// The file says that the calendars of its resources count beside its own (IgnoreResourceCalendar 0).
+    pub with_crew: bool,
+    /// A milestone that stands at the end of a shift in the file (`dates`): a Finish Milestone.
+    pub at_end: bool,
     pub wbs: String,
     pub duration: i64,
     pub remaining: Option<i64>,
@@ -145,6 +172,24 @@ pub(crate) struct Task {
     /// which task of a summary starts first.
     pub file_start: Option<String>,
     pub file_finish: Option<String>,
+    /// 0 to 1000, 500 unless somebody said otherwise.
+    pub priority: Option<u32>,
+    pub deadline: Option<String>,
+    /// The deadline beside a constraint on the start (`more::deadlines`): Finish On or Before as the second constraint.
+    pub finish_by: Option<String>,
+    /// In the currency's own unit; `accrual`: spent at the start (1), at the end (2) or with the progress (3).
+    pub fixed_cost: f64,
+    pub accrual: u32,
+    /// The values of its custom fields and outline codes, by the field's number, as the file writes them.
+    pub fields: Vec<(i64, String)>,
+    pub codes: Vec<(i64, String)>,
+    pub planned: Vec<more::Planned>,
+    /// Where a split task pauses.
+    pub stops: Vec<more::Stretch>,
+    /// What its cost resources cost: the resource's name, the whole and what is spent. SAM has no such resource; it is an expense.
+    pub costs: Vec<(String, f64, f64)>,
+    /// A task of a baseline: its duration is the working time between its planned dates (`tidy`).
+    pub between: bool,
 }
 /// What SAM keeps beside a task that Microsoft Project has no field for, written by SAM into a text field and read back
 /// from a file SAM wrote: the activity type, duration type, percent complete type and the constraints, as SAM's own
@@ -168,9 +213,21 @@ pub(crate) struct SamTypes {
     pub physical: String,
     pub priority: String,
     pub auto_actuals: String,
+    /// The planned duration (`PT40H0M0S`), when Microsoft Project's Duration, the time done and left, is another.
+    pub planned: String,
+    /// The number of its calendar in the file, when the task goes without: a Resource Dependent activity follows its crew's there.
+    pub calendar: String,
+    /// The Start No Earlier Than date SAM gave the task for Microsoft Project alone, because there it would begin earlier than here, and the
+    /// date of its own constraint, when it has one.
+    pub held: String,
+    pub own_date: String,
+    /// The lags SAM wrote as elapsed time, because Project would count them on another calendar: `minutes=hours`, by commas.
+    pub lags: String,
+    /// The other links from the same activities, which Project has no place for: `task:FF:hours`, by commas. SAM puts them back.
+    pub links: String,
 }
 impl SamTypes {
-    /// `TT_Task|DT_FixedDUR2|CP_Drtn|CS_MSO|CS_ALAP|2027-01-04 08:00|expected|suspend|resume|ext start|ext finish|physical|priority|auto`; fewer
+    /// `TT_Task|DT_FixedDUR2|CP_Drtn|CS_MSO|CS_ALAP|2027-01-04 08:00|expected|suspend|resume|ext start|ext finish|physical|priority|auto|planned|calendar|held|own date|lags|other links`; fewer
     /// fields are read as the first ones.
     pub(crate) fn parse(text: &str) -> Self {
         let mut f = text.split('|').map(|v| v.trim().to_owned());
@@ -178,7 +235,7 @@ impl SamTypes {
         Self {
             task_type: next(), duration_type: next(), pct_type: next(), cstr: next(), cstr2: next(), cstr_date2: next(),
             expect_end: next(), suspend: next(), resume: next(), external_start: next(), external_finish: next(), physical: next(),
-            priority: next(), auto_actuals: next(),
+            priority: next(), auto_actuals: next(), planned: next(), calendar: next(), held: next(), own_date: next(), lags: next(), links: next(),
         }
     }
     /// The fields of the record that hold a word SAM does not know (a field left empty is simply not given).
@@ -233,6 +290,8 @@ pub(crate) struct Resource {
     pub kind: u32,
     /// MaxUnits as a decimal (1 is 100%).
     pub max_units: Option<String>,
+    /// MaterialLabel: the unit a material is counted in.
+    pub label: Option<String>,
     /// StandardRate per hour as a decimal.
     pub rate: Option<String>,
     /// CalendarUID: a base calendar or a resource calendar of the file.
@@ -240,6 +299,9 @@ pub(crate) struct Resource {
     pub rates: Option<sam_domain::mspdi::RateSheet>,
     /// The resource's notes as plain text with their line breaks (MPX record 51, X11); None when it has none.
     pub notes: Option<String>,
+    pub email: String,
+    pub code: String,
+    pub group: String,
 }
 /// A Microsoft Project resource calendar: its base calendar's week with the days it sets
 /// (Sunday first; Some(empty) closes the day) and its own exceptions.
@@ -267,6 +329,9 @@ pub(crate) struct Assignment {
     pub units: Option<String>,
     /// SAM's own record of the assignment (its typed form as JSON), from a file SAM wrote; None for a file from elsewhere.
     pub sam: Option<String>,
+    pub planned: Vec<more::Planned>,
+    /// In the currency's own unit.
+    pub cost: f64,
 }
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Project {
@@ -288,8 +353,16 @@ pub(crate) struct Project {
     pub resource_calendars: Vec<ResourceCalendar>,
     /// The calculation settings of a file SAM wrote (its "SAM Settings" field), by XER name; empty for a file from elsewhere.
     pub settings: BTreeMap<String, String>,
+    /// A file of Microsoft Project's with SAM's changes in it (`merge`): it is read as that program's, but for the tasks SAM wrote.
+    pub merged: bool,
+    /// Microsoft Project plans it backwards from its finish date, each task as late as its followers allow (see `dates::hold`).
+    pub from_finish: bool,
     /// CurrencyCode of the project (EXCHANGE-005), for resource rates.
     pub currency: Option<String>,
+    /// The file says that tasks keep their constraint dates whatever their links say: Must Start On is then a mandatory start.
+    pub honors: bool,
+    pub fields: Vec<more::Field>,
+    pub codes: Vec<more::CodeTable>,
     pub notes: Vec<String>,
     /// Elements read but not imported, by element path, with how many.
     pub ignored: BTreeMap<String, usize>,
@@ -321,6 +394,8 @@ pub struct MspImportReport {
 pub struct MspPreview {
     pub document: ProjectDocument,
     pub report: MspImportReport,
+    /// The file's own dates, to set SAM's beside them.
+    pub dates: FileDates,
 }
 impl std::fmt::Debug for MspPreview {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -328,11 +403,35 @@ impl std::fmt::Debug for MspPreview {
     }
 }
 
+/// A note that says how SAM reads every file of the kind, not what happened to this one: a window shows these apart.
+pub fn general_note(note: &str) -> bool {
+    [
+        "Microsoft Project's own start, finish, slack", "Without SAM Types, ", "No lag calendar was supplied.", "Prices are read with their dates",
+        "Calendar definitions are saved with", "Original source bytes", "Imported dates/float are archived only.", "WBS codes that stand under more than one parent",
+        "MPX durations use the file's hours", "Task types are read as Fixed Units", "SDEF carries no hours", "SDEF has no milestones",
+    ].iter().any(|start| note.starts_with(start))
+}
+
 fn tab(rows: &mut String, name: &str, fields: &[&str], data: &[Vec<String>]) {
     rows.push_str(&format!("%T\t{name}\r\n%F\t{}\r\n", fields.join("\t")));
     for r in data {
         rows.push_str(&format!("%R\t{}\r\n", r.join("\t")));
     }
+}
+/// A name as a Project ID: at most 40 characters, cut at a word where there is one, without the characters an ID cannot hold.
+fn short_id(name: &str) -> String {
+    use sam_domain::workspace::check_compat_id;
+    if check_compat_id(name).is_ok() {
+        return name.to_owned();
+    }
+    let kept: String = name.chars().filter(|c| c.is_whitespace() || check_compat_id(&format!("A{c}A")).is_ok()).collect();
+    let words = kept.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut id: String = words.chars().take(40).collect();
+    if words.chars().count() > 40 && !words.chars().nth(40).is_some_and(|c| c == ' ') {
+        if let Some(space) = id.rfind(' ').filter(|at| *at >= 20) { id.truncate(space); }
+    }
+    let id = id.trim().trim_end_matches(['-', ',', '(']).trim_end().to_owned();
+    if check_compat_id(&id).is_ok() { id } else { "MSP".to_owned() }
 }
 fn clean(text: &str, what: &str) -> Result<String> {
     if text.contains(['\t', '\r', '\n']) {
@@ -356,6 +455,33 @@ pub(crate) fn sam_date(text: &str, what: &str) -> Result<String> {
 const CONSTRAINT_CODES: [Option<&str>; 8] =
     [None, Some("CS_ALAP"), Some("CS_MSO"), Some("CS_MEO"), Some("CS_MSOA"), Some("CS_MSOB"), Some("CS_MEOA"), Some("CS_MEOB")];
 
+/// SAM's leveling priority for a Microsoft Project one (0 to 1000): the inverse of what the XML writer gives.
+fn leveling_priority(priority: u32) -> &'static str {
+    match priority { 0..=199 => "PT_Lowest", 200..=399 => "PT_Low", 400..=600 => "", 601..=800 => "PT_High", _ => "PT_Top" }
+}
+
+/// A summary task's own WBS code: the file writes the whole path ("1.2" under "1"), SAM the element's own part ("2").
+fn wbs_code(t: &Task, above: Option<&str>) -> String {
+    let whole = if t.wbs.is_empty() { t.uid.to_string() } else { t.wbs.trim().to_owned() };
+    above.and_then(|above| whole.strip_prefix(above)?.strip_prefix('.')).filter(|own| !own.is_empty()).map(str::to_owned).unwrap_or(whole)
+}
+/// The ID each resource gets in SAM, by its number in the file: the first 20 characters of the name, without the space the cut may leave
+/// at the end (a Resource ID has no outer spaces); `R7` where that is taken or none.
+fn resource_ids(p: &Project) -> Result<BTreeMap<i64, String>> {
+    let mut used = BTreeSet::new();
+    let mut ids = BTreeMap::new();
+    for r in &p.resources {
+        let base = clean(&r.name, &format!("Resource {}'s name", r.uid))?;
+        let mut id: String = base.chars().take(20).collect::<String>().trim().to_owned();
+        if id.is_empty() || id.chars().any(char::is_control) || !used.insert(id.to_lowercase()) {
+            id = format!("R{}", r.uid);
+            if !used.insert(id.to_lowercase()) { return Err(format!("Resource {}: its ID {id} is repeated", r.uid)); }
+        }
+        if ids.insert(r.uid, id).is_some() { return Err(format!("Resource UID {} appears twice", r.uid)); }
+    }
+    Ok(ids)
+}
+
 struct Built {
     xer: String,
     activities: usize,
@@ -371,11 +497,11 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
     // A file SAM wrote carries the project's ID beside its name; any other file's name is also its ID.
     let short = match p.id.as_deref().map(|id| clean(id, "The project ID")).transpose()? {
         Some(id) if !id.is_empty() => id,
-        _ => project_name.clone(),
+        _ => short_id(&project_name),
     };
     let mut wbs_rows = vec![vec!["1".to_owned(), pid.clone(), short.clone(), project_name.clone(), "Y".into(), String::new()]];
     let mut tasks = vec![];
-    let mut stack: Vec<(u32, String)> = vec![];
+    let mut stack: Vec<(u32, String, String)> = vec![];
     let mut leaf_uids = BTreeSet::new();
     let calendar_ids: BTreeSet<i64> = p.calendars.iter().map(|c| c.uid).collect();
     if !calendar_ids.contains(&p.default_calendar) {
@@ -393,10 +519,10 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
         if t.uid < 0 || !seen_uids.insert(t.uid) {
             return Err(format!("Task {:?}: its unique ID {} is negative or repeated", t.name, t.uid));
         }
-        while stack.last().is_some_and(|(level, _)| *level >= t.outline_level) {
+        while stack.last().is_some_and(|(level, _, _)| *level >= t.outline_level) {
             stack.pop();
         }
-        let parent = stack.last().map_or_else(|| "1".to_owned(), |(_, id)| id.clone());
+        let parent = stack.last().map_or_else(|| "1".to_owned(), |(_, id, _)| id.clone());
         let name = clean(&t.name, &format!("Task {}'s name", t.uid))?;
         if name.is_empty() {
             return Err(format!("Task {} has no name", t.uid));
@@ -407,9 +533,10 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
                 notes.push(format!("Summary task {} holds a constraint; WBS nodes carry none, so it is not imported", t.uid));
             }
             let fallback = t.uid.to_string();
-            let code = clean(if t.wbs.is_empty() { &fallback } else { &t.wbs }, "A WBS code")?;
+            let whole = clean(if t.wbs.is_empty() { &fallback } else { &t.wbs }, "A WBS code")?;
+            let code = wbs_code(t, stack.last().map(|(_, _, above)| above.as_str()));
             wbs_rows.push(vec![key.clone(), pid.clone(), code, name, "N".into(), parent]);
-            stack.push((t.outline_level, key));
+            stack.push((t.outline_level, key, whole));
             continue;
         }
         let code = clean(&t.id, &format!("Task {}'s activity ID", t.uid))?;
@@ -441,6 +568,17 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
 ),
             None => return Err(format!("Task {} ({name}): constraint type {} is not one of 0 to 7", t.uid, t.constraint)),
         };
+        // The date SAM wrote for Project alone; another date is somebody's.
+        let (cstr, cdate) = match t.sam.as_ref().filter(|own| t.constraint == 4 && !own.held.is_empty() && own.held == cdate) {
+            Some(own) if SAM_CONSTRAINTS.contains(&own.cstr.as_str()) => (own.cstr.clone(), own.own_date.clone()),
+            Some(_) => Default::default(),
+            None => (cstr, cdate),
+        };
+        let cstr = match cstr.as_str() {
+            "CS_MSO" if p.honors && t.sam.is_none() => "CS_MANDSTART".to_owned(),
+            "CS_MEO" if p.honors && t.sam.is_none() => "CS_MANDFIN".to_owned(),
+            _ => cstr,
+        };
         let (mut start, mut finish) = (t.actual_start.clone(), t.actual_finish.clone());
         if t.milestone && finish.is_none() && start.is_some() {
             finish = start.clone();
@@ -458,11 +596,12 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
             (Some(_), None) => "TK_Active",
             (_, Some(_)) => "TK_Complete",
         };
-        let duration = if t.milestone { 0 } else { t.duration };
+        let planned = t.sam.as_ref().filter(|own| !own.planned.is_empty()).and_then(|own| read::iso_minutes(&own.planned, "planned duration").ok());
+        let duration = if t.milestone { 0 } else { planned.unwrap_or(t.duration) };
         let remaining = match status {
             // A calculated SAM task can have more (or less) work time left than its original duration,
             // even before it starts. Its remaining assignment rates use that same interval.
-            "TK_NotStart" if t.sam.is_none() || !matches!(format, Format::Xml) => duration,
+            "TK_NotStart" if t.sam.is_none() || !format.is_xml() => duration,
             "TK_Complete" => 0,
             _ => {
                 let r = t.remaining.unwrap_or_else(|| duration * i64::from(100 - t.percent.min(100)) / 100);
@@ -473,7 +612,7 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
             }
         };
         let task_type = if t.milestone {
-            if matches!(t.constraint, 3 | 6 | 7) { "TT_FinMile" } else { "TT_Mile" }
+            if t.at_end || matches!(t.constraint, 3 | 6 | 7) { "TT_FinMile" } else { "TT_Mile" }
         } else if t.by_resource {
             "TT_Rsrc"
         } else {
@@ -498,6 +637,8 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
         let cstr = if CONSTRAINTS.contains(&own.cstr.as_str()) && !cstr.is_empty() { own.cstr.clone() } else { cstr };
         let (cstr2, cdate2) = if CONSTRAINTS.contains(&own.cstr2.as_str()) && own.cstr2 != "CS_ALAP" && !own.cstr_date2.is_empty() {
             (own.cstr2.clone(), own.cstr_date2.clone())
+        } else if let Some(by) = t.finish_by.as_ref().filter(|by| own.held.is_empty() || **by != own.own_date) {
+            ("CS_MEOB".to_owned(), by.clone())
         } else {
             (String::new(), String::new())
         };
@@ -525,11 +666,11 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
             own.expect_end.clone(),
             own.external_start.clone(),
             own.external_finish.clone(),
-            if own.resume.is_empty() && status == "TK_Active" { t.resume.clone().unwrap_or_default() } else { own.resume.clone() },
+            if t.sam.is_none() && status == "TK_Active" { t.resume.clone().unwrap_or_default() } else { own.resume.clone() },
             String::new(),
             own.suspend.clone(),
             physical,
-            own.priority.clone(),
+            if t.sam.is_none() { t.priority.map_or("", leveling_priority).to_owned() } else { own.priority.clone() },
             own.auto_actuals.clone(),
         ]);
     }
@@ -610,12 +751,15 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
         }
         let default = if c.uid == p.default_calendar { "Y" } else { "N" };
         // A calendar's own hour counts, when the file SAM wrote holds them; else the project's.
-        let own: Vec<&str> = p.settings.get(&format!("cal.{}", c.uid)).map(|v| v.split(';').collect()).unwrap_or_default();
+        let own: Vec<&str> = p.settings.get(&format!("cal.{}", c.uid)).map(|v| v.splitn(5, ';').collect()).unwrap_or_default();
+        // Its whole name, when it had to be cut for the file and nobody gave it another one there.
+        let kept = c.name.rsplit_once(" (").map_or(c.name.as_str(), |(stem, _)| stem);
+        let name = own.get(4).copied().filter(|whole| whole.starts_with(kept.trim_end())).unwrap_or(&c.name);
         let count = |i: usize, fallback: &String| own.get(i).filter(|v| !v.trim().is_empty()).map_or_else(|| fallback.clone(), |v| v.trim().to_owned());
         cals.push(vec![
             c.uid.to_string(),
             default.into(),
-            clean(&c.name, "A calendar name")?,
+            clean(name, "A calendar name")?,
             pid.clone(),
             String::new(),
             "CA_Project".into(),
@@ -644,7 +788,9 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
         "1000".into(),
         "10".into(),
     ];
-    let mut xer = String::from("ERMHDR\t22.12\t\tProject\tsam-msp\tsam-msp\tsam-msp\tProject Management\t\r\n");
+    // The project's currency stands in the header, as in any XER (`source_currency`).
+    let currency = p.currency.as_deref().filter(|c| c.len() == 3 && c.bytes().all(|b| b.is_ascii_uppercase())).unwrap_or("");
+    let mut xer = format!("ERMHDR\t22.12\t\tProject\tsam-msp\tsam-msp\tsam-msp\tProject Management\t{currency}\r\n");
     tab(&mut xer, "PROJECT", &["proj_id", "proj_short_name", "project_flag", "clndr_id", "critical_path_type", "critical_drtn_hr_cnt", "plan_start_date", "last_recalc_date", "plan_end_date", "task_code_prefix", "task_code_base", "task_code_step"], &[project_row]);
     tab(&mut xer, "CALENDAR", &["clndr_id", "default_flag", "clndr_name", "proj_id", "base_clndr_id", "clndr_type", "day_hr_cnt", "week_hr_cnt", "month_hr_cnt", "year_hr_cnt", "rsrc_private", "clndr_data"], &cals);
     let mut option_fields = vec!["proj_id", "sched_outer_depend_type", "sched_open_critical_flag", "sched_use_expect_end_flag", "sched_retained_logic", "sched_progress_override", "sched_lag_early_start_flag", "sched_use_project_end_date_for_float", "sched_float_type", "sched_calendar_on_relationship_lag", "enable_multiple_longest_path_calc", "sched_setplantoforecast"];
@@ -661,21 +807,23 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
     tab(&mut xer, "PROJWBS", &["wbs_id", "proj_id", "wbs_short_name", "wbs_name", "proj_node_flag", "parent_wbs_id"], &wbs_rows);
     tab(&mut xer, "TASK", &["proj_id", "task_id", "task_code", "clndr_id", "duration_type", "task_type", "status_code", "complete_pct_type", "cstr_type", "cstr_date", "cstr_type2", "cstr_date2", "target_drtn_hr_cnt", "remain_drtn_hr_cnt", "act_start_date", "act_end_date", "task_name", "wbs_id", "expect_end_date", "external_early_start_date", "external_late_end_date", "resume_date", "target_end_date", "suspend_date", "phys_complete_pct", "priority_type", "auto_compute_act_flag"], &tasks);
     tab(&mut xer, "TASKPRED", &["task_pred_id", "task_id", "pred_task_id", "proj_id", "pred_proj_id", "pred_type", "lag_hr_cnt"], &preds);
-    tab(&mut xer, MSP_TABLE, &["msp_format", "msp_sha256", "msp_bytes"], &[vec![format.name().into(), sha.into(), size.to_string()]]);
+    // `msp_reader`: which reader made the project. From 2 on it holds everything SAM has a place for, so it can go back into its file (`merge`).
+    tab(&mut xer, MSP_TABLE, &["msp_format", "msp_sha256", "msp_bytes", "msp_reader"], &[vec![if format.is_xml() { Format::Xml.name() } else { format.name() }.into(), sha.into(), size.to_string(), "2".into()]]);
     xer.push_str("%E\r\n");
     Ok(Built { xer, activities: tasks.len(), wbs: wbs_rows.len(), relationships: preds.len(), notes })
 }
 
-fn finish(mut project: Project, format: Format, bytes: &[u8], context: ImportContext) -> Result<MspPreview> {
+/// `xml`: the project's XML when the file was that, or was read through it.
+fn finish(mut project: Project, format: Format, bytes: &[u8], xml: Option<&[u8]>, context: ImportContext) -> Result<MspPreview> {
     let sha = sha256(bytes);
     tidy::tidy(&mut project);
     let Built { mut xer, activities, wbs, relationships, notes } = build(&project, format, &sha, bytes.len())?;
-    if matches!(format, Format::Xml) {
+    if let Some(xml) = xml {
         xer.truncate(xer.len() - "%E\r\n".len());
-        tab(&mut xer, "SAMMSPDATA", &["xml_base64"], &[vec![crate::xml_import::base64(bytes)]]);
+        tab(&mut xer, "SAMMSPDATA", &["xml_base64"], &[vec![crate::xml_import::base64(xml)]]);
         xer.push_str("%E\r\n");
     }
-    let source_limit = if matches!(format, Format::Xml) {
+    let source_limit = if format.is_xml() {
         project_import::MAX_SOURCE_BYTES
     } else {
         crate::xml_import::MAX_XML_SOURCE_BYTES
@@ -690,6 +838,7 @@ fn finish(mut project: Project, format: Format, bytes: &[u8], context: ImportCon
     let label = match format {
         Format::Xml => "Microsoft Project XML",
         Format::Mpx => "Microsoft Project MPX",
+        Format::Mpp => "Microsoft Project .mpp",
         Format::Sdef => "SDEF",
     };
     let preview = project_import::preview(xer.into_bytes(), TextEncoding::Utf8, context)
@@ -707,46 +856,26 @@ fn finish(mut project: Project, format: Format, bytes: &[u8], context: ImportCon
     }
     let mut unit_notes: Vec<String> = Vec::new();
     let (resources, assignments) = attach_resources(&project, &mut document, &calendar_ids, &mut unit_notes)?;
-    // Task notes (MPX record 71, X11) become activity notebook notes under the topic Notes, kept exactly. A summary
-    // task or the project summary becomes a WBS node, which keeps no notebook in SAM, so its notes are listed as
-    // not imported. A note SAM cannot keep (too long, or a control character) refuses the import.
+    // Everything beside the schedule: notes, custom fields, outline codes and fixed costs. A note SAM cannot keep (too long, or a control
+    // character) refuses the import.
     let mut not_imported = project.ignored.clone();
-    let mut activity_notes = 0;
-    let mut summary_notes = 0;
-    for t in &project.tasks {
-        let Some(text) = &t.notes else { continue };
-        let code = t.id.trim();
-        if !document.input.activities.iter().any(|a| a.id == code) {
-            summary_notes += 1;
-            continue;
-        }
-        let note = sam_domain::activity_notebook::ActivityNote {
-            activity_id: code.to_owned(),
-            topic_id: MSP_NOTES_TOPIC_ID.into(),
-            topic: MSP_NOTES_TOPIC.into(),
-            text: text.clone(),
-            html: None,
-        };
-        note.validate().map_err(|e| format!("Task {} ({}): its notes cannot be kept ({e}). It was not imported.", t.uid, t.name.trim()))?;
-        document.activity_notes.push(sam_domain::activity_notebook::write_record(&note)?);
-        activity_notes += 1;
-    }
-    if summary_notes > 0 {
-        *not_imported.entry("notes on summary tasks (a WBS node keeps no notebook)".into()).or_default() += summary_notes;
-    }
+    let wbs_ids = preview.report.identity_maps.get("PROJWBS").cloned().unwrap_or_default();
+    let more = more::set(&project, &mut document, &wbs_ids, &mut not_imported)?;
     document.input.case_id = format!("MSP-{}", &sha[..16]);
     document.input.origin = format!("Independent input projection from a {label} file");
     document.settings.origin = format!("{label} fields plus explicitly supplied local calculation context");
     let mut notes = notes;
     notes.extend(unit_notes);
-    if matches!(format, Format::Xml) {
-        notes.push("Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.".into());
+    if format.is_xml() {
+        notes.push("Prices are read with their dates, tables A to E as price types 1 to 5. A cost per use has no place in SAM and stays in the file SAM keeps.".into());
         if !project.calendars.iter().all(|cal| cal.exceptions.is_empty())
             || !project.resource_calendars.iter().all(|cal| cal.exceptions.is_empty()) {
             notes.push("Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.".into());
         }
     }
-    notes.extend(preview.report.notes.into_iter().filter(|n| !n.contains("XER") && !n.contains("EPS link")));
+    // Of an.mpp the XML it was read as is kept, not the file itself.
+    let whole = format != Format::Mpp;
+    notes.extend(preview.report.notes.into_iter().filter(|n| !n.contains("XER") && !n.contains("EPS link") && (whole || !n.starts_with("Original source bytes"))));
     let report = MspImportReport {
         profile: format.profile(),
         format: format.name(),
@@ -763,13 +892,13 @@ fn finish(mut project: Project, format: Format, bytes: &[u8], context: ImportCon
         recurring_exceptions: project.calendars.iter().flat_map(|c| &c.exceptions)
 .chain(project.resource_calendars.iter().flat_map(|c| &c.exceptions))
 .filter(|rule| rule.kind.is_some()).count(),
-        activity_notes,
+        activity_notes: more.notes,
         resource_notes: project.resources.iter().filter(|r| r.notes.is_some()).count(),
         not_imported,
         calculation_blockers: preview.report.calculation_blockers,
         notes,
     };
-    Ok(MspPreview { document, report })
+    Ok(MspPreview { document, report, dates: FileDates::of(&project) })
 }
 
 /// A shift end as an XER calendar writes it: midnight is 00:00 (the XER calendar reader refuses a literal 24:00, which
@@ -794,19 +923,12 @@ fn decimal(text: &str, what: &str) -> Result<String> {
 /// own); MaxUnits is the capacity in hours per hour, StandardRate the flat price per hour in the project's
 /// currency. Returns how many resources and assignments were added.
 fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTreeMap<String, String>, unit_notes: &mut Vec<String>) -> Result<(usize, usize)> {
-    use sam_domain::workspace::LocalResource;
-    let mut ids: BTreeMap<i64, String> = BTreeMap::new();
-    let mut used = BTreeSet::new();
+    use sam_domain::{resource_details::Record, workspace::LocalResource};
+    let mut materials: BTreeMap<i64, String> = BTreeMap::new();
+    let ids = resource_ids(p)?;
     for r in &p.resources {
         let base = clean(&r.name, &format!("Resource {}'s name", r.uid))?;
-        // The first 20 characters of the name, without the space the cut may leave at the end (a Resource ID has no outer spaces).
-        let mut id: String = base.chars().take(20).collect::<String>().trim().to_owned();
-        if id.is_empty() || id.chars().any(char::is_control) || !used.insert(id.to_lowercase()) {
-            id = format!("R{}", r.uid);
-            if !used.insert(id.to_lowercase()) {
-                return Err(format!("Resource {}: its ID {id} is repeated", r.uid));
-            }
-        }
+        let id = ids[&r.uid].clone();
         let kind = match r.kind {
             0 => "material",
             1 => "labor",
@@ -814,8 +936,18 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
             k => return Err(format!("Resource {} ({base}): type {k} is not 0, 1 or 2", r.uid)),
         };
         let mut value = serde_json::json!({"id": id, "name": base, "resource_type": kind});
+        let contact = sam_domain::workspace::ResourceContact { employee_id: r.code.trim().to_owned(), title: String::new(), email: r.email.trim().to_owned(), office_phone: String::new() };
+        if !contact.is_empty() && contact.validate().is_ok() {
+            value["contact"] = serde_json::to_value(contact).map_err(|e| e.to_string())?;
+        }
+        // An overtime price is kept as so many times the usual one.
+        let price = |text: &Option<String>| text.as_deref().and_then(|t| t.trim().parse::<f64>().ok()).filter(|n| *n > 0.);
+        if let Some((standard, overtime)) = r.rates.as_ref().filter(|_| r.kind == 1).and_then(|s| price(&s.standard).zip(price(&s.overtime))) {
+            value["overtime_factor"] = serde_json::Value::String(more::amount(overtime / standard));
+        }
         if let Some(m) = &r.max_units {
-            if r.kind != 2 {
+            // Neither a material nor a cost has hours to give.
+            if r.kind == 1 {
                 value["capacity_units_per_hour"] = serde_json::Value::String(decimal(m, &format!("Resource {} MaxUnits", r.uid))?);
             }
         }
@@ -902,15 +1034,24 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
             sam_domain::workspace::check_resource_notes(text).map_err(|e| format!("Resource {} ({base}): {e}", r.uid))?;
             value["notes"] = serde_json::Value::String(text.clone());
         }
+        if r.kind == 0 {
+            // Microsoft Project prices a material by its unit; the rate at the start stands, and the whole table is kept beside it.
+            let sheet = r.rates.as_ref();
+            let rate = sheet.and_then(|s| s.rows.iter().find(|row| row.table == 0).and_then(|row| row.standard.as_deref()).or(s.standard.as_deref())).or(r.rate.as_deref());
+            let amount = rate.map(|rate| decimal(rate, &format!("Resource {} StandardRate", r.uid))).transpose()?.unwrap_or_else(|| "0".into());
+            let label = r.label.as_deref().map(str::trim).filter(|l| l.chars().count() <= 16 && sam_domain::workspace::check_compat_id(l).is_ok()).unwrap_or("unit");
+            let record = Record::Material { resource_id: id.clone(), base_unit: label.to_owned(), units: Vec::new(), price_per_base_unit: Some(sam_domain::costs::Money { currency: currency.clone(), amount }) };
+            materials.insert(r.uid, label.to_owned());
+            doc.resource_details.push(serde_json::to_value(record).map_err(|e| e.to_string())?);
+        }
         let resource: LocalResource = serde_json::from_value(value).map_err(|e| format!("Resource {} ({base}): {e}", r.uid))?;
         doc.resource_directory.push(resource);
-        if ids.insert(r.uid, id).is_some() {
-            return Err(format!("Resource UID {} appears twice", r.uid));
-        }
     }
     let codes: BTreeMap<i64, String> = p.tasks.iter().map(|t| (t.uid, t.id.trim().to_owned())).collect();
     let mut count = 0;
+    let mut amounts = Vec::new();
     let mut seen = BTreeSet::new();
+    let mut spanning: Vec<&str> = Vec::new();
     for a in &p.assignments {
         let resource = ids.get(&a.resource_uid).ok_or_else(|| format!("An assignment names resource {} that the file does not hold", a.resource_uid))?;
         let code = codes.get(&a.task_uid).ok_or_else(|| format!("An assignment names task {} that the file does not hold", a.task_uid))?;
@@ -920,8 +1061,24 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
 .iter_mut()
 .find(|x| &x.id == code)
 .ok_or_else(|| format!("Task {}: an assignment on a summary task is not imported (a WBS node has no resources)", a.task_uid))?;
+        if matches!(activity.activity_type.as_str(), "level_of_effort" | "wbs_summary") {
+            spanning.push(code);
+            continue;
+        }
         if !seen.insert((code.clone(), resource.clone())) {
             return Err(format!("Task {}: resource {resource} is assigned twice", a.task_uid));
+        }
+        if let Some(unit) = materials.get(&a.resource_uid) {
+            // An amount in the material's unit: Microsoft Project writes it as hours of work, and as Units when it does not depend on time.
+            let whole = a.units.as_deref().and_then(|u| decimal(u, "Assignment Units").ok())
+.filter(|u| u.parse::<f64>().is_ok_and(|v| (v * 60. - a.work as f64).abs() <= 1.)).unwrap_or_else(|| format_minutes(a.work));
+            let started = matches!(activity.status.as_str(), "in_progress" | "completed");
+            let actual = if activity.status == "completed" { whole.clone() } else if started { format_minutes(a.actual.unwrap_or(0).max(0)) } else { "0".into() };
+            let remaining = if activity.status == "completed" { "0".into() } else if actual == "0" { whole.clone() } else { format_minutes(a.remaining.unwrap_or(a.work - a.actual.unwrap_or(0)).max(0)) };
+            let record = Record::MaterialAssignment { activity_id: code.clone(), resource_id: resource.clone(), unit: unit.clone(), planned: whole, actual, remaining };
+            amounts.push(serde_json::to_value(record).map_err(|e| e.to_string())?);
+            count += 1;
+            continue;
         }
         // Report bad Units even when a valid SAM record supplies the rate.
         let given = a.units.as_deref().map(|u| decimal(u, "Assignment Units"));
@@ -986,19 +1143,26 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
         // left does not fit it. An activity with no duration has no Units/Time.
         let duration = activity.duration_hours;
         if duration.minutes() > 0 {
+            let own_hours = activity.activity_type == "resource_dependent";
             let fits = |units: &str, rate: &str, over: sam_domain::schedule::Hours| sam_engine::units_fit(units, rate, over).unwrap_or(false);
             let rate = match given {
-                Some(Ok(u)) if !unusable && fits(&planned, &u, duration) => u,
+                // Resources on different calendars: each one works its own hours at the file's Units, however long the task is.
+                Some(Ok(u)) if !unusable && (own_hours || fits(&planned, &u, duration)) => u,
                 _ => units_per_time(&planned, duration.minutes())?,
             };
             let left = activity.remaining_duration_hours.unwrap_or(duration);
-            if left.minutes() > 0 && !fits(&remaining, &rate, left) {
+            if left.minutes() > 0 && !own_hours && !fits(&remaining, &rate, left) {
                 value["remaining_units_per_hour"] = serde_json::Value::String(units_per_time(&remaining, left.minutes())?);
             }
             value["fixed_units_per_hour"] = serde_json::Value::String(rate);
         }
         activity.resources.push(value);
         count += 1;
+    }
+    doc.resource_details.extend(amounts);
+    if !spanning.is_empty() {
+        let names: Vec<String> = spanning.iter().map(|id| (*id).to_owned()).collect();
+        unit_notes.push(format!("Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.", names.len(), tidy::some(&names)));
     }
     Ok((p.resources.len(), count))
 }
@@ -1042,12 +1206,76 @@ fn units_per_time(units: &str, minutes: u32) -> Result<String> {
 
 /// Read a Microsoft Project file and project it as a SAM project; no writes.
 pub fn preview(format: Format, bytes: Vec<u8>, context: ImportContext) -> Result<MspPreview> {
-    let project = match format {
-        Format::Xml => read::project(&bytes)?,
-        Format::Mpx => mpx::project(&bytes)?,
-        Format::Sdef => crate::sdef::read(&bytes)?,
-    };
-    finish(project, format, &bytes, context)
+    match format {
+        Format::Xml => finish(read::project(&bytes)?, format, &bytes, Some(&bytes), context),
+        Format::Mpx => finish(mpx::project(&bytes)?, format, &bytes, None, context),
+        Format::Sdef => finish(crate::sdef::read(&bytes)?, format, &bytes, None, context),
+        Format::Mpp => {
+            let (project, xml) = mpp::project(&bytes)?;
+            finish(project, format, &bytes, Some(&xml), context)
+        }
+    }
+}
+
+/// The Microsoft Project XML kept with a project that came from that program's XML or.mpp; None for any other project.
+pub fn kept_xml(source: &sam_domain::workspace::XerSource) -> Result<Option<Vec<u8>>> {
+    if origin(source)?.is_none() { return Ok(None) }
+    let xer = XerDocument::parse(source.bytes.clone(), TextEncoding::Utf8)?;
+    let Ok(table) = xer.table("SAMMSPDATA") else { return Ok(None) };
+    let [row] = table.rows.as_slice() else { return Err("The retained Microsoft Project record is damaged".into()) };
+    crate::xml_import::unbase64(&row[table.field("xml_base64")?]).map(Some)
+}
+/// The file a project came from, when SAM's changes can go back into it: Microsoft Project's own (not one SAM wrote), read whole.
+pub fn file_to_merge(source: &sam_domain::workspace::XerSource) -> Result<Option<Vec<u8>>> {
+    let Some(xml) = kept_xml(source)? else { return Ok(None) };
+    let xer = XerDocument::parse(source.bytes.clone(), TextEncoding::Utf8)?;
+    let table = xer.table(MSP_TABLE)?;
+    let whole = table.field("msp_reader").ok().and_then(|at| table.rows.first()?.get(at)?.parse::<u32>().ok()).is_some_and(|n| n >= 2);
+    if !whole { return Ok(None) }
+    let p = read::project(&xml)?;
+    Ok((p.settings.is_empty() || p.merged).then_some(xml))
+}
+/// Does Microsoft Project plan the file backwards from its finish date?
+pub fn planned_from_finish(xml: &[u8]) -> bool {
+    let named = b"<ScheduleFromStart>";
+    xml.windows(named.len()).position(|w| w == named).is_some_and(|at| xml[at + named.len()..].starts_with(b"0") || xml[at + named.len()..].starts_with(b"false"))
+}
+/// SAM's changes in the file the project came from: `before` is SAM's file of the unchanged import, `now` its file of the project.
+pub fn merged(original: &[u8], before: &[u8], now: &[u8]) -> Result<Vec<u8>> {
+    merge::merge(original, before, now)
+}
+
+/// The.mpp of a Microsoft Project XML file SAM wrote (`mpp_write`).
+pub fn mpp_of(xml: &[u8]) -> Result<Vec<u8>> {
+    mpp_write::write(xml)
+}
+
+/// The currency of the file a project came from; None when it named none, or the project came from elsewhere.
+pub fn source_currency(source: &sam_domain::workspace::XerSource) -> Option<String> {
+    let line = source.bytes.split(|b| *b == b'\n').next()?;
+    let cell = std::str::from_utf8(line).ok()?.trim_end_matches('\r').split('\t').nth(8)?.trim().to_owned();
+    (!cell.is_empty() && matches!(origin(source), Ok(Some(_)))).then_some(cell)
+}
+/// A baseline of the file as a project of its own, with the planned dates to set beside SAM's.
+pub struct FileBaseline {
+    pub name: String,
+    /// 0 is the baseline Microsoft Project compares with.
+    pub number: u32,
+    pub document: ProjectDocument,
+    pub dates: FileDates,
+}
+/// The baselines in the Microsoft Project file `source` was imported from.
+pub fn file_baselines(source: &sam_domain::workspace::XerSource, context: &ImportContext) -> Result<Vec<FileBaseline>> {
+    let Some(xml) = kept_xml(source)? else { return Ok(Vec::new()) };
+    let project = read::project(&xml)?;
+    let mut found = Vec::new();
+    for number in more::numbers(&project) {
+        let Some(planned) = more::as_planned(&project, number) else { continue };
+        let preview = finish(planned, Format::Xml, &xml, None, context.clone())?;
+        let name = if number == 0 { "Baseline".to_owned() } else { format!("Baseline {number}") };
+        found.push(FileBaseline { name, number, document: preview.document, dates: preview.dates });
+    }
+    Ok(found)
 }
 
 pub fn is_xml_origin(doc: &ProjectDocument) -> bool {

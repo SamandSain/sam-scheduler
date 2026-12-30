@@ -164,7 +164,7 @@ impl<'a> Ctx<'a> {
     }
     /// Working time between two dates on the project's default calendar, in days (negative when `to` is earlier).
     pub fn working_days(&self, from: &str, to: &str) -> Result<f64> {
-        let minutes = sam_engine::compat::working_minutes_between(&self.doc.input.calendar, &norm(from), &norm(to))?;
+        let minutes = sam_exchange::near::working_minutes_between(&self.doc.input.calendar, &norm(from), &norm(to))?;
         Ok(round2(minutes as f64 / self.day as f64))
     }
     /// The longest path's members as the calculation flags them, else (no flag) the activities with no float left.

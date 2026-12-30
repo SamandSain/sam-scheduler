@@ -70,6 +70,7 @@ pub(crate) fn keep_errors() {
     ONCE.call_once(|| {
         let previous = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
+            if sam_domain::problem_report::is_expected() { return; }
             write_to_file(&format!("SAM server {} error: {info}", env!("CARGO_PKG_VERSION")));
             previous(info);
         }));

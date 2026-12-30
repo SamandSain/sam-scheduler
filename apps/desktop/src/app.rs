@@ -233,6 +233,8 @@ pub enum Action {
     Workspace(PathBuf, bool),
     Import(PathBuf),
     ImportDocument(Box<sam_domain::workspace::ProjectDocument>),
+    /// The project of a.schd that was read and shown (schd_ui.rs).
+    AddSchd(std::sync::Arc<sam_commands::schd::Opened>, crate::schd_ui::Add),
     CommitLocalWorkbook(Box<sam_commands::obs_import::FileRequest>, String),
     ImportProjects(Vec<sam_domain::workspace::ProjectDocument>),
     ImportCompatProjects(Vec<sam_domain::workspace::ProjectDocument>, sam_domain::obs::ImportPolicy),
@@ -247,6 +249,11 @@ pub struct App {
     pub(crate) xer_export_version: String,
     /// The standard role-rate message after a version below 25.12 is chosen; the export waits for its OK.
     pub(crate) xer_version_notice: bool,
+    /// The Import or Export wizard's last button was pressed: the page it hands over to does its work at once, so nobody is
+    /// asked for the same file in a second window. Only for that page's first frame (dialogs.rs `show_dialog` clears it).
+    pub(crate) wizard_finishes: bool,
+    /// A.schd takes the project's saved analyses, submission records and marks along (the tick where it is saved).
+    pub(crate) schd_with_records: bool,
     pub(crate) lan: crate::lan::Lan,
     pub store: Option<Workspace>,
     /// The currency dictionary a shared project's cost entries are checked against (set by the Currencies window).
@@ -436,6 +443,8 @@ pub struct App {
     pub failure: bool,
     pub source_blocked: bool,
     pub allow_exit: bool,
+    /// SAM was asked to close and a window that stood open took it, in this frame (a frame can be drawn twice).
+    close_taken: bool,
     pub workspace_path: PathBuf,
     pub(crate) drafts: crate::draft_recovery::Keeper,
     window_title: String,
@@ -467,6 +476,8 @@ impl App {
         let mut app = Self {
             xer_export_version: String::new(),
             xer_version_notice: false,
+            wizard_finishes: false,
+            schd_with_records: true,
             lan: Default::default(),
             store: None,
             shared_currencies: None,
@@ -598,6 +609,7 @@ impl App {
             failure: false,
             source_blocked: false,
             allow_exit: false,
+            close_taken: false,
             workspace_path: path.clone(),
             drafts: Default::default(),
             window_title: String::new(),
@@ -671,6 +683,13 @@ impl App {
             | Dialog::CustomizeDetails { .. }
             | Dialog::SharedEps(_) | Dialog::CompanyCodes(_) | Dialog::Timesheets(_) | Dialog::AiAgent(_)
             | Dialog::Layouts { .. }
+            // What the table shows is a person's own view (their layouts are on the server); deleting, the WBS form and Paste Branch
+            // send one Preview to the server's routes; Window Analysis and the OBS files read, or have their own server review.
+            // The menu items were on and these windows refused (29 Dec 2026; shared_records_headless.rs presses every item).
+            | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::CollapseTo { .. }
+            | Dialog::Delete { .. } | Dialog::Wbs { .. } | Dialog::WbsPaste { .. }
+            | Dialog::WindowAnalysisWizard(_) | Dialog::WindowAnalyses(_) | Dialog::WindowAnalysisNote(_) | Dialog::WindowAnalysisExport(_)
+            | Dialog::File { action: FileAction::ImportObsXer | FileAction::ImportObsXml, .. } | Dialog::ReviewedObsImport { .. }
             | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. }
             | Dialog::Accounts(_)
             | Dialog::AdminPreferences(_)
@@ -1094,7 +1113,8 @@ impl App {
             (false, false) => "Saved",
         }
     }
-    pub(crate) fn export_sam_project(&self, path: &std::path::Path) -> Result<(), String> {
+    /// SAM's own project file: a.schd, or the.sam.json of earlier versions when the name asks for it. Returns what was written.
+    pub(crate) fn export_sam_project(&self, path: &std::path::Path) -> Result<String, String> {
         self.require_modal_drafts_saved()?;
         if self.issue_draft_changed() {
             return Err("Save or discard the issue you are editing before exporting the SAM project.".into());
@@ -1102,7 +1122,8 @@ impl App {
         if self.notebook_draft.has_changes() || self.step_draft.has_changes() {
             return Err("Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.".into());
         }
-        crate::dialogs::export_project_file(self.session.as_ref().ok_or_else(|| "No open project".to_owned())?, path)
+        if sam_commands::schd::is_schd(path) { return self.write_schd(path); }
+        crate::dialogs::export_project_file(self.session.as_ref().ok_or_else(|| "No open project".to_owned())?, path).map(|()| format!("Exported {}", path.display()))
     }
     pub fn project_root(&self) -> String {
         self.session
@@ -1520,22 +1541,8 @@ impl App {
         }
         if self.lan.active() {
             // Each command goes to its shared route's own Preview (edit_rules.rs `shared_route`, the one list).
-            use crate::edit_rules::SharedRoute as R;
-            return match crate::edit_rules::shared_route(&command) {
-                R::Issue => self.queue_shared_issue(command),
-                R::Risk => self.queue_shared_risk(command),
-                R::ProjectRecord => self.queue_shared_project_record(command),
-                R::Threshold => self.queue_shared_threshold(command),
-                R::Codes => self.queue_shared_codes(command),
-                R::StructureCodes => self.queue_shared_structure_codes(command),
-                R::Calendars => self.queue_shared_calendars(command),
-                R::Udfs => self.queue_shared_udfs(command),
-                R::Resource => self.queue_shared_resource(command),
-                R::Wbs => self.queue_shared_wbs(command),
-                R::Finance => self.queue_shared_finance(command),
-                R::Network => self.queue_shared_change(command),
-                R::Refused(why) => Err(why.into()),
-            };
+            let route = crate::edit_rules::shared_route(&command);
+            return self.queue_shared(route, vec![command]);
         }
         self.apply_local(vec![command])
     }
@@ -1850,6 +1857,7 @@ impl App {
                 }
                 self.stage_session(session, copy.map(|_| id));
             }
+            Action::AddSchd(file, add) => self.add_schd(&file, add, ctx)?,
             Action::ImportDocument(doc) => {
                 self.stage_import(*doc)?;
             }
@@ -2053,7 +2061,10 @@ impl App {
             Some(copy) => (sam_commands::xer_import_actions::rename_document(&doc, &copy)?, Some(doc.input.project.id.clone())),
             None => (doc, None),
         };
-        let session = Session::new(doc)?;
+        let mut session = Session::new(doc)?;
+        // The preview said what comes with the file; a baseline that cannot be kept was named there.
+        sam_commands::msp_exchange::take_baselines(&mut session).ok();
+        sam_commands::msp_exchange::first_dates(&mut session);
         self.stage_session(session, copied_from);
         Ok(())
     }
@@ -2757,7 +2768,7 @@ impl App {
             Cmd::Add | Cmd::Delete if self.view.record_view() => self.lan.can_edit() && self.session.is_some(),
             Cmd::Add | Cmd::Delete | Cmd::AssignPredecessors | Cmd::AssignSuccessors | Cmd::AssignStepTemplates
             | Cmd::CutActivities | Cmd::PasteActivities | Cmd::RenumberActivities | Cmd::DissolveActivity | Cmd::UnlinkActivities
-            | Cmd::LinkActivities =>
+            | Cmd::LinkActivities | Cmd::IndentActivities | Cmd::OutdentActivities =>
                 self.lan.can_edit() && self.view == View::Activities,
             Cmd::SelectAll if self.view == View::Projects => true,
             Cmd::CopyActivities | Cmd::SelectAll => self.session.is_some() && self.view == View::Activities,
@@ -3497,10 +3508,7 @@ impl App {
             Cmd::ReportProblem => self.report_problem(),
             Cmd::HelpContents => self.open_help(ctx, true),
             Cmd::WhatsNew => self.open_dialog(Dialog::WhatsNew),
-            Cmd::OnlineHelp => match crate::help::online_help(ctx) {
-                Some((url, _)) => ctx.open_url(egui::OpenUrl::new_tab(url)),
-                None => self.report(Err("The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.".into())),
-            },
+            Cmd::OnlineHelp => ctx.open_url(egui::OpenUrl::new_tab(crate::help::online_help().0)),
             Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast | Cmd::Language(_) => {
                 self.display = match cmd {
                     Cmd::TextSizeUp => crate::accessibility::Settings { percent: crate::accessibility::step(self.display.percent, 1), ..self.display },
@@ -3512,7 +3520,7 @@ impl App {
                 crate::accessibility::apply(ctx, self.display);
                 if let Err(e) = crate::accessibility::save(&self.workspace_path, self.display) { self.report(Err(e)); }
             }
-            Cmd::LinkActivities | Cmd::SelectAll | Cmd::Eps | Cmd::ResourceCurves | Cmd::GanttOptions | Cmd::BarsDialog | Cmd::TimeScaleDialog | Cmd::TableFontRow | Cmd::ProgressSpotlight
+            Cmd::LinkActivities | Cmd::IndentActivities | Cmd::OutdentActivities | Cmd::SelectAll | Cmd::Eps | Cmd::ResourceCurves | Cmd::GanttOptions | Cmd::BarsDialog | Cmd::TimeScaleDialog | Cmd::TableFontRow | Cmd::ProgressSpotlight
             | Cmd::CurtainsShown(_) | Cmd::ProjectsFilter(_) | Cmd::ProjectsGroup(_) | Cmd::ProjectsGroupBy(_) | Cmd::ProjectsColumns(_) | Cmd::UsageSpreadsheet | Cmd::UsageProfile(_)
             | Cmd::CustomizeDetails | Cmd::RecentProject(_) | Cmd::ResourceShifts | Cmd::StepTemplates
             | Cmd::ProgressLine | Cmd::AutoReorganize | Cmd::ExportToExcel | Cmd::StoredImages | Cmd::ExternalApplications | Cmd::PrintSetup | Cmd::PageSetup | Cmd::PrintPreview | Cmd::ProjectExpenses | Cmd::ResourcesByRole
@@ -3540,7 +3548,7 @@ impl App {
     /// F1 and Help > Local Help. F1 opens the online location instead when Admin Preferences say so.
     fn open_help(&mut self, ctx: &egui::Context, menu: bool) {
         if !menu {
-            if let Some((url, true)) = crate::help::online_help(ctx) {
+            if let (url, true) = crate::help::online_help() {
                 ctx.open_url(egui::OpenUrl::new_tab(url));
                 return;
             }
@@ -3669,6 +3677,24 @@ impl App {
         ] {
             if ctx.input_mut(|i| i.consume_key(modifiers, key)) { self.run(command, ctx); }
         }
+        // Microsoft Project's keys for links and summaries, in a shared project too.
+        if self.view == View::Activities && !ctx.egui_wants_keyboard_input() && !cell_open {
+            for (modifiers, key, command) in [
+                (Modifiers::COMMAND | Modifiers::SHIFT, Key::F2, Cmd::UnlinkActivities),
+                (Modifiers::COMMAND, Key::F2, Cmd::LinkActivities),
+                (Modifiers::ALT | Modifiers::SHIFT, Key::ArrowRight, Cmd::IndentActivities),
+                (Modifiers::ALT | Modifiers::SHIFT, Key::ArrowLeft, Cmd::OutdentActivities),
+                // Smaller and larger units on the time scale: Ctrl+/ and Ctrl+*.
+                (Modifiers::COMMAND, Key::Slash, Cmd::ZoomIn),
+                (Modifiers::COMMAND | Modifiers::SHIFT, Key::Num8, Cmd::ZoomOut),
+            ] {
+                if ctx.input_mut(|i| i.consume_key(modifiers, key)) { self.run(command, ctx); }
+            }
+            // Plus is Shift and the key of = on many keyboards.
+            for (key, open) in [(Key::Minus, false), (Key::Plus, true), (Key::Equals, true)] {
+                if ctx.input_mut(|i| i.consume_key(Modifiers::ALT | Modifiers::SHIFT, key)) { self.fold_summary(open); }
+            }
+        }
         if self.lan.active() {
             for (modifiers, key, command) in [
                 (Modifiers::COMMAND, Key::O, Cmd::OpenShared),
@@ -3684,6 +3710,11 @@ impl App {
                 if ctx.input_mut(|i| i.consume_key(modifiers, key)) {
                     self.run(command, ctx);
                 }
+            }
+            // Insert and Delete, where the menu has them on; an open cell and a text field keep them.
+            if !ctx.egui_wants_keyboard_input() && !cell_open {
+                if self.command_available(Cmd::Add) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Insert)) { self.add(ctx); }
+                if self.command_available(Cmd::Delete) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Delete)) { self.delete(); }
             }
             return;
         }
@@ -3875,17 +3906,14 @@ impl App {
         } else {
             Pane::Activities
         });
-        let shared = self.lan.active();
         let history = self.can_see_history();
         let comments = crate::discussions_ui::readable(self, ui.ctx());
-        let available = |body| if body == crate::menus::Body::Discussion { comments && !project } else if body == crate::menus::Body::Changes { history && !project } else { !shared || body == crate::menus::Body::General
-            || (project && body == crate::menus::Body::Dates) || body == crate::menus::Body::Documents
-            || (!project && body == crate::menus::Body::Risks)
-            || (!project && matches!(body, crate::menus::Body::Notebook | crate::menus::Body::Steps | crate::menus::Body::Feedback
-                | crate::menus::Body::Resources | crate::menus::Body::Expenses
-                // Every activity field family on a shared project (B27): status, codes, relationships, fields, summary.
-                | crate::menus::Body::Status | crate::menus::Body::Codes | crate::menus::Body::Relationships
-                | crate::menus::Body::UserDefinedFields | crate::menus::Body::Summary)) };
+        // A shared project has every tab a project of one's own has: each change goes to its route on the server (edit_rules.rs).
+        let available = |body| match body {
+            crate::menus::Body::Discussion => comments && !project,
+            crate::menus::Body::Changes => history && !project,
+            _ => true,
+        };
         let mut tab_context = None;
         let pane = if project { Pane::Projects } else if self.view == View::Wbs { Pane::Wbs } else { Pane::Activities };
         let tab_menu = if self.view == View::Activities { crate::menus::ACTIVITY_DETAIL_TAB_CONTEXT } else { crate::menus::PROJECT_DETAIL_TAB_CONTEXT };
@@ -3903,16 +3931,15 @@ impl App {
             }
         });
         if let Some(cmd) = tab_context { self.run(cmd, ui.ctx()); }
-        let fallback = if shared { crate::menus::Body::General } else { tabs[0].body };
         let body = tabs.get(self.detail).filter(|tab| self.detail_tab_shown(pane, tab.caption)).map(|tab| tab.body)
 .filter(|&body| available(body))
 .or_else(|| tabs.iter().find(|t| self.detail_tab_shown(pane, t.caption) && available(t.body)).map(|t| t.body))
-.unwrap_or(fallback);
+.unwrap_or(crate::menus::Body::General);
         crate::kit::rule(ui);
         crate::theme::details_scroll(ui, "details-body", false, |ui| {
             if project && body == crate::menus::Body::Defaults {
                 // The standard Defaults tab, edited in place: project_fields_ui/inplace.rs.
-                let editable = self.lan.description().is_none() && self.can_edit_project();
+                let editable = self.can_edit_project();
                 self.project_defaults_in_place(ui, &d, editable);
             } else if project && body == crate::menus::Body::Documents {
                 self.document_details(ui, &d, None);
@@ -3921,7 +3948,7 @@ impl App {
             } else if project && body != crate::menus::Body::Dates {
                 // The standard General tab, edited in place: project_fields_ui/inplace.rs. A shared project names its
                 // backing and offers its Schedule Options below it.
-                let editable = self.lan.description().is_none() && self.can_edit_project();
+                let editable = self.can_edit_project();
                 self.project_general_in_place(ui, &d, editable);
                 if let Some(backing) = self.lan.description() {
                     ui.add_space(crate::layout::SP_SM);
@@ -3937,7 +3964,7 @@ impl App {
             } else if project {
                 // The standard Dates tab, edited in place: project_fields_ui/inplace.rs. A shared project keeps its
                 // backing line and Schedule Options under it; External relationships... stays while the project has some.
-                let editable = self.lan.description().is_none() && self.can_edit_project();
+                let editable = self.can_edit_project();
                 self.project_dates_in_place(ui, &d, editable);
                 ui.add_space(crate::layout::SP_SM);
                 if let Some(backing) = self.lan.description() {
@@ -4048,6 +4075,8 @@ impl eframe::App for App {
         #[cfg(not(target_arch = "wasm32"))]
         crate::window_memory::observe(&ctx);
         self.accept_dropped_files(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.open_waiting_file(&ctx);
         #[cfg(target_arch = "wasm32")]
         crate::tryout::tick(self, &ctx);
         { let _p = crate::probe::span("app: polls and outside-saves watch");
@@ -4061,56 +4090,19 @@ impl eframe::App for App {
         self.drive_shared_change(&ctx); }
         if let Some(cmd) = self.startup_command.take() { self.run(cmd, &ctx); }
         if self.lan.busy() { ui.disable(); }
+        if ctx.current_pass_index() == 0 { self.close_taken = false; }
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_exit {
-            if self.lan.busy() {
+            if self.lan.busy() || self.close_taken {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::ActivityField { draft }) = &mut self.dialog
-                && !draft.request_close()
-            { ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose); }
-            else if let Some(Dialog::ActivityFields { manager }) = &mut self.dialog
-                && !manager.request_close()
-            { ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose); }
-            else if let Some(Dialog::ActivityCodeAssignment { draft }) = &mut self.dialog
-                && !draft.request_close()
-            {
+            } else if ctx.memory(|m| m.top_modal_layer()).is_some() {
+                // The window in front takes Alt+F4 and the corner's cross as its own Esc, as in every Windows program:
+                // New Project half filled in was lost with SAM itself (0.5.4's trial on a clean Windows).
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::Expense { draft }) = &mut self.dialog
-                && draft.changed()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-                draft.discard = true;
-            } else if let Some(Dialog::ActivityCodes { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::CurveDictionary { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::AssignmentCodes { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::EnterpriseCodes { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::Roles { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::CostAccounts { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::ExpenseCategories { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if let Some(Dialog::Finance { manager }) = &mut self.dialog
-                && !manager.request_close()
-            {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.close_taken = true;
+                // What the window answers, such as "Keep editing or discard?", is in the next picture: without asking for one it came
+                // only when the pointer moved.
+                ctx.request_repaint();
+                ctx.input_mut(|i| i.events.push(egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }));
             } else if self.issue_draft_changed() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.report(Err("Save or discard the issue you are editing before closing.".into()));
@@ -4214,6 +4206,9 @@ impl eframe::App for App {
         }); }
         if self.lan.has_review() {
             egui::Panel::top("shared-review").show(ui, |ui| self.shared_review(ui));
+        }
+        if self.lan.looking_at().is_some() {
+            egui::Panel::top("older-version").show(ui, |ui| self.looking_line(ui));
         }
         egui::Panel::left("directory")
 .exact_size(96.)
@@ -4441,6 +4436,7 @@ impl eframe::App for App {
                         data_date: rows.data_date.clone(),
                         // The Projects window's Summary bar spans.
                         baselines: rows.baselines.clone(),
+                        project_id: rows.project_id.clone(),
                         project_calendar: rows.project_calendar.clone(),
 ..Default::default()
                     };

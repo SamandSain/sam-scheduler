@@ -4,15 +4,6 @@ use super::{field, Ctx, Record};
 use sam_domain::{schedule::Wbs, workspace::ProjectDocument};
 use std::collections::BTreeMap;
 
-/// A WBS node's own code. Sam names a node whose code repeats under other
-/// parents after its parent ("P2.A"); the standard behaviour stores only the last part.
-pub(super) fn own_code(w: &Wbs) -> &str {
-    w.parent
-.as_deref()
-.and_then(|p| w.id.strip_prefix(p)?.strip_prefix('.'))
-.unwrap_or(&w.id)
-}
-
 /// Refusal: exactly one root. (The root WBS name is the Project Name in the standard behaviour; SAM keeps both and writes the root's own name.)
 /// Returns the root WBS ID.
 pub(super) fn check_root(doc: &ProjectDocument) -> Result<String, String> {
@@ -32,7 +23,7 @@ pub(super) fn check_root(doc: &ProjectDocument) -> Result<String, String> {
 pub(super) fn check_names(doc: &ProjectDocument) -> Result<(), String> {
     for w in &doc.input.wbs {
         if w.parent.is_some() {
-            field(own_code(w), 20, "XER WBS Code")?;
+            field(doc.wbs_own_code(w), 20, "XER WBS Code")?;
         }
         field(&doc.wbs_names[&w.id], crate::MAX_WBS_NAME, "XER WBS Name")?;
     }
@@ -167,7 +158,7 @@ pub(super) fn projwbs(ctx: &Ctx) -> Result<Vec<Record>, String> {
         let mut record = row![
             "wbs_id"=>ctx.wbs_ids[w.id.as_str()],"proj_id"=>1000,"obs_id"=>super::obs_table::of(ctx, &if w.parent.is_none() { "project".to_string() } else { format!("wbs:{}", w.id) }),"seq_num"=>seq[w.id.as_str()],
             "est_wt"=>weights.get(w.id.as_str()).map_or(sam_domain::top_down::DEFAULT_WEIGHT,String::as_str),"proj_node_flag"=>if w.parent.is_none(){"Y"}else{"N"},"sum_data_flag"=>"N","status_code"=>if w.parent.is_none(){super::project::status_code(doc)}else{own.status.xer_code()},
-            "wbs_short_name"=>if w.parent.is_none(){p.project.id.as_str()}else{own_code(w)},"wbs_name"=>doc.wbs_names[&w.id],
+            "wbs_short_name"=>if w.parent.is_none(){p.project.id.as_str()}else{doc.wbs_own_code(w)},"wbs_name"=>doc.wbs_names[&w.id],
             "parent_wbs_id"=>w.parent.as_deref().map(|id|ctx.wbs_ids[id].to_string()).unwrap_or_default()
         ];
         // UI-02: the WBS category value as its PHASE number, in the standard column place (after wbs_name). Written only

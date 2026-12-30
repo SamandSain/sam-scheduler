@@ -41,7 +41,7 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan export-xer SERVER_ORIGIN PROJECT_ID source|names|activity-ids NEW_XER
   lan export-xer SERVER_ORIGIN PROJECT_ID schedule NEW_XER EXPORT_DATE CURRENCY calculated|inputs [APPROVAL_SHA256]
   lan export-xml SERVER_ORIGIN PROJECT_ID[,PROJECT_ID...] NEW_XML
-  lan export-msp SERVER_ORIGIN PROJECT_ID NEW_XML
+  lan export-msp SERVER_ORIGIN PROJECT_ID NEW_FILE(.mpp or .xml)
   lan export-mpx SERVER_ORIGIN PROJECT_ID NEW_MPX [--resources-only]
   lan export-sdef SERVER_ORIGIN PROJECT_ID NEW_SDEF
   lan export-xlsx SERVER_ORIGIN PROJECT_ID EXPORT_DATE CURRENCY NEW_XLSX

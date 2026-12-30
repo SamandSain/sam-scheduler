@@ -254,7 +254,7 @@ fn every_xer_writing_session_method_writes_the_xer_form_of_an_xml_origin_project
 
 #[test]
 fn the_session_check_is_the_same_one_the_preview_and_import_use() {
-    // A name over 256 bytes and a duplicate relationship are refused when the project is made
+    // A name over 256 bytes is refused when the project is made, and a relationship the file holds twice is kept
     // (Session::new), which is the step the CLI runs for both preview-xml and import-xml.
     let long = fixture().replace("Prepare test work", &"n".repeat(257));
     let e = xml_session(&long).err().expect("a 257-byte activity name was accepted");
@@ -263,8 +263,7 @@ fn the_session_check_is_the_same_one_the_preview_and_import_use() {
         "    <ScheduleOptions>",
         "    <Relationship>\n      <Lag>0</Lag>\n      <ObjectId>1233</ObjectId>\n      <PredecessorActivityObjectId>35847</PredecessorActivityObjectId>\n      <PredecessorProjectObjectId>369</PredecessorProjectObjectId>\n      <SuccessorActivityObjectId>35848</SuccessorActivityObjectId>\n      <SuccessorProjectObjectId>369</SuccessorProjectObjectId>\n      <Type>Finish to Start</Type>\n    </Relationship>\n    <ScheduleOptions>",
 );
-    let e = xml_session(&dup).err().expect("a duplicate relationship was accepted");
-    assert!(e.contains("Duplicate relationship"), "{e}");
+    assert_eq!(xml_session(&dup).unwrap().document().input.relationships.len(), xml_session(&fixture()).unwrap().document().input.relationships.len() + 1);
     assert!(xml_session(&fixture()).is_ok());
 }
 

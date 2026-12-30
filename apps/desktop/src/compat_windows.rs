@@ -741,7 +741,6 @@ impl App {
                             ui.horizontal(|ui| {
                                 let mut blank = String::new();
                                 ui.add(egui::TextEdit::singleline(&mut blank).interactive(false).cell_width(240.)).labelled_by(caption.id);
-                                ui.add_enabled(false, egui::Button::new("...").small()).on_disabled_hover_text(tr("Choose an external application first; the project's name or identifier is typed in the box.")).accessible_name(tr("External Project Name/Identifier Browse"));
                             });
                             ui.end_row();
                         });
@@ -775,9 +774,6 @@ impl App {
                         let caption = ui.label(tr("External Project Name/Identifier"));
                         ui.horizontal(|ui| {
                             ui.add(egui::TextEdit::singleline(&mut link.external_project).cell_width(240.)).labelled_by(caption.id);
-                            // The "..." button beside the box has no list to open (SAM keeps no list of an external application's
-                            // projects), so it is drawn disabled and says why (r13-uiwalk3).
-                            ui.add_enabled(false, egui::Button::new("...").small()).on_disabled_hover_text(tr("SAM has no list of the external application's projects: type the project's name or identifier in the box.")).accessible_name(tr("External Project Name/Identifier Browse"));
                         });
                         ui.end_row();
                     });

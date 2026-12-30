@@ -351,9 +351,6 @@ impl App {
                     {
                         self.remove_tab_record(crate::finance_ui::Tab::Budget, t);
                     }
-                    let order = "SAM keeps WBS milestones in the order they were added; their weights set the % complete";
-                    ui.add_enabled(false, crate::kit::cmd("Move Up")).on_disabled_hover_text(order);
-                    ui.add_enabled(false, crate::kit::cmd("Move Down")).on_disabled_hover_text(order);
                 });
             }
             _ => {}
@@ -362,7 +359,7 @@ impl App {
 
     pub(crate) fn project_tab_body(&mut self, ui: &mut egui::Ui, body: Body, d: &ProjectDocument) {
         let record = project_record::effective(d);
-        let editable = self.lan.description().is_none() && self.can_edit_project();
+        let editable = self.can_edit_project();
         match body {
             // The 25.12 release (C04 c04-projects-budget-summary): four group boxes of read-only amounts, built from the capture.
             Body::BudgetSummary => budget_summary_boxes(ui, d, &Scope::Project),

@@ -122,6 +122,9 @@ mod expense_categories;
 mod expenses;
 pub mod pasted_rows;
 mod planned_value;
+pub mod typed_links;
+pub mod typed_resources;
+pub mod outline;
 mod schedule_indicators;
 pub use expenses::require_edit as require_expense_edit;
 #[cfg(feature = "local-store")]
@@ -172,6 +175,7 @@ pub mod ipmdar_exchange;
 pub mod cpp_export;
 pub mod uncefact_exchange;
 pub mod lan;
+pub mod live_steps;
 pub mod wbs;
 mod wbs_branch;
 pub mod calendars;
@@ -189,6 +193,7 @@ pub mod schedule_reports;
 /// Schedule Comparison (INTERFACE-023): original against revised project or baseline.
 pub mod schedule_comparison;
 pub mod schedule_moves;
+pub mod schd;
 pub mod standards;
 pub mod outside;
 pub mod pool;
@@ -850,6 +855,8 @@ pub enum Command {
     /// names the project (project_rename.rs). Saving it re-keys the stored project in one transaction.
     RenameProject { new_id: String },
     SetActivityNumbering { numbering: sam_domain::workspace::ActivityNumbering },
+    /// Project Details > Settings > Define Critical Activities: these two of the schedule settings, the others as they are.
+    SetCriticalActivities { method: String, threshold_hours: i32 },
     AddWbs {
         id: String,
         name: String,
@@ -1130,6 +1137,17 @@ fn validate_editor_duration(kind: &str, duration: Hours) -> Result<()> {
     // changes Activity Type among them with the duration kept, row 92); only the milestones are held to zero.
     let kind = if matches!(kind, "resource_dependent" | "level_of_effort" | "wbs_summary") { "task_dependent" } else { kind };
     sam_engine::validate_activity_duration(kind, duration.minutes().div_ceil(60))
+}
+
+/// The activity type a typed duration asks for, when it is another than the activity has: 0 makes a task a milestone, as in
+/// Microsoft Project, and a length of time makes a milestone a task again. SAM holds no task of 0 and no milestone with a
+/// duration, so either was refused before. A milestone that something leads to is reached (a finish), another one begins.
+pub fn type_for_duration(doc: &ProjectDocument, activity: &Activity, duration: Hours) -> Option<String> {
+    match (activity.activity_type.as_str(), duration.minutes() == 0) {
+        ("task_dependent", true) => Some(if doc.input.relationships.iter().any(|r| r.successor == activity.id) { "finish_milestone" } else { "start_milestone" }.to_owned()),
+        ("start_milestone" | "finish_milestone", false) => Some("task_dependent".to_owned()),
+        _ => None,
+    }
 }
 
 fn prepare_activity_type(
@@ -1688,6 +1706,11 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
         Command::SetActivityNumbering { numbering } => {
             numbering.validated_parts()?;
             doc.activity_numbering = Some(numbering);
+        }
+        Command::SetCriticalActivities { method, threshold_hours } => {
+            let settings = ScheduleSettings { critical_method: method, critical_threshold_hours: threshold_hours, ..doc.settings.clone() };
+            schedule_options::admit(&settings, &doc.settings, &doc.input.project.id)?;
+            doc.settings = settings;
         }
         Command::AddWbs { id, name, parent } => {
             if doc.wbs_names.contains_key(&id) {
@@ -3783,8 +3806,12 @@ impl Session {
         {
             return self.export_document_only_bytes();
         }
+        self.whole_project_bytes()
+    }
+    /// The whole project, its scheduled dates included, also when it has nothing else beyond its inputs (what a.schd holds).
+    pub fn whole_project_bytes(&self) -> Result<Vec<u8>> {
         self.require_whole()?;
-        let mut state = state.clone();
+        let mut state = self.state.clone();
         // A reflection's working copy belongs to this workspace, and results of a linked project group name projects the file does
         // not hold: Schedule gives them again where the project is imported.
         state.reflections.clear();

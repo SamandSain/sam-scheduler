@@ -66,6 +66,9 @@ pub fn adopted(doc: &ProjectDocument) -> bool {
     !doc.adopted_families.is_empty()
 }
 
+/// Each family is read from the working copy (`source_xer`), which names the project by its present ID; asked for the ID of the
+/// original file it answered nothing, and a copy or a renamed project showed none of its notes, codes, costs or risks.
+///
 /// The patches of the families the file holds, while the document holds none of its own (adoption types every family at
 /// once, so a project that holds records of one family has been adopted; a family emptied since is not typed again). The
 /// reading of the file is kept for the projects worked on last, as it is asked for by every command of an imported project.

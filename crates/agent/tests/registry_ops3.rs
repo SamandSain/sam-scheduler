@@ -100,6 +100,7 @@ fn every_export_is_previewed_then_committed_as_a_new_file() {
     for (name, file, extra) in [
         ("export.xml", "ag.xml", json!({})),
         ("export.msp", "ag-msp.xml", json!({})),
+        ("export.msp", "ag-msp.mpp", json!({})),
         ("export.mpx", "ag.mpx", json!({})),
         ("export.sdef", "ag.sdef", json!({})),
         ("export.xlsx", "ag.xlsx", json!({"export_date": "2026-11-23", "currency": "USD"})),

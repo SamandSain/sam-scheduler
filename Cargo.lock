@@ -188,7 +188,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
  "wl-clipboard-rs",
  "x11rb",
 ]
@@ -647,12 +647,13 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "calamine"
-version = "0.38.0"
+version = "0.39.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f431b67cba6122a1f7d26b7adafc71bbdf07026095fe811f5efc025d8748e1d8"
+checksum = "9398389a38765d5f346e2c6fff6515d2b222b3d1578c1177bc2222e9e5f17710"
 dependencies = [
  "atoi_simd",
  "byteorder",
+ "cfb 0.16.0",
  "codepage",
  "encoding_rs",
  "fast-float2",
@@ -722,6 +723,28 @@ dependencies = [
  "jobserver",
  "libc",
  "shlex",
+]
+
+[[package]]
+name = "cfb"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0f13298d9178622b7916ec5d01d470425c04273c8ed07e87b1c38b34c4f4612b"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
+]
+
+[[package]]
+name = "cfb"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fef29b910ef2b9dbecc60168d1568d643c633b0518af970c17e83bd5f6e2c94f"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
 ]
 
 [[package]]
@@ -1181,8 +1204,6 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bec9144f49b7a28b5f395d3147e325b4fe3e77ba686eac11d1bdf0a7da3f375f"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1295,22 +1316,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
-name = "email-encoding"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f690ae2169f2ceb3f45b28b6fcd8fa16839f2f5c8818546774b9425f5f71004"
-dependencies = [
- "base64 0.23.1",
- "memchr",
-]
-
-[[package]]
-name = "email_address"
-version = "0.2.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ab6bbd053d3cdc62ba3de82aae11530a97bbd5b3a572fbdbcd0f0e545e3ff21"
-
-[[package]]
 name = "emath"
 version = "0.37.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1375,8 +1380,6 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97bac86ae3dde93fc3951e790951caea739ff39a6c89d909cdaf1d9278dbb1bd"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1393,6 +1396,7 @@ dependencies = [
  "serde",
  "skrifa",
  "smallvec",
+ "unicode-bidi",
  "unicode-general-category",
  "unicode-properties",
  "unicode-segmentation",
@@ -1418,7 +1422,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1587,9 +1591,9 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -2405,29 +2409,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lettre"
-version = "0.11.23"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2c646bd5cc763b1087b15493e29a64be6147ba8f19342004fa52048ee596eae"
-dependencies = [
- "base64 0.23.1",
- "email-encoding",
- "email_address",
- "fastrand",
- "httpdate",
- "idna",
- "mime",
- "nom",
- "percent-encoding",
- "quoted_printable",
- "rustls",
- "socket2",
- "tokio",
- "url",
- "webpki-roots",
-]
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2472,9 +2453,9 @@ dependencies = [
 
 [[package]]
 name = "libsqlite3-sys"
-version = "0.38.2"
+version = "0.39.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1d20bef17f513b9b3004532233187769cd072d790971f4e4da0e346eb6401e8"
+checksum = "14a5f01b87b92705d07b433c06f96cbc764637d81a0bffb5734ce17cf0f9a2b3"
 dependencies = [
  "cc",
  "pkg-config",
@@ -2643,6 +2624,19 @@ checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
 dependencies = [
  "num-traits",
  "pxfm",
+]
+
+[[package]]
+name = "mpxj-rs"
+version = "0.1.1"
+dependencies = [
+ "byteorder",
+ "cfb 0.15.0",
+ "chrono",
+ "encoding_rs",
+ "roxmltree",
+ "thiserror 2.0.21",
+ "uuid",
 ]
 
 [[package]]
@@ -3152,7 +3146,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3576,7 +3570,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3587,12 +3581,6 @@ checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
-
-[[package]]
-name = "quoted_printable"
-version = "0.5.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "478e0585659a122aa407eb7e3c0e1fa51b1d8a870038bd29f0cf4a8551eea972"
 
 [[package]]
 name = "r-efi"
@@ -3814,6 +3802,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "roxmltree"
+version = "0.21.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "rsqlite-vfs"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3825,9 +3822,9 @@ dependencies = [
 
 [[package]]
 name = "rusqlite"
-version = "0.40.2"
+version = "0.41.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23f2a97da3e3873c73cb2a2e71b35c40ff95e0b1eefa8d72d8499a6928c3b5b3"
+checksum = "da9bba6f3506135e120a6586df05be18b48d18896600646a4bec8f993d91a594"
 dependencies = [
  "bitflags 2.13.2",
  "fallible-iterator 0.3.0",
@@ -3893,7 +3890,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3902,7 +3899,6 @@ version = "0.23.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
 dependencies = [
- "log",
  "once_cell",
  "ring",
  "rustls-pki-types",
@@ -3958,7 +3954,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sam-agent"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "rmcp",
  "sam-commands",
@@ -3973,7 +3969,7 @@ dependencies = [
 
 [[package]]
 name = "sam-check"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "rust_xlsxwriter",
  "sam-commands",
@@ -3986,7 +3982,7 @@ dependencies = [
 
 [[package]]
 name = "sam-cloud"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "eframe",
  "egui_kittest",
@@ -3998,7 +3994,7 @@ dependencies = [
 
 [[package]]
 name = "sam-commands"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "base64 0.22.1",
  "calamine",
@@ -4023,7 +4019,7 @@ dependencies = [
 
 [[package]]
 name = "sam-commands-web"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "sam-commands",
  "sam-compare",
@@ -4035,7 +4031,7 @@ dependencies = [
 
 [[package]]
 name = "sam-compare"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "sam-domain",
  "serde",
@@ -4044,7 +4040,7 @@ dependencies = [
 
 [[package]]
 name = "sam-desktop"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "chrono",
  "eframe",
@@ -4074,7 +4070,7 @@ dependencies = [
 
 [[package]]
 name = "sam-domain"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4086,7 +4082,7 @@ dependencies = [
 
 [[package]]
 name = "sam-engine"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "chrono",
  "sam-domain",
@@ -4096,11 +4092,13 @@ dependencies = [
 
 [[package]]
 name = "sam-exchange"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "calamine",
+ "cfb 0.15.0",
  "chrono",
  "encoding_rs",
+ "mpxj-rs",
  "quick-xml 0.41.0",
  "rust_xlsxwriter",
  "sam-domain",
@@ -4112,7 +4110,7 @@ dependencies = [
 
 [[package]]
 name = "sam-lan-client"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -4131,14 +4129,14 @@ dependencies = [
 
 [[package]]
 name = "sam-lang"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "miniz_oxide 0.8.9",
 ]
 
 [[package]]
 name = "sam-scheduler"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "mimalloc",
  "rmcp",
@@ -4159,7 +4157,7 @@ dependencies = [
 
 [[package]]
 name = "sam-server"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "axum",
  "axum-server",
@@ -4169,7 +4167,6 @@ dependencies = [
  "futures-util",
  "http-body",
  "http-body-util",
- "lettre",
  "mimalloc",
  "rcgen",
  "reqwest",
@@ -4192,7 +4189,7 @@ dependencies = [
 
 [[package]]
 name = "sam-service-host"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "rustix 1.1.6",
  "windows-service",
@@ -4201,7 +4198,7 @@ dependencies = [
 
 [[package]]
 name = "sam-storage"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4219,7 +4216,7 @@ dependencies = [
 
 [[package]]
 name = "sam-storage-web"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "chrono",
  "sam-commands",
@@ -4230,7 +4227,7 @@ dependencies = [
 
 [[package]]
 name = "sam-ui-kit"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "chrono",
  "eframe",
@@ -4243,7 +4240,7 @@ dependencies = [
 
 [[package]]
 name = "sam-web"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "eframe",
  "sam-commands",
@@ -4395,9 +4392,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -4752,10 +4749,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5187,9 +5184,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -5777,7 +5774,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

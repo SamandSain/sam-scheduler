@@ -36,7 +36,7 @@ const lang=(navigator.languages||[navigator.language]).map((l)=>[l,l.split('-')[
 const fill=(text,...with_)=>{for(const w of with_)text=text.replace('{}',w);return text;};
 const day=(d)=>new Date(d+'T00:00:00Z').toLocaleDateString(lang==='en'?'en-GB':lang,{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
 const tell=(text)=>{$('page').hidden=true;$('whole').hidden=false;$('whole').textContent=text;};
-document.documentElement.lang=lang;tell(say.wait);$('stones').firstElementChild.textContent=say.stones;
+document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';tell(say.wait);$('stones').firstElementChild.textContent=say.stones;
 const load=async()=>{
   let answer;
   try{answer=await fetch('/o/'+encodeURIComponent(token)+'/show',{cache:'no-store'});}catch{return tell(say.away);}

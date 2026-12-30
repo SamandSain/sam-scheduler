@@ -1869,9 +1869,16 @@ pub fn as_xer_origin(doc: &ProjectDocument, keep_wbs_details: bool) -> Result<Op
 /// tables), for the one export the standard behaviour writes from a Microsoft Project import in every format: the Microsoft Project XML export is written
 /// from the calculated XER. None for a project that did not come from a Microsoft Project XML or MPX file (an SDEF project keeps
 /// its refusal).
-pub fn as_msp_xer_origin(doc: &ProjectDocument) -> Result<Option<ProjectDocument>> {
+pub fn as_msp_xer_origin(doc: &ProjectDocument, currency: &str) -> Result<Option<ProjectDocument>> {
     let Some(source) = doc.source_xer.as_ref() else { return Ok(None) };
-    let Some(form) = crate::msp_xml::xer_form_of_source(source)? else { return Ok(None) };
+    let Some(mut form) = crate::msp_xml::xer_form_of_source(source)? else { return Ok(None) };
+    // The form names no currency, and an XER without one is read as US dollars: it takes the one of the project's own prices.
+    let unnamed = b"\tProject Management\t\r\n";
+    if let Some(at) = form.bytes.windows(unnamed.len()).take(400).position(|w| w == unnamed) {
+        let end = at + unnamed.len() - 2;
+        form.bytes.splice(end..end, currency.bytes().filter(|b| b.is_ascii_graphic()));
+        form.sha256 = sam_domain::sha256(&form.bytes);
+    }
     rebuilt_from_form(doc, form, true).map(Some)
 }
 

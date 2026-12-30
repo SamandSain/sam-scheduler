@@ -20,6 +20,13 @@ pub(crate) fn mode_from_attribute(value: Option<&str>) -> bool {
     value.is_some_and(|v| v.trim().eq_ignore_ascii_case(MODE_VALUE))
 }
 
+/// Whether the page's address (its part from "?") says that SAM is shown in a window on another page: `/try/?window`. samandsain.com shows
+/// the real program that way. It holds the sample and nothing of anybody's: what this browser keeps from the full try-out is neither shown
+/// nor changed there, and a file of one's own opens in the full try-out, in a tab of its own.
+pub(crate) fn window_from_address(search: &str) -> bool {
+    search.trim_start_matches('?').split('&').any(|part| part.split('=').next() == Some("window"))
+}
+
 /// A sample project the page holds in its own examples folder (the same files as the public examples).
 pub(crate) struct Sample {
     /// What File > Samples shows.
@@ -140,15 +147,19 @@ pub(crate) fn save_due(changed_at: f64, now: f64) -> bool {
 
 // ---------------------------------------------------------------- the words
 
-pub(crate) const OWN_PROJECT_LINE: &str = "Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.";
-pub(crate) const SAVE_LINE: &str = "Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.";
+pub(crate) const OWN_PROJECT_LINE: &str = "Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.";
+/// The same in a window on another page.
+pub(crate) const WINDOW_LINE: &str = "Your changes are gone when you leave this page.";
+pub(crate) const SAVE_LINE: &str = "Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.";
+/// Why a file was not handed over: the pop-up that opens with it offers the two ways (`keeps_in`).
+pub(crate) const STAYS_LINE: &str = "Your project stays in this browser until you save it.";
 
 /// The one page that may hand a file over: the free viewer on the company's website (its button "Edit this file in SAM").
 pub(crate) const VIEWER: &str = "https://samandsain.com";
 
 /// The endings of the schedule files the try-out opens at once, when one is dropped on the page or handed over.
 pub(crate) fn opens_at_once(name: &str) -> bool {
-    name.rsplit_once('.').is_some_and(|(_, ending)| ["xer", "zip"].iter().any(|e| ending.eq_ignore_ascii_case(e)))
+    name.rsplit_once('.').is_some_and(|(_, ending)| ["xer", "zip", "mpp", "mpx"].iter().any(|e| ending.eq_ignore_ascii_case(e)))
 }
 
 pub(crate) const SHARED_PROJECT: &str = "Opening a shared project";
@@ -348,7 +359,9 @@ mod web {
 
     thread_local! {
         static MODE: Cell<Option<bool>> = const { Cell::new(None) };
+        static WINDOW: Cell<bool> = const { Cell::new(false) };
         static OPENING_SAMPLE: Cell<bool> = const { Cell::new(false) };
+        static LEAVING: Cell<bool> = const { Cell::new(false) };
         static STATE: RefCell<State> = RefCell::new(State::default());
     }
 
@@ -370,6 +383,8 @@ mod web {
 .and_then(|body| body.get_attribute(MODE_ATTRIBUTE));
         let on = mode_from_attribute(attribute.as_deref());
         MODE.with(|mode| mode.set(Some(on)));
+        let search = web_sys::window().and_then(|window| window.location().search().ok()).unwrap_or_default();
+        WINDOW.with(|window| window.set(on && window_from_address(&search)));
         // The stand-in storage crate then answers "no workspace" in the try-out's words.
         sam_storage::set_tryout(on);
         if on {
@@ -381,6 +396,16 @@ mod web {
     /// Whether this page is the try-out.
     pub(crate) fn active() -> bool {
         MODE.with(Cell::get).unwrap_or(false)
+    }
+
+    /// Whether SAM is shown in a window on another page (`window_from_address`).
+    pub(crate) fn in_window() -> bool {
+        WINDOW.with(Cell::get)
+    }
+
+    /// The full try-out in a tab of its own, for a file or a project of the person's own.
+    fn open_in_own_tab(ctx: &egui::Context) {
+        ctx.open_url(egui::OpenUrl::new_tab("/try/"));
     }
 
     // ------------------------------------------------------------ the hooks
@@ -439,7 +464,25 @@ mod web {
 
     /// The person pressed Commit / Save (F10) in the try-out.
     pub(crate) fn save_requested() {
-        raise(Popup::Save, SAVE_LINE.to_owned());
+        raise(Popup::Save, if in_window() { WINDOW_LINE } else { SAVE_LINE }.to_owned());
+    }
+
+    /// Whether a file must stay here: in the try-out everything that would be a download (an export, a PDF, a report, a table) opens the
+    /// pop-up instead, unless the pop-up itself is what hands it over (`leaving`).
+    pub(crate) fn keeps_in() -> bool {
+        let keeps = active() && !LEAVING.with(Cell::get);
+        if keeps {
+            save_requested();
+        }
+        keeps
+    }
+
+    /// Lets what `write` downloads go: the project beside the installer, and a problem report.
+    pub(crate) fn leaving<T>(write: impl FnOnce() -> T) -> T {
+        LEAVING.with(|on| on.set(true));
+        let done = write();
+        LEAVING.with(|on| on.set(false));
+        done
     }
 
     /// Something the try-out locks (`what` starts the sentence, for example "Opening a shared project"). Returns the
@@ -510,8 +553,13 @@ mod web {
         if !active() {
             return false;
         }
+        if in_window() && matches!(cmd, Cmd::Open | Cmd::Import | Cmd::New) {
+            open_in_own_tab(ctx);
+            return true;
+        }
         let what = match cmd {
-            Cmd::Commit => {
+            // Every way a project leaves the browser starts here; what is written elsewhere (a report, a PDF) meets `keeps_in`.
+            Cmd::Commit | Cmd::Export | Cmd::ExportSource | Cmd::SendProject | Cmd::ExportProgressSheet | Cmd::ExportToExcel => {
                 save_requested();
                 return true;
             }
@@ -523,11 +571,6 @@ mod web {
             Cmd::Refresh => {
                 app.message = "Nothing to refresh: the project is held in this browser.".into();
                 app.failure = false;
-                return true;
-            }
-            // What the desktop writes beside the project is a download here: the same Export window.
-            Cmd::ExportSource | Cmd::SendProject => {
-                app.run(Cmd::Export, ctx);
                 return true;
             }
             Cmd::PrintSetup => {
@@ -566,6 +609,19 @@ mod web {
         documents_from_bytes(bytes, sam_exchange::TextEncoding::Windows1252)
     }
 
+    /// The projects of a file by its name's ending: Microsoft Project's own.mpp and.mpx, else an XER or a ZIP of one.
+    fn documents_from_file(name: &str, bytes: Vec<u8>) -> Result<Vec<sam_domain::workspace::ProjectDocument>, String> {
+        use sam_exchange::msp_xml::Format;
+        let kind = match name.rsplit_once('.').map(|(_, ending)| ending.to_ascii_lowercase()).as_deref() {
+            Some("mpp") => Format::Mpp,
+            Some("mpx") => Format::Mpx,
+            _ => return documents_from_xer(bytes),
+        };
+        // Its dates move by themselves after a change, as they do in Microsoft Project (exchange_formats_ui.rs does the same).
+        let context = sam_exchange::project_import::ImportContext { automatic_scheduling: true, ..crate::exchange_formats_ui::default_context() };
+        sam_commands::msp_exchange::import_check(Format::of_file(&bytes, kind), bytes, context).map(|(imported, _)| vec![imported.document])
+    }
+
     /// The Import window's Preview in the try-out: the chosen file (brought with Browse...) as one project. A file of
     /// several projects needs the workspace's import review, so it is locked here.
     pub(crate) fn import_xer_file(path: &std::path::Path, encoding: &str) -> Result<sam_domain::workspace::ProjectDocument, String> {
@@ -590,7 +646,7 @@ mod web {
     }
 
     /// Called at the end of an import (App::stage_import): a project the person brought is their own; a sample is not.
-    pub(crate) fn imported(_app: &mut App) {
+    pub(crate) fn imported(app: &mut App) {
         let sample = OPENING_SAMPLE.with(Cell::get);
         STATE.with(|state| state.borrow_mut().sample_open = sample);
         if !sample {
@@ -606,7 +662,21 @@ mod web {
     }
 
     fn open_brought(app: &mut App, ctx: &egui::Context, name: &str, bytes: Vec<u8>) {
-        let opened = documents_from_xer(bytes).and_then(|documents| {
+        if in_window() {
+            // It waits in this browser as the check page's file does, and the full try-out takes it.
+            let left = web_sys::js_sys::Object::new();
+            let _ = web_sys::js_sys::Reflect::set(&left, &JsValue::from_str("file"), &JsValue::from_str(name));
+            let _ = web_sys::js_sys::Reflect::set(&left, &JsValue::from_str("bytes"), &web_sys::js_sys::Uint8Array::from(bytes.as_slice()));
+            let ctx = ctx.clone();
+            spawn_local(async move {
+                if db_put_value(LEFT_FOR_SAM, &left).await.is_ok() {
+                    open_in_own_tab(&ctx);
+                    ctx.request_repaint();
+                }
+            });
+            return;
+        }
+        let opened = documents_from_file(name, bytes).and_then(|documents| {
             let mut documents = documents.into_iter();
             match (documents.next(), documents.next()) {
                 (Some(document), None) => Ok(document),
@@ -847,11 +917,9 @@ mod web {
         // beside a Status form in days.
         crate::rate_display::set_display(&Default::default(), &sam_domain::admin_preferences::Settings::default().time_periods);
         let job = async move {
-            let kept = match db_get(KEY).await {
-                Ok(text) => Ok(text),
-                Err(error) => Err(error),
-            };
-            let left = take_left().await;
+            let window = in_window();
+            let kept = if window { Ok(None) } else { db_get(KEY).await };
+            let left = if window { None } else { take_left().await };
             let mut samples = Vec::new();
             for sample in &SAMPLES {
                 samples.push(fetch_bytes(&sample_address(sample)).await);
@@ -892,7 +960,8 @@ mod web {
                 crate::files::keep_upload(sample.file, bytes);
             }
         }
-        let storage_ok = started.kept.is_ok();
+        // In a window on another page nothing is kept.
+        let storage_ok = started.kept.is_ok() && !in_window();
         let mut note = started.kept.as_ref().err().cloned();
         let mut restored = false;
         if let Ok(Some(text)) = &started.kept {
@@ -1085,6 +1154,14 @@ mod web {
         if app.dialog_error.as_deref().is_some_and(|text| mentions_workspace_or_server(text) && !text.contains(LOCKED_MARK)) {
             app.dialog_error = Some(locked("Using this feature"));
         }
+        // A file that stayed here is no error: its pop-up is open.
+        if app.dialog_error.as_deref().is_some_and(|text| text.contains(STAYS_LINE)) {
+            app.dialog_error = None;
+        }
+        if app.message.contains(STAYS_LINE) {
+            app.message = if in_window() { WINDOW_LINE } else { SAVE_LINE }.to_owned();
+            app.failure = false;
+        }
         if app.message.is_empty() {
             return;
         }
@@ -1148,7 +1225,7 @@ mod web {
         let caption = if confirming { "Start over: choose again to clear this browser's copy" } else { "Start over\u{2026}" };
         if ui.button(told(caption)).clicked() {
             ui.close();
-            start_over(app);
+            if in_window() { open_sample(app, ctx, 0) } else { start_over(app) }
         }
     }
 
@@ -1188,6 +1265,16 @@ mod tests {
     }
 
     #[test]
+    fn a_window_on_another_page_is_named_by_the_address() {
+        for yes in ["?window", "?window=1", "?a=b&window"] {
+            assert!(window_from_address(yes), "{yes}");
+        }
+        for no in ["", "?", "?windows", "?a=window"] {
+            assert!(!window_from_address(no), "{no}");
+        }
+    }
+
+    #[test]
     fn the_sample_list_names_the_two_maple_grove_files() {
         assert_eq!(SAMPLES.len(), 2);
         assert_eq!(SAMPLES[0].file, "Maple Grove - 1 March.xer");
@@ -1218,7 +1305,7 @@ mod tests {
 
     #[test]
     fn a_file_that_comes_by_itself_opens_when_it_is_an_xer() {
-        for name in ["Tower.xer", "TOWER.XER", "a.b.zip"] {
+        for name in ["Tower.xer", "TOWER.XER", "a.b.zip", "House.mpp", "Old.MPX"] {
             assert!(opens_at_once(name), "{name}");
         }
         for name in ["Tower.xml", "xer", "Tower", "Tower.xer.exe", ""] {

@@ -85,7 +85,7 @@ The app in this repository stays free and open source, and you can run the same 
 | **Schedule** | Forward and backward pass, all four relationship types with signed lag, constraints and mandatory dates, calendars and exceptions, resource calendars, Level of Effort and WBS summary activities, progress with retained logic or progress override, total and free float, longest path and multiple float paths |
 | **Resources and cost** | Resources and roles, assignments and spreads, rates and dated prices, expenses, cost accounts, baselines and planned value, earned value, resource leveling |
 | **Screens** | Projects, Activities with Gantt, WBS, Resource Assignments, Resources, Tracking, Reports, Trace Logic, network view, usage profile and spreadsheet, layouts, grouping and filters, Activity details tabs |
-| **Exchange** | Import and export XER and XML, MSPDI XML, MPX, XLSX, and SDEF. Unknown tables and columns are reported, not dropped silently. A file SAM writes as MSPDI XML or MPX comes back with its Activity IDs, links, calendars and dates; MPX has no field for an activity's calendar, so SAM keeps it in a text field its own reader understands ([details](docs/xer-xml-compatibility.md)) |
+| **Exchange** | Import and export XER and XML, .mpp, MSPDI XML, MPX, XLSX, and SDEF. Keep a whole project in one .schd file ([details](docs/SCHD-FILE.md)). Unknown tables and columns are reported, not dropped silently. A file SAM writes as MSPDI XML or MPX comes back with its Activity IDs, links, calendars and dates; MPX has no field for an activity's calendar, so SAM keeps it in a text field its own reader understands ([details](docs/xer-xml-compatibility.md)) |
 | **Output** | Print preview, page setup, PDF and report output |
 | **Languages** | English, Chinese (Simplified), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish and Turkish, in the windows and in the reports ([details](docs/LANGUAGES.md)) |
 | **Working together** | Several people in one schedule at the same time, on a shared server: see who is there and what they change, share a project with a link, look back through its history and bring an earlier version back ([details](docs/SHARED-PROJECTS.md)) |
@@ -113,16 +113,15 @@ The app in this repository stays free and open source, and you can run the same 
 
 ## Good to know
 
-- SAM runs on 64-bit Windows 10 and 11 and on Apple Silicon Macs. There is no Intel Mac download yet. For Linux there is the shared server (`sam-server-0.5.3-linux-x86_64.tar.zst`), and people there use SAM in the browser from it.
+- SAM runs on 64-bit Windows 10 and 11 and on Apple Silicon Macs. There is no Intel Mac download yet. For Linux there is the shared server (`sam-server-0.5.5-linux-x86_64.tar.zst`), and people there use SAM in the browser from it.
 - The installers aren't code-signed yet, so Windows and macOS ask you to confirm the first time you open SAM.
-- Native .mpp files can't be opened. Save as MSPDI XML or MPX first.
 - MPX has no place for an activity's own calendar, so other planners may see every activity on the project calendar.
 - A few results can still differ on uncommon setups. They're listed, by cause, in [known differences](docs/known-differences.md).
 
 ## Install
 
 1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Download `SAM-Scheduler-0.5.3-x64.msi`.
+2. Download `SAM-Scheduler-0.5.5-x64.msi`.
 3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
 4. Run the installer. SAM Scheduler appears in the Start menu.
 
@@ -130,7 +129,7 @@ Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or 
 
 ### macOS (Apple Silicon)
 
-1. Download `SAM-Scheduler-0.5.3-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.5.5-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
 2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
 3. The app is not yet signed or notarized, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
 
@@ -138,7 +137,7 @@ Requirements: a Mac with Apple Silicon (M1 or later). Intel Macs are not support
 
 ### SAM Cloud, for companies on Sam&Sain Cloud
 
-Download `SAM-Cloud-0.5.3-x64.exe` (Windows, no installer) or `SAM-Cloud-0.5.3-macos-arm64.dmg` (Mac), open it and sign in once in your browser. Your company's projects are then in **File > Open Project**. Without it, SAM shows nothing about the cloud.
+Download `SAM-Cloud-0.5.5-x64.exe` (Windows, no installer) or `SAM-Cloud-0.5.5-macos-arm64.dmg` (Mac), open it and sign in once in your browser. Your company's projects are then in **File > Open Project**. Without it, SAM shows nothing about the cloud.
 
 Your first session: **File > Import** an XER, review it, press **F9** to schedule, press **F10** to commit, then **File > Export > XER**. More in [docs/getting-started.md](docs/getting-started.md).
 
@@ -189,6 +188,7 @@ Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engin
 | [Excel progress sheet](docs/PROGRESS-SHEET.md) | send progress to the field in Excel and bring it back through Review Changes |
 | [Progress by phone](docs/PROGRESS-BY-PHONE.md) | ask the site with a link that opens on a phone, no app and no account |
 | [Time Impact Analysis](docs/TIME-IMPACT-ANALYSIS.md) | what one event does to the finish, and what drives it |
+| [The .schd file](docs/SCHD-FILE.md) | a whole project in one file, and what is inside |
 | [Working together](docs/SHARED-PROJECTS.md) | several planners in one shared project: sign in, history, who may edit, exclusive access, saves that never overwrite |
 | [Exercises for a class](docs/CLASS-EXERCISES.md) | give out an exercise, see who handed in and what differs from your answer |
 | [Server setup](docs/SERVER-SETUP.md) | for IT: set up, run and back up the SAM shared server |

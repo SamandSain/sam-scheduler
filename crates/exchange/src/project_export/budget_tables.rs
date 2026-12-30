@@ -25,7 +25,7 @@ fn read(ctx: &Ctx) -> Result<Vec<Finance>, String> {
         return Ok(Vec::new());
     }
     finance::read(ctx.doc)
-.map_err(|e| format!("XER export cannot carry the budget records: {e}. Use SAM project (.sam.json) to keep them"))
+.map_err(|e| format!("XER export cannot carry the budget records: {e}. Use SAM project (.schd) to keep them"))
 }
 
 /// The export currency of the budget tables: the CURRTYPE row with exchange rate 1 (the database's base as expected),
@@ -65,7 +65,7 @@ fn status(s: LogStatus) -> &'static str {
 
 fn within(text: &str, max: usize, what: &str) -> Result<(), String> {
     if text.chars().count() > max {
-        return Err(format!("{what}: XER holds up to {max} characters; shorten it or use SAM project (.sam.json)"));
+        return Err(format!("{what}: XER holds up to {max} characters; shorten it or use SAM project (.schd)"));
     }
     Ok(())
 }

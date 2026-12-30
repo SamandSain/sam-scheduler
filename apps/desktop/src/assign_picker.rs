@@ -54,14 +54,6 @@ pub(crate) fn visible<'a>(rows: &'a [Row], scope: Scope, search: &str) -> Vec<&'
 .collect()
 }
 
-/// The standard Display menu over an Assign window's list: Columns, Table Font
-/// and Row..., Filter By (Current Project's / All, which the caption names), Group and Sort By, Expand All and Collapse
-/// All. SAM's picker lists ID and Name only and keeps one table font and order, so those items say so; Expand All and
-pub(crate) fn display_menu(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &str) {
-    let caption = display_caption(p, noun);
-    crate::kit::display_menu(ui, &caption, |ui| display_items(ui, p, noun, one));
-}
-
 /// The Display bar's caption: the rows it shows.
 fn display_caption(p: &Picker, noun: &str) -> String {
     match p.scope {
@@ -70,16 +62,8 @@ fn display_caption(p: &Picker, noun: &str) -> String {
     }
 }
 
-/// The Display menu's items.
-fn display_items(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &str) {
-    ui.menu_button(tr("Columns"), |ui| {
-        for column in [format!("{one} ID"), format!("{one} Name")] {
-            let mut on = true;
-            ui.add_enabled(false, egui::Checkbox::new(&mut on, column)).on_disabled_hover_text(tr("SAM's Assign windows list these two columns."));
-        }
-    });
-    ui.add_enabled(false, crate::kit::cmd("Table Font and Row...")).on_disabled_hover_text(tr("SAM's lists keep one font and row height."));
-    crate::kit::rule(ui);
+/// The Display menu over an Assign window's list: Filter By, Current Project's or All, which the caption names.
+fn display_items(ui: &mut egui::Ui, p: &mut Picker, noun: &str) {
     ui.menu_button(tr("Filter By"), |ui| {
         for (scope, label) in [(Scope::CurrentProject, format!("Current Project's {noun}")), (Scope::All, format!("All {noun}"))] {
             if ui.selectable_label(p.scope == scope, told(label)).clicked() {
@@ -88,13 +72,6 @@ fn display_items(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &str) {
             }
         }
     });
-    ui.menu_button(tr("Group and Sort By"), |ui| {
-        ui.add_enabled(false, crate::kit::cmd("Default")).on_disabled_hover_text(tr("SAM lists them by ID."));
-    });
-    crate::kit::rule(ui);
-    let flat = "SAM lists them in one level: nothing to expand or collapse";
-    ui.add_enabled(false, crate::kit::cmd("Expand All").shortcut_text(crate::menus::key_label("Ctrl+Num +"))).on_disabled_hover_text(flat);
-    ui.add_enabled(false, crate::kit::cmd("Collapse All").shortcut_text(crate::menus::key_label("Ctrl+Num -"))).on_disabled_hover_text(flat);
 }
 
 /// Draws the picker: `noun` is "Resources" or "Roles", `one` "Resource" or "Role"; `enabled` is Assign, Remove and
@@ -130,7 +107,7 @@ pub(crate) fn show_buttons(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &
                 ui.set_width(width);
                 ui.spacing_mut().item_spacing.y = 0.;
                 let bar = crate::kit::display_bar(ui, &display_caption(p, noun), width);
-                egui::Popup::menu(&bar).show(|ui| display_items(ui, p, noun, one));
+                egui::Popup::menu(&bar).show(|ui| display_items(ui, p, noun));
                 ui.add_space(crate::layout::SP_XS);
                 ui.horizontal(|ui| {
                     ui.add_space(crate::layout::SP_SM);

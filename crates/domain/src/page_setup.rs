@@ -80,6 +80,10 @@ pub struct PageSetup {
     pub header_band: Option<Band>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub footer_band: Option<Band>,
+    /// The printed code and field columns stand after this column (tender items beside the activity's name). Omitted: last, as on
+    /// the screen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fields_after: Option<crate::layouts::ActivityColumn>,
     /// The standard Options tab, Print: Grid Lines (on) and All Columns (on); Page Settings: Break Page Every Group (off).
     #[serde(default = "yes", skip_serializing_if = "is_yes")]
     pub grid_lines: bool,
@@ -87,6 +91,9 @@ pub struct PageSetup {
     pub all_columns: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub break_on_group: bool,
+    /// The colour behind the column titles and the timescale, #RRGGBB. Omitted: white, as the reference prints them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub heading_color: Option<String>,
 }
 fn yes() -> bool {
     true
@@ -448,12 +455,16 @@ pub fn html_of(paragraphs: &[Paragraph]) -> String {
 }
 
 /// The standard fields a Text/Logo section can hold, with SAM's names for them.
-pub const TEXT_FIELDS: [(&str, &str); 10] = [
+/// Project Start, Project Finish and Program are SAM's own: contracts ask for them on the sheet (28 Dec 2026).
+pub const TEXT_FIELDS: [(&str, &str); 13] = [
     ("project_name", "Project Name"),
     ("project_id", "Project ID"),
     ("layout_name", "Layout Name"),
     ("filter_list", "Filter List"),
     ("data_date", "Data Date"),
+    ("project_start", "Project Start"),
+    ("project_finish", "Project Finish"),
+    ("program", "Program and Version"),
     ("date", "Date"),
     ("time", "Time"),
     ("page_number", "Page Number"),
@@ -520,6 +531,8 @@ impl Default for PageSetup {
             grid_lines: true,
             all_columns: true,
             break_on_group: false,
+            heading_color: None,
+            fields_after: None,
         }
     }
 }

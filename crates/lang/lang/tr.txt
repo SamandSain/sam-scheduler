@@ -381,6 +381,15 @@ predecessor and successor
 &Change
 D&eğiştir
 
+saved analyses: {}
+kayıtlı analizler: {}
+
+submissions: {}
+sunumlar: {}
+
+marked items: {}
+işaretli öğeler: {}
+
 {}: not summarized: {}
 {}: özetlenmedi: {}
 
@@ -678,20 +687,20 @@ Görüntü ayarları kaydedilemedi: {}
 No project is open
 Açık proje yok
 
-Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 aktivite kesildi. Altına yerleştirmek istediğiniz WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
+Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 aktivite kesildi. Yanına yerleştirmek istediğiniz aktiviteyi veya WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
 
-Cut {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} aktivite kesildi. Altına yerleştirmek istediğiniz WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
+Cut {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} aktivite kesildi. Yanına yerleştirmek istediğiniz aktiviteyi veya WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
 
-Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1 aktivite kopyalandı. Altına yerleştirmek istediğiniz WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
+Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1 aktivite kopyalandı. Yanına yerleştirmek istediğiniz aktiviteyi veya WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
 
-Copied {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} aktivite kopyalandı. Altına yerleştirmek istediğiniz WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
+Copied {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} aktivite kopyalandı. Yanına yerleştirmek istediğiniz aktiviteyi veya WBS grubunu tıklayın, ardından Düzen > Yapıştır komutunu seçin.
 
-Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.
-Altına yapıştırılacak WBS grubunu tıklayın (hiçbir aktivite seçili değilken), ardından Düzen > Yapıştır komutunu seçin.
+Activities are pasted in the Activities window.
+Aktiviteler, Aktiviteler penceresinde yapıştırılır.
 
 Copy or cut activities first
 Önce aktiviteleri kopyalayın veya kesin
@@ -2640,6 +2649,9 @@ SAM projesini dışa aktarmadan önce düzenlemekte olduğunuz sorunu kaydedin v
 Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.
 SAM projesini dışa aktarmadan önce düzenlemekte olduğunuz not defteri girdisini ve adımı ekleyin veya değiştirin ya da vazgeçin.
 
+Exported {}
+{} dışa aktarıldı
+
 Use Commit Changes for the shared workspace.
 Paylaşılan çalışma alanı için Değişiklikleri İşle'yi kullanın.
 
@@ -3228,6 +3240,9 @@ Kod değeri eklemek için Aktivite Kodları'nı açın
 Value {} of code type {} sent for activity {}; Review Changes shows the shared Preview.
 {1} kod türünün {0} değeri {2} aktivitesi için gönderildi; Değişiklikleri İncele paylaşılan Önizlemeyi gösterir.
 
+Value {} of code type {} sent for {} activities; Review Changes shows the shared Preview.
+{1} kod türünün {0} değeri {2} aktivite için gönderildi; Değişiklikleri İncele paylaşılan Önizlemeyi gösterir.
+
 The project takes a copy of code type {} to assign value {}: Review Changes shows it; Confirm assigns it to 1 activity.
 {1} değerini atamak için {0} kod türünün bir kopyası projeye alınır: Değişiklikleri İncele bunu gösterir; Onayla, değeri 1 aktiviteye atar.
 
@@ -3242,6 +3257,9 @@ Value {} of code type {} assigned to {} activities. Commit saves it; Undo and Re
 
 Code type {} sent for removal from activity {}; Review Changes shows the shared Preview.
 {} kod türünün {} aktivitesinden kaldırılması gönderildi; Değişiklikleri İncele paylaşılan Önizlemeyi gösterir.
+
+Code type {} sent for removal from {} activities; Review Changes shows the shared Preview.
+{} kod türünün {} aktiviteden kaldırılması gönderildi; Değişiklikleri İncele paylaşılan Önizlemeyi gösterir.
 
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 {} kod türü seçili aktivitelerden kaldırıldı. İşle ile kaydedilir; Geri Al ve Yinele kullanılabilir.
@@ -4822,7 +4840,7 @@ Calendar Used By
 Takvimi Kullananlar
 
 {} using {}
-{} kullanan {}
+{1} kullanan {0}
 
 Resource ID
 Kaynak ID
@@ -6159,6 +6177,15 @@ Başlamış veya başlamamış görevler ve kilometre taşları (başlangıç ki
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 İkincil kısıt, başlangıç ve bitişin diğeri için tarihinde veya sonrasında ya da tarihinde veya öncesinde sınırıdır ve yalnızca bu türde bir birincil kısıt onu alır. Başlangıç kısıtları başlamış aktiviteyi kaydırmaz.
 
+The activity is completed: a constraint no longer moves it.
+Aktivite tamamlandı: bir kısıt onu artık kaydırmaz.
+
+Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.
+Önce yandaki sütunda kısıtın kendisini seçin. Son tarih, Şu Tarihte veya Önce Bitir kısıtıdır.
+
+A secondary constraint goes with a primary Start or Finish On or After, or On or Before.
+İkincil kısıt, şu tarihte veya sonra ya da önce başlayan veya biten bir birincil kısıtla birlikte olur.
+
 Changed by {} at {}
 {} tarafından {} tarihinde değiştirildi
 
@@ -6746,6 +6773,12 @@ Add two sample projects
 
 An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.
 İncelemeniz için bir ofis iç donanımı ve bir depo raf yenilemesi. Bunları silebilirsiniz.
+
+{} opens right after this step.
+{} bu adımdan hemen sonra açılır.
+
+Start SAM
+SAM'ı başlat
 
 Want a password, or do you have a database already?
 Parola mı istiyorsunuz, yoksa zaten bir veritabanınız mı var?
@@ -7710,8 +7743,8 @@ Yeni Çalışma Alanı
 Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.
 Projenin içe aktarıldığı dosyayı olduğu gibi kaydeder. Sonraki düzenlemeleriniz ve SAM'in hesapladığı tarihler dahil değildir.
 
-SAM project (.sam.json)
-SAM projesi (.sam.json)
+SAM project (.schd)
+SAM projesi (.schd)
 
 Schedule table (.csv)
 Program tablosu (.csv)
@@ -7737,8 +7770,8 @@ Proje tarihlerini, numaralandırma varsayılanlarını, WBS üst öğe değişik
 Everything else in the file is kept as it was, including data SAM does not use.
 Dosyadaki diğer her şey, SAM'in kullanmadığı veriler dahil, olduğu gibi korundu.
 
-Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.
-Asıl dosyadaki tarihler referans değerler olarak tutulur; SAM'in kendi hesapladığı tarihler dahil değildir. Otomatik programlama, dengeleme, atama maliyeti ve takvim dönüştürme seçimleri dışa aktarılmaz. Tüm düzenlemelerinizi korumak için SAM projesi (.sam.json) kullanın.
+Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits.
+Asıl dosyadaki tarihler referans değerler olarak tutulur; SAM'in kendi hesapladığı tarihler dahil değildir. Otomatik programlama, dengeleme, atama maliyeti ve takvim dönüştürme seçimleri dışa aktarılmaz. Tüm düzenlemelerinizi korumak için SAM projesi (.schd) kullanın.
 
 Export date
 Dışa aktarım tarihi
@@ -7779,6 +7812,9 @@ Dışa aktarım önizlemesi değişti. XER'i kaydetmeden önce yeniden inceleyin
 Exported {} XER to {}.
 {} XER, {} konumuna aktarıldı.
 
+Exported {} XER to {}. Notes on what the file leaves out: {}. To read them, choose Options... in File > Export, then Preview.
+{} XER, {} konumuna aktarıldı. Dosyada yer almayanlarla ilgili not sayısı: {}. Okumak için Dosya > Dışa Aktar içinde Seçenekler... ve ardından Önizle'yi seçin.
+
 Exported unchanged original source schedule: {}
 Değiştirilmemiş asıl kaynak program dışa aktarıldı: {}
 
@@ -7808,9 +7844,6 @@ Could not create {}: {}. An existing file is never replaced.
 
 Exported {} to {}.
 {}, {} konumuna aktarıldı.
-
-Exported {}
-{} dışa aktarıldı
 
 Revision History — {}
 Revizyon Geçmişi — {}
@@ -8067,11 +8100,29 @@ Tartışma yalnızca paylaşılan SAM sunucusunda kullanılabilir. Bağımsız �
 Discussion · {}
 Tartışma · {}
 
-Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
-Yorumlar ve sahip paylaşılan SAM sunucusunda tutulur. Gönderilen yorum düzenlenemez veya silinemez.
+Sort
+Sırala
 
 The discussion could not be read: {}
 Tartışma okunamadı: {}
+
+Reading the discussion…
+Tartışma okunuyor…
+
+Write a comment
+Yorum yazın
+
+Post comment
+Yorumu gönder
+
+Your profile does not include posting comments (post_comments).
+Profiliniz yorum gönderme yetkisini içermiyor (post_comments).
+
+No comments yet.
+Henüz yorum yok.
+
+No comments match this filter.
+Bu filtreye uyan yorum yok.
 
 Owner
 Sahip
@@ -8091,35 +8142,14 @@ Sahibi temizle
 Only an Editor account assigns or changes an owner.
 Sahibi yalnızca Düzenleyici hesap atar veya değiştirir.
 
-Sort
-Sırala
-
-Reading the discussion…
-Tartışma okunuyor…
-
-No comments yet.
-Henüz yorum yok.
-
-No comments match this filter.
-Bu filtreye uyan yorum yok.
-
-Write a comment
-Yorum yazın
-
-Post comment
-Yorumu gönder
-
-Your profile does not include posting comments (post_comments).
-Profiliniz yorum gönderme yetkisini içermiyor (post_comments).
+Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
+Yorumlar ve sahip paylaşılan SAM sunucusunda tutulur. Gönderilen yorum düzenlenemez veya silinemez.
 
 Select an activity in the Activities window to dissolve it.
 Çözmek için Aktiviteler penceresinde bir aktivite seçin.
 
 Select an activity to dissolve.
 Çözülecek aktiviteyi seçin.
-
-Dissolve one activity at a time in a shared project. Nothing was changed.
-Paylaşılan projede aktiviteleri birer birer çözün. Hiçbir şey değiştirilmedi.
 
 Dissolved 1 activity. Undo is available.
 1 aktivite çözüldü. Geri Al kullanılabilir.
@@ -8435,6 +8465,9 @@ Bu değişiklik paylaşılan projede yapılamaz. Hiçbir şey kaydedilmedi.
 
 This action's changes go to different shared Previews: make them one at a time. Nothing was sent.
 Bu işlemin değişiklikleri farklı paylaşılan Önizlemelere gider: birer birer yapın. Hiçbir şey gönderilmedi.
+
+This is an older version, open to look at only.
+Bu daha eski bir sürüm; yalnızca bakmak için açık.
 
 This shared project is open read-only.
 Bu paylaşılan proje salt okunur açıldı.
@@ -9273,8 +9306,11 @@ Paylaşılan EPS ad alanı {}
 XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.
 XER içe aktarma: projeleri önizleyin ve hesaplama desteğini kontrol edin; SAM asıl XER'i projeyle birlikte saklar.
 
-SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
-SAM projesi (.sam.json): tüm projeyi tek dosyada tutar: tüm girdiler, temel planlar, yerleşimler, dengelenmiş sonuç ve programlanmış tarihler. Projeyi SAM kullanan birine vermek için kullanın. Temel plan, yerleşim veya dengelenmiş sonuç varsa iki tarafın da 0.4.8 veya sonraki sürüme ihtiyacı vardır.
+SAM project (.schd): the whole project in one file: every input, its baselines, layouts, leveled result, scheduled dates and original XER, and with the tick its saved analyses, submission records and the items marked in Schedule Health. Use it to keep a project or hand it to someone who also has SAM.
+SAM projesi (.schd): tüm proje tek dosyada: her girdi, temel planları, düzenleri, dengelenmiş sonucu, programlanmış tarihleri ve özgün XER'i; kutu işaretliyse kayıtlı analizleri, sunum kayıtları ve Program Sağlığı'nda işaretlenen öğeler de. Bir projeyi saklamak veya SAM'i olan birine vermek için kullanın.
+
+Opening a .schd (a double click on it, File > Import, or dropping it on the window) shows what it holds first. A project that is already on this computer is never replaced. Files with the older ending .sam.json still open.
+Bir .schd açıldığında (çift tıklama, Dosya > İçe Aktar veya pencereye bırakma) önce içinde ne olduğu gösterilir. Bu bilgisayarda zaten bulunan bir proje asla değiştirilmez. Eski .sam.json uzantılı dosyalar açılmaya devam eder.
 
 CSV: the current calculated dates.
 CSV: güncel hesaplanmış tarihler.
@@ -9315,6 +9351,9 @@ Microsoft Project XML (.xml)
 Microsoft Project MPX (.mpx)
 Microsoft Project MPX (.mpx)
 
+Microsoft Project (.mpp)
+Microsoft Project (.mpp)
+
 Microsoft Project
 Microsoft Project
 
@@ -9345,17 +9384,23 @@ Bir SDEF dosyasını kaynaksız tek yeni proje olarak önizler. Değişiklikleri
 Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.
 Projeyi Excel çalışma kitabı olarak yazar: konu başına bir çalışma sayfası veya yalnızca şablonun sayfaları ve sütunları. XER dışa aktarımının yazmayacağı durumlarda hiçbir şey yazılmaz (yalnızca bu çalışma alanında tutulan temel planlar, kabul edilmiş dengeleme, güncel olmayan program, SDEF veya Microsoft Project'ten gelen proje). SAM projesinde ayrıca dışa aktarım tarihi ve para birimi kodu gerekir.
 
-Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
-Kaynaklar, A-E fiyat tabloları, atamalar ve yinelenen takvim istisnalarıyla Microsoft Project XML yazar. Projede başka projelere bağlantı, genel takvimden devralan takvimler, kaynak dosyadan tutulan ek kaynak ayrıntıları, ikinci para birimi, Efor Düzeyi veya WBS Özet aktiviteleri, Zorunlu Başlangıç veya Zorunlu Bitiş ya da ikinci bir kısıt, beklenen bitiş, devam veya harici tarihler, atamada saatlik geçersiz kılma, yalnızca bu çalışma alanında tutulan temel planlar, kabul edilmiş dengeleme, tek kökü olmayan WBS veya tam gün sayısı olmayan bir ay varsa hiçbir şey yazılmaz.
+Writes Microsoft Project XML in the version you choose, with the project's resources, prices, assignments, baselines, notes, codes and fields. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Seçtiğiniz sürümde Microsoft Project XML yazar; projenin kaynakları, fiyatları, atamaları, temel planları, notları, kodları ve alanları içindedir. Projede Efor Düzeyi veya WBS Özeti aktiviteleri varsa önce projeyi programlayın. Mevcut dosyanın üzerine asla yazılmaz.
 
-Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
-Kaynakları, atama birim hızı seçimleri ve tarihli veya yinelenen istisnalarıyla yeni bir projeyi önizler. Projeyi İçe Aktar onaylanan dosyayı yükler, Değişiklikleri İşle kaydeder. Önizleme tam olarak içe aktarmanın reddettiklerini reddeder ve hiçbir şey içe aktarılmaz: bitişinden programlanan proje, ikinci bir proje veya yabancı bir öğe, başkasına dayalı takvim ve alternatif çalışma haftaları, pasif görevler, başka projeye bağlantı, geçen süreli ve yüzdeli gecikmeler, yinelenen veya boş aktivite ID'leri, tarih veya sürelerde saniye, özet görevde atama veya bir göreve iki kez atanan kaynak.
+Previews a Microsoft Project XML file as one new project with its resources, assignments, calendars, baselines and notes. SAM calculates the dates itself and says what it could not take. Commit Changes (F10) saves it. Nothing is imported if the file is damaged or gives two tasks the same activity ID.
+Bir Microsoft Project XML dosyasını kaynakları, atamaları, takvimleri, temel planları ve notlarıyla tek bir yeni proje olarak önizler. SAM tarihleri kendisi hesaplar ve neyi alamadığını söyler. Değişiklikleri İşle (F10) onu kaydeder. Dosya bozuksa ya da iki göreve aynı aktivite kimliğini veriyorsa hiçbir şey içe aktarılmaz.
 
 Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.
 Açık projeyi MPX olarak yazar: aktiviteler, ilişkiler, istisnalı takvimler, kaynaklar ve atamalar. Sonuç satırı yazılan ve atlanan notları sayar. Projede kabul edilmiş dengeleme varsa veya çıktı dosyası zaten mevcutsa hiçbir şey yazılmaz.
 
 Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.
 Bir MPX dosyasını başlığı, takvimleri ve istisnaları, kaynakları, atamaları ve görev ile kaynak notlarıyla tek yeni proje olarak önizler. Değişiklikleri İşle (F10) kaydeder. Dosyada yinelenen görev, geçen süreli süreler, hiçbir görev veya kaynağa bağlı olmayan not ya da tekrarlanan görev ID'leri varsa hiçbir şey içe aktarılmaz. Temel takvimi olmayan dosyaya Standart takvim verilir ve sonuçta belirtilir.
+
+Writes the project as a Microsoft Project .mpp file with its resources, prices, assignments, baselines, notes, codes and fields. This computer does not need Microsoft Project. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+Projeyi kaynakları, fiyatları, atamaları, temel planları, notları, kodları ve alanlarıyla bir Microsoft Project .mpp dosyası olarak yazar. Bu bilgisayarda Microsoft Project gerekmez. Projede Efor Düzeyi veya WBS Özeti aktiviteleri varsa önce projeyi programlayın. Mevcut dosyanın üzerine asla yazılmaz.
+
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged.
+Bir Microsoft Project .mpp dosyasını (Project 98'den bugüne) kaynakları, atamaları, takvimleri ve notlarıyla tek bir yeni proje olarak önizler. SAM dosyayı bu bilgisayarda okur ve tarihleri kendisi hesaplar. Değişiklikleri İşle (F10) onu kaydeder. Dosya parolayla kilitliyse ya da bozuksa hiçbir şey içe aktarılmaz.
 
 Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.
 SAM'in kendi düzenindeki bir Excel çalışma kitabını önizler (tablolar veya konular; şablonlu ise o şablondan yazılmış kitap). Çalışma kitabındaki verilere olağan XER içe aktarma kuralları uygulanır; alınamayan her şey reddedilir ve arkasındaki hücre adlandırılır. Projeleri inceleyin ve kaydetmek için İçe Aktarmayı İşle'yi seçin.
@@ -9420,8 +9465,8 @@ SDEF'te bunlar için yer yok, bu yüzden dosyada değiller: {}.
 SAM's SDEF files have not been tried in a government system yet, so check the first one there.
 SAM'in SDEF dosyaları henüz bir devlet sisteminde denenmedi; ilkini orada kontrol edin.
 
-Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
-Microsoft Project {} dışa aktarıldı ({} aktivite, {} özet görev, {} ilişki, {} takvim, {} not taşınmadı, {} bayt): {}. {}
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} bytes): {}.
+Microsoft Project {} dışa aktarıldı ({} aktivite, {} özet görev, {} ilişki, {} takvim, {} bayt): {}.
 
 Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {}. {}
 MPX dışa aktarıldı ({} aktivite, {} ilişki, {} takvim, {} not yazıldı, {} not atlandı, {} bayt): {}. {}
@@ -9444,11 +9489,11 @@ Bu ID'ye sahip bir proje zaten var. İçe aktarma mevcut projelerin üzerine yaz
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} aktivite, {} ilişki, {} takvim, WBS olarak {} özet görev
 
-{} bytes
-{} bayt
-
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} kaynak, {} atama, {} birim fiyat satırı ve {} yinelenen istisna
+
+{} bytes
+{} bayt
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} kaynak ve {} atama; korunan notlar: {} aktivite not defteri notu, {} kaynak notu
@@ -12177,8 +12222,8 @@ Herkesin yalnızca kendi projelerini açtığı bir SAM sunucusunda yönetici ö
 History of a shared project
 Paylaşılan bir projenin geçmişi
 
-History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
-Geçmiş (menü çubuğunun sağ ucunda Paylaş'ın yanında veya Yönetici > Proje Revizyon Geçmişi), açık olan paylaşılan projede kimin neyi değiştirdiğini en yeniden başlayarak gösterir. Bir kişinin kısa aralıklarla yaptığı değişiklikler tek satırdır; bir yapay zekâ uygulaması, adına çalıştığı kişiyle birlikte anılır. Her değişikliği önceki ve sonraki değeriyle görmek için bir satır seçin; bir aktiviteye gitmek için ona tıklayın. Göster, listeyi tek bir kişiyle sınırlar. Bu Sürümü Geri Yükle, daha eski bir sürümü geri getirir: SAM önce nelerin değişeceğini gösterir, sonra onu yeni bir sürüm olarak kaydeder; böylece hiçbir şey kaybolmaz ve aynı yolla geri dönebilirsiniz. Hesaplanan tarihler bir sonraki Programla işleminde geri gelir. Geri yüklemek için projenin her bölümünü düzenleme ve maliyetleriyle kaynaklarını görme yetkisi gerekir. Projenin, WBS'nin ve kaynakların kodları ve alanları, eşikler ve yansımalar bugünkü gibi kalır. Maliyetleri veya kaynakları görmesine izin verilmeyen biri değişiklikleri onlarsız görür; projenin yalnızca bağlantısını açan biri ise geçmişi görmez.
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+Geçmiş (menü çubuğunun sağ ucunda Paylaş'ın yanında veya Yönetici > Proje Revizyon Geçmişi), açık olan paylaşılan projede kimin neyi değiştirdiğini en yeniden başlayarak gösterir. Bir kişinin kısa aralıklarla yaptığı değişiklikler tek satırdır; bir yapay zekâ uygulaması, adına çalıştığı kişiyle birlikte anılır. Her değişikliği önceki ve sonraki değeriyle görmek için bir satır seçin; bir aktiviteye gitmek için ona tıklayın. Göster, listeyi tek bir kişiyle sınırlar. Bu Sürümü Aç, daha eski bir sürümü bakmak, yazdırmak veya dışa aktarmak için açar: içinde hiçbir şey değiştirilemez; En Son Sürüme Dön, projenin şimdiki haline döner. Bu Sürümü Geri Yükle, daha eski bir sürümü geri getirir: SAM önce nelerin değişeceğini gösterir, sonra onu yeni bir sürüm olarak kaydeder; böylece hiçbir şey kaybolmaz ve aynı yolla geri dönebilirsiniz. Hesaplanan tarihler bir sonraki Programla işleminde geri gelir. Geri yüklemek için projenin her bölümünü düzenleme ve maliyetleriyle kaynaklarını görme yetkisi gerekir. Projenin, WBS'nin ve kaynakların kodları ve alanları, eşikler ve yansımalar bugünkü gibi kalır. Maliyetleri veya kaynakları görmesine izin verilmeyen biri değişiklikleri onlarsız görür; projenin yalnızca bağlantısını açan biri ise geçmişi görmez.
 
 Scheduling and leveling options
 Programlama ve dengeleme seçenekleri
@@ -12804,6 +12849,12 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 Geçmiş: {}
 
+Version {}, saved {} by {}.
+Sürüm {0}, {1} {2} tarafından kaydedildi.
+
+Version {}.
+Sürüm {}.
+
 This is the project as it is now.
 Bu, projenin şu anki hâli.
 
@@ -12815,6 +12866,12 @@ Save your own changes first.
 
 Shows what would change first
 Önce nelerin değişeceğini gösterir
+
+&Open This Version
+Bu Sürümü &Aç
+
+Opens it to look at, print or export. Nothing in it can be changed
+Bakmak, yazdırmak veya dışa aktarmak için açar. İçinde hiçbir şey değiştirilemez
 
 Everybody
 Herkes
@@ -12936,9 +12993,6 @@ SDEF (Standard Data Exchange Format)
 Microsoft Project binary (MPP)
 Microsoft Project ikili biçimi (MPP)
 
-SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that.
-SAM, Microsoft Project ikili (.mpp) biçimini okumaz. Planı Microsoft Project'ten XML veya MPX olarak kaydedip onu içe aktarın.
-
 Spreadsheet (XLS)
 Hesap tablosu (XLS)
 
@@ -12977,9 +13031,6 @@ SAM CPP dışa aktarım profili 1
 
 Shared export requires full project view. Shared template edits require the CPP template privilege.
 Paylaşılan dışa aktarım tam proje görünümü gerektirir. Paylaşılan şablon düzenlemeleri CPP şablon yetkisi gerektirir.
-
-SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
-SAM, Microsoft Project ikili (.mpp) biçimini yazmaz. Bunun yerine Microsoft Project XML dışa aktarın.
 
 SAM does not write the older Excel .xls format. Export .xlsx instead.
 SAM eski Excel .xls biçimini yazmaz. Bunun yerine .xlsx dışa aktarın.
@@ -13496,6 +13547,21 @@ Paylaşılan proje açılıyor…
 
 Reading the current shared version…
 Geçerli paylaşılan sürüm okunuyor…
+
+Opening the older version…
+Eski sürüm açılıyor…
+
+This server is older than your SAM and cannot open older versions yet.
+Bu sunucu SAM sürümünüzden eski ve eski sürümleri henüz açamıyor.
+
+An older version is open to look at. Nothing in it can be changed.
+Daha eski bir sürüm bakmak için açık. İçinde hiçbir şey değiştirilemez.
+
+Back to the Latest Version
+En Son Sürüme Dön
+
+You can look at it, print it and export it. Nothing in it can be changed.
+Ona bakabilir, yazdırabilir ve dışa aktarabilirsiniz. İçinde hiçbir şey değiştirilemez.
 
 Commit or discard the pending activity edit before changing another activity.
 Başka bir aktiviteyi değiştirmeden önce bekleyen aktivite düzenlemesini işleyin veya vazgeçin.
@@ -14097,6 +14163,9 @@ Paylaşılan proje işlendi. Hesaplanan tarihler temizlendi; yenilemek için Pro
 Choose between one and 2000 activities to link.
 Bağlamak için 1 ile 2000 arasında aktivite seçin.
 
+This server is older than your SAM and cannot take this change yet. Nothing was changed.
+Bu sunucu SAM sürümünüzden eski ve bu değişikliği henüz kabul edemiyor. Hiçbir şey değiştirilmedi.
+
 The server's result for {} no longer matches the review you confirmed. Nothing was saved. Refresh, then make the change again.
 Sunucunun {} için sonucu artık onayladığınız incelemeyle eşleşmiyor. Hiçbir şey kaydedilmedi. Yenileyip değişikliği yeniden yapın.
 
@@ -14126,6 +14195,9 @@ Sorunları değiştirmeden önce bekleyen paylaşılan düzenlemeyi işleyin (F1
 
 This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
 Bu sunucu SAM sürümünüzden eski ve yapıştırılan satırları henüz alamıyor. Hiçbir şey değiştirilmedi.
+
+This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
+Bu sunucu SAM sürümünüzden eski ve aktivite tablosundan henüz özet oluşturamıyor. Hiçbir şey değiştirilmedi.
 
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Sunucunun kaydettiği, onayladığınız değişiklikle eşleşmiyor. Yeniden denemeden önce yenileyin.
@@ -15543,6 +15615,9 @@ Satırı bir düzey içeri, üstündeki satırın altına taşı
 Live with {}{}
 {}{} ile canlı
 
+{} commented on {}.
+{}, {} için yorum yazdı.
+
 What you can do in this project has changed.
 Bu projede yapabilecekleriniz değişti.
 
@@ -15554,9 +15629,6 @@ Biri
 
 {} changed the project.
 {} projeyi değiştirdi.
-
-{} commented on {}.
-{}, {} için yorum yazdı.
 
 You
 Siz
@@ -15641,9 +15713,6 @@ Kaydedilmiş ileti yok.
 
 #{} {} to {}: {} (via {}:{}, {})
 #{} {} alıcı {}: {} ({}:{} üzerinden, {})
-
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 
 SAM Scheduler could not find its drawing area on this page. Reload the page.
 SAM Scheduler bu sayfada çizim alanını bulamadı. Sayfayı yeniden yükleyin.
@@ -15993,6 +16062,9 @@ Henüz EPS seçilmedi
 Select EPS: the enterprise folder the project is created in
 EPS Seç: projenin oluşturulacağı kurumsal klasör
 
+Finish creates the project. EPS: {}. Planned Start: {}.
+Bitir projeyi oluşturur. EPS: {}. Planlanan Başlangıç: {}.
+
 Finish still needs {}.
 Bitir için hâlâ {} gerekiyor.
 
@@ -16004,9 +16076,6 @@ Hesabınız sunucuda bir EPS yönetmiyor.
 
 Add EPS nodes on the server in Enterprise > Enterprise Project Structure.
 Sunucuda Kurum > Kurumsal Proje Yapısı'nda EPS düğümleri ekleyin.
-
-Create Project
-Proje Oluştur
 
 Load notebook topics
 Not defteri konularını yükle
@@ -18059,6 +18128,15 @@ Tüm Sütunlar
 
 Grid Lines
 Kılavuz Çizgileri
+
+Heading Color
+Başlık Rengi
+
+Code and field columns after
+Kod ve alan sütunları şundan sonra
+
+The last column
+Son sütun
 
 Gantt Chart
 Gantt Şeması
@@ -20901,6 +20979,57 @@ Activity {}: replace {} with another role
 Replace role on this activity
 Bu aktivitede rolü değiştir
 
+Open SAM Project
+SAM Projesi Aç
+
+With it
+Birlikte
+
+Made by
+Oluşturan
+
+Add it to your projects to work on it. The file itself stays as it is.
+Üzerinde çalışmak için projelerinize ekleyin. Dosyanın kendisi olduğu gibi kalır.
+
+This project is already on this computer, the same as in the file.
+Bu proje zaten bu bilgisayarda ve dosyadakiyle aynı.
+
+This project is already on this computer, the same as in the file. The file also has saved work that is not here.
+Bu proje zaten bu bilgisayarda ve dosyadakiyle aynı. Dosyada ayrıca burada olmayan kayıtlı çalışmalar var.
+
+{} is already on this computer, and it is not the same as in the file. Open the one here, or add the file as a new project {}. Neither replaces the other.
+{} zaten bu bilgisayarda ve dosyadakiyle aynı değil. Buradakini açın veya dosyayı yeni proje {} olarak ekleyin. Hiçbiri diğerinin yerini almaz.
+
+Add the Saved Work
+Kayıtlı Çalışmayı Ekle
+
+Open the One Here
+Buradakini Aç
+
+Add as a New Project
+Yeni Proje Olarak Ekle
+
+Include saved analyses, submission records and items marked in Schedule Health
+Kayıtlı analizleri, sunum kayıtlarını ve Program Sağlığı'nda işaretlenen öğeleri dahil et
+
+Leave them out when the file goes to someone who should not see them, such as the other side of a claim.
+Dosya, bunları görmemesi gereken birine gidiyorsa (örneğin bir hak talebinin karşı tarafına) dahil etmeyin.
+
+Close the shared project first, then open the file again.
+Önce paylaşılan projeyi kapatın, sonra dosyayı yeniden açın.
+
+A .schd file opens in SAM Scheduler on a computer. Export an XER to bring the project into the browser.
+Bir .schd dosyası, bilgisayardaki SAM Scheduler'da açılır. Projeyi tarayıcıya getirmek için XER dışa aktarın.
+
+{} is added, but not all of its saved analyses, submissions and marks: {}
+{} eklendi, ancak kayıtlı analizlerinin, sunumlarının ve işaretlerinin tümü eklenemedi: {}
+
+{} is on this computer now, with {}.
+{} artık bu bilgisayarda, {} ile birlikte.
+
+Exported {}, with {}.
+{} dışa aktarıldı, {} ile birlikte.
+
 {}, this update (open)
 {}, bu güncelleme (açık)
 
@@ -22419,6 +22548,12 @@ Bir kaynak satırı seçin.
 Leveling Priority of an imported source file comes from the file; change it in the source file.
 İçe aktarılan kaynak dosyanın Dengeleme Önceliği dosyadan gelir; kaynak dosyada değiştirin.
 
+A finish milestone has a finish and no start.
+Bitiş kilometre taşının bitişi vardır, başlangıcı yoktur.
+
+A start milestone has a start and no finish.
+Başlangıç kilometre taşının başlangıcı vardır, bitişi yoktur.
+
 The WBS element's name: change it in the WBS window or the WBS column's element.
 WBS öğesinin adı: WBS penceresinde veya WBS sütununun öğesinde değiştirin.
 
@@ -22434,14 +22569,8 @@ Kaynak geri bildirimi: Geri Bildirim sekmesinde okuyun.
 Compared or derived; not typed in.
 Karşılaştırılan veya türetilen; yazılmaz.
 
-Constraints: set them in Activity Details > Status.
-Kısıtlar: Aktivite Ayrıntıları > Durum'da ayarlayın.
-
 Project Status: set it in the Projects window's General tab.
 Proje Durumu: Projeler penceresinin Genel sekmesinde ayarlayın.
-
-Resources: assign them in Activity Details > Resources.
-Kaynaklar: Aktivite Ayrıntıları > Kaynaklar'da atayın.
 
 Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.
 Bütçelenen Toplam Maliyet: bütçeleri Aktivite Ayrıntıları > Kaynaklar ve Giderler'de belirleyin.
@@ -22466,9 +22595,6 @@ Proje ID {} olarak değiştirildi; İşle yeni projeyi onunla kaydeder.
 
 Edit WBS sends the new code with its edit.
 WBS Düzenle yeni kodu kendi düzenlemesiyle gönderir.
-
-A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
-Paylaşılan proje bir seferde bir WBS değişikliğini önizler: önce yeni WBS Kodunu, sonra adı veya üst öğeyi uygulayın.
 
 The activity code is no longer in the project.
 Aktivite kodu artık projede yok.
@@ -22511,6 +22637,12 @@ Aktivite adı değişti. Geri Al kullanılabilir.
 
 Activity moved to WBS 
 Aktivite şu WBS'ye taşındı:
+
+Relationships changed. F9 recalculates; F10 commits.
+İlişkiler değişti. F9 yeniden hesaplar; F10 işler.
+
+Resources changed. F9 recalculates; F10 commits.
+Kaynaklar değiştirildi. F9 yeniden hesaplar; F10 işler.
 
 Original Duration changed. F9 recalculates; F10 commits.
 Orijinal Süre değişti. F9 yeniden hesaplar; F10 işler.
@@ -23313,8 +23445,14 @@ Bu tarayıcının SAM için tuttukları başka bir sürümle oluşturulmuş.
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
 Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size XER dosyası olarak verir.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
-Çalışmanız ilerledikçe bu tarayıcıda saklanır. Başka bir yerde de saklamak için SAM Cloud'a veya XER dosyası olarak kaydedin.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size MPP dosyası olarak verir.
+
+Your changes are gone when you leave this page.
+Bu sayfadan ayrıldığınızda değişiklikleriniz kaybolur.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Çalışmanız ilerledikçe bu tarayıcıda saklanır. Başka bir yerde de saklamak için SAM Cloud'a veya dosya olarak kaydedin.
 
 Opening a shared project
 Paylaşılan proje açma
@@ -23568,6 +23706,12 @@ SAM Cloud'a kaydet
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Her bilgisayarda açın, her gece yedeklensin, tek başınıza veya ekibinizle. Ayda {} ve üzeri.
 
+Save as an MPP file
+MPP dosyası olarak kaydet
+
+Opens in Microsoft Project and in SAM.
+Microsoft Project'te ve SAM'de açılır.
+
 Save as an XER file
 XER dosyası olarak kaydet
 
@@ -23591,6 +23735,9 @@ Projenizin yerini alır. Bu tarayıcı aynı anda yalnızca birini saklar.
 
 Save mine, then open it
 Önce benimkini kaydet, sonra aç
+
+Yours downloads as an MPP file.
+Sizinki MPP dosyası olarak indirilir.
 
 Yours downloads as an XER file.
 Sizinki XER dosyası olarak indirilir.
@@ -24024,6 +24171,12 @@ Two Lines
 Three Lines
 Üç Satır
 
+Years on a row of their own
+Yıllar kendi satırında
+
+Choose a Date Interval such as Month/Week first.
+Önce Ay/Hafta gibi bir Tarih Aralığı seçin.
+
 PS is the earliest project start. Choose the arrow for the other choices.
 PS en erken proje başlangıcıdır. Diğer seçenekler için oku seçin.
 
@@ -24321,6 +24474,9 @@ Yayımla
 Website published: {} files in {}
 Web sitesi yayımlandı: {1} içinde {0} dosya
 
+Your schedules on any computer, backed up every night, alone or with your team.
+İş programlarınız her bilgisayarda, her gece yedeklenir, tek başınıza veya ekibinizle.
+
 Open an existing project…
 Mevcut bir proje aç…
 
@@ -24335,9 +24491,6 @@ Bu çalışma alanında henüz kayıtlı proje yok. Önce bir tane oluşturun.
 
 Open a shared project…
 Paylaşılan proje aç…
-
-Your schedules on any computer, backed up every night, alone or with your team.
-İş programlarınız her bilgisayarda, her gece yedeklenir, tek başınıza veya ekibinizle.
 
 Turn this window off in Edit > User Preferences > Application.
 Bu pencereyi Düzen > Kullanıcı Tercihleri > Uygulama'dan kapatın.
@@ -24580,7 +24733,7 @@ Revision effect {}
 Revizyon etkisi {}
 
 The half-step takes {}'s progress for {} activities, leaves out {} activities added in {} and keeps {} activities only {} has.
-Yarım adım {} aktivite için {} ilerlemesini alır, {} güncellemesinde eklenen {} aktiviteyi dışarıda bırakır ve yalnızca {} güncellemesinde olan {} aktiviteyi tutar.
+Yarım adım {1} aktivite için {0} ilerlemesini alır, {3} güncellemesinde eklenen {2} aktiviteyi dışarıda bırakır ve yalnızca {5} güncellemesinde olan {4} aktiviteyi tutar.
 
 The two effects add up to the movement exactly.
 İki etki harekete tam olarak toplanır.
@@ -25574,6 +25727,12 @@ Aktiviteleri Bağla
 
 Unlink Activities
 Aktivite Bağlantılarını Kaldır
+
+Indent Activities
+Aktiviteleri İçeri Al
+
+Outdent Activities
+Aktiviteleri Dışarı Al
 
 Select All
 Tümünü Seç
@@ -29941,7 +30100,7 @@ Select at least one status update
 En az bir durum güncellemesi seçin
 
 Status update {} for {} is selected twice
-{} için {} durum güncellemesi iki kez seçilmiş
+{1} için {0} durum güncellemesi iki kez seçilmiş
 
 {} ({}): this decision does not apply to a {} status update. Nothing was written.
 {} ({}): bu karar {} durum güncellemesine uygulanmaz. Hiçbir şey yazılmadı.
@@ -31731,6 +31890,24 @@ OBS içe aktarma yalnızca yeni öğe ekleyebilir.
 The OBS import changed since Preview. Nothing was saved.
 OBS içe aktarma Önizlemeden sonra değişti. Hiçbir şey kaydedilmedi.
 
+Select one or more activities first.
+Önce bir veya daha fazla aktivite seçin.
+
+Select activities that stand under one WBS element.
+Tek bir WBS öğesinin altındaki aktiviteleri seçin.
+
+The {} link between {} and {} cannot stand on a summary of several activities. Change it first, then indent.
+{} bağlantısı ({} ile {} arasında) birden fazla aktivitenin özetinde olamaz. Önce onu değiştirin, sonra içeri alın.
+
+Indent puts activities under the one above them, and there is none here. Select the ones below it.
+İçeri alma, aktiviteleri üstlerindeki aktivitenin altına koyar; burada üstte aktivite yok. Onun altındakileri seçin.
+
+{} {} has progress, which a summary takes from the activities under it. Clear it first, then indent.
+{} {} için ilerleme var; bir özet ilerlemeyi altındaki aktivitelerden alır. Önce ilerlemeyi temizleyin, sonra içeri alın.
+
+These activities stand at the top of the project already.
+Bu aktiviteler zaten projenin en üst düzeyinde.
+
 In progress
 Devam ediyor
 
@@ -32596,7 +32773,7 @@ ondan geri yüklenen 1 temel plan
 ondan geri yüklenen {} temel plan
 
 Project {} still names {} at {}, which SAM cannot carry to a new Project ID. Nothing was changed.
-{} projesi hâlâ {} konumunda {} adını belirtiyor ve SAM bunu yeni bir Proje ID'ye taşıyamıyor. Hiçbir şey değiştirilmedi.
+{0} projesi hâlâ {2} konumunda {1} adını belirtiyor ve SAM bunu yeni bir Proje ID'ye taşıyamıyor. Hiçbir şey değiştirilmedi.
 
 Project {} would not open with {}'s new Project ID ({}). Nothing was changed.
 {} projesi, {} projesinin yeni Proje ID'siyle açılmazdı ({}). Hiçbir şey değiştirilmedi.
@@ -32829,6 +33006,9 @@ Bu projede atılacak yansıma yok
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Bu yansımayla proje {} bayt olur; bu, 16 MiB ({} bayt) depolama sınırının üzerinde. Hiçbir şey yazılmadı
 
+WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
+{} WBS kodu bu projede zaten var; bir WBS kodu tek bir öğeyi adlandırır. Hiçbir şey değiştirilmedi.
+
 Unknown WBS {}
 Bilinmeyen WBS {}
 
@@ -32840,9 +33020,6 @@ Projenin kendi WBS öğesi projeyle adlandırılır: bunun yerine Proje ID'sini 
 
 WBS code {}: {}
 WBS kodu {}: {}
-
-WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
-{} WBS kodu bu projede zaten var; bir WBS kodu tek bir öğeyi adlandırır. Hiçbir şey değiştirilmedi.
 
 WBS {} is named by its path through {}, because its code repeats elsewhere in the project, which is allowed; SAM cannot yet give it the new path in the original XML. Nothing was changed.
 {} WBS'si, kodu projede başka yerde yinelendiği için ({} üzerinden yoluyla adlandırılır; buna izin verilir); SAM ona özgün XML'de yeni yolu henüz veremiyor. Hiçbir şey değiştirilmedi.
@@ -33881,6 +34058,36 @@ Yük testi ve onay
 
 Upgrade complete
 Yenileme tamamlandı
+
+This .schd file was not made by SAM Scheduler. Other programs use the same ending. Nothing was opened.
+Bu .schd dosyası SAM Scheduler ile oluşturulmamış. Başka programlar da aynı uzantıyı kullanır. Hiçbir şey açılmadı.
+
+This file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was opened.
+Bu dosya SAM Scheduler'ın daha yeni bir sürümüyle oluşturulmuş. Açmak için SAM Scheduler'ı güncelleyin. Hiçbir şey açılmadı.
+
+A record changed while the file was being made. Nothing was written; try again.
+Dosya oluşturulurken bir kayıt değişti. Hiçbir şey yazılmadı; yeniden deneyin.
+
+With its submissions and analyses this project is larger than one file can hold. Leave them out, or use Workspace > Backup instead. Nothing was written.
+Bu proje, sunumları ve analizleriyle birlikte tek bir dosyaya sığmayacak kadar büyük. Onları dışarıda bırakın veya Çalışma alanı > Yedekle'yi kullanın. Hiçbir şey yazılmadı.
+
+Cannot write {} into the file: {}
+{} dosyaya yazılamıyor: {}
+
+Cannot finish the file: {}
+Dosya tamamlanamıyor: {}
+
+This file is damaged, or it was changed outside SAM Scheduler ({}). Nothing was opened. Ask for the file again.
+Bu dosya bozuk veya SAM Scheduler dışında değiştirilmiş ({}). Hiçbir şey açılmadı. Dosyayı yeniden isteyin.
+
+This file unpacks to more than SAM Scheduler opens. Nothing was opened.
+Bu dosya açıldığında SAM Scheduler'ın açtığı boyutu aşıyor. Hiçbir şey açılmadı.
+
+This file is larger than SAM Scheduler opens. Nothing was opened.
+Bu dosya SAM Scheduler'ın açtığından daha büyük. Hiçbir şey açılmadı.
+
+The workspace changed while the project was being added.
+Proje eklenirken çalışma alanı değişti.
 
 Critical Method
 Kritik Yöntemi
@@ -34978,10 +35185,10 @@ Delete the layout "{}" from {}
 "{}" yerleşimini {} içinden sil
 
 Rename the layout "{}" to "{}" in {}
-"{}" yerleşiminin adını {} içinde "{}" yap
+"{0}" yerleşiminin adını {2} içinde "{1}" yap
 
 Copy "{}" from {} to "{}" in {}
-"{}" yerleşimini {} içinden {} içine "{}" olarak kopyala
+"{0}" yerleşimini {1} içinden {3} içine "{2}" olarak kopyala
 
 Every user of project {}: Editors can change it, Viewers can only read it.
 {} projesinin her kullanıcısı: Düzenleyiciler değiştirebilir, Görüntüleyiciler yalnızca okuyabilir.
@@ -36107,6 +36314,42 @@ Sıralı satırlar düz listelenir; WBS düzeyi yine her satırda gösterilir
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 İzleme yerleşimi {} ({}), özet dönemi {}, veri tarihi {}{}\n
+
+The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
+{} kimliğinde virgül var; virgül burada kimlikleri ayırır. Bunu Aktivite Ayrıntıları > İlişkiler bölümünde değiştirin.
+
+{} is this activity itself.
+{} bu aktivitenin kendisidir.
+
+The lag in {} could not be read. Write it like FS+2d or SS-4h.
+{} içindeki gecikme okunamadı. FS+2d veya SS-4h gibi yazın.
+
+{} is no Activity ID and no line of the table. Write it like A1010, A1020SS+2d.
+{} bir aktivite kimliği veya tablo satırı değil. A1010, A1020SS+2d gibi yazın.
+
+More than one relationship between {} and {}: change that in Activity Details > Relationships.
+{} ve {} arasında birden fazla ilişki olurdu. Bunu Aktivite Ayrıntıları > İlişkiler bölümünde değiştirin.
+
+{} has a bracket too few. Write it like Crew[50%].
+{} içinde bir köşeli ayraç eksik. Ekip[50%] gibi yazın.
+
+{} names no resource. Write it like Crew[50%].
+{} bir kaynak adı içermiyor. Ekip[50%] gibi yazın.
+
+More than one resource is called {}. Write the ID of the one you mean.
+{} adında birden fazla kaynak var. Kastettiğinizin ID'sini yazın.
+
+The brackets in {} could not be read. Write how much of the time, like Crew[50%], or how much of a material, like Concrete[20].
+{} içindeki köşeli ayraçlar okunamadı. Ekip[50%] gibi zamanın ne kadarını ya da Beton[20] gibi malzemenin ne kadarını yazın.
+
+{} has no unit of measure yet. Give it one in the Resources window first.
+{} için henüz ölçü birimi yok. Önce Kaynaklar penceresinde bir birim verin.
+
+{} is there twice.
+{} iki kez yazılmış.
+
+This activity has started. Change its resources in Activity Details > Resources, with the hours done and left.
+Bu aktivite başladı. Kaynaklarını Aktivite Ayrıntıları > Kaynaklar bölümünde, yapılan ve kalan saatlerle birlikte değiştirin.
 
 The clock is outside the supported date range
 Saat desteklenen tarih aralığının dışında
@@ -40683,6 +40926,15 @@ Sayfa Yok
 Filter List
 Filtre Listesi
 
+Project Start
+Proje Başlangıcı
+
+Project Finish
+Proje Bitişi
+
+Program and Version
+Program ve Sürüm
+
 Time
 Saat
 
@@ -40754,6 +41006,72 @@ Tamamlanma yüzdesi aritmetik aralığını aşıyor
 
 Units exceed the arithmetic range
 Birimler aritmetik aralığını aşıyor
+
+Farvardin
+Ferverdin
+
+Ordibehesht
+Ordibeheşt
+
+Khordad
+Hordad
+
+Tir
+Tir
+
+Mordad
+Mordad
+
+Shahrivar
+Şehriver
+
+Mehr
+Mihr
+
+Aban
+Aban
+
+Azar
+Azer
+
+Dey
+Dey
+
+Bahman
+Behmen
+
+Esfand
+İsfend
+
+Far
+Fer
+
+Ord
+Ord
+
+Kho
+Hor
+
+Mor
+Mor
+
+Sha
+Şeh
+
+Meh
+Mih
+
+Aba
+Aba
+
+Aza
+Aze
+
+Bah
+Beh
+
+Esf
+İsf
 
 Local resource-only planned value at the explicit current Data Date. Frozen unstarted Task Dependent assignment windows, activity-calendar whole working hours and flat Labor/Nonlabor prices. Exact fractions, clamped cutoff, no rounding or FX. Unknown money/dates remain unknown, including before start. No total source BAC, expenses, curves, manual buckets, performance inference or compatibility. Historical snapshots and current state are unchanged.
 Açık geçerli Veri Tarihinde yerel, yalnızca kaynağa dayalı planlanan değer. Dondurulmuş, başlamamış Göreve Bağlı atama pencereleri, aktivite takvimi tam çalışma saatleri ve sabit İşçilik/İşçilik dışı fiyatlar. Kesin kesirler, sınırlanmış kesim, yuvarlama veya kur çevrimi yok. Bilinmeyen para/tarihler, başlangıçtan önce dahil bilinmeyen kalır. Toplam kaynak BAC, giderler, eğriler, elle aralıklar, performans çıkarımı veya uyumluluk yoktur. Geçmiş anlık görüntüler ve güncel durum değişmez.
@@ -40879,7 +41197,7 @@ The selected layout is missing.
 Seçili yerleşim eksik.
 
 Open {} by default in {}
-{} içinde {} varsayılan olarak açılsın
+{1} içinde {0} varsayılan olarak açılsın
 
 Restore the standard startup layout in {}
 {} içinde standart başlangıç yerleşimini geri yükle
@@ -40924,7 +41242,7 @@ Layout "{}": {}
 "{}" yerleşimi: {}
 
 The layout file names "{}" twice for the {} view.
-Yerleşim dosyası {} görünümü için "{}" öğesini iki kez belirtiyor.
+Yerleşim dosyası {1} görünümü için "{0}" öğesini iki kez belirtiyor.
 
 A layout file is UTF-8 text.
 Yerleşim dosyası UTF-8 metindir.
@@ -42440,6 +42758,12 @@ Yüzde olarak göster (%50)
 
 Show as units/duration (4h/d)
 Birim/süre olarak göster (4sa/g)
+
+Gregorian (27-Dec-26)
+Miladi (27-Ara-26)
+
+Persian (1405/10/06)
+İran (1405/10/06)
 
 Financial Periods: {} must be a real date as YYYY-MM-DD, or blank.
 Mali Dönemler: {} YYYY-MM-DD biçiminde gerçek bir tarih veya boş olmalıdır.
@@ -45513,6 +45837,9 @@ Kayıtlı finansman kaynağı sözlüğü bütünlük denetiminden geçemedi.
 The saved global security settings failed their integrity check.
 Kayıtlı genel güvenlik ayarları bütünlük denetiminden geçemedi.
 
+This version is from before the project got the ID it has now, so it cannot be opened.
+Bu sürüm, projenin şimdiki ID'sini almasından öncesine ait olduğundan açılamıyor.
+
 The consent message must not be empty.
 Onay iletisi boş olamaz.
 
@@ -46524,9 +46851,6 @@ The password file {} could not be read: {}
 The password file {}: {}
 {} parola dosyası: {}
 
-Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
-İlk yöneticinin parolasını yazıp Enter'a basın. Yazarken ekranda görünecektir; bunu önlemek için bir dosyaya koyup --password-file kullanın.
-
 The password could not be read from standard input: {}
 Parola standart girdiden okunamadı: {}
 
@@ -47415,8 +47739,8 @@ Dosya son satırından önce bitiyor, yani kesilmiş olabilir. Yeniden dışa ak
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 Bu dosya UTF-16 metin olarak kaydedilmiş; SAM bunu okumaz. UTF-8 (veya Windows-1252) metin olarak yeniden kaydedip kullanın.
 
-This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.
-Bu bir XER değil, Microsoft Project .mpp dosyası ve SAM .mpp dosyalarını okumaz. Microsoft Project'te File > Save As seçip XML Format'ı seçin, sonra onu içe aktarın.
+This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.
+Bu bir XER değil, Microsoft Project .mpp dosyası. Dosya > İçe Aktar, Microsoft Project ile açın.
 
 This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.
 Bu bir XER metin dosyası değil, bir zip paketi (çalışma kitabı veya sıkıştırılmış dosya). Açın veya içindeki XER'i seçin.
@@ -47517,9 +47841,6 @@ XER'de proje yok
 The project has no root WBS
 Projenin kök WBS'si yok
 
-Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
-Microsoft Project XML'de görevler ve kaynaklar için onar anahat kodu vardır. Bu projede {} proje aktivite kodu tipi ve {} kaynak kodu tipi var. Dışa aktarmadan önce her grubu ona indirin.
-
 Outline Code{}
 Anahat Kodu{}
 
@@ -47544,20 +47865,32 @@ Birim fiyatlar
 Rate
 Birim fiyat
 
-Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Kaynak Microsoft Project XML 2002/3 düzeni; Microsoft Project iki görev arasında tek bağlantı tutar, bu yüzden aynı iki görev arasındaki ikinci bağlantı (başka tip veya gecikme) dışarıda bırakıldı; görev ve kaynak UID'leri SAM'indir (veritabanı kimlikleri yazılmaz); SAM'in kendi Microsoft Project içe aktarması bu düzeni geri okur.
+{} assignments name an activity or resource that is not in the project, so they were left out.
+{} atama, projede olmayan bir aktivite veya kaynağı gösterdiği için dışarıda bırakıldı.
 
-Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-Kaynak Microsoft Project XML 2002/3 düzeni; görev ve kaynak UID'leri SAM'indir (veritabanı kimlikleri yazılmaz); SAM'in kendi Microsoft Project içe aktarması bu düzeni geri okur.
+{} assignments repeat a resource on the same activity. Microsoft Project holds one, so their work and costs were added to the first.
+{} atama aynı aktivitede bir kaynağı yineliyor. Microsoft Project yalnızca birini tutar, bu yüzden işleri ve maliyetleri ilkine eklendi.
 
-Format must be xml, mpx or sdef
-Biçim xml, mpx veya sdef olmalıdır
+{} links were left out, because the same two activities are already linked and Microsoft Project holds one link between them.
+{} ilişki dışarıda bırakıldı, çünkü aynı iki aktivite zaten bağlı ve Microsoft Project aralarında tek bağlantı tutar.
+
+Microsoft Project has no custom field left for: {}.
+Microsoft Project'te şunlar için özel alan kalmadı: {}.
 
 {} holds a tab or line break, which a SAM project cannot keep
 {} sekme veya satır sonu içeriyor; SAM projesi bunu tutamaz
 
 {} {} is not a date and time (YYYY-MM-DDTHH:MM:SS)
 {} {} bir tarih ve saat değil (YYYY-MM-DDTHH:MM:SS)
+
+Resource {}'s name
+{} kaynağının adı
+
+Resource {}: its ID {} is repeated
+{} kaynağı: {} ID'si yinelenmiş
+
+Resource UID {} appears twice
+{} Kaynak UID'si iki kez görünüyor
 
 The project name
 Proje adı
@@ -47637,17 +47970,11 @@ Bu proje, SAM'in {} baytlık proje alanı için çok büyük (tipli yansıtması
 {}: {}. It was not imported.
 {}: {}. İçe aktarılmadı.
 
-Task {} ({}): its notes cannot be kept ({}). It was not imported.
-{} görevi ({}): notları tutulamıyor ({}). İçe aktarılmadı.
-
 Independent input projection from a {} file
 {} dosyasından bağımsız girdi yansıtması
 
 {} fields plus explicitly supplied local calculation context
 {} alanları ve açıkça sağlanan yerel hesaplama bağlamı
-
-Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
-Microsoft Project A–E birim fiyat tabloları ve atama seçimleri kaydedildi. SAM desteklenen saatlik birim fiyatlarını tarihli fiyat tipleriyle hesaplar. Fazla mesai birim fiyatları, kullanım başı ücretler ve diğer birimler XML dışa aktarma için korunur.
 
 Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.
 Takvim tanımları geçerlilik tarihleriyle kaydedilir. Çakışan tarihlerde sonraki istisnalar önceliklidir.
@@ -47657,12 +47984,6 @@ Takvim tanımları geçerlilik tarihleriyle kaydedilir. Çakışan tarihlerde so
 
 {} {} is not a non-negative number
 {} {} negatif olmayan bir sayı değil
-
-Resource {}'s name
-{} kaynağının adı
-
-Resource {}: its ID {} is repeated
-{} kaynağı: {} ID'si yinelenmiş
 
 Resource {} ({}): type {} is not 0, 1 or 2
 {} kaynağı ({}): tip {} 0, 1 veya 2 değil
@@ -47684,9 +48005,6 @@ Resource calendar {}: base calendar {} is missing
 
 Resource {} ({}): {}
 {} kaynağı ({}): {}
-
-Resource UID {} appears twice
-{} Kaynak UID'si iki kez görünüyor
 
 An assignment names resource {} that the file does not hold
 Bir atama, dosyada bulunmayan {} kaynağını gösteriyor
@@ -47712,6 +48030,9 @@ Activity {}, resource {}: SAM could not use the saved assignment. It used the wo
 Task {}: CostRateTable must select A through E (0 through 4)
 {} görevi: CostRateTable A ile E (0 ile 4) arasında seçmelidir
 
+Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.
+Efor Düzeyi veya WBS Özeti aktivitelerindeki kaynaklar: {}. SAM bu aktiviteler için böyle bir dosyadan kaynak almaz, bu yüzden dışarıda bırakıldılar: {}.
+
 The retained Microsoft Project record is damaged
 Korunan Microsoft Project kaydı hasarlı
 
@@ -47723,6 +48044,45 @@ Bu proje bir SDEF dosyasından geldi, bu yüzden özgün XER'i yok. SDEF dışa 
 
 This project came from a Microsoft Project file, so it has no original XER. Use the Microsoft Project XML export (workspace export-msp).
 Bu proje bir Microsoft Project dosyasından geldi, bu yüzden özgün XER'i yok. Microsoft Project XML dışa aktarmayı kullanın (workspace export-msp).
+
+Tasks placed by hand in Microsoft Project: {}. They keep their dates as Start On or After, and their links can still push them later: {}.
+Microsoft Project'te elle yerleştirilen görevler: {}. Tarihlerini "Şu Tarihte veya Sonra Başla" olarak korurlar; bağlantıları onları yine de ileri atabilir: {}.
+
+This project is planned backwards from its finish date. SAM plans forwards from its start date. Tasks that keep their dates from the file as Start On or After: {}.
+Bu proje bitiş tarihinden geriye doğru planlanmış. SAM başlangıç tarihinden ileriye doğru planlar. Dosyadaki tarihlerini "Şu Tarihte veya Sonra Başla" olarak koruyan görevler: {}.
+
+Tasks later in the file than their links and constraints say, for example after leveling: {}. They keep their dates as Start On or After: {}.
+Dosyada bağlantılarının ve kısıtlarının gerektirdiğinden daha geç olan görevler, örneğin dengelemeden sonra: {}. Tarihlerini "Şu Tarihte veya Sonra Başla" olarak korurlar: {}.
+
+Work not yet done begins on {} in the file, before the project's own start of {}. SAM uses that date as the project start and the data date.
+Henüz yapılmamış iş dosyada {} tarihinde başlıyor; bu, projenin kendi başlangıcı olan {} tarihinden önce. SAM bu tarihi proje başlangıcı ve veri tarihi olarak kullanır.
+
+The file has progress but no status date. SAM uses {}, where the first work not yet done begins, as the data date.
+Dosyada ilerleme var ama durum tarihi yok. SAM, henüz yapılmamış ilk işin başladığı {} tarihini veri tarihi olarak kullanır.
+
+SAM's dates are the same as in the file for all {} tasks.
+SAM'in tarihleri {} görevin tümünde dosyadakiyle aynı.
+
+SAM's dates are the same as in the file for {} of {} tasks. Check the others before you rely on them: {}. The last task finishes on {} in the file and on {} in SAM.
+SAM'in tarihleri {1} görevin {0} tanesinde dosyadakiyle aynı. Diğerlerine güvenmeden önce onları denetleyin: {2}. Son görev dosyada {3}, SAM'de {4} tarihinde bitiyor.
+
+Exceptions
+İstisnalar
+
+Task {} ({}): its notes cannot be kept ({}). It was not imported.
+{} görevi ({}): notları tutulamıyor ({}). İçe aktarılmadı.
+
+SAM could not read this .mpp file: it is damaged, or of a version SAM does not know. In Microsoft Project use File > Save As, choose XML Format and import that file. Nothing was imported.
+SAM bu .mpp dosyasını okuyamadı: dosya bozuk ya da SAM'ın bilmediği bir sürümden. Microsoft Project'te Dosya > Farklı Kaydet'i kullanın, XML biçimini seçin ve o dosyayı içe aktarın. Hiçbir şey içe aktarılmadı.
+
+This is not an .mpp file. Nothing was imported.
+Bu bir .mpp dosyası değil. Hiçbir şey içe aktarılmadı.
+
+This .mpp file is locked with a password. Open it in Microsoft Project, save it without the password and import it again. Nothing was imported.
+Bu .mpp dosyası parolayla kilitli. Microsoft Project'te açın, parolasız kaydedin ve yeniden içe aktarın. Hiçbir şey içe aktarılmadı.
+
+Occurrences
+Yinelemeler
 
 A quoted field that starts before line {} is not closed. Nothing was imported.
 {} numaralı satırdan önce başlayan tırnaklı bir alan kapatılmamış. Hiçbir şey içe aktarılmadı.
@@ -47874,9 +48234,6 @@ Task {}: predecessor {} is not a task of the file. The file may be cut off befor
 Project header Start Date
 Proje başlığı Start Date
 
-The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
-Proje bitiş tarihinden geriye programlanmış; SAM bunu içe aktarmaz. Hiçbir şey içe aktarılmadı.
-
 Project header Current Date
 Proje başlığı Current Date
 
@@ -47991,9 +48348,6 @@ Expected a Microsoft Project XML root Project in the namespace {}
 Element {} is outside the Microsoft Project namespace
 {} öğesi Microsoft Project ad alanının dışında
 
-The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
-Proje bitiş tarihinden geriye programlanmış; SAM yalnızca ileriye programlanmış projeleri içe aktarır. Hiçbir şey içe aktarılmadı.
-
 The project has no StartDate
 Projenin StartDate değeri yok
 
@@ -48042,9 +48396,6 @@ Activity {}: SAM could not read the saved assignments. Check the work and durati
 Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.
 Microsoft Project'in kendi başlangıç, bitiş, bolluk ve maliyet sonuçları içe aktarılmaz: programladığınızda SAM tarihleri kendisi hesaplar.
 
-Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
-SAM Tipleri olmadan Fixed Units, Sabit Birim/Zaman'a; Fixed Duration, Sabit Süre ve Birim/Zaman'a; Fixed Work ise Sabit Birim'e eşlenir. Must Start On ve Must Finish On, Şu Tarihte Başla ve Şu Tarihte Bitir'e eşlenir. Bitiş kısıtlı kilometre taşı Bitiş Kilometre Taşı, diğerleri Başlangıç Kilometre Taşı olur.
-
 No lag calendar was supplied. SAM uses the predecessor's calendar.
 Gecikme takvimi verilmedi. SAM öncülün takvimini kullanır.
 
@@ -48078,14 +48429,8 @@ Bir Calendar'ın UID'si yok
 Calendar UID
 Takvim UID'si
 
-Exceptions
-İstisnalar
-
 Calendar exception has no TimePeriod
 Takvim istisnasında TimePeriod yok
-
-Occurrences
-Yinelemeler
 
 Calendar {}: a dated WeekDay's period does not run forward within ten years
 {} takvimi: tarihli bir WeekDay dönemi on yıl içinde ileri doğru gitmiyor
@@ -48186,6 +48531,9 @@ Dosyada bu gecikmelerin {} tanesini sayacak bir tarih yok, bu yüzden çalışma
 1 link
 1 ilişki
 
+Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.
+Kilometre taşı olarak işaretlenmiş ama zaman alan görevler: {}. Süreleriyle birlikte olağan görev olarak alındılar: {}.
+
 {} no usable date and left out: {}.
 {} kullanılabilir bir tarih yoktu ve dışarıda bırakıldı: {}.
 
@@ -48221,6 +48569,12 @@ Dosyada bölünmüş, işi durup yeniden başlayan görevler: {}. SAM bir görev
 
 {} assignments are
 {} atama
+
+Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.
+Kilometre taşlarındaki kaynaklar: {}. Kilometre taşı zaman almaz, bu yüzden SAM'de kaynak taşımaz ve dışarıda bırakıldılar: {}.
+
+Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.
+Başlamamış görevlerde önceden ödenmiş maliyetler: {}. SAM bir görev başlamadan gerçekleşen maliyet tutmaz, bu yüzden dışarıda bırakıldılar: {}.
 
 {} a task or resource that was not imported and left out.
 {} içe aktarılmayan bir görevi veya kaynağı gösteriyordu ve dışarıda bırakıldı.
@@ -48417,8 +48771,8 @@ Dışa aktarma tarihi YYYY-MM-DD olmalıdır (örneğin 2027-03-01); {} bir tari
 Currency must be a three-letter uppercase code such as USD; {} is not.
 Para birimi USD gibi üç harfli büyük harfli bir kod olmalıdır; {} öyle değil.
 
-This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.
-Bu girdi dışa aktarıcısı SAM'in kendi projelerini kabul eder. İçe aktarılmış bir proje için adlar için kaynak ad düzenlemeleri (.xer), sınırlı ID değişiklikleri için kaynak adlar + Aktivite ID'leri (.xer), tüm düzenlemeler için SAM projesi (.sam.json) veya Özgün Kaynağı Dışa Aktar kullanın.
+This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.
+Bu girdi dışa aktarıcısı SAM'in kendi projelerini kabul eder. İçe aktarılmış bir proje için adlar için kaynak ad düzenlemeleri (.xer), sınırlı ID değişiklikleri için kaynak adlar + Aktivite ID'leri (.xer), tüm düzenlemeler için SAM projesi (.schd) veya Özgün Kaynağı Dışa Aktar kullanın.
 
 Export date must be YYYY-MM-DD
 Dışa aktarma tarihi YYYY-MM-DD olmalıdır
@@ -48465,8 +48819,8 @@ XER kök WBS kodunu/adını Proje ID'si/Adı olarak gösterir; rapor kök kod e�
 Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.
 Özgün uygulama/yönetici ayarlarını hedefte kontrol edin: otomatik programlama kapalı, dengeleme kapalı, atama maliyetini yeniden hesaplama kapalı, bu proje varsayılan, atanan takvim dönüştürmeleri açık. Bunlar bu XER'de aktarılmaz.
 
-XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.
-XER; SAM geçmişini, girdi kaynaklarını ve hesaplama kökenini içermez. Kaydedilmiş geçmiş için çalışma alanını, düzenlenebilir girdiler için SAM projesini (.sam.json) saklayın. Geri al bellekte kalır.
+XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.
+XER; SAM geçmişini, girdi kaynaklarını ve hesaplama kökenini içermez. Kaydedilmiş geçmiş için çalışma alanını, düzenlenebilir girdiler için SAM projesini (.schd) saklayın. Geri al bellekte kalır.
 
 This project levels resources during scheduling. XER cannot carry that option: turn on Level resources during scheduling in the Schedule Options of the program that opens the file before scheduling there.
 Bu proje programlama sırasında kaynakları dengeliyor. XER bu seçeneği taşıyamaz: dosyayı açan programda programlamadan önce Programlama Seçenekleri'nde programlama sırasında kaynakları dengelemeyi açın.
@@ -48486,8 +48840,8 @@ WBS kaynak miktarları WBSRSRC ve WBSRSRC_QTY satırları ({} dilim) olarak yaz�
 A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.
 Bu projedeki bir ad veya ID, Windows-1252'nin yazamadığı harfler içeriyor, bu yüzden tüm dosya UTF-8 olarak yazıldı ve utf8 olarak etiketlendi (hiçbir harf ? olmadı). SAM aynı ID ve adlarla geri okur; yalnızca Windows-1252 okuyan bir program bu harfleri yanlış gösterir.
 
-The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.
-XER; eşik denetimi ve kaldırma geçmişini, üretilen sorunların tam kökenini, her eşiğin sorumlu kullanıcısını ve sahip kaynağını ve izleme yerleşimini içermez; korumak için çalışma alanını veya SAM projesini (.sam.json) saklayın.
+The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
+XER; eşik denetimi ve kaldırma geçmişini, üretilen sorunların tam kökenini, her eşiğin sorumlu kullanıcısını ve sahip kaynağını ve izleme yerleşimini içermez; korumak için çalışma alanını veya SAM projesini (.schd) saklayın.
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 Programı Kontrol Et'in kullandığı planlanan bitiş tarihleri bu yalnızca girdi içeren XER'e dahil değildir; korumak için SAM projesini veya çalışma alanını saklayın.
@@ -48501,8 +48855,8 @@ Projenin kendisinin hâlâ tuttuğu {} adım şablonu yazılmadı: Aktivite Adı
 SAM code and user-field defaults are kept in the SAM project or dictionary. XER carries the supported definitions and assigned values without these defaults.
 SAM kod ve kullanıcı alanı varsayılanları SAM projesinde veya sözlükte tutulur. XER desteklenen tanımları ve atanmış değerleri bu varsayılanlar olmadan taşır.
 
-XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)
-XER dışa aktarma, SAM'in tanımadığı bir maliyet hesabı satırını taşıyamaz; SAM projesini (.sam.json) kullanın
+XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)
+XER dışa aktarma, SAM'in tanımadığı bir maliyet hesabı satırını taşıyamaz; SAM projesini (.schd) kullanın
 
 XER Cost Account ID
 XER Maliyet Hesabı ID'si
@@ -48519,8 +48873,8 @@ Bir malzeme {} birimini kullanıyor; bu birim sözlüğün ölçü birimi listes
 A resource names a unit that has no UMEASURE row.
 Bir kaynak, UMEASURE satırı olmayan bir birim belirtiyor.
 
-XER export cannot carry the budget records: {}. Use SAM project (.sam.json) to keep them
-XER dışa aktarma bütçe kayıtlarını taşıyamaz: {}. Korumak için SAM projesini (.sam.json) kullanın
+XER export cannot carry the budget records: {}. Use SAM project (.schd) to keep them
+XER dışa aktarma bütçe kayıtlarını taşıyamaz: {}. Korumak için SAM projesini (.schd) kullanın
 
 {}: the project has no root WBS node to carry it
 {}: projede onu taşıyacak kök WBS düğümü yok
@@ -48528,8 +48882,8 @@ XER dışa aktarma bütçe kayıtlarını taşıyamaz: {}. Korumak için SAM pro
 {}: its WBS {} is not exported
 {}: {} WBS'si dışa aktarılmadı
 
-{}: XER holds up to {} characters; shorten it or use SAM project (.sam.json)
-{}: XER en fazla {} karakter tutar; kısaltın veya SAM projesini (.sam.json) kullanın
+{}: XER holds up to {} characters; shorten it or use SAM project (.schd)
+{}: XER en fazla {} karakter tutar; kısaltın veya SAM projesini (.schd) kullanın
 
 {} responsible name
 {} sorumlu adı
@@ -48585,8 +48939,8 @@ Activity {}: XER holds a primary and a different secondary constraint, not {} tw
 Activity {}: An activity holds at most a primary and a secondary constraint
 {} aktivitesi: Bir aktivite en fazla bir birincil ve bir ikincil kısıt tutar
 
-XER export cannot carry the project issues: {}. Use SAM project (.sam.json) to keep them
-XER dışa aktarma proje sorunlarını taşıyamaz: {}. Korumak için SAM projesini (.sam.json) kullanın
+XER export cannot carry the project issues: {}. Use SAM project (.schd) to keep them
+XER dışa aktarma proje sorunlarını taşıyamaz: {}. Korumak için SAM projesini (.schd) kullanın
 
 XER export needs exactly one root WBS
 XER dışa aktarma tam olarak bir kök WBS gerektirir
@@ -48615,8 +48969,8 @@ XER Proje not defteri konusu
 XER WBS notebook topic
 XER WBS not defteri konusu
 
-XER export cannot carry the notebook: {}. Use SAM project (.sam.json) to keep it
-XER dışa aktarma not defterini taşıyamaz: {}. Korumak için SAM projesini (.sam.json) kullanın
+XER export cannot carry the notebook: {}. Use SAM project (.schd) to keep it
+XER dışa aktarma not defterini taşıyamaz: {}. Korumak için SAM projesini (.schd) kullanın
 
 XER Notebook topic ({})
 XER Not Defteri konusu ({})
@@ -48636,11 +48990,11 @@ Bir not defteri konusu MEMOTYPE'ta yok
 XER WBS notebook ({}): the value holds a tab or line break
 XER WBS not defteri ({}): değer sekme veya satır sonu içeriyor
 
-XER export cannot carry the financial periods: {}. Use SAM project (.sam.json) to keep them
-XER dışa aktarma mali dönemleri taşıyamaz: {}. Korumak için SAM projesini (.sam.json) kullanın
+XER export cannot carry the financial periods: {}. Use SAM project (.schd) to keep them
+XER dışa aktarma mali dönemleri taşıyamaz: {}. Korumak için SAM projesini (.schd) kullanın
 
-Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.sam.json)
-{} mali dönemi: XER en fazla {} karakterlik dönem adı tutar; kısaltın veya SAM projesini (.sam.json) kullanın
+Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.schd)
+{} mali dönemi: XER en fazla {} karakterlik dönem adı tutar; kısaltın veya SAM projesini (.schd) kullanın
 
 Financial period {}: its financial calendar {} is missing
 {} mali dönemi: {} mali takvimi eksik
@@ -48648,8 +49002,8 @@ Financial period {}: its financial calendar {} is missing
 Stored performance of period {}: the period is missing
 {} döneminin saklanan performansı: dönem eksik
 
-Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it
-{} döneminin saklanan performansı: {} aktivitesinde {} kaynağının dışa aktarılmış ataması yok; korumak için SAM projesini (.sam.json) kullanın
+Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it
+{} döneminin saklanan performansı: {} aktivitesinde {} kaynağının dışa aktarılmış ataması yok; korumak için SAM projesini (.schd) kullanın
 
 Stored performance of period {}: the cost of {} on {} is in {} but the export currency is {}; XER holds one currency per file
 {0} döneminin saklanan performansı: {2} üzerindeki {1} maliyeti {3} cinsinden ama dışa aktarma para birimi {4}; XER dosya başına tek para birimi tutar
@@ -48681,8 +49035,8 @@ Bitiş Sap.
 Start Var
 Başl. Sap.
 
-XER export cannot carry the thresholds: {}. Use SAM project (.sam.json) to keep them
-XER dışa aktarma eşikleri taşıyamaz: {}. Korumak için SAM projesini (.sam.json) kullanın
+XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
+XER dışa aktarma eşikleri taşıyamaz: {}. Korumak için SAM projesini (.schd) kullanın
 
 Threshold {}: its WBS {} is not in the project
 {} eşiği: {} WBS'si projede yok
@@ -48690,29 +49044,29 @@ Threshold {}: its WBS {} is not in the project
 Issue {}: its threshold {} is missing
 {} sorunu: {} eşiği eksik
 
-XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them
-XER dışa aktarma henüz {} tablosunu yazmıyor, bu yüzden kullanıcı tanımlı alanlarını taşıyamaz; korumak için SAM projesini (.sam.json) dışa aktarın
+XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
+XER dışa aktarma henüz {} tablosunu yazmıyor, bu yüzden kullanıcı tanımlı alanlarını taşıyamaz; korumak için SAM projesini (.schd) dışa aktarın
 
-{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it
-{} alanı {} bir Gösterge; gösterge depolaması henüz yakalanmadığı için XER taşıyamaz. Korumak için SAM projesini (.sam.json) dışa aktarın
+{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it
+{} alanı {} bir Gösterge; gösterge depolaması henüz yakalanmadığı için XER taşıyamaz. Korumak için SAM projesini (.schd) dışa aktarın
 
-XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)
-XER dışa aktarma SAM'in tanımadığı bir aktivite alanı tanımını taşıyamaz; SAM projesini (.sam.json) kullanın
+XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)
+XER dışa aktarma SAM'in tanımadığı bir aktivite alanı tanımını taşıyamaz; SAM projesini (.schd) kullanın
 
-XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)
-XER dışa aktarma SAM'in tanımadığı bir proje, WBS veya kaynak alanı kaydını taşıyamaz; SAM projesini (.sam.json) kullanın
+XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)
+XER dışa aktarma SAM'in tanımadığı bir proje, WBS veya kaynak alanı kaydını taşıyamaz; SAM projesini (.schd) kullanın
 
 XER User Defined Field name
 XER Kullanıcı Tanımlı Alan adı
 
-XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)
-XER boş bir Text alan değeri taşıyamaz (boş hücre değer yok diye okunur); değeri temizleyin veya SAM projesini (.sam.json) dışa aktarın
+XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)
+XER boş bir Text alan değeri taşıyamaz (boş hücre değer yok diye okunur); değeri temizleyin veya SAM projesini (.schd) dışa aktarın
 
 A field value names the {} {}, which is not in the exported project
 Bir alan değeri {} {} öğesini gösteriyor; bu, dışa aktarılan projede yok
 
-XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)
-XER dışa aktarma SAM'in tanımadığı bir aktivite alan değerini taşıyamaz; SAM projesini (.sam.json) kullanın
+XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)
+XER dışa aktarma SAM'in tanımadığı bir aktivite alan değerini taşıyamaz; SAM projesini (.schd) kullanın
 
 Activity field value names the unknown field {}
 Aktivite alan değeri bilinmeyen {} alanını gösteriyor
@@ -48867,8 +49221,8 @@ WBS kodu {} aynı üst öğe altında yineleniyor (kayıt {}); kardeş WBS kodla
 WBS record {} is in a parent loop
 {} WBS kaydı bir üst öğe döngüsünde
 
-WBS code {} repeats under different parents, which is allowed; record {} has projected path {}
-WBS kodu {} farklı üst öğeler altında yineleniyor, buna izin verilir; {} kaydının yansıtılmış yolu {}
+WBS codes that stand under more than one parent: {}. That is allowed. SAM tells such elements apart by their path.
+Birden fazla üst öğe altında bulunan WBS kodları: {}. Buna izin verilir. SAM bu öğeleri yollarından ayırt eder.
 
 Too many WBS identity collisions
 Çok fazla WBS kimlik çakışması
@@ -49005,8 +49359,8 @@ Imported dates/float are archived only. Schedule explicitly to calculate indepen
 The project-root WBS parent is an external EPS link; the editable root has no parent.
 Proje kök WBS'sinin üstü dış bir EPS bağlantısıdır; düzenlenebilir kökün üstü yoktur.
 
-Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.
-Adlar, proje tarihleri, numaralandırma ve WBS üst öğe düzenlemeleri için Kaynak ad düzenlemeleri (.xer), bunlar ve sınırlı ID düzenlemeleri için Kaynak adlar + Aktivite ID'leri (.xer) kullanın. Diğer kaynak baytları değişmeden kalır. Tüm düzenlemeler için SAM projesini (.sam.json) kullanın veya değişmemiş özgün XER'i dışa aktarın.
+Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.
+Adlar, proje tarihleri, numaralandırma ve WBS üst öğe düzenlemeleri için Kaynak ad düzenlemeleri (.xer), bunlar ve sınırlı ID düzenlemeleri için Kaynak adlar + Aktivite ID'leri (.xer) kullanın. Diğer kaynak baytları değişmeden kalır. Tüm düzenlemeler için SAM projesini (.schd) kullanın veya değişmemiş özgün XER'i dışa aktarın.
 
 PROJECT.critical_drtn_hr_cnt is blank: read as the default, Total Float less than or equal to 0 h.
 PROJECT.critical_drtn_hr_cnt boş: varsayılan olan Toplam Bolluk 0 sa'e eşit veya az olarak okundu.
@@ -49823,6 +50177,9 @@ SAM'in dışa aktardığı yalnızca WBS içeren bir çalışma kitabı seçin. 
 
 The WBS worksheet contains no data rows.
 WBS çalışma sayfasında veri satırı yok.
+
+This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.
+Bu bir Microsoft Project .mpp dosyası. Dosya > İçe Aktar, Microsoft Project ile açın. Hiçbir şey içe aktarılmadı.
 
 Only the elements named in edits changed; every other byte is the imported file. Dates and float in the file are the imported ones: SAM does not write calculated dates into XML yet, so they are recalculated when the file is scheduled again.
 Yalnızca düzenlemelerde adı geçen öğeler değişti; diğer her bayt içe aktarılan dosyadır. Dosyadaki tarihler ve bolluk içe aktarılanlardır: SAM henüz hesaplanan tarihleri XML'e yazmaz, bu yüzden dosya yeniden programlandığında yeniden hesaplanır.
@@ -51219,6 +51576,9 @@ The {} record is too large.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Katı kısıt (Zorunlu Başlangıç, Zorunlu Bitiş, Şu Tarihte Başla, Şu Tarihte Bitir) bir aktiviteyi bir tarihe sabitler ve mantığını yok sayar; böylece ondan önceki gecikme sonraki tarihlerde görünmez olur.
 
+A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
+Paylaşılan proje bir seferde bir WBS değişikliğini önizler: önce yeni WBS Kodunu, sonra adı veya üst öğeyi uygulayın.
+
 A subscription gives your team one shared place for its schedules, lists and settings.
 Abonelik, ekibinize programları, listeleri ve ayarları için tek bir paylaşılan yer verir.
 
@@ -51237,6 +51597,9 @@ Ekibinizin bulutuna bir uygulama bağlayın.
 Connecting an AI agent comes with the free app or your team's cloud.
 Yapay zeka ajanı bağlama ücretsiz uygulamayla veya ekibinizin bulutuyla gelir.
 
+Constraints: set them in Activity Details > Status.
+Kısıtlar: Aktivite Ayrıntıları > Durum'da ayarlayın.
+
 Could not start the SAM sign-in request.
 SAM oturum açma isteği başlatılamadı.
 
@@ -51246,11 +51609,20 @@ Veri tarihi: {}\n
 Delete Relationship...
 İlişkiyi Sil...
 
+Dissolve one activity at a time in a shared project. Nothing was changed.
+Paylaşılan projede aktiviteleri birer birer çözün. Hiçbir şey değiştirilmedi.
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Bu projenin sunucudaki tüm kayıtlı sürümleri, en yeniden başlayarak. Bu pencere yalnızca gösterir: projeyi değiştirmez.
 
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
+Microsoft Project {} dışa aktarıldı ({} aktivite, {} özet görev, {} ilişki, {} takvim, {} not taşınmadı, {} bayt): {}. {}
+
 Finishing later than the baseline finish
 Temel plan bitişinden daha geç bitiyor
+
+Format must be xml, mpx or sdef
+Biçim xml, mpx veya sdef olmalıdır
 
 From CA$19 a month.
 Aylık 19 CA$'dan başlayan fiyatlarla.
@@ -51269,6 +51641,12 @@ Tarayıcıda çalışmaya devam et
 
 Make it yours
 Kendinize uyarlayın
+
+Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
+Microsoft Project XML'de görevler ve kaynaklar için onar anahat kodu vardır. Bu projede {} proje aktivite kodu tipi ve {} kaynak kodu tipi var. Dışa aktarmadan önce her grubu ona indirin.
+
+Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
+Microsoft Project A–E birim fiyat tabloları ve atama seçimleri kaydedildi. SAM desteklenen saatlik birim fiyatlarını tarihli fiyat tipleriyle hesaplar. Fazla mesai birim fiyatları, kullanım başı ücretler ve diğer birimler XML dışa aktarma için korunur.
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Önce veri tarihini {} tarihine taşıyın: sayfanın ilerlemesi o tarihe kadardır. Aynı Değişiklikleri İncele'ye gider; sonra programlayın (F9).
@@ -51294,14 +51672,26 @@ Parola değişti. Yeni parolanızla oturum açın.
 Planned by
 Planlayan
 
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
+Bir Microsoft Project .mpp dosyasını (Project 98'den bugüne) kaynakları, atamaları, takvimleri ve notlarıyla tek bir yeni proje olarak önizler. SAM dosyayı bu bilgisayarda okur ve tarihleri kendisi hesaplar. Değişiklikleri İşle (F10) onu kaydeder. Dosya parolayla kilitliyse ya da bozuksa hiçbir şey içe aktarılmaz. SAM .mpp dosyası yazmaz: Microsoft Project'in açtığı Microsoft Project XML'i dışa aktarın.
+
+Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
+Kaynakları, atama birim hızı seçimleri ve tarihli veya yinelenen istisnalarıyla yeni bir projeyi önizler. Projeyi İçe Aktar onaylanan dosyayı yükler, Değişiklikleri İşle kaydeder. Önizleme tam olarak içe aktarmanın reddettiklerini reddeder ve hiçbir şey içe aktarılmaz: bitişinden programlanan proje, ikinci bir proje veya yabancı bir öğe, başkasına dayalı takvim ve alternatif çalışma haftaları, pasif görevler, başka projeye bağlantı, geçen süreli ve yüzdeli gecikmeler, yinelenen veya boş aktivite ID'leri, tarih veya sürelerde saniye, özet görevde atama veya bir göreve iki kez atanan kaynak.
+
 Project: {} {}\n
 Proje: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Yeni veri tarihi {} ile okundu. Uygula, aynı Değişiklikleri İncele içinde önce projenin veri tarihini oraya taşır.
 
+Relationships: set them in Activity Details > Relationships.
+İlişkiler: bunları Aktivite Ayrıntıları > İlişkiler'de ayarlayın.
+
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Her birini mantıkla değiştirin. Tarih bir sözleşme tarihiyse, gecikme negatif bolluk olarak görünsün diye Şu Tarihte veya Önce Bitir (veya Şu Tarihte veya Sonra Başla) kısıtı kullanın ya da gerekçesiyle bilinçli olarak işaretleyin.
+
+Resources: assign them in Activity Details > Resources.
+Kaynaklar: Aktivite Ayrıntıları > Kaynaklar'da atayın.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nTarayıcıda deneme
@@ -51314,6 +51704,12 @@ SAM Scheduler bir hata nedeniyle durdu. Yeniden açmak için sayfayı yeniden y�
 
 SAM Sign-In
 SAM Oturum Açma
+
+SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
+SAM, Microsoft Project ikili (.mpp) biçimini yazmaz. Bunun yerine Microsoft Project XML dışa aktarın.
+
+SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
+SAM projesi (.schd): tüm projeyi tek dosyada tutar: tüm girdiler, temel planlar, yerleşimler, dengelenmiş sonuç ve programlanmış tarihler. Projeyi SAM kullanan birine vermek için kullanın. Temel plan, yerleşim veya dengelenmiş sonuç varsa iki tarafın da 0.4.8 veya sonraki sürüme ihtiyacı vardır.
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM son seferde beklenmedik biçimde durdu. Çökme raporu {} konumuna kaydedildi. Hiçbir yere bir şey gönderilmedi.
@@ -51345,6 +51741,12 @@ SAM'de {} olarak oturum açıldı.
 Signed out of SAM.
 SAM oturumu kapatıldı.
 
+Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Kaynak Microsoft Project XML 2002/3 düzeni; Microsoft Project iki görev arasında tek bağlantı tutar, bu yüzden aynı iki görev arasındaki ikinci bağlantı (başka tip veya gecikme) dışarıda bırakıldı; görev ve kaynak UID'leri SAM'indir (veritabanı kimlikleri yazılmaz); SAM'in kendi Microsoft Project içe aktarması bu düzeni geri okur.
+
+Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+Kaynak Microsoft Project XML 2002/3 düzeni; görev ve kaynak UID'leri SAM'indir (veritabanı kimlikleri yazılmaz); SAM'in kendi Microsoft Project içe aktarması bu düzeni geri okur.
+
 Submission Pack {}\n
 Sunum Paketi {}\n
 
@@ -51372,6 +51774,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 En uzun yol kullanılamıyor: bu proje kritik aktiviteleri toplam bolluğa göre bulur. critical_method programlama seçeneğini longest_path olarak ayarlayıp yeniden programlayın, ardından en uzun yolu okuyun.
 
+The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
+Proje bitiş tarihinden geriye programlanmış; SAM bunu içe aktarmaz. Hiçbir şey içe aktarılmadı.
+
+The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
+Proje bitiş tarihinden geriye programlanmış; SAM yalnızca ileriye programlanmış projeleri içe aktarır. Hiçbir şey içe aktarılmadı.
+
 The request stopped before the server answered. Close this window and open it again.
 Sunucu yanıt vermeden istek durdu. Bu pencereyi kapatıp yeniden açın.
 
@@ -51381,6 +51789,12 @@ Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde t
 Try-out · your work is kept in this browser
 Deneme · çalışmanız bu tarayıcıda tutulur
 
+Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
+İlk yöneticinin parolasını yazıp Enter'a basın. Yazarken ekranda görünecektir; bunu önlemek için bir dosyaya koyup --password-file kullanın.
+
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
 WBS {}{}
 WBS {}{}
 
@@ -51389,6 +51803,12 @@ Düzeltmek ister misiniz? SAM Scheduler ücretsizdir. Bu dosyayı orada içe akt
 
 Windows and Mac. Your project comes along.
 Windows ve Mac. Projeniz de sizinle gelir.
+
+Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
+SAM Tipleri olmadan Fixed Units, Sabit Birim/Zaman'a; Fixed Duration, Sabit Süre ve Birim/Zaman'a; Fixed Work ise Sabit Birim'e eşlenir. Must Start On ve Must Finish On, Şu Tarihte Başla ve Şu Tarihte Bitir'e eşlenir. Bitiş kısıtlı kilometre taşı Bitiş Kilometre Taşı, diğerleri Başlangıç Kilometre Taşı olur.
+
+Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
+Kaynaklar, A-E fiyat tabloları, atamalar ve yinelenen takvim istisnalarıyla Microsoft Project XML yazar. Projede başka projelere bağlantı, genel takvimden devralan takvimler, kaynak dosyadan tutulan ek kaynak ayrıntıları, ikinci para birimi, Efor Düzeyi veya WBS Özet aktiviteleri, Zorunlu Başlangıç veya Zorunlu Bitiş ya da ikinci bir kısıt, beklenen bitiş, devam veya harici tarihler, atamada saatlik geçersiz kılma, yalnızca bu çalışma alanında tutulan temel planlar, kabul edilmiş dengeleme, tek kökü olmayan WBS veya tam gün sayısı olmayan bir ay varsa hiçbir şey yazılmaz.
 
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Kendi projeniz açık. SAM siz çalıştıkça onu bu tarayıcıda tutar. Başka bir yerde tutmak için SAM'i ücretsiz kurun veya abone olun.
@@ -51440,3 +51860,42 @@ yayımlanmış 14 maddelik standart
 
 {} started, {} finished, {} moved on{}
 {} başladı, {} bitti, {} ilerledi{}
+
+It stays in this browser, and it comes along either way.
+Bu tarayıcıda kalır ve her iki durumda da sizinle gelir.
+
+Yours goes along. From {} a month.
+Sizinki de gelir. Aylık {} fiyatından başlar.
+
+Your project downloads with it, and the other one opens.
+Projeniz onunla birlikte indirilir ve diğeri açılır.
+
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Kendi projeniz açık. Siz çalışırken SAM onu bu tarayıcıda saklar. Kaydet, onu SAM Cloud'da veya bilgisayarınızda saklar.
+
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Çalışmanız ilerledikçe bu tarayıcıda saklanır. Kaydet, onu SAM Cloud'da veya bilgisayarınızda da saklar.
+
+Your project stays in this browser until you save it.
+Projeniz siz kaydedene kadar bu tarayıcıda kalır.
+
+This list has nothing to expand or collapse.
+Bu listede genişletilecek veya daraltılacak bir şey yok.
+
+All Analyses
+Tüm Analizler
+
+All Windows
+Tüm Pencereler
+
+All Reports
+Tüm Raporlar
+
+Project Gantt/Profile
+Proje Gantt/Profili
+
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Yardım > Çevrimiçi Yardım, SAM'in web'deki kılavuzunu açar. Bir şirketin kendi yardım sayfaları olabilir: adresini Yönetici Tercihleri'nde Seçenekler altına yazın. Çevrimiçi Yardım o zaman bu sayfaları açar, bu seçenek belirtiyorsa F1 de açar.
+
+Opens what this person works on. You can look, comment, and work in it together
+Bu kişinin üzerinde çalıştığını açar. Bakabilir, yorum yapabilir ve birlikte çalışabilirsiniz

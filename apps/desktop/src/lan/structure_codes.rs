@@ -59,7 +59,7 @@ impl super::Lan {
 impl App {
     /// A codes dialog's edit in a shared project: remember it. The next frame asks the server for its Preview,
     /// because only the server can stage and approve it.
-    pub(crate) fn queue_shared_structure_codes(&mut self, command: Command) -> Result<(), String> {
+    pub(crate) fn queue_shared_structure_codes(&mut self, commands: Vec<Command>) -> Result<(), String> {
         if !self.lan.can_edit() {
             return Err("Shared editing is not available. Refresh to check access, or ask for Editor access.".into());
         }
@@ -69,8 +69,10 @@ impl App {
         if self.lan.has_queued_change() {
             return Err("A shared change is already waiting for its preview.".into());
         }
-        change_of(&command)?;
-        self.lan.queued_structure_codes = Some(command);
+        for command in &commands {
+            change_of(command)?;
+        }
+        self.lan.queued_structure_codes = Some(commands);
         Ok(())
     }
 
@@ -88,9 +90,9 @@ impl App {
             }
             return;
         }
-        let Some(command) = self.lan.queued_structure_codes.take() else { return };
+        let Some(commands) = self.lan.queued_structure_codes.take() else { return };
         let prepared = (|| {
-            let changes = change_of(&command)?;
+            let changes = commands.iter().map(change_of).collect::<Result<Vec<_>, _>>()?.concat();
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
             let request = Request { expected_revision: remote.full()?.revision, changes };
             Ok((remote.client.clone(), remote.id.clone(), request))
@@ -101,7 +103,7 @@ impl App {
         };
         let started = self.lan.start(ctx, crate::jobs::job!(move {
             let result = crate::jobs::wait!(client.preview_codes(&id, &request));
-            Reply::StructureCodesPreview(Box::new(PreviewReply { request, commands: vec![command], result }))
+            Reply::StructureCodesPreview(Box::new(PreviewReply { request, commands, result }))
         }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),

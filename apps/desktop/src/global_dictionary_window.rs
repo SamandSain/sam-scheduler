@@ -65,12 +65,12 @@ impl Kind {
             Kind::CostAccounts => "Cost Accounts",
         }
     }
-    /// The caption of the standard Display button above the list.
+    /// The caption above the list. It names the list; there is nothing to choose.
     fn display_caption(self) -> String {
         match self {
-            Kind::Shifts => "Display: Global Resource Shifts".into(),
-            Kind::Roles => "Display: Current Project's Roles".into(),
-            other => format!("Display: {}", other.title()),
+            Kind::Shifts => "Global Resource Shifts".into(),
+            Kind::Roles => "Current Project's Roles".into(),
+            other => other.title().into(),
         }
     }
     fn detail_caption(self) -> &'static str {
@@ -697,7 +697,7 @@ impl App {
             let (mut add, mut delete, mut modify, mut help) = (false, false, false, false);
             let mut pick: Option<(usize, bool)> = None;
             let rows = &w.rows;
-            let (panel, ()) = crate::kit::list_window(
+            let (_, ()) = crate::kit::list_window(
                 ui,
                 ("global-dictionary", kind.title()),
                 &cols,
@@ -732,11 +732,6 @@ impl App {
                     help = col.button(Btn::new("Help"));
                 },
 );
-            if let Some(bar) = &panel.display {
-                egui::Popup::menu(bar).show(|ui| {
-                    ui.add_enabled(false, egui::Button::selectable(true, told(kind.title())));
-                });
-            }
             if let Some((i, open)) = pick {
                 w.selected = i;
                 // The reference's User Defined Fields edits a field from its row (no Modify... in its column): a double click

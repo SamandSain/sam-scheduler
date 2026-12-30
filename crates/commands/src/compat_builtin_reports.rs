@@ -61,6 +61,9 @@ pub fn file_kind(word: &str) -> Result<BuiltinReportFile> {
 impl Session {
     /// The project's tables, as the XER export writes them on `today`.
     fn builtin_report_tables(&self, today: &str) -> Result<Vec<u8>> {
+        if let Some(own) = self.as_own()? {
+            return own.builtin_report_tables(today);
+        }
         let doc = self.document();
         let calc = match &self.state.calculation {
             Some(calc) if current(doc, calc)? => Some(calc),

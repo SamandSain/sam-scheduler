@@ -11,7 +11,7 @@ use sam_commands::lan::PreviewCommit;
 use sam_domain::{
     admin_preferences::{Preferences as AdminPreferences, TimePeriods},
     user_preferences::{
-        Change, Currency, DateOrder, DateParts, Dates, NegativeStyle, Preferences, Settings, TimeUnit,
+        Change, Currency, DateCalendar, DateOrder, DateParts, Dates, NegativeStyle, Preferences, Settings, TimeUnit,
         TimeUnits, UnitScale, UnitsPerTime, FinancialPeriods, RoleLimitSource, format_amount, format_date, format_duration,
     },
 };
@@ -405,7 +405,26 @@ fn time_units(ui: &mut egui::Ui, s: &mut Settings, scale: &UnitScale) {
 
 /// The standard Dates tab: Date Format (the order as radio buttons; 4-digit year, Month name, Leading zeroes; the
 /// separator), Time Format (12 hour, 24 hour, Do not show time; Show minutes) and a sample.
-fn dates(ui: &mut egui::Ui, d: &mut Dates) {
+fn dates(ui: &mut egui::Ui, stored: &mut Dates) {
+    // The language's own calendar is shown as chosen; only a choice that differs from it is kept as one.
+    let language = crate::lang::spoken();
+    let before = stored.shown_in(language);
+    let mut d = before.clone();
+    dates_page(ui, &mut d);
+    if d != before {
+        if d.calendar == DateCalendar::of(language) { d.calendar = DateCalendar::Language; }
+        *stored = d;
+    }
+}
+
+fn dates_page(ui: &mut egui::Ui, d: &mut Dates) {
+    crate::layout::band_heading(ui, "Calendar");
+    let mut calendar = d.calendar;
+    ui.horizontal(|ui| for c in [DateCalendar::Gregorian, DateCalendar::Persian] {
+        ui.radio_value(&mut calendar, c, told(c.label()));
+    });
+    d.choose_calendar(calendar);
+    crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Date Format");
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {

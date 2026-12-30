@@ -425,7 +425,7 @@ fn text_styles(style: &mut egui::Style) {
     style.text_styles.insert(TextStyle::Heading, semibold(HEADING));
     style.text_styles.insert(TextStyle::Monospace, FontId::new(snap(BODY), egui::FontFamily::Monospace));
 }
-const SEMIBOLD: &str = "semibold";
+pub(crate) const SEMIBOLD: &str = "semibold";
 /// A state chip (status bar, project status): a rounded pill, colour by meaning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Chip { Green, Blue, Copper, Slate, Red, Amber, Violet }
@@ -676,7 +676,7 @@ pub fn group_box<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> 
 pub fn heading(ui: &mut egui::Ui, text: impl Into<egui::RichText>) -> egui::Response {
     let text = text.into();
     let icon = crate::icons::for_title(text.text());
-    let text = crate::lang::rich(text);
+    let text = crate::lang::title(text);
     match icon {
         Some(icon) => {
             ui.horizontal(|ui| {
@@ -729,6 +729,8 @@ pub fn install(ctx: &egui::Context) {
     semibold_faces.extend(fonts.families[&egui::FontFamily::Proportional].iter().cloned());
     fonts.families.insert(egui::FontFamily::Name(SEMIBOLD.into()), semibold_faces);
     ctx.set_font_providers(vec![std::sync::Arc::new(crate::font_faces::ScriptFonts::default())]);
+    // Persian is read from the right, and so is the program (accessibility.rs says it again when the language changes).
+    crate::mirror::set(ctx, crate::lang::spoken() == "fa");
     ctx.set_fonts(fonts);
     let mut style = egui::Style {
         visuals: egui::Visuals::light(),

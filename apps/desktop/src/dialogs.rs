@@ -143,6 +143,8 @@ pub enum Dialog {
     Formats(Box<crate::exchange_formats_ui::Page>),
     /// File > Import and File > Export as the standard wizard.
     FileWizard(Box<crate::file_wizard::Wizard>),
+    /// What a.schd holds, before its project is added (schd_ui.rs).
+    OpenSchd(Box<crate::schd_ui::OpenFile>),
     /// File > Select Project Portfolio, and File > Open's "...".
     SelectPortfolio(Box<crate::portfolio_select_ui::SelectPortfolio>),
     #[cfg(not(target_arch = "wasm32"))]
@@ -590,7 +592,7 @@ impl Dialog {
     pub fn file(action: FileAction, workspace: &Path) -> Self {
         let folder = workspace.parent().unwrap_or(Path::new("."));
         let name = match action {
-            FileAction::ExportSam => "project.sam.json",
+            FileAction::ExportSam => "project.schd",
             FileAction::ExportCsv => "schedule.csv",
             FileAction::ExportXer => "project.xer",
             FileAction::ExportGroupXer => "linked-schedule.xer",
@@ -844,6 +846,63 @@ pub(crate) fn wizard_footer(ui: &mut egui::Ui, back: (&str, bool), next_open: bo
         if finishes { clicks.finish = true; } else { clicks.next = true; }
     }
     clicks
+}
+
+/// What a wizard needs under its pages: the line, the row of buttons and the check box or message some of them have.
+const WIZARD_FOOT: f32 = 96.;
+
+/// Draws page `page` of a wizard's `pages` in the room of its biggest page, from the first page on, so that the buttons
+/// under it stay where they are from page to page and while a page is filled in (0.5.4's trial on a clean Windows: the row
+/// sat right under each page's own last line, and a click on Finish in New Project missed because the row went up as the
+/// last field was typed). A page that grows, a table given more rows, makes the room bigger; nothing makes it smaller while
+/// the wizard is open. A page taller than the screen leaves room for scrolls by itself, and the buttons stay in sight under it
+/// (the report's Fields page on a laptop). While it opens, `draw` is called for the other pages too, out of sight and with every control off, to
+/// know their size: a page must not start work or change its draft just by being drawn.
+pub(crate) fn wizard_pages(ui: &mut egui::Ui, wizard: &str, pages: usize, page: usize, mut draw: impl FnMut(&mut egui::Ui, usize)) {
+    let key = egui::Id::new(("wizard-pages", wizard));
+    let now = ui.ctx().cumulative_frame_nr();
+    // (the frame it was last drawn in, how often its pages were measured, the room, a bit for each page that is too tall)
+    let (seen, mut measured, mut size, mut tall) = ui.ctx().data(|d| d.get_temp::<(u64, u8, egui::Vec2, u32)>(key)).unwrap_or_default();
+    if now.saturating_sub(seen) > 3 { (measured, size, tall) = (0, egui::Vec2::ZERO, 0); }
+    // The window's own first pass knows no widths yet, and a table knows its columns in its second.
+    let settled = !ui.is_sizing_pass();
+    let room = dialog_room(ui);
+    let room = egui::vec2(room.x, (room.y - ui.min_rect().height() - WIZARD_FOOT).max(0.));
+    let mut drawn = 0;
+    if settled && measured < 2 {
+        measured += 1;
+        size = egui::Vec2::ZERO;
+        for other in (0..pages).filter(|other| *other != page) {
+            drawn += 1;
+            let mut hidden = ui.new_child(egui::UiBuilder::new().id_salt(("wizard-page", other)).max_rect(ui.available_rect_before_wrap()).invisible());
+            draw(&mut hidden, other);
+            size = size.max(hidden.min_rect().size());
+            if hidden.min_rect().height() > room.y + 1. { tall |= 1 << other; }
+        }
+        ui.ctx().request_discard("a wizard's pages measured");
+        ui.ctx().request_repaint();
+    }
+    // Every page drawn out of sight takes one of the window's running numbers, from which the boxes that follow get their names:
+    // the same count each time, or the box that was given the keyboard is another one a moment later and typing goes nowhere.
+    ui.skip_ahead_auto_ids(32_usize.saturating_sub(drawn));
+    // The room is claimed after the page is drawn. Claimed before, it is room the page may use: a path box takes the whole row and
+    // its Browse a little more, so the page grew at every picture until the last button was cut off.
+    let scrolls = tall & (1 << page) != 0;
+    let shown = ui.scope(|ui| {
+        let mut whole = |ui: &mut egui::Ui| { draw(ui, page); ui.min_rect().size() };
+        let whole = if scrolls { crate::theme::fit_scroll(ui, ("wizard-page", wizard, page), room.y, whole) } else { whole(ui) };
+        ui.expand_to_include_rect(egui::Rect::from_min_size(ui.min_rect().min, size.min(room)));
+        whole
+    }).inner;
+    if settled {
+        size = size.max(shown);
+        if (shown.y > room.y + 1.) != scrolls {
+            tall ^= 1 << page;
+            ui.ctx().request_discard("a wizard's page became taller or lower than the screen has room for");
+            ui.ctx().request_repaint();
+        }
+    }
+    ui.ctx().data_mut(|d| d.insert_temp(key, (now, measured, size, tall)));
 }
 
 /// The size of a button in the standard dialog button column (the 25.12 release: about 100 x 24 pixels; SAM's text is 4/3 of the standard).
@@ -1182,8 +1241,10 @@ impl App {
         browser_call::set_ctx(ctx);
         self.open_staged_review();
         let Some(mut dialog) = self.dialog.take() else {
+            self.wizard_finishes = false;
             return;
         };
+        let finishes = self.wizard_finishes;
         // Compare only after a failed submission; no per-frame snapshot for normal drafts.
         // Shared across dialogs, including dropdowns, checkboxes and calendar rows.
         let failed_draft = self.dialog_error.as_ref().map(|_| format!("{dialog:?}"));
@@ -1192,6 +1253,8 @@ impl App {
         let mut action = None;
         let mut action_approved = false;
         let mut outcome: Option<Result<String, String>> = None;
+        // A.schd chosen in File > Import: its own window follows this one.
+        let mut schd: Option<PathBuf> = None;
         // Calendar keeps its own measured geometry when opened after smaller
         // dialogs (e.g. Schedule), so controls do not jump under the pointer.
         let modal_id = if matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ActivityField { .. }) { "sam-user-fields" } else if matches!(&dialog, Dialog::ActivityCodeAssignment { .. }) {
@@ -2174,6 +2237,11 @@ impl App {
                 Dialog::WorkspaceAdmin(_) | Dialog::DatabaseConnectionSettings(_) | Dialog::OpenCompatDatabase(_) | Dialog::EppmConnections(_)
                 | Dialog::StatusUpdates(_) | Dialog::ProjectAccess(_) | Dialog::ProjectCopyDelete(_) | Dialog::UndoImport(_)
                 | Dialog::Reflections(_) | Dialog::SendProject(_) | Dialog::WorkOffline(_) => close = true,
+                Dialog::OpenSchd(file) => match file.show(ui) {
+                    crate::schd_ui::Answer::Stay => {}
+                    crate::schd_ui::Answer::Close => close = true,
+                    crate::schd_ui::Answer::Do(chosen) => { action = Some(chosen); close = true; }
+                },
                 Dialog::FileWizard(wizard) => {
                     let (done, next) = wizard.show(self, ui);
                     close = done;
@@ -2250,6 +2318,7 @@ impl App {
                     (close, outcome) = (shown.close, shown.outcome);
                     if let Some(next) = shown.action { action = Some(next); }
                     if let Some(activity) = shown.go { self.go_to_activity(activity); close = true; }
+                    if let Some((revision, said)) = shown.look { self.look_at_version(revision, said, ctx); close = true; }
                 },
                 Dialog::SignIn(draft) => {
                     let (back, result) = draft.show(ui, ctx);
@@ -2397,7 +2466,7 @@ impl App {
                             // A new code: the rename and any name or parent change, as one Review and one Undo.
                             self.rename_wbs_with(original, command).map(|()|"WBS Code changed; every record naming it follows. Confirm in Review Changes.".into())
                         } else {
-                            self.apply(command).map(|()|{self.selected_wbs=id.clone();"WBS updated".into()})
+                            self.apply(command).map(|()|self.once_done(|app|{app.selected_wbs=id.clone();"WBS updated".into()}))
                         });}
                 },
                 Dialog::WbsEarnedValue(draft) => {
@@ -2419,7 +2488,7 @@ impl App {
                     });
                     ui.checkbox(activities,tr("Copy the activities in the branch"));
                     let(ok,cancel)=footer(ui,"Paste");close=cancel;if ok {let command=Command::PasteWbsBranch {source:source.clone(),parent:parent.clone(),id:id.trim().to_string(),name:if name.trim().is_empty(){None}else{Some(name.trim().to_string())},activities:*activities};
-                        outcome=Some(self.apply(command).map(|()|{self.selected_wbs=id.trim().to_string();"WBS branch pasted. Undo is available.".into()}));}
+                        outcome=Some(self.apply(command).map(|()|self.once_done(|app|{app.selected_wbs=id.trim().to_string();"WBS branch pasted. Undo is available.".into()})));}
                 },
                 Dialog::Activity {old,id,name,wbs,duration,activity_type,duration_type,percent_complete_type,calendar}=>{
                     crate::theme::heading(ui, if old.is_some(){"Activity Details"}else{"Add Activity"});crate::kit::rule(ui);
@@ -2512,7 +2581,7 @@ impl App {
                     let shown_name=if *wbs{self.session.as_ref().and_then(|s|s.document().wbs_names.get(id.as_str()).cloned()).unwrap_or_default()}else{self.session.as_ref().and_then(|s|s.document().activity_names.get(id.as_str()).cloned()).unwrap_or_default()};
                     ui.label(if shown_name.is_empty(){id.clone()}else{format!("{id}  {shown_name}")});
                     ui.label(if *wbs{tr("A WBS can be deleted only when it has no children or activities.")}else{tr("This also removes the activity's relationships. Undo restores both.")});
-                    let(ok,cancel)=footer(ui,"Delete");close=cancel;if ok {outcome=Some(self.apply(if *wbs{Command::DeleteWbs {id:id.clone()}}else{Command::DeleteActivity {id:id.clone()}}).map(|()|{self.select_activity(String::new());self.selected_wbs=self.project_root();"Deleted. Undo is available.".into()}));}
+                    let(ok,cancel)=footer(ui,"Delete");close=cancel;if ok {outcome=Some(self.apply(if *wbs{Command::DeleteWbs {id:id.clone()}}else{Command::DeleteActivity {id:id.clone()}}).map(|()|self.once_done(|app|{app.select_activity(String::new());app.selected_wbs=app.project_root();"Deleted. Undo is available.".into()})));}
                 },
                 Dialog::Schedule {date,log}=>{
                     // The 25.12 release's Schedule window:
@@ -2649,7 +2718,7 @@ impl App {
                     if matches!(file_action,FileAction::ExportSam|FileAction::ExportCsv|FileAction::ExportXer|FileAction::ExportGroupXer|FileAction::ExportXerNames|FileAction::ExportXerSourceEdits|FileAction::ExportXml) {
                         let previous=*file_action;
                         ui.horizontal_wrapped(|ui| {
-                            if !crate::app::in_tryout() { ui.selectable_value(file_action,FileAction::ExportSam,tr("SAM project (.sam.json)")); }
+                            if !crate::app::in_tryout() { ui.selectable_value(file_action,FileAction::ExportSam,tr("SAM project (.schd)")); }
                             ui.selectable_value(file_action,FileAction::ExportCsv,tr("Schedule table (.csv)"));
                             if self.session.as_ref().is_some_and(|s|s.document().source_xer.is_some()) {
                                 ui.selectable_value(file_action,FileAction::ExportXer,tr("XER (.xer)"));
@@ -2672,20 +2741,18 @@ impl App {
                             *xer_preview=None;
                             let old=PathBuf::from(path.as_str());
                             let name=old.file_name().and_then(|s|s.to_str()).unwrap_or("project");
-                            let base=[".sam.json",".csv",".xer",".xml",".zip"].iter().find_map(|suffix|name.strip_suffix(suffix)).unwrap_or(name);
-                            let suffix=match file_action {FileAction::ExportSam=>".sam.json",FileAction::ExportCsv=>".csv",FileAction::ExportXml=>".xml",_=>".xer"};
+                            let base=[".schd",".sam.json",".csv",".xer",".xml",".zip"].iter().find_map(|suffix|name.strip_suffix(suffix)).unwrap_or(name);
+                            let suffix=match file_action {FileAction::ExportSam=>".schd",FileAction::ExportCsv=>".csv",FileAction::ExportXml=>".xml",_=>".xer"};
                             *path=old.with_file_name(format!("{base}{suffix}")).display().to_string();
                         }
-                        match file_action {
-                            _ => {},
-                        }
+                        if *file_action==FileAction::ExportSam { crate::schd_ui::along(ui,&mut self.schd_with_records); }
                     }
                     if *file_action==FileAction::ExportXerSourceEdits { ui.label(sam_exchange::source_codes::GUIDANCE); }
                     if *file_action==FileAction::ExportXerNames {
                         ui.label(tr("Write project dates, numbering defaults, WBS parent changes and project, WBS and activity name edits into a new copy of the attached source schedule."));
                         ui.small(sam_exchange::source_names::REQUIRED_UNCHANGED);
                         ui.small(tr("Everything else in the file is kept as it was, including data SAM does not use."));
-                        ui.small(tr("Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits."));
+                        ui.small(tr("Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits."));
                     }
                     let reviewed_xer=matches!(file_action,FileAction::ExportXer|FileAction::ExportGroupXer);
                     let old_path=reviewed_xer.then(||path.clone());
@@ -2735,6 +2802,7 @@ impl App {
                     if matches!(file_action,FileAction::ExportResourcesXer|FileAction::ExportRolesXer) {
                         // Today on this computer's clock (it took the UTC date, a day off in the evening west of UTC).
                         if export_date.is_empty() { *export_date=crate::date_picker::local_today().format("%Y-%m-%d").to_string(); }
+                        if finishes && currency.is_empty() { *currency=crate::rate_display::base_currency(); }
                         crate::layout::form_grid("xer-dictionary-fields").show(ui,|ui| {
                             date_text(ui,"Export date",export_date,crate::date_picker::Kind::Date);
                             text(ui,"Currency code",currency,"CAD");
@@ -2762,12 +2830,14 @@ impl App {
                     if matches!(file_action, FileAction::ImportCodesXml) { ui.label(tr("Review the XML project and resource code definitions and assignments for the open project.")); }
                     let(ok,cancel)=footer(ui,if matches!(file_action,FileAction::Import|FileAction::OpenWorkspace|FileAction::ImportCodesXer|FileAction::ImportCodesXml|FileAction::ImportThresholdsXer|FileAction::ImportObsXer|FileAction::ImportObsXml){if matches!(file_action,FileAction::OpenWorkspace){"Open"}else{"Import"}}else if dict_import{if xer_preview.is_none(){"Preview"}else{"Apply"}}else if reviewed_xer && xer_preview.is_none(){"Preview"}else{"Save"});
                     close=cancel;
-                    let ok=ok&&!(*file_action==FileAction::ExportXer&&self.xer_version_notice);
+                    let ok=(ok||finishes)&&!(*file_action==FileAction::ExportXer&&self.xer_version_notice);
                     if ok {
                         let p=PathBuf::from(path.as_str());
                         let direction=match file_action {FileAction::Import=>Some(crate::import_export_wizards::Direction::Import),FileAction::ExportSam|FileAction::ExportCsv|FileAction::ExportXer|FileAction::ExportGroupXer|FileAction::ExportXerNames|FileAction::ExportXerSourceEdits|FileAction::ExportXml=>Some(crate::import_export_wizards::Direction::Export),_=>None};
                         if let Err(error) = file_action.check_issue_draft(self.issue_draft_changed()) {
                             outcome=Some(Err(error));
+                        } else if *file_action==FileAction::Import && sam_commands::schd::is_schd(&p) {
+                            schd=Some(p);
                         } else if let Some(next) = (*file_action==FileAction::Import).then(||crate::exchange_formats_ui::import_page_for(path)).flatten() {
                             replacement=Some(next);
                         } else if let Some(Err(error)) = direction.map(|d|crate::import_export_wizards::check_path(d,path)) {
@@ -2794,7 +2864,10 @@ impl App {
                                 let mode=if *xer_inputs_only {Mode::Inputs} else {Mode::Calculated};
                                 let version=if self.xer_export_version.is_empty() {self.session.as_ref().map_or(sam_exchange::xer_version::DEFAULT,|s|s.default_xer_version()).to_owned()} else {self.xer_export_version.clone()};
                                 let version=version.as_str();
-                                let result=self.session.as_ref().ok_or_else(||"No open project".to_owned()).and_then(|session|{
+                                // The wizard's Finish makes the preview and saves the file it approves in one go; the button here does one of them.
+                                let mut result=Ok(None);
+                                for _ in 0..if finishes {2} else {1} {
+                                result=self.session.as_ref().ok_or_else(||"No open project".to_owned()).and_then(|session|{
                                     // A shared project is not in the local workspace: its OBS and saved revision are not read there.
                                     let shared=self.lan.active();
                                     let obs=if shared {None} else {self.store.as_ref().map(|st|st.obs()).transpose()?};
@@ -2823,7 +2896,11 @@ impl App {
                                         Ok(None)
                                     }
                                 });
+                                if !matches!(result,Ok(None)) {break;}
+                                }
+                                let unseen=if finishes {xer_preview.as_ref().map_or(0,|(_,notes)|notes.len())} else {0};
                                 match result {
+                                    Ok(Some(message)) if unseen>0=>{let what=if message.starts_with("Exported calculated") {"calculated"} else {"inputs-only"};outcome=Some(Ok(format!("Exported {what} XER to {}. Notes on what the file leaves out: {unseen}. To read them, choose Options... in File > Export, then Preview.",p.display())));},
                                     Ok(Some(message))=>outcome=Some(Ok(message)),
                                     Ok(None)=>{},
                                     Err(error)=>{*xer_preview=None;outcome=Some(Err(error));}
@@ -2891,7 +2968,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                 });
                                 outcome=Some(result);
                             },
-                            FileAction::ExportSam=>outcome=Some(self.export_sam_project(&p).map(|()|format!("Exported {}",p.display()))),
+                            FileAction::ExportSam=>outcome=Some(self.export_sam_project(&p)),
                             FileAction::ExportCsv=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|export_csv_file(s,&p)).map(|()|format!("Exported {}",p.display()))),
                         }}
                     }
@@ -3009,7 +3086,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     ui.checkbox(&mut context.level_during_scheduling,tr("Level resources during scheduling"));
                     ui.checkbox(&mut context.recalculate_assignment_costs,tr("Recalculate assignment costs after scheduling"));
                     ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,tr("Use assigned calendar conversion factors"));
-                    let(ok,cancel)=footer(ui,"Preview Import");close=cancel;
+                    let(ok,cancel)=footer(ui,"Preview Import");close=cancel;let ok=ok||finishes;
                     let stored_ids:std::collections::BTreeSet<String>=self.store.as_ref().and_then(|s|s.list().ok()).map(|l|l.into_iter().map(|p|p.id).collect()).unwrap_or_default();
                     browser_call::show_working(ui);
                     if (ok || browser_call::working(ui.ctx(), "shared-import-preview")) && shared {
@@ -3060,7 +3137,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     ui.checkbox(&mut context.level_during_scheduling,tr("Level resources during scheduling"));
                     ui.checkbox(&mut context.recalculate_assignment_costs,tr("Recalculate assignment costs after scheduling"));
                     ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,tr("Use assigned calendar conversion factors"));
-                    let(ok,cancel)=footer(ui,"Preview Import");close=cancel;
+                    let(ok,cancel)=footer(ui,"Preview Import");close=cancel;let ok=ok||finishes;
                     browser_call::show_working(ui);
                     if (ok || browser_call::working(ui.ctx(), "shared-import-preview")) && shared {
                         use sam_commands::obs_import::{FileRequest, FileSource};
@@ -3425,6 +3502,11 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             };
             self.pending = None;
         }
+        if finishes {
+            // The page's work is done, or it says what is wrong; drawn again so the page itself does not flash up between.
+            self.wizard_finishes = false;
+            ctx.request_discard("the wizard's last button");
+        }
         if close {
             if matches!(&dialog, Dialog::PlannerLayouts(_) | Dialog::PlannerPrint { .. } | Dialog::GlobalChangeRules(_)) {
                 self.planner_profiles.discard_review();
@@ -3440,6 +3522,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             }
         } else {
             self.dialog = Some(dialog);
+        }
+        if let Some(file) = schd {
+            replacement = Some(self.schd_window(&file));
         }
         if let Some(next) = replacement {
             self.open_dialog(next);

@@ -4,6 +4,7 @@
 //! inherited Global calendar, OK and Cancel). Every change is a draft of one `Calendar`; OK and the To buttons send
 //! the same `CalendarUpdate` / `AddCalendar` / `DeleteCalendar` commands as before, so the reviewed save routes and
 //! the calendar engine are untouched. Date edits are SAM's dated overrides (`DatedCalendarOverride`).
+use sam_ui_kit::shown_calendar;
 use crate::lang::{told, tr, trs};
 use crate::calendar_dialog::CopyInfo;
 use crate::grid_role::GridRole;
@@ -245,11 +246,11 @@ pub(crate) fn weekday_hours_sunday_first(resolved: &Calendar) -> [u32; 7] {
 }
 
 fn month_start(year: i32, month: u32) -> NaiveDate {
-    NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_else(|| NaiveDate::from_ymd_opt(2026, 1, 1).expect("valid date"))
+    shown_calendar::day(year, month, 1).unwrap_or_else(|| NaiveDate::from_ymd_opt(2026, 1, 1).expect("valid date"))
 }
 
 fn month_name(month: u32) -> &'static str {
-    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][(month as usize).clamp(1, 12) - 1]
+    shown_calendar::month_name(month, true)
 }
 
 fn shift_month(year: i32, month: u32, by: i32) -> (i32, u32) {
@@ -856,7 +857,8 @@ fn month_grid(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapsho
     if compat.month.is_none() {
         // no day chosen.
         let today = crate::date_picker::local_today();
-        compat.month = Some((today.year(), today.month()));
+        let (year, month, _) = shown_calendar::parts(today);
+        compat.month = Some((year, month));
         if compat.selected.is_empty() {
             compat.selected.insert(today);
             compat.anchor = Some(today);
@@ -882,9 +884,13 @@ fn month_grid(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapsho
     });
     let base = resolved(input, calendar);
     let first = month_start(year, month);
-    let lead = first.weekday().num_days_from_sunday();
+    // The Persian week begins on Saturday.
+    let persian = shown_calendar::is_persian();
+    let lead = (first.weekday().num_days_from_sunday() + u32::from(persian)) % 7;
     egui::Grid::new("calendar-month").spacing([4., 4.]).show(ui, |ui| {
-        for name in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] {
+        let mut names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        if persian { names.rotate_right(1); }
+        for name in names {
             let name = crate::lang::tr(name);
             ui.add_sized([52., 18.], egui::Label::new(egui::RichText::new(name).small().weak()));
         }
@@ -893,9 +899,10 @@ fn month_grid(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapsho
         for cell in 0..42u32 {
             let Some(date) = first.checked_add_signed(chrono::Duration::days(i64::from(cell) - i64::from(lead))) else { continue };
             let minutes = shift_minutes(&effective_shifts(&base, date));
-            let outside = date.month() != month;
+            let (its_year, its_month, its_day) = shown_calendar::parts(date);
+            let outside = its_month != month;
             let own = has_own_override(calendar, date);
-            let mut text = egui::RichText::new(format!("{}\n{}", date.day(), if minutes == 0 { "".to_string() } else { format!("{:.1}", f64::from(minutes) / 60.) }));
+            let mut text = egui::RichText::new(format!("{}\n{}", its_day, if minutes == 0 { "".to_string() } else { format!("{:.1}", f64::from(minutes) / 60.) }));
             if outside {
                 text = text.weak();
             }
@@ -923,7 +930,7 @@ fn month_grid(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapsho
                     compat.anchor = Some(date);
                 }
                 if outside {
-                    compat.month = Some((date.year(), date.month()));
+                    compat.month = Some((its_year, its_month));
                 }
             }
             if cell % 7 == 6 {

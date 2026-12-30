@@ -381,6 +381,15 @@ predecessor and successor
 &Change
 変更
 
+saved analyses: {}
+保存した分析: {}
+
+submissions: {}
+提出: {}
+
+marked items: {}
+マークした項目: {}
+
 {}: not summarized: {}
 {}: 集計していません: {}
 
@@ -678,20 +687,20 @@ Could not save the display settings: {}
 No project is open
 プロジェクトが開かれていません
 
-Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1件のアクティビティを切り取りました。配置先のWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
+Cut 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1件のアクティビティを切り取りました。配置先のアクティビティまたはWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
 
-Cut {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} 件のアクティビティを切り取りました。配置先のWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
+Cut {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} 件のアクティビティを切り取りました。配置先のアクティビティまたはWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
 
-Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.
-1件のアクティビティをコピーしました。配置先のWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
+Copied 1 activity. Click the activity or WBS group to put it with, then choose Edit > Paste.
+1件のアクティビティをコピーしました。配置先のアクティビティまたはWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
 
-Copied {} activities. Click the WBS group to put them under, then choose Edit > Paste.
-{} 件のアクティビティをコピーしました。配置先のWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
+Copied {} activities. Click the activity or WBS group to put them with, then choose Edit > Paste.
+{} 件のアクティビティをコピーしました。配置先のアクティビティまたはWBSグループをクリックしてから、編集 > 貼り付け を選択してください。
 
-Click the WBS group to paste under (with no activity selected), then choose Edit > Paste.
-貼り付け先のWBSグループをクリックし(アクティビティは未選択の状態で)、編集 > 貼り付け を選択してください。
+Activities are pasted in the Activities window.
+アクティビティは「アクティビティ」ウィンドウで貼り付けます。
 
 Copy or cut activities first
 先にアクティビティをコピーまたは切り取りしてください
@@ -2640,6 +2649,9 @@ SAMプロジェクトをエクスポートする前に、編集中の課題を�
 Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.
 SAMプロジェクトをエクスポートする前に、編集中のノートブック項目とステップを追加または置換するか、破棄してください。
 
+Exported {}
+{} をエクスポートしました
+
 Use Commit Changes for the shared workspace.
 共有ワークスペースでは「変更をコミット」を使ってください。
 
@@ -3226,7 +3238,10 @@ Open Activity Codes to add a code value
 ヘルプ
 
 Value {} of code type {} sent for activity {}; Review Changes shows the shared Preview.
-コードタイプ {} の値 {} をアクティビティ {} に送信しました。「変更の確認」に共有プレビューが表示されます。
+コードタイプ {1} の値 {0} をアクティビティ {2} に送信しました。「変更の確認」に共有プレビューが表示されます。
+
+Value {} of code type {} sent for {} activities; Review Changes shows the shared Preview.
+コードタイプ {1} の値 {0} を {2} 件のアクティビティに送信しました。「変更の確認」に共有プレビューが表示されます。
 
 The project takes a copy of code type {} to assign value {}: Review Changes shows it; Confirm assigns it to 1 activity.
 値 {1} を割り当てるため、プロジェクトはコードタイプ {0} のコピーを取り込みます。「変更の確認」に表示されます。「確定」すると1件のアクティビティに割り当てられます。
@@ -3241,7 +3256,10 @@ Value {} of code type {} assigned to {} activities. Commit saves it; Undo and Re
 コードタイプ {1} の値 {0} を {2} 件のアクティビティに割り当てました。コミットで保存されます。元に戻す、やり直しも使えます。
 
 Code type {} sent for removal from activity {}; Review Changes shows the shared Preview.
-アクティビティ {} からのコードタイプ {} の削除を送信しました。「変更の確認」に共有プレビューが表示されます。
+アクティビティ {1} からのコードタイプ {0} の削除を送信しました。「変更の確認」に共有プレビューが表示されます。
+
+Code type {} sent for removal from {} activities; Review Changes shows the shared Preview.
+{1} 件のアクティビティからのコードタイプ {0} の削除を送信しました。「変更の確認」に共有プレビューが表示されます。
 
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 選択したアクティビティからコードタイプ {} を削除しました。コミットで保存されます。元に戻す、やり直しも使えます。
@@ -6159,6 +6177,15 @@ Tasks and milestones, started or not (a start milestone takes start constraints,
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 第2制約は、開始と終了のうち第1制約と異なる側の「以降」または「以前」の制約で、第1制約がその種類の場合のみ指定できます。開始の制約は、開始済みのアクティビティを移動しません。
 
+The activity is completed: a constraint no longer moves it.
+このアクティビティは完了しています。制約を付けても動きません。
+
+Choose the constraint itself first, in the column beside. A deadline is Finish On or Before.
+先に隣の列で制約そのものを選択してください。期限は「終了日以前」です。
+
+A secondary constraint goes with a primary Start or Finish On or After, or On or Before.
+第2制約を付けられるのは、第1制約が開始日または終了日の「以降」か「以前」のときです。
+
 Changed by {} at {}
 {} が {}に変更
 
@@ -6746,6 +6773,12 @@ Add two sample projects
 
 An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.
 オフィス内装工事と倉庫の棚の更新のサンプルです。自由に試して、削除することもできます。
+
+{} opens right after this step.
+この手順のすぐ後に {} が開きます。
+
+Start SAM
+SAM を開始
 
 Want a password, or do you have a database already?
 パスワードを設定しますか、またはすでにデータベースをお持ちですか?
@@ -7710,8 +7743,8 @@ New Workspace
 Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.
 プロジェクトのインポート元ファイルを、そのまま保存します。以後の編集とSAMが計算した日付は含みません。
 
-SAM project (.sam.json)
-SAMプロジェクト (.sam.json)
+SAM project (.schd)
+SAMプロジェクト (.schd)
 
 Schedule table (.csv)
 スケジュール表 (.csv)
@@ -7737,8 +7770,8 @@ Write project dates, numbering defaults, WBS parent changes and project, WBS and
 Everything else in the file is kept as it was, including data SAM does not use.
 SAMで使わないデータを含め、ファイルの他の内容はそのまま保持します。
 
-Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.
-元ファイルの日付は参照値として保持し、SAMが計算した日付は含みません。自動スケジュール計算、平準化、割り当てコスト、カレンダー変換の選択はエクスポートされません。すべての編集を残すにはSAMプロジェクト (.sam.json) を使ってください。
+Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.schd) to keep all your edits.
+元ファイルの日付は参照値として保持し、SAMが計算した日付は含みません。自動スケジュール計算、平準化、割り当てコスト、カレンダー変換の選択はエクスポートされません。すべての編集を残すにはSAMプロジェクト (.schd) を使ってください。
 
 Export date
 エクスポート日
@@ -7779,6 +7812,9 @@ The export preview changed. Review it again before saving the XER. Nothing was s
 Exported {} XER to {}.
 {} XERを {} にエクスポートしました。
 
+Exported {} XER to {}. Notes on what the file leaves out: {}. To read them, choose Options... in File > Export, then Preview.
+{} XERを {} にエクスポートしました。ファイルに含まれない内容についての注記: {} 件。読むには、ファイル > エクスポートで「オプション...」を選び、「プレビュー」を選びます。
+
 Exported unchanged original source schedule: {}
 元のスケジュールを変更せずにエクスポートしました: {}
 
@@ -7808,9 +7844,6 @@ Could not create {}: {}. An existing file is never replaced.
 
 Exported {} to {}.
 {} を {} にエクスポートしました。
-
-Exported {}
-{} をエクスポートしました
 
 Revision History — {}
 リビジョン履歴 — {}
@@ -8067,11 +8100,29 @@ Discussion is available on a shared SAM server only. A standalone workspace has 
 Discussion · {}
 ディスカッション · {}
 
-Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
-コメントとオーナーは共有SAMサーバーに保持されます。投稿したコメントは編集や削除ができません。
+Sort
+並べ替え
 
 The discussion could not be read: {}
 ディスカッションを読み込めませんでした: {}
+
+Reading the discussion…
+ディスカッションを読み込んでいます…
+
+Write a comment
+コメントを入力
+
+Post comment
+コメントを投稿
+
+Your profile does not include posting comments (post_comments).
+このプロファイルには、コメント投稿(post_comments)の権限がありません。
+
+No comments yet.
+コメントはまだありません。
+
+No comments match this filter.
+このフィルターに該当するコメントはありません。
 
 Owner
 オーナー
@@ -8091,35 +8142,14 @@ Clear owner
 Only an Editor account assigns or changes an owner.
 オーナーの割り当てと変更ができるのは、編集者アカウントのみです。
 
-Sort
-並べ替え
-
-Reading the discussion…
-ディスカッションを読み込んでいます…
-
-No comments yet.
-コメントはまだありません。
-
-No comments match this filter.
-このフィルターに該当するコメントはありません。
-
-Write a comment
-コメントを入力
-
-Post comment
-コメントを投稿
-
-Your profile does not include posting comments (post_comments).
-このプロファイルには、コメント投稿(post_comments)の権限がありません。
+Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.
+コメントとオーナーは共有SAMサーバーに保持されます。投稿したコメントは編集や削除ができません。
 
 Select an activity in the Activities window to dissolve it.
 解消するアクティビティを「アクティビティ」ウィンドウで選択してください。
 
 Select an activity to dissolve.
 解消するアクティビティを選択してください。
-
-Dissolve one activity at a time in a shared project. Nothing was changed.
-共有プロジェクトでは、アクティビティは1件ずつ解消してください。何も変更されていません。
 
 Dissolved 1 activity. Undo is available.
 1件のアクティビティを解消しました。元に戻すを使えます。
@@ -8435,6 +8465,9 @@ This change is unavailable for a shared project. Nothing was saved.
 
 This action's changes go to different shared Previews: make them one at a time. Nothing was sent.
 この操作の変更は、別々の共有プレビューに分かれます。1つずつ行ってください。何も送信していません。
+
+This is an older version, open to look at only.
+これは以前のバージョンで、表示専用で開いています。
 
 This shared project is open read-only.
 この共有プロジェクトは閲覧のみで開かれています。
@@ -9273,8 +9306,11 @@ Shared EPS namespace {}
 XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.
 XERインポート: プロジェクトをプレビューして計算の対応状況を確認します。SAMは元のXERをプロジェクトと一緒に保持します。
 
-SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
-SAMプロジェクト (.sam.json): すべての入力値、ベースライン、レイアウト、平準化結果、スケジュール計算の日付を含め、プロジェクト全体を1つのファイルに保存します。SAMを使う相手にプロジェクトを渡すときに使います。ベースライン、レイアウト、平準化結果がある場合は、双方でバージョン0.4.8以降が必要です。
+SAM project (.schd): the whole project in one file: every input, its baselines, layouts, leveled result, scheduled dates and original XER, and with the tick its saved analyses, submission records and the items marked in Schedule Health. Use it to keep a project or hand it to someone who also has SAM.
+SAMプロジェクト (.schd): プロジェクト全体を1つのファイルにまとめます。すべての入力、ベースライン、レイアウト、平準化の結果、計算された日付、元の XER に加え、チェックを入れると保存した分析、提出記録、スケジュール健全性でマークした項目も入ります。プロジェクトの保管や、SAM を使う人への受け渡しに使います。
+
+Opening a .schd (a double click on it, File > Import, or dropping it on the window) shows what it holds first. A project that is already on this computer is never replaced. Files with the older ending .sam.json still open.
+.schd を開くと（ダブルクリック、ファイル > インポート、またはウィンドウへのドロップ）、まず内容が表示されます。このコンピューターにすでにあるプロジェクトが置き換えられることはありません。以前の拡張子 .sam.json のファイルも引き続き開けます。
 
 CSV: the current calculated dates.
 CSV: 現在の計算日付。
@@ -9315,6 +9351,9 @@ Microsoft Project XML (.xml)
 Microsoft Project MPX (.mpx)
 Microsoft Project MPX (.mpx)
 
+Microsoft Project (.mpp)
+Microsoft Project (.mpp)
+
 Microsoft Project
 Microsoft Project
 
@@ -9345,17 +9384,23 @@ SDEFファイルを、リソースのない新しいプロジェクト1件とし
 Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.
 プロジェクトをExcelブックに書き出します。対象ごとに1ワークシート、またはテンプレートのワークシートと列のみです。XERエクスポートができない場合(このワークスペースにのみ保持するベースライン、確定した平準化、古いスケジュール、SDEFまたはMicrosoft Project由来のプロジェクト)は、何も書き出しません。SAMプロジェクトでは、エクスポート日と通貨コードも必要です。
 
-Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
-リソース、単価テーブルA～E、割り当て、繰り返しのカレンダー例外を含むMicrosoft Project XMLを書き出します。次の場合は何も書き出しません: 他のプロジェクトへのリンク、グローバルカレンダーを継承するカレンダー、元ファイルから保持した追加のリソース詳細、2つ目の通貨、レベルオブエフォートやWBSサマリーのアクティビティ、「必須開始」「必須終了」や第2制約、見込終了、再開または外部の日付、割り当ての時間単位の上書き、このワークスペースにのみ保持するベースライン、確定した平準化、単一のルートがないWBS、整数日でない月。
+Writes Microsoft Project XML in the version you choose, with the project's resources, prices, assignments, baselines, notes, codes and fields. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+選んだバージョンの Microsoft Project XML を、プロジェクトのリソース、単価、割り当て、ベースライン、メモ、コード、フィールドとともに書き出します。レベルオブエフォートまたはWBSサマリーのアクティビティがある場合は、先にスケジュール計算をしてください。既存のファイルは置き換えません。
 
-Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
-リソース、割り当て単価の選択、日付指定または繰り返しの例外を含む新しいプロジェクトをプレビューします。「プロジェクトをインポート」で承認したファイルを読み込み、「変更をコミット」で保存します。プレビューはインポートとまったく同じものを拒否し、何もインポートしません: 終了日基準でスケジュールするプロジェクト、2つ目のプロジェクトや外部の要素、別のカレンダーを基にするカレンダーと代替週、非アクティブなタスク、他のプロジェクトへのリンク、経過時間や割合のラグ、重複または空のアクティビティID、日付や所要期間の秒、サマリータスクへの割り当て、1つのタスクに2回割り当てたリソース。
+Previews a Microsoft Project XML file as one new project with its resources, assignments, calendars, baselines and notes. SAM calculates the dates itself and says what it could not take. Commit Changes (F10) saves it. Nothing is imported if the file is damaged or gives two tasks the same activity ID.
+Microsoft Project XML ファイルを、リソース、割り当て、カレンダー、ベースライン、メモを含む 1 つの新しいプロジェクトとしてプレビューします。SAM は日付を自分で計算し、取り込めなかったものを知らせます。「変更をコミット」(F10) で保存します。ファイルが破損している場合や、2 つのタスクに同じアクティビティ ID がある場合は、何もインポートされません。
 
 Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.
 開いているプロジェクトをMPXとして書き出します: アクティビティ、リレーションシップ、例外を含むカレンダー、リソース、割り当て。結果の行に、書き出したメモと省いたメモの件数が表示されます。プロジェクトに確定した平準化がある場合や出力ファイルがすでにある場合は、何も書き出しません。
 
 Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.
 MPXファイルを、ヘッダー、カレンダーと例外、リソース、割り当て、タスクとリソースのメモを含む新しいプロジェクト1件としてプレビューします。「変更をコミット」(F10)で保存します。ファイルに繰り返しタスク、経過時間の所要期間、タスクやリソースに続かないメモ、重複するタスクIDがある場合は、何もインポートしません。基本カレンダーがないファイルにはStandardカレンダーが作成され、結果に表示されます。
+
+Writes the project as a Microsoft Project .mpp file with its resources, prices, assignments, baselines, notes, codes and fields. This computer does not need Microsoft Project. If the project has Level of Effort or WBS Summary activities, schedule it first. An existing file is never replaced.
+プロジェクトを Microsoft Project の .mpp ファイルとして、リソース、単価、割り当て、ベースライン、メモ、コード、フィールドとともに書き出します。このコンピューターに Microsoft Project は必要ありません。レベルオブエフォートまたはWBSサマリーのアクティビティがある場合は、先にスケジュール計算をしてください。既存のファイルは置き換えません。
+
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged.
+Microsoft Project の .mpp ファイル（Project 98 から現在まで）を、リソース、割り当て、カレンダー、メモを含む 1 つの新しいプロジェクトとしてプレビューします。SAM はこのコンピューターでファイルを読み取り、日付を自分で計算します。「変更をコミット」(F10) で保存します。ファイルがパスワードで保護されているか破損している場合は、何もインポートされません。
 
 Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.
 SAM独自のレイアウトのExcelブック(テーブルまたは対象。テンプレートを指定した場合は、そのテンプレートから書き出したブック)をプレビューします。ブック内のデータには通常のXERインポートルールが適用されます。取り込めないものは拒否し、原因のセルを示します。プロジェクトを確認してから「インポートをコミット」で保存してください。
@@ -9420,8 +9465,8 @@ SDEFに入れる場所がないため、ファイルに含まれていないも�
 SAM's SDEF files have not been tried in a government system yet, so check the first one there.
 SAMのSDEFファイルは政府機関のシステムでまだ試されていません。最初のファイルはそこで確認してください。
 
-Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
-Microsoft Project {}(アクティビティ {} 件、サマリータスク {} 件、リレーションシップ {} 件、カレンダー {} 件、引き継がないメモ {} 件、{} バイト)をエクスポートしました: {}。{}
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} bytes): {}.
+Microsoft Project {}(アクティビティ {} 件、サマリータスク {} 件、リレーションシップ {} 件、カレンダー {} 件、{} バイト)をエクスポートしました: {}。
 
 Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {}. {}
 MPX(アクティビティ {} 件、リレーションシップ {} 件、カレンダー {} 件、書き出したメモ {} 件、省いたメモ {} 件、{} バイト)をエクスポートしました: {}。{}
@@ -9444,11 +9489,11 @@ A project with that ID already exists. Import does not overwrite existing projec
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}({}): アクティビティ {} 件、リレーションシップ {} 件、カレンダー {} 件、サマリータスク(WBS) {} 件
 
-{} bytes
-{} バイト
-
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 リソース {} 件、割り当て {} 件、単価行 {} 件、繰り返し例外 {} 件
+
+{} bytes
+{} バイト
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 リソース {} 件、割り当て {} 件。メモは保持: アクティビティのノートブックメモ {} 件、リソースのメモ {} 件
@@ -12177,8 +12222,8 @@ On a SAM server where people open only their own projects, an administrator is t
 History of a shared project
 共有プロジェクトの履歴
 
-History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
-履歴(メニューバー右端の「共有」の隣、または 管理 > プロジェクトのリビジョン履歴)には、開いている共有プロジェクトで誰が何を変更したかが、新しい順に表示されます。1人が短い間隔で行った変更は1行にまとまり、AIアプリは利用した人の名前とともに表示されます。行を選ぶと各変更の変更前の値が確認できます。アクティビティをクリックすると、そこへ移動します。「表示」で一覧を1人に絞れます。「このバージョンを復元」で以前のバージョンを戻せます。SAM はまず何が変わるかを表示し、その後、新しいバージョンとして保存するため、何も失われず、同じ方法で元に戻せます。計算された日付は次のスケジュール計算で戻ります。復元には、プロジェクトのすべての部分を編集し、コストとリソースを閲覧する権限が必要です。プロジェクト、WBS、リソースのコードとフィールド、しきい値、リフレクションは現在のままです。コストやリソースを閲覧できない人には、それらを除いた変更が表示され、プロジェクトのリンクを開いただけの人には履歴は表示されません。
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Open This Version opens an earlier version to look at, print or export: nothing in it can be changed, and Back to the Latest Version returns to the project as it is now. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+履歴(メニューバー右端の「共有」の隣、または 管理 > プロジェクトのリビジョン履歴)には、開いている共有プロジェクトで誰が何を変更したかが、新しい順に表示されます。1人が短い間隔で行った変更は1行にまとまり、AIアプリは利用した人の名前とともに表示されます。行を選ぶと各変更の変更前の値が確認できます。アクティビティをクリックすると、そこへ移動します。「表示」で一覧を1人に絞れます。「このバージョンを開く」は、以前のバージョンを表示、印刷、エクスポートのために開きます。内容は変更できず、「最新バージョンに戻る」で現在のプロジェクトに戻ります。「このバージョンを復元」で以前のバージョンを戻せます。SAM はまず何が変わるかを表示し、その後、新しいバージョンとして保存するため、何も失われず、同じ方法で元に戻せます。計算された日付は次のスケジュール計算で戻ります。復元には、プロジェクトのすべての部分を編集し、コストとリソースを閲覧する権限が必要です。プロジェクト、WBS、リソースのコードとフィールド、しきい値、リフレクションは現在のままです。コストやリソースを閲覧できない人には、それらを除いた変更が表示され、プロジェクトのリンクを開いただけの人には履歴は表示されません。
 
 Scheduling and leveling options
 スケジュール計算と平準化のオプション
@@ -12804,6 +12849,12 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 履歴: {}
 
+Version {}, saved {} by {}.
+バージョン {0}({2} が {1}に保存)
+
+Version {}.
+バージョン {}
+
 This is the project as it is now.
 これは現在のプロジェクトの状態です。
 
@@ -12815,6 +12866,12 @@ Save your own changes first.
 
 Shows what would change first
 先に変更される内容を表示します
+
+&Open This Version
+このバージョンを開く
+
+Opens it to look at, print or export. Nothing in it can be changed
+表示、印刷、エクスポートのために開きます。内容は変更できません
 
 Everybody
 全員
@@ -12936,9 +12993,6 @@ SDEF (Standard Data Exchange Format)
 Microsoft Project binary (MPP)
 Microsoft Projectバイナリ (MPP)
 
-SAM does not read the Microsoft Project binary (.mpp) format. Save the plan from Microsoft Project as XML or MPX and import that.
-SAMはMicrosoft Projectのバイナリ形式 (.mpp) を読み込めません。Microsoft ProjectでXMLまたはMPXとして保存してから、インポートしてください。
-
 Spreadsheet (XLS)
 表計算ファイル (XLS)
 
@@ -12977,9 +13031,6 @@ SAM CPPエクスポートプロファイル 1
 
 Shared export requires full project view. Shared template edits require the CPP template privilege.
 共有エクスポートには、プロジェクト全体の閲覧権限が必要です。共有テンプレートの編集にはCPPテンプレート権限が必要です。
-
-SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
-SAMはMicrosoft Projectのバイナリ形式 (.mpp) を書き出せません。代わりにMicrosoft Project XMLをエクスポートしてください。
 
 SAM does not write the older Excel .xls format. Export .xlsx instead.
 SAMは古いExcelの .xls 形式を書き出せません。代わりに .xlsx をエクスポートしてください。
@@ -13496,6 +13547,21 @@ Opening shared project…
 
 Reading the current shared version…
 現在の共有バージョンを読み込んでいます…
+
+Opening the older version…
+以前のバージョンを開いています…
+
+This server is older than your SAM and cannot open older versions yet.
+このサーバーはお使いの SAM より古いバージョンのため、以前のバージョンをまだ開けません。
+
+An older version is open to look at. Nothing in it can be changed.
+以前のバージョンを表示用に開いています。内容は変更できません。
+
+Back to the Latest Version
+最新バージョンに戻る
+
+You can look at it, print it and export it. Nothing in it can be changed.
+表示、印刷、エクスポートができます。内容は変更できません。
 
 Commit or discard the pending activity edit before changing another activity.
 別のアクティビティを変更する前に、保留中のアクティビティの編集をコミットするか破棄してください。
@@ -14097,6 +14163,9 @@ Shared project committed. Calculated dates are cleared; run Schedule (F9) to ref
 Choose between one and 2000 activities to link.
 リンクするアクティビティを1～2000件選んでください。
 
+This server is older than your SAM and cannot take this change yet. Nothing was changed.
+このサーバーはお使いの SAM より古いバージョンのため、この変更をまだ受け付けられません。何も変更されていません。
+
 The server's result for {} no longer matches the review you confirmed. Nothing was saved. Refresh, then make the change again.
 サーバーの {} の結果が、確定した確認内容と一致しなくなりました。何も保存されていません。更新してから、もう一度変更してください。
 
@@ -14126,6 +14195,9 @@ Commit (F10) or discard the pending shared edit before changing issues.
 
 This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
 このサーバーはお使いの SAM より古いバージョンのため、貼り付けた行をまだ受け付けられません。何も変更されていません。
+
+This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
+このサーバーはお使いの SAM より古いバージョンのため、アクティビティ表からサマリーをまだ作成できません。何も変更されていません。
 
 What the server saved does not match the change you confirmed. Refresh before retrying.
 サーバーが保存した内容が、確定した変更と一致しません。再試行する前に更新してください。
@@ -15543,6 +15615,9 @@ Move the row in one level, under the row above it
 Live with {}{}
 {}{} とライブ接続中
 
+{} commented on {}.
+{} が {} にコメントしました。
+
 What you can do in this project has changed.
 このプロジェクトで行える操作が変更されました。
 
@@ -15554,9 +15629,6 @@ Somebody
 
 {} changed the project.
 {} がプロジェクトを変更しました。
-
-{} commented on {}.
-{} が {} にコメントしました。
 
 You
 あなた
@@ -15641,9 +15713,6 @@ No captured messages.
 
 #{} {} to {}: {} (via {}:{}, {})
 #{} {} 宛先 {}: {}({}:{} 経由、{})
-
-Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
-使い方: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 
 SAM Scheduler could not find its drawing area on this page. Reload the page.
 SAM Schedulerは、このページの描画領域を見つけられませんでした。ページを再読み込みしてください。
@@ -15993,6 +16062,9 @@ EPSが未選択です
 Select EPS: the enterprise folder the project is created in
 EPSを選択: プロジェクトを作成するエンタープライズフォルダー
 
+Finish creates the project. EPS: {}. Planned Start: {}.
+「完了」でプロジェクトを作成します。EPS: {}。予定開始: {}。
+
 Finish still needs {}.
 「完了」にはまだ {} が必要です。
 
@@ -16004,9 +16076,6 @@ Your account does not manage an EPS on the server.
 
 Add EPS nodes on the server in Enterprise > Enterprise Project Structure.
 エンタープライズ > エンタープライズプロジェクト構造 でサーバー上にEPSノードを追加してください。
-
-Create Project
-プロジェクトを作成
 
 Load notebook topics
 ノートブックのトピックを読み込む
@@ -18059,6 +18128,15 @@ All Columns
 
 Grid Lines
 罫線
+
+Heading Color
+見出しの色
+
+Code and field columns after
+コード列とフィールド列の位置（次の列の後）
+
+The last column
+最後の列
 
 Gantt Chart
 ガントチャート
@@ -20901,6 +20979,57 @@ Activity {}: replace {} with another role
 Replace role on this activity
 このアクティビティのロールを置換
 
+Open SAM Project
+SAMプロジェクトを開く
+
+With it
+付属データ
+
+Made by
+作成元
+
+Add it to your projects to work on it. The file itself stays as it is.
+作業するには自分のプロジェクトに追加します。ファイル自体は変わりません。
+
+This project is already on this computer, the same as in the file.
+このプロジェクトはすでにこのコンピューターにあり、ファイルの内容と同じです。
+
+This project is already on this computer, the same as in the file. The file also has saved work that is not here.
+このプロジェクトはすでにこのコンピューターにあり、ファイルの内容と同じです。ファイルには、ここにない保存済みの作業も含まれています。
+
+{} is already on this computer, and it is not the same as in the file. Open the one here, or add the file as a new project {}. Neither replaces the other.
+{} はすでにこのコンピューターにありますが、ファイルの内容と異なります。ここにあるものを開くか、ファイルを新しいプロジェクト {} として追加してください。どちらも他方を置き換えません。
+
+Add the Saved Work
+保存済みの作業を追加
+
+Open the One Here
+ここにあるものを開く
+
+Add as a New Project
+新しいプロジェクトとして追加
+
+Include saved analyses, submission records and items marked in Schedule Health
+保存した分析、提出記録、スケジュール健全性でマークした項目を含める
+
+Leave them out when the file goes to someone who should not see them, such as the other side of a claim.
+クレームの相手方など、見せるべきでない人にファイルを渡すときは含めないでください。
+
+Close the shared project first, then open the file again.
+先に共有プロジェクトを閉じてから、ファイルをもう一度開いてください。
+
+A .schd file opens in SAM Scheduler on a computer. Export an XER to bring the project into the browser.
+.schd ファイルはコンピューター上の SAM Scheduler で開きます。プロジェクトをブラウザーで使うには XER をエクスポートしてください。
+
+{} is added, but not all of its saved analyses, submissions and marks: {}
+{} を追加しましたが、保存した分析、提出、マークの一部を追加できませんでした: {}
+
+{} is on this computer now, with {}.
+{} がこのコンピューターに追加されました（{}）。
+
+Exported {}, with {}.
+{} をエクスポートしました（{}）。
+
 {}, this update (open)
 {}、今回の更新(開いているもの)
 
@@ -22419,6 +22548,12 @@ Select a resource row.
 Leveling Priority of an imported source file comes from the file; change it in the source file.
 インポート元ファイルの平準化優先度はファイル由来です。元ファイルで変更してください。
 
+A finish milestone has a finish and no start.
+終了マイルストーンには終了だけがあり、開始はありません。
+
+A start milestone has a start and no finish.
+開始マイルストーンには開始だけがあり、終了はありません。
+
 The WBS element's name: change it in the WBS window or the WBS column's element.
 WBS要素の名称です。WBSウィンドウか、WBS列の要素で変更してください。
 
@@ -22434,14 +22569,8 @@ Resource feedback: read it in the Feedback tab.
 Compared or derived; not typed in.
 比較や算出の値です。入力はしません。
 
-Constraints: set them in Activity Details > Status.
-制約は「アクティビティの詳細」>「ステータス」で設定してください。
-
 Project Status: set it in the Projects window's General tab.
 プロジェクトステータスは「プロジェクト」ウィンドウの「全般」タブで設定してください。
-
-Resources: assign them in Activity Details > Resources.
-リソースは「アクティビティの詳細」>「リソース」で割り当ててください。
 
 Budgeted Total Cost: set the budgets in Activity Details > Resources and Expenses.
 予算総コストは、「アクティビティの詳細」>「リソース」と「経費」で予算を設定してください。
@@ -22466,9 +22595,6 @@ Project ID changed to {}; Commit saves the new project with it.
 
 Edit WBS sends the new code with its edit.
 「WBSを編集」は、編集とともに新しいコードを送ります。
-
-A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
-共有プロジェクトは一度に1件のWBS変更をプレビューします。先に新しいWBSコードを適用してから、名称や親を適用してください。
 
 The activity code is no longer in the project.
 そのアクティビティコードはプロジェクトにはもうありません。
@@ -22511,6 +22637,12 @@ Activity name changed. Undo is available.
 
 Activity moved to WBS 
 アクティビティの移動先WBS:
+
+Relationships changed. F9 recalculates; F10 commits.
+リレーションシップを変更しました。F9で再計算、F10でコミットします。
+
+Resources changed. F9 recalculates; F10 commits.
+リソースを変更しました。F9で再計算、F10でコミットします。
 
 Original Duration changed. F9 recalculates; F10 commits.
 当初所要期間を変更しました。F9で再計算、F10でコミットします。
@@ -23313,8 +23445,14 @@ What this browser kept for SAM was made by another version.
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
 ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でXERファイルとして受け取れます。
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
-作業内容はこのブラウザーに随時保存されます。別の場所にも残すには、SAM Cloud または XER ファイルに保存してください。
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でMPPファイルとして受け取れます。
+
+Your changes are gone when you leave this page.
+このページを離れると、変更内容は失われます。
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+作業内容はこのブラウザーに随時保存されます。別の場所にも残すには、SAM Cloud またはファイルに保存してください。
 
 Opening a shared project
 共有プロジェクトを開く
@@ -23568,6 +23706,12 @@ SAM Cloud に保存
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 どのコンピューターでも開けて、毎晩バックアップ。一人でもチームでも使えます。月額 {} から。
 
+Save as an MPP file
+MPPファイルとして保存
+
+Opens in Microsoft Project and in SAM.
+Microsoft Project と SAM で開けます。
+
 Save as an XER file
 XERファイルとして保存
 
@@ -23591,6 +23735,9 @@ It takes the place of your project. This browser keeps one at a time.
 
 Save mine, then open it
 自分のを保存してから開く
+
+Yours downloads as an MPP file.
+現在のプロジェクトはMPPファイルとしてダウンロードされます。
 
 Yours downloads as an XER file.
 現在のプロジェクトはXERファイルとしてダウンロードされます。
@@ -24024,6 +24171,12 @@ Two Lines
 Three Lines
 3段
 
+Years on a row of their own
+年を別の段に表示
+
+Choose a Date Interval such as Month/Week first.
+先に「月/週」などの日付の間隔を選んでください。
+
 PS is the earliest project start. Choose the arrow for the other choices.
 PSは最も早いプロジェクト開始です。他の選択肢は矢印で選びます。
 
@@ -24321,6 +24474,9 @@ Publish
 Website published: {} files in {}
 Webサイトを発行しました: {1} に {0} ファイル
 
+Your schedules on any computer, backed up every night, alone or with your team.
+工程表をどのコンピューターでも開けて、毎晩バックアップ。一人でもチームでも使えます。
+
 Open an existing project…
 既存のプロジェクトを開く…
 
@@ -24335,9 +24491,6 @@ This workspace has no saved projects yet. Create one first.
 
 Open a shared project…
 共有プロジェクトを開く…
-
-Your schedules on any computer, backed up every night, alone or with your team.
-工程表をどのコンピューターでも開けて、毎晩バックアップ。一人でもチームでも使えます。
 
 Turn this window off in Edit > User Preferences > Application.
 このウィンドウは、編集 > ユーザー環境設定 > アプリケーション でオフにできます。
@@ -25574,6 +25727,12 @@ Link Activities
 
 Unlink Activities
 アクティビティのリンクを解除
+
+Indent Activities
+アクティビティをインデント
+
+Outdent Activities
+アクティビティのインデントを解除
 
 Select All
 すべて選択
@@ -29941,7 +30100,7 @@ Select at least one status update
 状況更新を1件以上選択してください
 
 Status update {} for {} is selected twice
-{} の状況更新 {} が2回選択されています
+{1} の状況更新 {0} が2回選択されています
 
 {} ({}): this decision does not apply to a {} status update. Nothing was written.
 {}({}): この判断は {} の状況更新には適用できません。何も書き込まれていません。
@@ -31731,6 +31890,24 @@ OBSのインポートで追加できるのは新しい要素だけです。
 The OBS import changed since Preview. Nothing was saved.
 プレビューの後にOBSのインポートが変更されました。何も保存されていません。
 
+Select one or more activities first.
+先にアクティビティを1つ以上選択してください。
+
+Select activities that stand under one WBS element.
+1つのWBS要素の下にあるアクティビティを選択してください。
+
+The {} link between {} and {} cannot stand on a summary of several activities. Change it first, then indent.
+{}のリンク({}と{}の間)は、複数のアクティビティのサマリーには設定できません。先に変更してからインデントしてください。
+
+Indent puts activities under the one above them, and there is none here. Select the ones below it.
+インデントするとアクティビティはすぐ上のアクティビティの下に入りますが、ここには上のアクティビティがありません。その下のアクティビティを選択してください。
+
+{} {} has progress, which a summary takes from the activities under it. Clear it first, then indent.
+{} {}には進捗があります。サマリーの進捗は下のアクティビティから求められます。先に進捗を消去してからインデントしてください。
+
+These activities stand at the top of the project already.
+これらのアクティビティはすでにプロジェクトの最上位にあります。
+
 In progress
 進行中
 
@@ -32829,6 +33006,9 @@ This project has no reflection to discard
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 このリフレクションを含めると、プロジェクトは {} バイトになり、保存の上限 16 MiB({}バイト)を超えます。何も書き込まれていません
 
+WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
+WBSコード {} はこのプロジェクトにすでに存在します。WBSコードは1つの要素を指します。何も変更されていません。
+
 Unknown WBS {}
 不明なWBS {}
 
@@ -32840,9 +33020,6 @@ The project's own WBS element is named by the project: change the Project ID or 
 
 WBS code {}: {}
 WBSコード {}: {}
-
-WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
-WBSコード {} はこのプロジェクトにすでに存在します。WBSコードは1つの要素を指します。何も変更されていません。
 
 WBS {} is named by its path through {}, because its code repeats elsewhere in the project, which is allowed; SAM cannot yet give it the new path in the original XML. Nothing was changed.
 WBS {} は、そのコードがプロジェクト内の別の場所で繰り返される(これは許可されています)ため、{} を通る経路で指定されています。SAMはまだ元のXMLで新しい経路を付けられません。何も変更されていません。
@@ -33881,6 +34058,36 @@ Load test and sign-off
 
 Upgrade complete
 改修完了
+
+This .schd file was not made by SAM Scheduler. Other programs use the same ending. Nothing was opened.
+この .schd ファイルは SAM Scheduler で作成されたものではありません。同じ拡張子を使うプログラムはほかにもあります。何も開いていません。
+
+This file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was opened.
+このファイルは新しいバージョンの SAM Scheduler で作成されています。開くには SAM Scheduler を更新してください。何も開いていません。
+
+A record changed while the file was being made. Nothing was written; try again.
+ファイルの作成中に記録が変更されました。何も書き込んでいません。もう一度お試しください。
+
+With its submissions and analyses this project is larger than one file can hold. Leave them out, or use Workspace > Backup instead. Nothing was written.
+提出と分析を含めると、このプロジェクトは1つのファイルに収まりません。それらを除くか、ワークスペース > バックアップを使ってください。何も書き込んでいません。
+
+Cannot write {} into the file: {}
+{} をファイルに書き込めません: {}
+
+Cannot finish the file: {}
+ファイルを完成できません: {}
+
+This file is damaged, or it was changed outside SAM Scheduler ({}). Nothing was opened. Ask for the file again.
+このファイルは破損しているか、SAM Scheduler 以外で変更されています（{}）。何も開いていません。ファイルをもう一度受け取ってください。
+
+This file unpacks to more than SAM Scheduler opens. Nothing was opened.
+このファイルは展開すると SAM Scheduler で開ける大きさを超えます。何も開いていません。
+
+This file is larger than SAM Scheduler opens. Nothing was opened.
+このファイルは SAM Scheduler で開ける大きさを超えています。何も開いていません。
+
+The workspace changed while the project was being added.
+プロジェクトの追加中にワークスペースが変更されました。
 
 Critical Method
 クリティカル判定方法
@@ -35152,7 +35359,7 @@ Assign a new {}/code type pair or explicitly replace its existing value
 新しい{}とコードタイプの組を割り当てるか、既存の値を置き換えることを明示してください
 
 No {} code value for this exact {}/code type pair
-この{}とコードタイプの組には {} のコード値がありません
+この{1}とコードタイプの組には {0} のコード値がありません
 
 Copy an enterprise code type through the reviewed codes Preview, which reads the enterprise dictionary
 エンタープライズのコードタイプは、エンタープライズ辞書を読み込む確認を伴うコードのプレビューでコピーしてください
@@ -35203,7 +35410,7 @@ Set a new {}/field pair or explicitly replace its existing value
 新しい{}とフィールドの組を設定するか、既存の値を置き換えることを明示してください
 
 No {} field value for this exact {}/field pair
-この{}とフィールドの組には {} のフィールド値がありません
+この{1}とフィールドの組には {0} のフィールド値がありません
 
 No default for {} field {}
 {} フィールド {} に既定値はありません
@@ -36107,6 +36314,42 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 トラッキングレイアウト {}({})、サマリー期間 {}、データ日付 {}{}\n
+
+The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
+{}のIDにはカンマが含まれています。ここではカンマがIDの区切りになります。アクティビティの詳細 > リレーションシップで変更してください。
+
+{} is this activity itself.
+{}はこのアクティビティ自身です。
+
+The lag in {} could not be read. Write it like FS+2d or SS-4h.
+{}のラグを読み取れませんでした。FS+2dやSS-4hのように入力してください。
+
+{} is no Activity ID and no line of the table. Write it like A1010, A1020SS+2d.
+{}はアクティビティIDでも表の行番号でもありません。A1010, A1020SS+2dのように入力してください。
+
+More than one relationship between {} and {}: change that in Activity Details > Relationships.
+{}と{}のリレーションシップが2つ以上になります。アクティビティの詳細 > リレーションシップで変更してください。
+
+{} has a bracket too few. Write it like Crew[50%].
+{} の角かっこが足りません。作業班[50%] のように入力してください。
+
+{} names no resource. Write it like Crew[50%].
+{} にリソース名がありません。作業班[50%] のように入力してください。
+
+More than one resource is called {}. Write the ID of the one you mean.
+{} という名前のリソースが複数あります。該当するリソースの ID を入力してください。
+
+The brackets in {} could not be read. Write how much of the time, like Crew[50%], or how much of a material, like Concrete[20].
+{} の角かっこ内を読み取れませんでした。作業班[50%] のように時間の割合を、またはコンクリート[20] のように資材の量を入力してください。
+
+{} has no unit of measure yet. Give it one in the Resources window first.
+{} にはまだ計量単位がありません。先に「リソース」ウィンドウで設定してください。
+
+{} is there twice.
+{} が 2 回入力されています。
+
+This activity has started. Change its resources in Activity Details > Resources, with the hours done and left.
+このアクティビティはすでに開始しています。「アクティビティの詳細」>「リソース」で、実績時間と残り時間とともにリソースを変更してください。
 
 The clock is outside the supported date range
 時計がサポートする日付範囲の外です
@@ -40683,6 +40926,15 @@ No Pages
 Filter List
 フィルター一覧
 
+Project Start
+プロジェクト開始
+
+Project Finish
+プロジェクト終了
+
+Program and Version
+プログラムとバージョン
+
 Time
 時刻
 
@@ -40754,6 +41006,72 @@ Percent complete exceeds the arithmetic range
 
 Units exceed the arithmetic range
 数量が計算範囲を超えています
+
+Farvardin
+ファルヴァルディーン
+
+Ordibehesht
+オルディーベヘシュト
+
+Khordad
+ホルダード
+
+Tir
+ティール
+
+Mordad
+モルダード
+
+Shahrivar
+シャハリーヴァル
+
+Mehr
+メフル
+
+Aban
+アーバーン
+
+Azar
+アーザル
+
+Dey
+デイ
+
+Bahman
+バフマン
+
+Esfand
+エスファンド
+
+Far
+ファル
+
+Ord
+オル
+
+Kho
+ホル
+
+Mor
+モル
+
+Sha
+シャ
+
+Meh
+メフ
+
+Aba
+アバ
+
+Aza
+アザ
+
+Bah
+バフ
+
+Esf
+エス
 
 Local resource-only planned value at the explicit current Data Date. Frozen unstarted Task Dependent assignment windows, activity-calendar whole working hours and flat Labor/Nonlabor prices. Exact fractions, clamped cutoff, no rounding or FX. Unknown money/dates remain unknown, including before start. No total source BAC, expenses, curves, manual buckets, performance inference or compatibility. Historical snapshots and current state are unchanged.
 明示した現在のデータ日付での、ローカルのリソースのみの出来高計画値です。固定した未開始のタスク依存の割り当て期間、アクティビティカレンダーの整数稼働時間、固定の労務/非労務単価を使います。正確な分数で、基準日で切り、丸めや為替換算はありません。開始前を含め、不明な金額や日付は不明のままです。元のBAC全体、経費、カーブ、手動の期間区分、出来高の推定、互換性はありません。過去のスナップショットと現在の状態は変更しません。
@@ -42440,6 +42758,12 @@ Show as a percentage (50%)
 
 Show as units/duration (4h/d)
 数量/期間で表示 (4h/d)
+
+Gregorian (27-Dec-26)
+西暦 (27-12月-26)
+
+Persian (1405/10/06)
+イラン暦 (1405/10/06)
 
 Financial Periods: {} must be a real date as YYYY-MM-DD, or blank.
 会計期間: {} は YYYY-MM-DD 形式の実在する日付か、空欄にしてください。
@@ -45513,6 +45837,9 @@ The saved funding source dictionary failed its integrity check.
 The saved global security settings failed their integrity check.
 保存されたグローバルセキュリティの設定が整合性チェックに失敗しました。
 
+This version is from before the project got the ID it has now, so it cannot be opened.
+このバージョンは、プロジェクトに現在の ID が付く前のものなので開けません。
+
 The consent message must not be empty.
 同意メッセージは空にできません。
 
@@ -46524,9 +46851,6 @@ The password file {} could not be read: {}
 The password file {}: {}
 パスワードファイル {}: {}
 
-Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
-最初の管理者のパスワードを入力して Enter を押してください。入力中は画面に表示されます。避けるにはファイルに入れて --password-file を使ってください。
-
 The password could not be read from standard input: {}
 標準入力からパスワードを読み取れませんでした: {}
 
@@ -47415,8 +47739,8 @@ The file ends before its last line, so it may be cut off. Export it again and im
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 このファイルはUTF-16テキストとして保存されており、SAMは読み取れません。UTF-8(またはWindows-1252)テキストとして保存し直してから使ってください。
 
-This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.
-これはXERではなくMicrosoft Projectの .mpp ファイルです。SAMは .mpp ファイルを読み取れません。Microsoft Projectで「ファイル > 名前を付けて保存」からXML形式を選んで保存し、それをインポートしてください。
+This is a Microsoft Project .mpp file, not an XER. Open it with File > Import, Microsoft Project.
+これは XER ではなく、Microsoft Project の .mpp ファイルです。ファイル > インポート の Microsoft Project で開いてください。
 
 This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.
 これはXERのテキストファイルではなく、ZIPパッケージ(ブックまたは圧縮ファイル)です。展開するか、中のXERを選んでください。
@@ -47517,9 +47841,6 @@ XERにプロジェクトがありません
 The project has no root WBS
 プロジェクトにルートWBSがありません
 
-Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
-Microsoft Project XMLには、タスクとリソースにそれぞれアウトラインコードが10個あります。このプロジェクトには、プロジェクトアクティビティコードタイプが {} 個、リソースコードタイプが {} 個あります。エクスポートする前に、それぞれを10個以下にしてください。
-
 Outline Code{}
 アウトラインコード{}
 
@@ -47544,20 +47865,32 @@ Rates
 Rate
 単価
 
-Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-出力元はMicrosoft Project XML 2002/3のレイアウトです。Microsoft Projectは2つのタスク間に1つのリンクしか持てないため、同じ2つのタスク間の2つ目のリンク(別のタイプまたはラグ)は除外しました。タスクとリソースのUIDはSAMのものです(データベースのIDは書き込みません)。このレイアウトはSAM自身のMicrosoft Projectインポートで読み戻せます。
+{} assignments name an activity or resource that is not in the project, so they were left out.
+{} 件の割り当ては、プロジェクトにないアクティビティまたはリソースを指しているため省かれました。
 
-Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
-出力元はMicrosoft Project XML 2002/3のレイアウトです。タスクとリソースのUIDはSAMのものです(データベースのIDは書き込みません)。このレイアウトはSAM自身のMicrosoft Projectインポートで読み戻せます。
+{} assignments repeat a resource on the same activity. Microsoft Project holds one, so their work and costs were added to the first.
+{} 件の割り当ては、同じアクティビティで同じリソースを繰り返しています。Microsoft Project が保持できるのは 1 件なので、作業量とコストは最初の割り当てに加えられました。
 
-Format must be xml, mpx or sdef
-形式は xml、mpx、sdef のいずれかにしてください
+{} links were left out, because the same two activities are already linked and Microsoft Project holds one link between them.
+{} 件のリレーションシップは省かれました。同じ 2 つのアクティビティがすでに結ばれており、Microsoft Project はその間に 1 つしか保持できないためです。
+
+Microsoft Project has no custom field left for: {}.
+Microsoft Project に、次のためのユーザー設定フィールドが残っていません: {}。
 
 {} holds a tab or line break, which a SAM project cannot keep
 {} にタブか改行が含まれています。SAMのプロジェクトでは保持できません
 
 {} {} is not a date and time (YYYY-MM-DDTHH:MM:SS)
 {} {} は日付と時刻ではありません(YYYY-MM-DDTHH:MM:SS)
+
+Resource {}'s name
+リソース {} の名称
+
+Resource {}: its ID {} is repeated
+リソース {}: ID {} が重複しています
+
+Resource UID {} appears twice
+リソースUID {} が2回現れます
 
 The project name
 プロジェクト名
@@ -47637,17 +47970,11 @@ This project is too large for SAM's {}-byte project slot (its typed projection n
 {}: {}. It was not imported.
 {}: {}。インポートしませんでした。
 
-Task {} ({}): its notes cannot be kept ({}). It was not imported.
-タスク {} ({}): メモを保持できません({})。インポートしませんでした。
-
 Independent input projection from a {} file
 {} ファイルからの独立した入力投影
 
 {} fields plus explicitly supplied local calculation context
 {} のフィールドと、明示的に指定したローカルの計算条件
-
-Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
-Microsoft Projectの単価テーブルAからEと割り当ての選択は保存されます。SAMは対応する時間単価を日付付きの価格タイプで計算します。残業単価、使用ごとの料金、その他の単位はXMLエクスポート用に保持します。
 
 Calendar definitions are saved with their effective dates. Later exceptions take precedence on overlapping dates.
 カレンダーの定義は有効日とともに保存されます。日付が重なる場合は、後の例外が優先されます。
@@ -47657,12 +47984,6 @@ Calendar definitions are saved with their effective dates. Later exceptions take
 
 {} {} is not a non-negative number
 {} {} は0以上の数値ではありません
-
-Resource {}'s name
-リソース {} の名称
-
-Resource {}: its ID {} is repeated
-リソース {}: ID {} が重複しています
 
 Resource {} ({}): type {} is not 0, 1 or 2
 リソース {} ({}): タイプ {} は0、1、2のいずれでもありません
@@ -47684,9 +48005,6 @@ Resource calendar {}: base calendar {} is missing
 
 Resource {} ({}): {}
 リソース {} ({}): {}
-
-Resource UID {} appears twice
-リソースUID {} が2回現れます
 
 An assignment names resource {} that the file does not hold
 割り当てがファイルにないリソース {} を指しています
@@ -47712,6 +48030,9 @@ Activity {}, resource {}: SAM could not use the saved assignment. It used the wo
 Task {}: CostRateTable must select A through E (0 through 4)
 タスク {}: CostRateTable はAからE(0から4)を指定する必要があります
 
+Resources on Level of Effort or WBS Summary activities: {}. SAM takes none for these from such a file, so they are left out: {}.
+レベルオブエフォートまたはWBSサマリーのアクティビティのリソース: {}。SAM はこの種のファイルからこれらのリソースを取り込まないため、省かれます: {}。
+
 The retained Microsoft Project record is damaged
 保持されたMicrosoft Projectの記録が壊れています
 
@@ -47723,6 +48044,45 @@ This project came from an SDEF file, so it has no original XER. Use the SDEF exp
 
 This project came from a Microsoft Project file, so it has no original XER. Use the Microsoft Project XML export (workspace export-msp).
 このプロジェクトはMicrosoft Projectのファイルから作成されたため、元のXERはありません。Microsoft Project XMLエクスポートを使ってください(workspace export-msp)。
+
+Tasks placed by hand in Microsoft Project: {}. They keep their dates as Start On or After, and their links can still push them later: {}.
+Microsoft Projectで手動で配置されたタスク: {}件。日付は「開始日以降」として保たれますが、リンクによって後ろにずれることがあります: {}。
+
+This project is planned backwards from its finish date. SAM plans forwards from its start date. Tasks that keep their dates from the file as Start On or After: {}.
+このプロジェクトは完了日から逆向きに計画されています。SAM は開始日から順方向に計画します。ファイルの日付を「開始日以降」として保つタスク: {}件。
+
+Tasks later in the file than their links and constraints say, for example after leveling: {}. They keep their dates as Start On or After: {}.
+ファイルの日付が、リンクと制約から決まる日付より遅いタスク（平準化の後など）: {}件。日付は「開始日以降」として保たれます: {}。
+
+Work not yet done begins on {} in the file, before the project's own start of {}. SAM uses that date as the project start and the data date.
+ファイルでは、まだ終わっていない作業が{}に始まります。これはプロジェクト自体の開始日{}より前です。SAMはこの日付をプロジェクトの開始日とデータ日付に使います。
+
+The file has progress but no status date. SAM uses {}, where the first work not yet done begins, as the data date.
+ファイルには進捗がありますが、状況報告日がありません。SAMは、まだ終わっていない最初の作業が始まる{}をデータ日付に使います。
+
+SAM's dates are the same as in the file for all {} tasks.
+SAMの日付は、全{}件のタスクでファイルと同じです。
+
+SAM's dates are the same as in the file for {} of {} tasks. Check the others before you rely on them: {}. The last task finishes on {} in the file and on {} in SAM.
+SAMの日付は、{1}件中{0}件のタスクでファイルと同じです。ほかのタスクは、使う前に確認してください: {2}。最後のタスクの終了日は、ファイルでは{3}、SAMでは{4}です。
+
+Exceptions
+例外
+
+Task {} ({}): its notes cannot be kept ({}). It was not imported.
+タスク {} ({}): メモを保持できません({})。インポートしませんでした。
+
+SAM could not read this .mpp file: it is damaged, or of a version SAM does not know. In Microsoft Project use File > Save As, choose XML Format and import that file. Nothing was imported.
+SAM はこの .mpp ファイルを読み取れませんでした。破損しているか、SAM の知らないバージョンです。Microsoft Project で ファイル > 名前を付けて保存 を使い、XML 形式を選んで、そのファイルをインポートしてください。何もインポートされませんでした。
+
+This is not an .mpp file. Nothing was imported.
+これは .mpp ファイルではありません。何もインポートされませんでした。
+
+This .mpp file is locked with a password. Open it in Microsoft Project, save it without the password and import it again. Nothing was imported.
+この .mpp ファイルはパスワードで保護されています。Microsoft Project で開き、パスワードなしで保存してから、もう一度インポートしてください。何もインポートされませんでした。
+
+Occurrences
+回数
 
 A quoted field that starts before line {} is not closed. Nothing was imported.
 {} 行目より前で始まる引用符付きフィールドが閉じられていません。何もインポートされませんでした。
@@ -47874,9 +48234,6 @@ Task {}: predecessor {} is not a task of the file. The file may be cut off befor
 Project header Start Date
 プロジェクトヘッダーの開始日
 
-The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
-このプロジェクトは終了日からスケジュールされており、SAMはインポートしません。何もインポートされませんでした。
-
 Project header Current Date
 プロジェクトヘッダーの現在の日付
 
@@ -47991,9 +48348,6 @@ Expected a Microsoft Project XML root Project in the namespace {}
 Element {} is outside the Microsoft Project namespace
 要素 {} はMicrosoft Projectの名前空間の外にあります
 
-The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
-このプロジェクトは終了日からスケジュールされています。SAMは順方向にスケジュールされたプロジェクトのみインポートします。何もインポートされませんでした。
-
 The project has no StartDate
 プロジェクトに StartDate がありません
 
@@ -48042,9 +48396,6 @@ Activity {}: SAM could not read the saved assignments. Check the work and durati
 Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.
 Microsoft Project自身の開始、終了、余裕、コストの計算結果はインポートしません: 日付はスケジュール計算の実行時にSAMが算出します。
 
-Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
-SAMタイプがない場合、Fixed Units は「固定数量/時間」に、Fixed Duration は「固定期間・固定数量/時間」に、Fixed Work は「固定数量」に対応します。Must Start On と Must Finish On は Start On と Finish On に対応します。終了制約のあるマイルストーンは終了マイルストーンに、それ以外は開始マイルストーンになります。
-
 No lag calendar was supplied. SAM uses the predecessor's calendar.
 ラグのカレンダーが指定されていません。SAMは先行のカレンダーを使います。
 
@@ -48078,14 +48429,8 @@ UIDのない Calendar があります
 Calendar UID
 カレンダーUID
 
-Exceptions
-例外
-
 Calendar exception has no TimePeriod
 カレンダー例外に TimePeriod がありません
-
-Occurrences
-回数
 
 Calendar {}: a dated WeekDay's period does not run forward within ten years
 カレンダー {}: 日付指定の WeekDay の期間が10年以内で順方向になっていません
@@ -48186,6 +48531,9 @@ The file holds no date to count {} of those lags from, so a share of the working
 1 link
 リレーションシップ 1 件
 
+Tasks marked as milestones that take time: {}. They came in as ordinary tasks with their duration: {}.
+時間のかかる、マイルストーン指定のタスク: {}件。期間を持つ通常のタスクとして取り込みました: {}。
+
 {} no usable date and left out: {}.
 {}使用できる日付がないため、除外しました: {}。
 
@@ -48221,6 +48569,12 @@ Tasks split in the file, where work stops and starts again: {}. SAM keeps a task
 
 {} assignments are
 {} 件の割り当ては
+
+Resources on milestones: {}. A milestone takes no time, so it carries no resources in SAM and they are left out: {}.
+マイルストーンのリソース: {}件。マイルストーンには時間がかからないため、SAMではリソースを持たず、除外しました: {}。
+
+Costs already paid on tasks that have not started: {}. SAM keeps no actual cost before a task starts, so they are left out: {}.
+まだ始まっていないタスクの支払い済みコスト: {}件。SAMはタスクの開始前に実績コストを持たないため、除外しました: {}。
 
 {} a task or resource that was not imported and left out.
 {}インポートされなかったタスクまたはリソースを指しているため、除外しました。
@@ -48417,8 +48771,8 @@ Export date must be YYYY-MM-DD (for example 2027-03-01); {} is not a date.
 Currency must be a three-letter uppercase code such as USD; {} is not.
 通貨はUSDのような3文字の大文字コードにしてください。{} は該当しません。
 
-This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.sam.json) for all edits, or Export Original Source.
-この入力エクスポーターはSAMで作成したプロジェクトを受け付けます。インポートしたプロジェクトでは、名称には元の名称の編集(.xer)を、限られたIDの変更には元の名称+アクティビティID(.xer)を、すべての編集にはSAMプロジェクト(.sam.json)を使うか、「元のソースをエクスポート」を使ってください。
+This input exporter accepts SAM-native projects. For an imported project, use source name edits (.xer) for names or source names + Activity IDs (.xer) for bounded ID changes, SAM project (.schd) for all edits, or Export Original Source.
+この入力エクスポーターはSAMで作成したプロジェクトを受け付けます。インポートしたプロジェクトでは、名称には元の名称の編集(.xer)を、限られたIDの変更には元の名称+アクティビティID(.xer)を、すべての編集にはSAMプロジェクト(.schd)を使うか、「元のソースをエクスポート」を使ってください。
 
 Export date must be YYYY-MM-DD
 エクスポート日はYYYY-MM-DDにしてください
@@ -48465,8 +48819,8 @@ XERはルートWBSのコード/名称をプロジェクトID/名称として表�
 Check target the original application/admin settings: automatic scheduling off, leveling off, assignment-cost recalculation off, this project as default, assigned-calendar conversions on. These are not transferred in this XER.
 対象の元のアプリケーション/管理者設定を確認してください: 自動スケジュール計算はオフ、平準化はオフ、割り当てコストの再計算はオフ、このプロジェクトを既定に、割り当てカレンダーの変換はオン。これらはこのXERでは引き継がれません。
 
-XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.sam.json) for editable inputs. Undo remains in memory.
-XERはSAMの履歴、入力の出所、計算の来歴を含みません。コミット済みの履歴にはワークスペースを、編集可能な入力にはSAMプロジェクト(.sam.json)を保管してください。元に戻す操作はメモリ内に残ります。
+XER omits SAM history, input origins and calculation provenance. Keep the workspace for committed history and SAM project (.schd) for editable inputs. Undo remains in memory.
+XERはSAMの履歴、入力の出所、計算の来歴を含みません。コミット済みの履歴にはワークスペースを、編集可能な入力にはSAMプロジェクト(.schd)を保管してください。元に戻す操作はメモリ内に残ります。
 
 This project levels resources during scheduling. XER cannot carry that option: turn on Level resources during scheduling in the Schedule Options of the program that opens the file before scheduling there.
 このプロジェクトはスケジュール計算時にリソースを平準化します。XERはこのオプションを保持できません: ファイルを開くプログラムのスケジュールオプションで「スケジュール計算時にリソースを平準化する」をオンにしてから、そこでスケジュール計算してください。
@@ -48486,8 +48840,8 @@ WBSのリソース数量はWBSRSRCとWBSRSRC_QTYの行({} 区分)として書き
 A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.
 このプロジェクトの名称またはIDにWindows-1252で書けない文字があるため、ファイル全体をUTF-8で書き込み、utf8 と表示しました(? になった文字はありません)。SAMは同じIDと名称で読み戻します。Windows-1252のみを読み取るプログラムでは、これらの文字が正しく表示されません。
 
-The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.sam.json) to retain them.
-XERには、しきい値の確認と削除の履歴、生成された課題の正確な来歴、各しきい値の担当ユーザーと所有リソース、その追跡レイアウトは含まれません。保持するにはワークスペースかSAMプロジェクト(.sam.json)を保管してください。
+The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
+XERには、しきい値の確認と削除の履歴、生成された課題の正確な来歴、各しきい値の担当ユーザーと所有リソース、その追跡レイアウトは含まれません。保持するにはワークスペースかSAMプロジェクト(.schd)を保管してください。
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 「スケジュールチェック」で使う予定終了日は、この入力のみのXERに含まれません。保持するにはSAMプロジェクトかワークスペースを保管してください。
@@ -48501,8 +48855,8 @@ Planned finish dates used by Check Schedule are not included in this input-only 
 SAM code and user-field defaults are kept in the SAM project or dictionary. XER carries the supported definitions and assigned values without these defaults.
 SAMのコードとユーザーフィールドの既定値は、SAMプロジェクトか辞書に保持されます。XERはサポートされている定義と割り当て値を、これらの既定値なしで保持します。
 
-XER export cannot carry a cost account row SAM does not recognize; use SAM project (.sam.json)
-XERエクスポートは、SAMが認識できないコストアカウント行を保持できません。SAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry a cost account row SAM does not recognize; use SAM project (.schd)
+XERエクスポートは、SAMが認識できないコストアカウント行を保持できません。SAMプロジェクト(.schd)を使ってください
 
 XER Cost Account ID
 XERコストアカウントID
@@ -48519,8 +48873,8 @@ A material uses the unit {}, which is not on the dictionary's units of measure l
 A resource names a unit that has no UMEASURE row.
 リソースが、UMEASURE行のない単位を指定しています。
 
-XER export cannot carry the budget records: {}. Use SAM project (.sam.json) to keep them
-XERエクスポートは予算レコードを保持できません: {}。保持するにはSAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry the budget records: {}. Use SAM project (.schd) to keep them
+XERエクスポートは予算レコードを保持できません: {}。保持するにはSAMプロジェクト(.schd)を使ってください
 
 {}: the project has no root WBS node to carry it
 {}: プロジェクトに保持先となるルートWBSノードがありません
@@ -48528,8 +48882,8 @@ XERエクスポートは予算レコードを保持できません: {}。保持�
 {}: its WBS {} is not exported
 {}: そのWBS {} はエクスポートされません
 
-{}: XER holds up to {} characters; shorten it or use SAM project (.sam.json)
-{}: XERが保持できるのは最大 {} 文字です。短くするか、SAMプロジェクト(.sam.json)を使ってください
+{}: XER holds up to {} characters; shorten it or use SAM project (.schd)
+{}: XERが保持できるのは最大 {} 文字です。短くするか、SAMプロジェクト(.schd)を使ってください
 
 {} responsible name
 {} の担当者名
@@ -48585,8 +48939,8 @@ Activity {}: XER holds a primary and a different secondary constraint, not {} tw
 Activity {}: An activity holds at most a primary and a secondary constraint
 アクティビティ {}: アクティビティが持てる制約は、第1制約と第2制約の2つまでです
 
-XER export cannot carry the project issues: {}. Use SAM project (.sam.json) to keep them
-XERエクスポートはプロジェクトの課題を保持できません: {}。保持するにはSAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry the project issues: {}. Use SAM project (.schd) to keep them
+XERエクスポートはプロジェクトの課題を保持できません: {}。保持するにはSAMプロジェクト(.schd)を使ってください
 
 XER export needs exactly one root WBS
 XERエクスポートにはルートWBSがちょうど1つ必要です
@@ -48615,8 +48969,8 @@ XERのプロジェクトノートブックトピック
 XER WBS notebook topic
 XERのWBSノートブックトピック
 
-XER export cannot carry the notebook: {}. Use SAM project (.sam.json) to keep it
-XERエクスポートはノートブックを保持できません: {}。保持するにはSAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry the notebook: {}. Use SAM project (.schd) to keep it
+XERエクスポートはノートブックを保持できません: {}。保持するにはSAMプロジェクト(.schd)を使ってください
 
 XER Notebook topic ({})
 XERのノートブックトピック({})
@@ -48636,11 +48990,11 @@ A notebook topic is not in MEMOTYPE
 XER WBS notebook ({}): the value holds a tab or line break
 XERのWBSノートブック({}): 値にタブか改行が含まれています
 
-XER export cannot carry the financial periods: {}. Use SAM project (.sam.json) to keep them
-XERエクスポートは会計期間を保持できません: {}。保持するにはSAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry the financial periods: {}. Use SAM project (.schd) to keep them
+XERエクスポートは会計期間を保持できません: {}。保持するにはSAMプロジェクト(.schd)を使ってください
 
-Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.sam.json)
-会計期間 {}: XERが保持できる期間名は最大 {} 文字です。短くするか、SAMプロジェクト(.sam.json)を使ってください
+Financial period {}: XER holds a period name of up to {} characters; shorten it or use SAM project (.schd)
+会計期間 {}: XERが保持できる期間名は最大 {} 文字です。短くするか、SAMプロジェクト(.schd)を使ってください
 
 Financial period {}: its financial calendar {} is missing
 会計期間 {}: その会計カレンダー {} がありません
@@ -48648,8 +49002,8 @@ Financial period {}: its financial calendar {} is missing
 Stored performance of period {}: the period is missing
 期間 {} の保存済み実績: その期間がありません
 
-Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.sam.json) to keep it
-期間 {} の保存済み実績: アクティビティ {} には、リソース {} のエクスポートされる割り当てがありません。保持するにはSAMプロジェクト(.sam.json)を使ってください
+Stored performance of period {}: activity {} has no exported assignment of resource {}; use SAM project (.schd) to keep it
+期間 {} の保存済み実績: アクティビティ {} には、リソース {} のエクスポートされる割り当てがありません。保持するにはSAMプロジェクト(.schd)を使ってください
 
 Stored performance of period {}: the cost of {} on {} is in {} but the export currency is {}; XER holds one currency per file
 期間 {0} の保存済み実績: {2} の {1} のコストは {3} ですが、エクスポート通貨は {4} です。XERは1ファイルにつき1つの通貨です
@@ -48681,8 +49035,8 @@ Fin Var
 Start Var
 開始差異
 
-XER export cannot carry the thresholds: {}. Use SAM project (.sam.json) to keep them
-XERエクスポートはしきい値を保持できません: {}。保持するにはSAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
+XERエクスポートはしきい値を保持できません: {}。保持するにはSAMプロジェクト(.schd)を使ってください
 
 Threshold {}: its WBS {} is not in the project
 しきい値 {}: そのWBS {} はプロジェクトにありません
@@ -48690,29 +49044,29 @@ Threshold {}: its WBS {} is not in the project
 Issue {}: its threshold {} is missing
 課題 {}: そのしきい値 {} がありません
 
-XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.sam.json) to keep them
-XERエクスポートはまだ {} テーブルを書き込まないため、そのユーザー定義フィールドを保持できません。保持するにはSAMプロジェクト(.sam.json)をエクスポートしてください
+XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
+XERエクスポートはまだ {} テーブルを書き込まないため、そのユーザー定義フィールドを保持できません。保持するにはSAMプロジェクト(.schd)をエクスポートしてください
 
-{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.sam.json) to keep it
-{} のフィールド {} はインジケーターです。インジケーターの保存形式はまだ取得していないため、XERは保持できません。保持するにはSAMプロジェクト(.sam.json)をエクスポートしてください
+{} field {} is an Indicator; the indicator storage is not captured yet, so XER cannot carry it. Export SAM project (.schd) to keep it
+{} のフィールド {} はインジケーターです。インジケーターの保存形式はまだ取得していないため、XERは保持できません。保持するにはSAMプロジェクト(.schd)をエクスポートしてください
 
-XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.sam.json)
-XERエクスポートは、SAMが認識できないアクティビティのフィールド定義を保持できません。SAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry an activity field definition SAM does not recognize; use SAM project (.schd)
+XERエクスポートは、SAMが認識できないアクティビティのフィールド定義を保持できません。SAMプロジェクト(.schd)を使ってください
 
-XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.sam.json)
-XERエクスポートは、SAMが認識できないプロジェクト、WBS、リソースのフィールドレコードを保持できません。SAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry a project, WBS or resource field record SAM does not recognize; use SAM project (.schd)
+XERエクスポートは、SAMが認識できないプロジェクト、WBS、リソースのフィールドレコードを保持できません。SAMプロジェクト(.schd)を使ってください
 
 XER User Defined Field name
 XERユーザー定義フィールド名
 
-XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.sam.json)
-XERは空のテキストフィールドの値を保持できません(空のセルは値なしとして読み取られます)。値をクリアするか、SAMプロジェクト(.sam.json)をエクスポートしてください
+XER cannot carry an empty Text field value (an empty cell reads as no value); clear the value or export SAM project (.schd)
+XERは空のテキストフィールドの値を保持できません(空のセルは値なしとして読み取られます)。値をクリアするか、SAMプロジェクト(.schd)をエクスポートしてください
 
 A field value names the {} {}, which is not in the exported project
 フィールドの値が {} {} を指していますが、エクスポートするプロジェクトにありません
 
-XER export cannot carry an activity field value SAM does not recognize; use SAM project (.sam.json)
-XERエクスポートは、SAMが認識できないアクティビティのフィールド値を保持できません。SAMプロジェクト(.sam.json)を使ってください
+XER export cannot carry an activity field value SAM does not recognize; use SAM project (.schd)
+XERエクスポートは、SAMが認識できないアクティビティのフィールド値を保持できません。SAMプロジェクト(.schd)を使ってください
 
 Activity field value names the unknown field {}
 アクティビティのフィールド値が不明なフィールド {} を指しています
@@ -48867,8 +49221,8 @@ WBSコード {} が1つの親の下で重複しています(レコード {})。�
 WBS record {} is in a parent loop
 WBSレコード {} は親のループに含まれています
 
-WBS code {} repeats under different parents, which is allowed; record {} has projected path {}
-WBSコード {} が異なる親の下で重複していますが、これは許可されます。レコード {} の投影パスは {} です
+WBS codes that stand under more than one parent: {}. That is allowed. SAM tells such elements apart by their path.
+複数の親の下にあるWBSコード: {}。これは許可されます。SAMはこれらの要素をパスで区別します。
 
 Too many WBS identity collisions
 WBSの識別子の衝突が多すぎます
@@ -49005,8 +49359,8 @@ Imported dates/float are archived only. Schedule explicitly to calculate indepen
 The project-root WBS parent is an external EPS link; the editable root has no parent.
 プロジェクトルートのWBSの親は外部のEPSリンクです。編集可能なルートに親はありません。
 
-Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.sam.json) for all edits, or export the unchanged original XER.
-名称、プロジェクト日付、番号付け、WBSの親の編集には「元の名称の編集(.xer)」を、それらと限られたIDの編集には「元の名称+アクティビティID(.xer)」を使ってください。その他の元のバイトは変わりません。すべての編集にはSAMプロジェクト(.sam.json)を使うか、変更していない元のXERをエクスポートしてください。
+Use Source name edits (.xer) for names, project dates, numbering and WBS parent edits, or Source names + Activity IDs (.xer) for those changes plus bounded ID edits. Other source bytes stay unchanged. Use SAM project (.schd) for all edits, or export the unchanged original XER.
+名称、プロジェクト日付、番号付け、WBSの親の編集には「元の名称の編集(.xer)」を、それらと限られたIDの編集には「元の名称+アクティビティID(.xer)」を使ってください。その他の元のバイトは変わりません。すべての編集にはSAMプロジェクト(.schd)を使うか、変更していない元のXERをエクスポートしてください。
 
 PROJECT.critical_drtn_hr_cnt is blank: read as the default, Total Float less than or equal to 0 h.
 PROJECT.critical_drtn_hr_cnt が空です: 既定値(トータルフロートが0 h以下)として読み取りました。
@@ -49823,6 +50177,9 @@ SAMがエクスポートしたWBSのみのブックを選んでください。SA
 
 The WBS worksheet contains no data rows.
 WBSワークシートにデータ行がありません。
+
+This is a Microsoft Project .mpp file. Open it with File > Import, Microsoft Project. Nothing was imported.
+これは Microsoft Project の .mpp ファイルです。ファイル > インポート の Microsoft Project で開いてください。何もインポートされませんでした。
 
 Only the elements named in edits changed; every other byte is the imported file. Dates and float in the file are the imported ones: SAM does not write calculated dates into XML yet, so they are recalculated when the file is scheduled again.
 編集で指定した要素のみが変更され、ほかのバイトはインポートしたファイルのままです。ファイル内の日付とフロートはインポートしたものです: SAMはまだ計算した日付をXMLに書き込まないため、ファイルを再びスケジュール計算すると再計算されます。
@@ -51219,6 +51576,9 @@ WBS の位置 1 件
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 強い制約(必須開始、必須終了、開始指定日、終了指定日)は、ロジックを無視してアクティビティを日付に固定するため、その前の遅れが後の日付に現れなくなります。
 
+A shared project previews one WBS change at a time: apply the new WBS Code first, then the name or parent.
+共有プロジェクトは一度に1件のWBS変更をプレビューします。先に新しいWBSコードを適用してから、名称や親を適用してください。
+
 A subscription gives your team one shared place for its schedules, lists and settings.
 サブスクリプションでは、チームのスケジュール、一覧、設定をまとめる1つの共有の場所が使えます。
 
@@ -51237,17 +51597,29 @@ Connect an app to your team's cloud.
 Connecting an AI agent comes with the free app or your team's cloud.
 AIエージェントの接続は、無料アプリかチームのクラウドで使えます。
 
+Constraints: set them in Activity Details > Status.
+制約は「アクティビティの詳細」>「ステータス」で設定してください。
+
 Data date: {}\n
 データ日付: {}\n
 
 Delete Relationship...
 リレーションシップを削除...
 
+Dissolve one activity at a time in a shared project. Nothing was changed.
+共有プロジェクトでは、アクティビティは1件ずつ解消してください。何も変更されていません。
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 サーバー上のこのプロジェクトのすべての保存バージョンを新しい順に表示します。このウィンドウは表示のみで、プロジェクトは変更しません。
 
+Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
+Microsoft Project {}(アクティビティ {} 件、サマリータスク {} 件、リレーションシップ {} 件、カレンダー {} 件、引き継がないメモ {} 件、{} バイト)をエクスポートしました: {}。{}
+
 Finishing later than the baseline finish
 ベースライン終了より遅い終了
+
+Format must be xml, mpx or sdef
+形式は xml、mpx、sdef のいずれかにしてください
 
 From CA$19 a month.
 月額CA$19から。
@@ -51266,6 +51638,12 @@ Keep working in the browser
 
 Make it yours
 自分のものにする
+
+Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
+Microsoft Project XMLには、タスクとリソースにそれぞれアウトラインコードが10個あります。このプロジェクトには、プロジェクトアクティビティコードタイプが {} 個、リソースコードタイプが {} 個あります。エクスポートする前に、それぞれを10個以下にしてください。
+
+Microsoft Project rate tables A to E and assignment selections are saved. SAM prices supported hourly rates using its dated price types. Overtime rates, per-use charges and other units are retained for XML export.
+Microsoft Projectの単価テーブルAからEと割り当ての選択は保存されます。SAMは対応する時間単価を日付付きの価格タイプで計算します。残業単価、使用ごとの料金、その他の単位はXMLエクスポート用に保持します。
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 先にデータ日付を {} に移動してください。シートの進捗はその日までです。同じ「変更の確認」に入ります。その後、スケジュール計算(F9)してください。
@@ -51288,14 +51666,26 @@ Packed: {}\n
 Planned by
 予定
 
+Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
+Microsoft Project の .mpp ファイル（Project 98 から現在まで）を、リソース、割り当て、カレンダー、メモを含む 1 つの新しいプロジェクトとしてプレビューします。SAM はこのコンピューターでファイルを読み取り、日付を自分で計算します。「変更をコミット」(F10) で保存します。ファイルがパスワードで保護されているか破損している場合は、何もインポートされません。SAM は .mpp ファイルを書き出しません。Microsoft Project で開ける Microsoft Project XML をエクスポートしてください。
+
+Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
+リソース、割り当て単価の選択、日付指定または繰り返しの例外を含む新しいプロジェクトをプレビューします。「プロジェクトをインポート」で承認したファイルを読み込み、「変更をコミット」で保存します。プレビューはインポートとまったく同じものを拒否し、何もインポートしません: 終了日基準でスケジュールするプロジェクト、2つ目のプロジェクトや外部の要素、別のカレンダーを基にするカレンダーと代替週、非アクティブなタスク、他のプロジェクトへのリンク、経過時間や割合のラグ、重複または空のアクティビティID、日付や所要期間の秒、サマリータスクへの割り当て、1つのタスクに2回割り当てたリソース。
+
 Project: {} {}\n
 プロジェクト: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 新しいデータ日付 {} を基準に読み込みました。「適用」すると、同じ「変更の確認」の中で、先にプロジェクトのデータ日付をそこに移します。
 
+Relationships: set them in Activity Details > Relationships.
+リレーションシップ: アクティビティ詳細 > リレーションシップで設定します。
+
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 それぞれをロジックに置き換えてください。日付が契約上の日付の場合は、「終了日以前」(または「開始日以降」)の制約を使って遅れが負のフロートで表れるようにするか、理由を付けて意図的と印を付けてください。
+
+Resources: assign them in Activity Details > Resources.
+リソースは「アクティビティの詳細」>「リソース」で割り当ててください。
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nブラウザー体験版
@@ -51305,6 +51695,12 @@ SAM Scheduler 0.1.0\nオペレーティングシステム: {} {}\nワークス�
 
 SAM Scheduler stopped because of an error. Reload the page to open it again. What you saved to the server is safe; changes not yet saved are lost.
 SAM Schedulerはエラーのため停止しました。ページを再読み込みして開き直してください。サーバーに保存した内容は安全ですが、未保存の変更は失われます。
+
+SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
+SAMはMicrosoft Projectのバイナリ形式 (.mpp) を書き出せません。代わりにMicrosoft Project XMLをエクスポートしてください。
+
+SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
+SAMプロジェクト (.schd): すべての入力値、ベースライン、レイアウト、平準化結果、スケジュール計算の日付を含め、プロジェクト全体を1つのファイルに保存します。SAMを使う相手にプロジェクトを渡すときに使います。ベースライン、レイアウト、平準化結果がある場合は、双方でバージョン0.4.8以降が必要です。
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 前回、SAMは予期せず停止しました。クラッシュレポートを {} に保存しました。どこにも送信していません。
@@ -51330,6 +51726,12 @@ See plans
 Showing the newest {} versions.
 最新の {} バージョンを表示しています。
 
+Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+出力元はMicrosoft Project XML 2002/3のレイアウトです。Microsoft Projectは2つのタスク間に1つのリンクしか持てないため、同じ2つのタスク間の2つ目のリンク(別のタイプまたはラグ)は除外しました。タスクとリソースのUIDはSAMのものです(データベースのIDは書き込みません)。このレイアウトはSAM自身のMicrosoft Projectインポートで読み戻せます。
+
+Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
+出力元はMicrosoft Project XML 2002/3のレイアウトです。タスクとリソースのUIDはSAMのものです(データベースのIDは書き込みません)。このレイアウトはSAM自身のMicrosoft Projectインポートで読み戻せます。
+
 Submission Pack {}\n
 提出パック {}\n
 
@@ -51354,6 +51756,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 最長パスは利用できません。このプロジェクトはトータルフロートでクリティカルアクティビティを判定します。スケジュール計算オプション critical_method を longest_path にしてもう一度スケジュール計算してから、最長パスを参照してください。
 
+The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
+このプロジェクトは終了日からスケジュールされており、SAMはインポートしません。何もインポートされませんでした。
+
+The project is scheduled from its finish date; SAM imports forward-scheduled projects only. Nothing was imported.
+このプロジェクトは終了日からスケジュールされています。SAMは順方向にスケジュールされたプロジェクトのみインポートします。何もインポートされませんでした。
+
 The request stopped before the server answered. Close this window and open it again.
 サーバーが応答する前に要求が中断しました。このウィンドウを閉じて開き直してください。
 
@@ -51363,6 +51771,12 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 Try-out · your work is kept in this browser
 体験版 · 作業はこのブラウザーに保持されます
 
+Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
+最初の管理者のパスワードを入力して Enter を押してください。入力中は画面に表示されます。避けるにはファイルに入れて --password-file を使ってください。
+
+Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+使い方: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
 WBS {}{}
 WBS {}{}
 
@@ -51371,6 +51785,12 @@ Want to fix it? SAM Scheduler is free. Import this file there.
 
 Windows and Mac. Your project comes along.
 WindowsとMac。プロジェクトも引き継がれます。
+
+Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
+SAMタイプがない場合、Fixed Units は「固定数量/時間」に、Fixed Duration は「固定期間・固定数量/時間」に、Fixed Work は「固定数量」に対応します。Must Start On と Must Finish On は Start On と Finish On に対応します。終了制約のあるマイルストーンは終了マイルストーンに、それ以外は開始マイルストーンになります。
+
+Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
+リソース、単価テーブルA～E、割り当て、繰り返しのカレンダー例外を含むMicrosoft Project XMLを書き出します。次の場合は何も書き出しません: 他のプロジェクトへのリンク、グローバルカレンダーを継承するカレンダー、元ファイルから保持した追加のリソース詳細、2つ目の通貨、レベルオブエフォートやWBSサマリーのアクティビティ、「必須開始」「必須終了」や第2制約、見込終了、再開または外部の日付、割り当ての時間単位の上書き、このワークスペースにのみ保持するベースライン、確定した平準化、単一のルートがないWBS、整数日でない月。
 
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 ご自身のプロジェクトが開いています。作業中はSAMがこのブラウザーに保持します。他の場所に保持するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
@@ -51422,3 +51842,42 @@ the published 14-point standard
 
 {} started, {} finished, {} moved on{}
 開始 {}、終了 {}、前進 {}{}
+
+It stays in this browser, and it comes along either way.
+プロジェクトはこのブラウザーに残り、どちらを選んでも引き継がれます。
+
+Yours goes along. From {} a month.
+プロジェクトも引き継がれます。月額 {} から。
+
+Your project downloads with it, and the other one opens.
+プロジェクトも一緒にダウンロードされ、もう一方が開きます。
+
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+ご自身のプロジェクトが開いています。作業中はSAMがこのブラウザーに保存します。「保存」でSAM Cloudまたはお使いのコンピューターに残せます。
+
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+作業内容はこのブラウザーに随時保存されます。「保存」でSAM Cloudまたはお使いのコンピューターにも残せます。
+
+Your project stays in this browser until you save it.
+プロジェクトは保存するまでこのブラウザーに残ります。
+
+This list has nothing to expand or collapse.
+このリストには展開または折りたたむ項目がありません。
+
+All Analyses
+すべての分析
+
+All Windows
+すべてのウィンドウ
+
+All Reports
+すべてのレポート
+
+Project Gantt/Profile
+プロジェクトのガント/プロファイル
+
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+「ヘルプ > オンラインヘルプ」はWeb上のSAMのガイドを開きます。会社は独自のヘルプページを持つこともできます。管理設定の「オプション」にそのアドレスを入力すると、オンラインヘルプはそのページを開き、オプションで指定した場合はF1でも開きます。
+
+Opens what this person works on. You can look, comment, and work in it together
+この人が作業中のものを開きます。見る、コメントする、一緒に作業することができます

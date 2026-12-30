@@ -68,7 +68,7 @@ fn codes(ctx: &Ctx) -> Result<Vec<ActivityCode>, String> {
     let mut rows = Vec::new();
     for value in &ctx.doc.activity_code_directory {
         if !ActivityCode::recognized(value) {
-            return Err("XER export cannot carry an activity code row SAM does not recognize; use SAM project (.sam.json)".into());
+            return Err("XER export cannot carry an activity code row SAM does not recognize; use SAM project (.schd)".into());
         }
         let code = ActivityCode::read(value)?;
         field(&code.name, 40, "XER Activity Code Type name")?;
@@ -175,7 +175,7 @@ pub(super) fn taskactv(ctx: &Ctx) -> Result<Vec<Record>, String> {
     let mut rows = Vec::new();
     for value in &ctx.doc.activity_code_assignments {
         if !CodeAssignment::recognized(value) {
-            return Err("XER export cannot carry an activity code assignment SAM does not recognize; use SAM project (.sam.json)".into());
+            return Err("XER export cannot carry an activity code assignment SAM does not recognize; use SAM project (.schd)".into());
         }
         let a = CodeAssignment::read(value)?;
         rows.push((

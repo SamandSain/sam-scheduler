@@ -315,6 +315,38 @@ fn an_imported_project_shows_the_dates_its_file_stores_until_its_first_schedule(
 }
 
 #[test]
+fn scheduling_an_opened_update_moves_no_finished_or_started_work() {
+    // A file as it arrives after an update: finished work has its early dates on the data date, started work its remaining ones.
+    let mut native = Session::new(sam_commands::new_document("UPD-1", "Update case", "2026-11-11 08:00").unwrap()).unwrap();
+    for (id, hours) in [("A1000", 16), ("A1005", 24), ("A1010", 24)] {
+        run(&mut native, json!({"command":"upsert_activity","previous_id":null,"id":id,"name":format!("Task {id}"),"wbs":"ROOT","duration_hours":hours}));
+    }
+    run(&mut native, json!({"command":"link","predecessor":"A1000","successor":"A1010"}));
+    run(&mut native, json!({"command":"activity_progress","id":"A1000","status":"completed","actual_start":"2026-11-09 08:00","actual_finish":"2026-11-10 17:00","remaining_duration_hours":0}));
+    run(&mut native, json!({"command":"activity_progress","id":"A1005","status":"in_progress","actual_start":"2026-11-09 08:00","actual_finish":null,"remaining_duration_hours":8}));
+    let mut x = XerDocument::parse(sam_exchange::project_export::export(native.document(), "2026-11-11", "CAD").unwrap().bytes, TextEncoding::Windows1252).unwrap();
+    let t = x.tables.iter_mut().find(|t| t.name == "TASK").unwrap();
+    for column in ["early_start_date", "early_end_date", "total_float_hr_cnt"] {
+        if t.field(column).is_err() {
+            t.fields.push(column.into());
+            t.rows.iter_mut().for_each(|row| row.push(String::new()));
+        }
+    }
+    let at = |f: &str| t.field(f).unwrap();
+    let (code, start, end, float) = (at("task_code"), at("early_start_date"), at("early_end_date"), at("total_float_hr_cnt"));
+    for row in &mut t.rows {
+        let (s, e, f) = match row[code].as_str() { "A1000" => ("2026-11-11 08:00", "2026-11-11 08:00", ""), "A1005" => ("2026-11-11 08:00", "2026-11-11 17:00", "16"), _ => ("2026-11-11 08:00", "2026-11-13 17:00", "0") };
+        (row[start], row[end], row[float]) = (s.into(), e.into(), f.into());
+    }
+    let s = Session::new(imported(&serialize(x))).unwrap();
+    assert!(s.state().file_dates_v1.is_some(), "the file's own dates are on the screen");
+    let preview = s.preview_schedule_in_memory(None).unwrap();
+    let moves = preview.moves().unwrap();
+    assert_eq!((moves.finish.1.as_str(), moves.later, moves.earlier), ("2026-11-13 17:00", 0, 0), "{:?}", moves.rows);
+    assert!(moves.rows.is_empty(), "nothing moved: {:?}", moves.rows);
+}
+
+#[test]
 fn the_usage_views_of_an_imported_project_read_its_files_resources_and_assignments() {
     let s = Session::new(imported(&source_with_resources())).unwrap();
     assert!(!sam_commands::resource_copy::typed_in_place(s.document()), "not adopted");

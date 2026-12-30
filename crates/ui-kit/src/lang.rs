@@ -9,6 +9,10 @@ pub fn rich(text: eframe::egui::RichText) -> eframe::egui::RichText {
     let said = tr(text.text());
     if said == text.text() { text } else { eframe::egui::RichText::new(said) }
 }
+/// As `rich`, for a window's title: one with a name in it ("Window Analysis: Harbour Street") is known by its pattern.
+pub fn title(text: eframe::egui::RichText) -> eframe::egui::RichText {
+    match told(text.text()) { Cow::Owned(said) if said != text.text() => eframe::egui::RichText::new(said), _ => text }
+}
 
 /// As `rich`, for the text of a button or a row.
 pub fn widget(text: eframe::egui::WidgetText) -> eframe::egui::WidgetText {

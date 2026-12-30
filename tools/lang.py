@@ -17,7 +17,7 @@ PARTS = {'screen': ('apps/desktop/src', 'crates/ui-kit/src', 'apps/cloud/src', '
 SHOWN = ('tr', 'trs', 'told', 'word', 'lang::tr', 'lang::trs', 'lang::told', 'lang::word')
 # Never on the screen: a stop of the program, a log line, a name for the debugger, a query.
 HIDDEN = re.compile(r'expect|assert|panic|unreachable|debug_|log::|\.eq_ignore|strip_prefix|starts_with|ends_with|\.contains|\.execute|\.query|\.prepare|Digest|\.join$|env!|todo')
-NAMES = {'fr': 'Français', 'es': 'Español', 'pt-BR': 'Português (Brasil)', 'de': 'Deutsch', 'it': 'Italiano', 'tr': 'Türkçe', 'nl': 'Nederlands', 'pl': 'Polski', 'ro': 'Română', 'cs': 'Čeština', 'sv': 'Svenska', 'no': 'Norsk', 'da': 'Dansk', 'fi': 'Suomi', 'hu': 'Magyar', 'el': 'Ελληνικά', 'uk': 'Українська', 'ru': 'Русский', 'id': 'Bahasa Indonesia', 'vi': 'Tiếng Việt', 'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'ja': '日本語', 'ko': '한국어', 'ar': 'العربية'}
+NAMES = {'fa': 'فارسی', 'fr': 'Français', 'es': 'Español', 'pt-BR': 'Português (Brasil)', 'de': 'Deutsch', 'it': 'Italiano', 'tr': 'Türkçe', 'nl': 'Nederlands', 'pl': 'Polski', 'ro': 'Română', 'cs': 'Čeština', 'sv': 'Svenska', 'no': 'Norsk', 'da': 'Dansk', 'fi': 'Suomi', 'hu': 'Magyar', 'el': 'Ελληνικά', 'uk': 'Українська', 'ru': 'Русский', 'id': 'Bahasa Indonesia', 'vi': 'Tiếng Việt', 'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'ja': '日本語', 'ko': '한국어', 'ar': 'العربية'}
 # Names, and the languages' own names.
 KEEP = {'SAM', 'SAM Scheduler', 'Sam&Sain', 'English', 'Windows', 'Linux', 'macOS', 'Mac', 'Excel', 'GitHub', 'Microsoft Sans Serif', 'MS Sans Serif', 'Segoe UI', 'Arial', 'Calibri', 'Verdana', 'Tahoma', 'User Shell Folders', 'Shell Folders', 'Times New Roman', 'Courier New', 'Hack', 'Ubuntu'}
 
@@ -27,6 +27,9 @@ DATES = 'January February March April May June July August September October Nov
 # The small words that SAM's sentences put beside a number or a name (lang.rs, sentence).
 WORDS = 'activity|activities|relationship|relationships|item|items|check|checks|rule|rules|day|days|hour|hours|minute|minutes|week|weeks|month|months|later|earlier|ascending|descending|start|finish|on|off|yes|no|none|active|inactive|activated|deactivated|can edit|can look at|can look at and comment on|edit|comment on|takes|take|has its|have their|its|their|date was|dates were|does|do|file|files|portrait|landscape|plus|minus|times|divided by|or|and|editor|viewer|checked out|opened exclusively|held exclusively|open exclusively|a shared record|a record|the shared project|the workspace|predecessor|successor|project|projects|resource|resources|row|rows|change|changes|the highest shift period|the highest dated|critical|not critical|unknown|to|working days|calendar days|predecessor and successor'.split('|')
 WORDS += '''&Change
+saved analyses: {}
+submissions: {}
+marked items: {}
 {}: not summarized: {}
 &Schedule
 No.
@@ -174,7 +177,7 @@ def faults(english, told, code=''):
     slots = lambda s: sorted(int(n) if n else i for i, n in enumerate(re.findall(r'\{(\d*)\}', s)))
     out = []
     if slots(english) != slots(told): out.append('places')
-    if len(re.findall(r'(?<!&)&(?=\w)', english)) == 1 and english.startswith('&') and '&' not in told and code[:2] not in ('zh', 'ja', 'ko'): out.append('access letter')
+    if len(re.findall(r'(?<!&)&(?=\w)', english)) == 1 and english.startswith('&') and '&' not in told and code[:2] not in ('zh', 'ja', 'ko', 'fa'): out.append('access letter')
     if english.count('\\n') != told.count('\\n'): out.append('new lines')
     if english[-1:] in '.:…' and told[-1:] not in '.:…。：।።؟!?؛»' : out.append('end')
     if not told.strip(): out.append('empty')

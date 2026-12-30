@@ -65,7 +65,7 @@ fn ordered(ctx: &Ctx) -> Result<Vec<ProjectIssue>, String> {
         return Ok(Vec::new());
     }
     let mut issues = project_issues::edit_document(ctx.doc).map_err(|e| {
-        format!("XER export cannot carry the project issues: {e}. Use SAM project (.sam.json) to keep them")
+        format!("XER export cannot carry the project issues: {e}. Use SAM project (.schd) to keep them")
     })?;
     issues.sort_by_key(|i| i.id.to_ascii_lowercase());
     Ok(issues)

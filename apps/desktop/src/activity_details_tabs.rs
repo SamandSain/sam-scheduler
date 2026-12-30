@@ -271,7 +271,7 @@ impl App {
             let manager = sam_domain::project_record::effective(d);
             let manager = manager.responsible_managers.get(&format!("wbs:{}", a.wbs)).or_else(|| manager.responsible_managers.get("project")).cloned().unwrap_or_default();
             // The standard behaviour shows the OBS node's name, not its ID.
-            let manager = if manager.is_empty() { manager } else { crate::planner_table::manager_name(&manager, crate::obs_ui::load(self).ok().as_ref()) };
+            let manager = if manager.is_empty() { manager } else { crate::planner_table::manager_name(&manager, crate::obs_ui::known(self).as_ref()) };
             compat_fields::shown_field(ui, &manager, "Details Responsible Manager", 230.);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.;

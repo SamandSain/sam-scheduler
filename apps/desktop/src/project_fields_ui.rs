@@ -257,10 +257,7 @@ impl Draft {
         if *method == doc.settings.critical_method && threshold == doc.settings.critical_threshold_hours {
             return None;
         }
-        let mut settings = doc.settings.clone();
-        settings.critical_method.clone_from(method);
-        settings.critical_threshold_hours = threshold;
-        Some(Command::Settings { settings })
+        Some(Command::SetCriticalActivities { method: method.clone(), threshold_hours: threshold })
     }
 
     /// The command this form means, or why it cannot be sent.

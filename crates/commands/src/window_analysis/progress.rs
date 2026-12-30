@@ -29,8 +29,8 @@ fn planned_percent(doc: &ProjectDocument, a: &Activity, start: &str, finish: &st
     let calendar = doc.input.calendar_by_id(&a.calendar).or(measure.calendar.as_ref());
     let Some(calendar) = calendar else { return 0 };
     let clip = |d: &str| d.get(..16).unwrap_or(d).to_owned();
-    let total = sam_engine::compat::working_minutes_between(calendar, &clip(start), &clip(finish)).unwrap_or(0);
-    let done = sam_engine::compat::working_minutes_between(calendar, &clip(start), &clip(date)).unwrap_or(0);
+    let total = sam_exchange::near::working_minutes_between(calendar, &clip(start), &clip(finish)).unwrap_or(0);
+    let done = sam_exchange::near::working_minutes_between(calendar, &clip(start), &clip(date)).unwrap_or(0);
     if total <= 0 { 0 } else { ((done.clamp(0, total) * 100) / total) as u32 }
 }
 

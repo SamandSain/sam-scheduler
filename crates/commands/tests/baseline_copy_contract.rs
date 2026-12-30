@@ -73,7 +73,7 @@ fn default_name_follows_project_name_and_count_and_skips_used_names() {
 fn refusals_write_nothing_and_say_why() {
     let (p, id) = with_one();
     let refuse = |changes: Value| preview(p.clone(), changes).err().expect("must refuse");
-    assert!(refuse(json!([copy("missing", json!("X"))])).contains("Unknown baseline snapshot"));
+    assert!(refuse(json!([copy("missing", json!("X"))])).contains("no saved baseline with the ID"));
     assert!(refuse(json!([copy(&id, json!("One"))])).contains("already exists"));
     assert!(refuse(json!([copy(&id, json!(" One "))])).contains("already exists"));
     assert!(refuse(json!([copy(&id, json!("a\nb"))])).contains("control"));
