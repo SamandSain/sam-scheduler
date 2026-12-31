@@ -2568,6 +2568,9 @@ Belirteç adı
 Expires in
 Geçerlilik süresi
 
+ days
+ gün
+
 Allow reviewed saves. Leave off for read only.
 İncelemeli kayıtlara izin ver. Salt okunur için işaretlemeyin.
 
@@ -4494,6 +4497,9 @@ Temel Plan Karşılaştırması: {}
 Baseline compared with the current project{}
 Temel plan ile geçerli projenin karşılaştırması{}
 
+(unsaved changes)
+(kaydedilmemiş değişiklikler var)
+
 Page {page} of {pages}
 Sayfa {page} / {pages}
 
@@ -5058,6 +5064,9 @@ Bu grafik kutusu şablonu yok.
 A built-in template has that name. Choose another name.
 Yerleşik bir şablon bu adı taşıyor. Başka bir ad seçin.
 
+{} target
+{} hedefi
+
 Logic - Activities missing predecessors or successors.
 Mantık - Öncülü veya ardılı eksik aktiviteler.
 
@@ -5120,9 +5129,6 @@ Hedef
 
 {} threshold
 {} eşiği
-
-{} target
-{} hedefi
 
 Save Report To
 Raporu Şuraya Kaydet
@@ -7830,12 +7836,6 @@ Showing the newest {} of {} revisions.
 File encoding
 Dosya kodlaması
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 Genel Veriler
 
@@ -8285,6 +8285,9 @@ Belge değişikliği incelemeye hazır
 
 The saved draft could not be set aside: {}
 Kayıtlı taslak bir kenara alınamadı: {}
+
+It was kept at {}.
+Şurada saklandı: {}.
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 İşlenmemiş değişiklikleriniz kayıtlı taslaktan kurtarıldı. Değişiklikleri İşle (F10) bunları kaydeder.
@@ -9189,6 +9192,9 @@ Paylaşılan EPS dizini açıldı
 Shared EPS directory saved
 Paylaşılan EPS dizini kaydedildi
 
+Project {} is not mapped in this EPS namespace.
+{} projesi bu EPS ad alanında eşlenmemiş.
+
 {} at revision {}.{}
 {}, {} revizyonunda.{}
 
@@ -9366,11 +9372,17 @@ Oluşturmadan önce CPP paketini önizleyin.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 IPMDAR Program Performans Veri Kümesi dışa aktarıldı ({} bayt): {}.{}
 
+{} activities were left out: {}.
+{} aktivite dışarıda bırakıldı: {}.
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 IPMDAR Sözleşme Performans Veri Kümesi dışa aktarıldı ({} iş paketi, {}, {} bayt): {}.{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML dışa aktarıldı ({} bayt): {}.{}
+
+Baselines stayed in SAM.
+Temel planlar SAM'de kaldı.
 
 Activity cost {}, cost to date {}.
 Aktivite maliyeti {}, bugüne kadarki maliyet {}.
@@ -11184,6 +11196,9 @@ Hiçbir proje adı "{}" içermiyor.
 Replaced {} project name(s).
 {} proje adı değiştirildi.
 
+Not changed: {}.
+Değiştirilmedi: {}.
+
 Close {}
 {} kapat
 
@@ -11301,8 +11316,14 @@ Toplu bitiş
 Every
 Her
 
+ week(s)
+ hafta
+
 ending on
 şu günde biten
+
+ month(s), to the month's last day
+ ay, ayın son gününe kadar
 
 Every Year
 Her Yıl
@@ -11493,6 +11514,9 @@ Proje bu Önizlemeden sonra değişti. Değişikliği yeniden önizleyin. Hiçbi
 Could not start the global change request: {}
 Toplu değişiklik isteği başlatılamadı: {}
 
+{} row(s) excluded
+{} satır hariç tutuldu
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 {} "{}" uygula: {} değerlendirildi, {} değişti, {} değişmedi{}. {} geri alma kaydı atıldı.
 
@@ -11501,6 +11525,9 @@ Undo application {} of {} "{}".
 
 Save rule {}{}.
 {}{} kuralını kaydet.
+
+(replacing the existing rule)
+(var olan kuralın yerini alır)
 
 Remove rule {}.
 {} kuralını kaldır.
@@ -13674,6 +13701,9 @@ Paylaşılan proje açıldı. {}
 Shared project opened.
 Paylaşılan proje açıldı.
 
+Your duration edit is kept.
+Süre düzenlemeniz tutuldu.
+
 Opened the project read-only.{}
 Proje salt okunur açıldı.{}
 
@@ -13701,8 +13731,11 @@ Program önizlemesi hazır. F10 paylaşılan programı işler.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 SAM programlarken biri bir değişiklik kaydetti. F9'a yeniden basın.
 
-Your edit is kept. 
+Your edit is kept.
 Düzenlemeniz tutuldu.
+
+Or merge your change with the latest revision in the window that opened.
+Ya da değişikliğinizi açılan pencerede en son revizyonla birleştirin.
 
 The server's reply was not what SAM expected. Refresh before retrying.
 Sunucunun yanıtı SAM'in beklediği gibi değil. Yeniden denemeden önce yenileyin.
@@ -14256,6 +14289,9 @@ Bu sunucu SAM sürümünüzden eski ve yapıştırılan satırları henüz alam�
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 Bu sunucu SAM sürümünüzden eski ve aktivite tablosundan henüz özet oluşturamıyor. Hiçbir şey değiştirilmedi.
 
+Or merge it with the latest revision in the window that opened.
+Ya da açılan pencerede en son revizyonla birleştirin.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Sunucunun kaydettiği, onayladığınız değişiklikle eşleşmiyor. Yeniden denemeden önce yenileyin.
 
@@ -14279,6 +14315,12 @@ Yeni Proje ID'sini inceleyin. Siz Onayla demeden hiçbir şey değişmedi.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 Sunucunun kaydettiği, onayladığınız yeni Proje ID ile eşleşmiyor. Yeniden denemeden önce yenileyin.
+
+1 other project follows.
+1 proje daha değişecek.
+
+{} other projects follow.
+{} proje daha değişecek.
 
 Project ID {} is now {} (version {}).{}
 Proje ID {} artık {} (sürüm {}).{}
@@ -14528,6 +14570,9 @@ Sütunlar (başlık ve hizalama bu yerleşime özeldir)
 
 Activity ID is required in every layout
 Her yerleşimde Aktivite ID zorunludur
+
+ wide
+ genişlik
 
 Width of {}
 {} genişliği
@@ -15543,6 +15588,9 @@ Toplam bolluk içinde · en fazla %{} aşırı atama
 Unrestricted leveling
 Sınırsız dengeleme
 
+{} minimum float
+en az {} bolluk
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 Geciken her aktivitenin koruduğu Toplam Bolluk. Toplam bolluk içinde Dengeleme ayarları gerektirir.
 
@@ -15669,6 +15717,9 @@ Satırı bir düzey içeri, üstündeki satırın altına taşı
 {}, {} and {} others
 {}, {} ve {} kişi daha
 
+Newer changes show when you finish yours
+Daha yeni değişiklikler, sizinkiler bitince görünür
+
 Live with {}{}
 {}{} ile canlı
 
@@ -15689,6 +15740,12 @@ Biri
 
 You
 Siz
+
+Click to stop following
+İzlemeyi bırakmak için tıklayın
+
+Click to follow
+İzlemek için tıklayın
 
 Following {}
 {} izleniyor
@@ -16290,8 +16347,23 @@ Sunucu gerektirenler:
 Projects enabled: {}. Accounts enabled: {}.
 Etkin projeler: {}. Etkin hesaplar: {}.
 
+Open offline session: {} by {} from revision {}.
+Açık çevrimdışı oturum: {}, {}, revizyon {}.
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {}, {} revizyonunda. Çevrimdışı düzenleme: proje {}; bu hesap {}.
+
+You have an offline session open from revision {}.
+Revizyon {} üzerinden açık bir çevrimdışı oturumunuz var.
+
+You can take an offline copy.
+Çevrimdışı bir kopya alabilirsiniz.
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+Bu projede çevrimdışı çalışamazsınız; bir yöneticiden projeyi ve hesabınızı etkinleştirmesini isteyin.
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+Uzlaştıran {}: revizyon {} kopyası, proje {} durumundaydı, {} olarak kaydedildi; {} çevrimdışı değişiklik, {} çakışma çözüldü.{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 {} için zaten bir çevrimdışı kopya var. Önce yeniden bağlanın veya iptal edin; başka bir kopya almak çevrimdışı düzenlemelerini kaybettirir.
@@ -16484,6 +16556,12 @@ Project {} is {} by {}{} (since revision {}). You can open it to read.
 
 {} (saved revision {}, this window shows {})
 {} (kayıtlı revizyon {}, bu pencere {} gösteriyor)
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+Buradaki kaydedilmemiş düzenlemeleriniz daha yeni kopyanın üzerine kaydedilemez; Yeniden yükle önce bunları kaydetmek mi atmak mı istediğinizi sorar.
+
+Reload to see the change.
+Değişikliği görmek için yeniden yükleyin.
 
 Another program saved {}.{}
 Başka bir program {}.{} kaydetti
@@ -17469,6 +17547,9 @@ Dikey
 Landscape
 Yatay
 
+ mm margins
+ mm kenar boşluğu
+
 Down, then over
 Aşağı, sonra yana
 
@@ -18351,6 +18432,12 @@ Yazıcı listesi bu derlemede okunmuyor.
 Printing uses {}.
 Yazdırma {} yazıcısını kullanıyor.
 
+Page Setup takes its paper and orientation.
+Sayfa Ayarları onun kâğıdını ve yönünü alır.
+
+Page Setup kept its own paper and orientation: {}
+Sayfa Ayarları kendi kâğıdını ve yönünü korudu: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 Windows Yazdırma Ayarları açılamadı ({}); bunun yerine SAM'in yazıcı listesi gösteriliyor.
 
@@ -18824,6 +18911,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 {} silindi ({} kayıtlı revizyonla{}).
+
+and its EPS placement
+ve EPS'deki yeri
 
 Could not start the project copy request: {}
 Proje kopyalama isteği başlatılamadı: {}
@@ -19577,6 +19667,9 @@ Yansıma isteği başlatılamadı: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (önceki {}; kaynakta şimdi {}; yansıma {})
+
+already in the source
+zaten kaynakta
 
 Reflections are unavailable here: {}
 Yansımalar burada kullanılamıyor: {}
@@ -20733,6 +20826,9 @@ Mevcut bir risk ID'si değiştirilemez.
 The risk changed since removal was requested. Select it again.
 Risk, kaldırma istendikten sonra değişti. Yeniden seçin.
 
+value 
+değer 
+
 The exposure cost is this percent of the cost impact level's cost
 Maruziyet maliyeti, maliyet etki düzeyinin maliyetinin bu yüzdesidir
 
@@ -20831,6 +20927,9 @@ Etki düzeyleri
 
 Score bands
 Puan bantları
+
+from score 
+en az puan 
 
 Add band
 Bant ekle
@@ -20961,8 +21060,14 @@ Alt roller: {}
 Dated rates: {}
 Tarihli fiyatlar: {}
 
+(primary role)
+(birincil rol)
+
 Role demands
 Rol talepleri
+
+{}  planned {}  remaining {}
+{}  planlanan {}  kalan {}
 
 Roles, resource proficiency and role demand for the open project.
 Açık proje için roller, kaynak yeterliliği ve rol talebi.
@@ -21071,6 +21176,9 @@ Rol değişti. İnceleyin, ardından İşle kaydeder; Geri Al ve Yinele kullanı
 
 Resources for {} | {}
 {} | {} için kaynaklar
+
+Primary role
+Birincil rol
 
 Change {}…
 {} değiştir…
@@ -21185,6 +21293,9 @@ Paylaşılan projede açık projeyi, sunumlarını ve temel planlarını karşı
 
 Choose a revised and an original schedule.
 Revize ve asıl bir program seçin.
+
+Not compared: {}
+Karşılaştırılmadı: {}
 
 Name the file to write.
 Yazılacak dosyayı adlandırın.
@@ -21428,6 +21539,9 @@ Artık başarısız değil, hâlâ işaretli: {} ({}). İşareti Kaldır bunu ge
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 Veri tarihi {} · {} aktivite, {} ilişki · SAM tarafından şimdi hesaplandı · eşik ve hedefler {} kaynağından
+
+Not counted: {}.
+Sayılmadı: {}.
 
 How to fix
 Nasıl düzeltilir
@@ -22527,6 +22641,9 @@ Güncel: saklanan değerler, kayıtlı projenin yeni özetlemesine eşit.
 Stale: the project no longer gives the stored values.
 Eski: proje artık saklanan değerleri vermiyor.
 
+Changed rows: {}
+Değişen satırlar: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 {1} satırdan ilk {0} tanesi gösteriliyor. Özet tüm satırları tutar.
 
@@ -22767,8 +22884,11 @@ Aktivite ID değişti. Geri Al kullanılabilir.
 Activity name changed. Undo is available.
 Aktivite adı değişti. Geri Al kullanılabilir.
 
-Activity moved to WBS 
+Activity moved to WBS
 Aktivite şu WBS'ye taşındı:
+
+Undo is available.
+Geri alınabilir.
 
 Relationships changed. F9 recalculates; F10 commits.
 İlişkiler değişti. F9 yeniden hesaplar; F10 işler.
@@ -22868,6 +22988,9 @@ Confirm the first cell's change, then Range Paste again for the rest.
 
 Pasted {} cell(s){}. Undo is available.
 {} hücre yapıştırıldı{}. Geri Al kullanılabilir.
+
+{} read-only skipped
+{} salt okunur atlandı
 
 Could not save the table settings: {}
 Tablo ayarları kaydedilemedi: {}
@@ -23288,6 +23411,15 @@ Dağıtık veri veya işlem işlevleri, uygulama sınırı içindeki uygulamanı
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 {} birim uygulansın mı? Kapsamdaki {} atamanın kalan birimleri (Başlamadı durumundaki aktivitelerde planlanan birimleri de) değiştirilir.
+
+{} assignments are added.
+{} atama ekleniyor.
+
+{} activities are skipped.
+{} aktivite atlanıyor.
+
+Undo reverts it.
+Geri Al bunu geri çevirir.
 
 {} ({}) is a whole count
 {} ({}) tam sayı bir adettir
@@ -24543,6 +24675,9 @@ Kontroller
 Analyst Note: {}
 Analist Notu: {}
 
+progress {}, revisions {}
+ilerleme {}, revizyonlar {}
+
 No window analysis is open
 Açık pencere analizi yok
 
@@ -24569,6 +24704,9 @@ Dosyaların kendi tarihleri
 
 Half-step split on
 Yarım adım ayrımı açık
+
+path moved
+yol değişti
 
 First update's finish {}
 İlk güncellemenin bitişi {}
@@ -25089,6 +25227,9 @@ En uzun yol
 Near the path within
 Yola şu kadar yakın
 
+and {} half-step schedules
+ve {} yarım adım programı
+
 Finish calculates {} updates{}
 Bitir {} güncellemeyi hesaplar{}
 
@@ -25271,6 +25412,12 @@ Son çalışma alanları
 
 No workspaces opened yet.
 Henüz açılmış çalışma alanı yok.
+
+SAM reads {} in this file.
+SAM bu dosyayı şöyle okuyor: {}.
+
+Names in the file:
+Dosyadaki adlar:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 Bir veya birkaç projelik bir XML dosyasını (düz .xml veya içeren bir .zip) önizleyin. Her proje, dosyanın kendi bölümünü paylaşılan tanımlar ve sahip olduğu temel planlarla tutar ve yalnızca düzenlemelerinizle geri yazılır. SAM'in okuyamadığı her şey dosyadaki yeriyle reddedilir.
@@ -29511,6 +29658,9 @@ Test başarılı: {} konumuna bağlanıldı; {} proje.
 The sample projects could not be loaded, so nothing was created: {}
 Örnek projeler yüklenemedi, bu yüzden hiçbir şey oluşturulmadı: {}
 
+with {} sample projects
+{} örnek projeyle
+
 Created {}{} and saved the alias {}.
 {}{} oluşturuldu ve {} takma adı kaydedildi.
 
@@ -30918,6 +31068,9 @@ Kabul edilmiş senaryo
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 {} projelik grup senaryosu: {} / {} aktivite Programlama tarihlerinden daha geç başlıyor
 
+{} could not be leveled ({})
+{} dengelenemedi ({})
+
 Held scenario (replaced)
 Bekletilen senaryo (değiştirildi)
 
@@ -31089,6 +31242,9 @@ Görselleştirici Zaman Ölçekli Mantık Diyagramı
 Cannot replace an unknown layout; choose create
 Bilinmeyen bir yerleşim değiştirilemez; oluştur'u seçin
 
+becomes the active layout
+etkin yerleşim olur
+
 Unknown saved layout {}. {}
 Bilinmeyen kayıtlı yerleşim {}. {}
 
@@ -31172,6 +31328,9 @@ Bu projenin Dengeleme ayarları diğer projelerdeki atamaları dikkate alıyor; 
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 Programlama sırasında kaynaklar dengelendi: {} / {} aktivite Programlama tarihlerinden daha geç başlıyor
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+Dengelenmiş tarihler projenin dengeleme senaryosudur; programın tarihleri değişmedi.
 
 Commit current changes before preparing or accepting leveling
 Dengelemeyi hazırlamadan veya kabul etmeden önce geçerli değişiklikleri işleyin
@@ -31712,6 +31871,9 @@ Kayıt yazılmadı.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler, bu çalışma alanının yanındaki klasörlerde tutulan kayıtlı çalışmayı çalışma alanı dosyasının içine taşıdı ({} bilinçli işaret listesi, {} paket ayarı, {} sunum kaydı, {} Zaman Etki Analizi, {} Pencere Analizi). Artık çalışma alanının yedekleri ve kopyaları bunları da taşır. Eski klasörler değiştirilmedi veya kaldırılmadı; bu yüzden eski bir SAM Scheduler onları yine okur. İki çalışma alanı dosyası tek klasörü paylaşıyorduysa artık her biri klasörün tuttuklarının kendi kopyasını tutar ve bundan sonra birbirinden ayrıdır.
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+{} eski dosya bu SAM Scheduler tarafından okunamadı (daha yenisiyle kaydedilmiş ya da bozuk) ve oldukları yerde bırakıldı.
 
 {} already exists. Nothing was saved.
 {} zaten var. Hiçbir şey kaydedilmedi.
@@ -32564,6 +32726,9 @@ Listed twice: the first one ({}, row {}) is read; this one is not.
 
 Not in this project; not read. Add it in Activities if it belongs.
 Bu projede değil; okunmadı. Ait ise Aktiviteler'de ekleyin.
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+Bu projenin kuralları, öncül bitene kadar hesaplamada (F9) sıra dışı işi kabul etmez.
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Değişiyor, ancak sıra dışı: {}. Bildirildiği gibi tutulur; Program Sağlığı incelenmesi için listeler.{}
@@ -34287,9 +34452,6 @@ Revize: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 Eklenen {}  Silinen {}  Değişen {}  Değişmeyen {}
 
-Not compared: {}
-Karşılaştırılmadı: {}
-
 Grouped by activity
 Aktiviteye göre gruplu
 
@@ -34376,6 +34538,9 @@ Replace the {} with a {} constraint, or move the date to the project's Must Fini
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 {} aktivitesini bir ardıla (genellikle projenin bitiş kilometre taşı) bağlayın; böylece ondaki gecikme proje bitişine ulaşır. Programın kendisi değiştirilmedi.
+
+with a lag of {}d
+{}d gecikmeyle
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 {} ile {} arasındaki bağlantıyı gecikmesiz bitiş-başlangıç yapın veya bekleme ya da örtüşmeyi kendi aktivitelerine koyun. Programın kendisi değiştirilmedi.
@@ -34815,50 +34980,17 @@ Programlama/Dengeleme Raporu - {} - {}
 Default Project
 Varsayılan Proje
 
-Scheduling 
+Scheduling
 Programlama
 
-Leveling 
+Leveling
 Dengeleme
 
-Ignore relationships to and from other projects 
-Diğer projelerle ilişkileri yok say
-
-Make open-ended activities critical 
-Açık uçlu aktiviteleri kritik yap
-
-Use Expected Finish Dates 
-Beklenen Bitiş Tarihlerini Kullan
-
-Schedule automatically when a change affects dates 
-Bir değişiklik tarihleri etkilediğinde otomatik programla
-
-Level resources during scheduling 
-Programlama sırasında kaynakları dengele
-
-Recalculate assignment costs after scheduling 
-Programlamadan sonra atama maliyetlerini yeniden hesapla
-
-When scheduling progressed activities use 
-İlerlemiş aktiviteleri programlarken şunu kullan
-
-Calculate start-to-start lag from 
-Başlangıç-başlangıç gecikmesini şundan hesapla
-
-Define critical activities as 
-Kritik aktiviteleri tanımlama ölçütü
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 Kritik aktiviteleri şuna eşit veya küçük Toplam Bolluk olarak tanımla
 
-Compute Total Float As 
+Compute Total Float As
 Toplam Bolluğu şöyle hesapla
-
-Calculate float based on finish date of 
-Bolluğu şunun bitiş tarihine göre hesapla
-
-Calendar for scheduling Relationship Lag 
-İlişki Gecikmesi programlama takvimi
 
 Level Priority {}
 Dengeleme Önceliği {}
@@ -35244,6 +35376,12 @@ Grup düzeyleri: {}
 Literal filter: {}
 Sabit filtre: {}
 
+and {} nested group(s)
+ve {} iç içe grup
+
+highlighting the matches
+eşleşmeler vurgulanır
+
 Named filter {}: {} rules{} joined by {}{}
 Adlandırılmış filtre {}: {} kural{}, {} ile birleştirilmiş{}
 
@@ -35261,6 +35399,9 @@ Summary rules: {}
 
 Activity Network: {} box fields, {} spacing{}
 Aktivite Ağı: {} kutu alanı, {} aralık{}
+
+link labels
+ilişki etiketleri
 
 Tracking layout: {} rows, {} columns
 İzleme yerleşimi: {} satır, {} sütun
@@ -35543,6 +35684,12 @@ On an imported source project only project, WBS, resource and assignment fields 
 
 {} of {} pass
 {} / {} geçiyor
+
+{} fail, with how each is fixed and the items marked deliberate
+{} geçemedi; her birinin nasıl düzeltileceği ve bilinçli olarak işaretlenen öğelerle
+
+with the review items and the items marked deliberate
+incelenecek öğeler ve bilinçli olarak işaretlenenlerle
 
 {} submission, data date {} (packed {})
 {} sunumu, veri tarihi {} (paketlenme {})
@@ -35997,6 +36144,15 @@ Eşik {}: {}
 Threshold value out of range
 Eşik değeri aralık dışında
 
+Primary baseline {} date {}.
+Birincil temel plan {} tarihi {}.
+
+Responsible user {}.
+Sorumlu kullanıcı {}.
+
+Tracking layout {}.
+İzleme yerleşimi {}.
+
 WBS element {} (rolled up over its activities)
 WBS öğesi {} (aktiviteleri üzerinden toplanmış)
 
@@ -36426,6 +36582,9 @@ Gecikme (sa)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 {1} içinde {0} için Mantığı İzle ({2} öncül ve {3} ardıl düzeyi; kritik: {4}; sonuçlar {5})\n
 
+non-driving
+belirleyici olmayan
+
 There is no saved layout named {}
 {} adlı kayıtlı yerleşim yok
 
@@ -36446,6 +36605,9 @@ Sıralı satırlar düz listelenir; WBS düzeyi yine her satırda gösterilir
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 İzleme yerleşimi {} ({}), özet dönemi {}, veri tarihi {}{}\n
+
+(stored summary is stale: see reasons)
+(kayıtlı özet güncel değil: nedenlere bakın)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 {} kimliğinde virgül var; virgül burada kimlikleri ayırır. Bunu Aktivite Ayrıntıları > İlişkiler bölümünde değiştirin.
@@ -36695,9 +36857,6 @@ Proje, WBS ve kaynak kodları
 
 User defined fields
 Kullanıcı tanımlı alanlar
-
-Leveling
-Dengeleme
 
 Schedule check settings
 Program denetimi ayarları
@@ -38112,11 +38271,8 @@ Temel plan ataması eksik bir anlık görüntüye başvuruyor
 New project admission requires readable baseline capsules: {}
 Yeni proje kabulü okunabilir temel plan kapsülleri gerektirir: {}
 
-Source calendar 
+Source calendar
 Kaynak takvim
-
-Calendar 
-Takvim
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 Takvim {}: ana takvim bir takvim tipi (Proje veya Kaynak) gerektirir
@@ -38970,9 +39126,6 @@ EPS node {} does not exist, so it cannot be deleted.
 EPS node {} is deleted twice in one change.
 {} EPS düğümü tek değişiklikte iki kez silinmiş.
 
-Project {} is not mapped in this EPS namespace.
-{} projesi bu EPS ad alanında eşlenmemiş.
-
 Project {} is both placed and unplaced in one change.
 {} projesi tek değişiklikte hem yerleştirilmiş hem yerleşimden çıkarılmış.
 
@@ -39392,6 +39545,9 @@ Funding source {} is nested deeper than {} levels.
 
 Add funding source {}: {}
 {} finansman kaynağını ekle: {}
+
+default share {}%
+varsayılan pay %{}
 
 Funding source {}: name {} to {}
 {} finansman kaynağı: adı {} iken {} olur
@@ -39815,6 +39971,9 @@ Two activity fields share an ID or a name (ignoring case)
 
 {} with {} steps
 {}, {} adımla
+
+with responsibilities
+sorumluluklarla
 
 {} with {} values
 {}, {} değerle
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large. Sunucu veya proxy istek boyutunu reddetti. Deği�
 SAM LAN request failed with HTTP {}.
 SAM LAN isteği HTTP {} ile başarısız oldu.
 
+Current revision {}.
+Geçerli revizyon {}.
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}. {}{}
 
@@ -45104,6 +45266,9 @@ The SAM server at {} did not answer. Check that the server is running, that the 
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 {} adresindeki SAM sunucusuyla iletişim kurulamadı. Adresi ve ağınızı kontrol edip yeniden deneyin.
+
+more than one save since your Preview
+önizlemenizden bu yana birden çok kayıt
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {}, {} revizyonunda; bu, kaydettiğiniz {} revizyonundan eski. Kaydetmeden önce yeniden açın.
@@ -45161,6 +45326,9 @@ Bu sunucu bu programdan eski, bu yüzden birleştirilmiş projeyi hesaplamadan k
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} Sonuç bilinmiyor: ID'yi yeniden değiştirmeden önce proje listesinde {} ve {} olup olmadığına bakın.
+
+more than one change since your Preview
+önizlemenizden bu yana birden çok değişiklik
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {}, {} revizyonunda; bu, değişikliğinizin incelendiği {} revizyonundan eski. Değiştirmeden önce yeniden okuyun.
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP 1 veya daha büyük bir tam sayı olmalıdır, {} değil. {} yed
 {} The backup {} itself was written and kept.
 {} {} yedeğinin kendisi yazıldı ve korundu.
 
+(copied to {})
+(şuraya kopyalandı: {})
+
+(retention kept {}, removed {})
+(saklama: {} tutuldu, {} silindi)
+
 The saved project state is not in the backup's bytea form.
 Kayıtlı proje durumu yedeğin bytea biçiminde değil.
 
@@ -46175,6 +46349,9 @@ Bu içe aktarma kullanılabilir her yöneticiyi devre dışı bırakırdı. Bir 
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 {} hesabını 1 revizyonunda, İşle sırasında bir kez gösterilen yeni bir belirteçle oluşturur{}.
+
+and the profile {} on project {}
+ve {} profili ({} projesi)
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 {} hesabının saklanan adını ve e-postasını günceller ve onu LDIF ile sağlanmış olarak kaydeder.
@@ -46893,6 +47070,9 @@ Bu işi en son ayarlayan yönetici artık etkin bir hesap değil. İşi, etkin b
 Applied actuals up to {} {} on
 {} {} tarihine kadar fiili değerler uygulandı:
 
+First skipped: {}
+İlk atlanan: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 Düzenlemenizin yapıldığı {} revizyonu artık tutulmuyor, bu yüzden düzenleme birleştirilemiyor. Yenileyip değişikliği yeniden yapın.
 
@@ -47348,6 +47528,9 @@ Bu projenin sahibi {}.
 
 {} {} this project now.
 {}: bu projede artık {}.
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+Ayrıca şunların verilerini içerir: {}. Onları da paylaşın, yoksa bu proje o kişilerde açılmaz.
 
 {} has this project only as part of the team now.
 {} bu projeye artık yalnızca ekibin bir parçası olarak erişiyor.
@@ -47970,6 +48153,48 @@ Geçersiz XER dışa aktarma işi sahibi kimlik bilgisi özeti.
 The project revision changed during XER preview.
 Proje revizyonu XER önizlemesi sırasında değişti.
 
+Western European letters
+Batı Avrupa harfleri
+
+Arabic or Persian letters
+Arapça veya Farsça harfler
+
+Cyrillic letters
+Kiril harfleri
+
+Turkish letters
+Türkçe harfler
+
+Central European letters
+Orta Avrupa harfleri
+
+Greek letters
+Yunan harfleri
+
+Hebrew letters
+İbrani harfleri
+
+Baltic letters
+Baltık harfleri
+
+Thai letters
+Tay harfleri
+
+Simplified Chinese characters
+Basitleştirilmiş Çince karakterler
+
+Traditional Chinese characters
+Geleneksel Çince karakterler
+
+Japanese characters
+Japonca karakterler
+
+Korean characters
+Korece karakterler
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+Dosya hangi harflerle yazıldığını belirtmiyor. SAM şöyle okudu: {}. Adlar yanlış görünüyorsa dosyayı yeniden içe aktarın ve başka bir Dosya kodlaması seçin.
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 {} kodlaması SAM'in okuduğu bir kodlama değil. utf8 veya windows1252 kullanın (utf-8 ve windows-1252 de olur).
 
@@ -47982,13 +48207,13 @@ Dosya UTF-8, bu yüzden seçilen Windows-1252 yerine UTF-8 olarak okundu.
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 Dosya geçerli UTF-8 değil, bu yüzden seçilen UTF-8 yerine Windows-1252 olarak okundu.
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 {} TASKRSRC satırı yüklenmedi: bir aktiviteye aynı kaynak, rol, maliyet hesabı ve fiyatla yapılan sonraki atama,
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 {} TASKRSRC satırı yüklenmedi: dosya, her birinin adını verdiği kaynak için hiç kaynak tanımlamıyor (RSRC satırı yok); yine de aktivitelerinin sürelerini belirliyorlar
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 {} TASKACTV satırı yüklenmedi: dosya, her birinin adını verdiği kod için hiç aktivite kodu tanımlamıyor (ACTVCODE satırı yok)
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ Dosyada %E bitiş satırı yok; olduğu gibi okundu
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 Dosya son satırından önce bitiyor, yani kesilmiş olabilir. Yeniden dışa aktarın ve yeni dosyayı içe aktarın.
+
+in table {}
+{} tablosunda
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 Bu dosya UTF-16 metin olarak kaydedilmiş; SAM bunu okumaz. UTF-8 (veya Windows-1252) metin olarak yeniden kaydedip kullanın.
@@ -48699,6 +48927,9 @@ Tarih aralık dışında
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 {} takviminde bazı tarihler için kendine ait çalışma haftaları var; {} tarihli gün olarak geldiler{}.
 
+for ten years from a year before the project starts
+proje başlangıcından bir yıl öncesinden itibaren on yıl için
+
 A Calendar has no UID
 Bir Calendar'ın UID'si yok
 
@@ -48765,6 +48996,9 @@ Dosyada şunun takvimi yok {}: {}. Proje takvimini kullanıyorlar.
 {} inactive tasks were
 {} etkin olmayan görev
 
+Check the start of what followed: {}.
+Ardından gelenin başlangıcını denetleyin: {}.
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 Proje özetine, görevin kendisine veya dosyada olmayan bir göreve giden bağlantılar {} görevinde dışarıda bırakıldı: {}.
 
@@ -48776,6 +49010,9 @@ Proje özetine, görevin kendisine veya dosyada olmayan bir göreve giden bağla
 
 {} tasks have
 {} görevde
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM sonraki gecikmeleri de o takvimle sayar: {} yönündeki ilişkileri denetleyin.
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {} geçen zaman cinsinden (takvim günü) bir gecikme var: şunlara giden bağlantılar {}. SAM gecikmeyi çalışma zamanıyla sayar, bu yüzden her biri aynı tarihe kadar olan çalışma zamanına dönüştü. Önlerindeki iş kayarsa bunları kontrol edin.
@@ -49464,6 +49701,9 @@ Gerekli {} takvimi eksik
 Global {} {}: {}{} ({} action).
 Genel {} {}: {}{} ({} işlemi).
 
+the database's data differs from the file's
+veritabanındaki veriler dosyadakilerden farklı
+
 Project calendar is missing
 Proje takvimi eksik
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id silinmiş bir satırı gösterebilir ama UDFTYPE konusu bilinmiyo
 
 {}: no complete retained XER mapping for this edit
 {}: bu düzenleme için eksiksiz korunan XER eşlemesi yok
+
+{} value(s) that could not be divided exactly were kept as written
+tam bölünemeyen {} değer yazıldığı gibi bırakıldı
 
 {} (or just {}), {}
 {} (veya yalnızca {}), {}
@@ -51183,6 +51426,9 @@ Yedek {} konumunda alındı, ama eski yedek {} kaldırılamadı: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 Yedek {} konumunda alındı. Bu çalışma alanının buradaki en yeni {} yedeği tutuldu; {} kaldırıldı.
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+Aynı dosya adlı eski yedekler yerinde bırakıldı: {}. Bu çalışma alanına ait olduklarını gösteren bir şey yok. Gerekmiyorlarsa kendiniz silin.
+
 Choose a backup file, not the open workspace.
 Açık çalışma alanını değil, bir yedek dosyası seçin.
 
@@ -51285,8 +51531,14 @@ The {} slot belongs to an omitted baseline. Check it out to change its assignmen
 {} to {}. Project payload {}
 {} - {}. Proje verisi {}
 
+Changed fields  {}
+Değişen alanlar  {}
+
 Unnamed baseline
 Adsız temel plan
+
+(stays at origin)
+(kaynakta kalır)
 
 The transfer changed since Preview. Review the current transfer and try again.
 Aktarım Önizlemeden beri değişti. Güncel aktarımı inceleyip yeniden deneyin.
@@ -51326,6 +51578,9 @@ Teslim etme kaynağı Önizlemeden beri değişti.
 
 The working database still has a separate journal. Checkout could not be staged.
 Çalışma veritabanının hâlâ ayrı bir günlüğü var. Teslim alma hazırlanamadı.
+
+Recovery files are in {}.
+Kurtarma dosyaları şurada: {}.
 
 Unable to publish {}: {}.{}
 {} yayımlanamıyor: {}.{}
@@ -51488,6 +51743,9 @@ Onaylanan durum 64 karakterlik bir özet veya kayıtlı Önizleme dosyası olmal
 
 {}: the Preview's project state could not be read: {}
 {}: Önizlemenin proje durumu okunamadı: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+Revizyon geçmişinde bir boşluk var; yedekten onarılana kadar kaydetmeyin.
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {}, {} revizyonunda; kaydettiğiniz {} revizyonundan daha eski. Kaydetmeden önce yeniden açın.
@@ -51858,11 +52116,26 @@ Paylaşılan proje bir seferde bir WBS değişikliğini önizler: önce yeni WBS
 A subscription gives your team one shared place for its schedules, lists and settings.
 Abonelik, ekibinize programları, listeleri ve ayarları için tek bir paylaşılan yer verir.
 
+Activity moved to WBS 
+Aktivite şu WBS'ye taşındı:
+
 Bring it into your team's own server.
 Ekibinizin kendi sunucusuna taşıyın.
 
 Built-in: Classic schedule
 Yerleşik: Klasik program
+
+Calculate float based on finish date of 
+Bolluğu şunun bitiş tarihine göre hesapla
+
+Calculate start-to-start lag from 
+Başlangıç-başlangıç gecikmesini şundan hesapla
+
+Calendar 
+Takvim
+
+Calendar for scheduling Relationship Lag 
+İlişki Gecikmesi programlama takvimi
 
 Choose an external application first; the project's name or identifier is typed in the box.
 Önce bir harici uygulama seçin; projenin adı veya tanımlayıcısı kutuya yazılır.
@@ -51915,6 +52188,9 @@ Karşılaştırılan: hiçbiri (ilk sunum)\n
 Compared with: {}, data date {}\n
 Karşılaştırılan: {}, veri tarihi {}\n
 
+Compute Total Float As 
+Toplam Bolluğu şöyle hesapla
+
 Connect an app to your team's cloud.
 Ekibinizin bulutuna bir uygulama bağlayın.
 
@@ -51935,6 +52211,12 @@ Ctrl+Num -
 
 Data date: {}\n
 Veri tarihi: {}\n
+
+Define critical activities as 
+Kritik aktiviteleri tanımlama ölçütü
+
+Define critical activities as Total Float less than or equal to 
+Kritik aktiviteleri şuna eşit veya küçük Toplam Bolluk olarak tanımla
 
 Delete Relationship...
 İlişkiyi Sil...
@@ -52005,6 +52287,9 @@ Tutan
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 Yardım > Çevrimiçi Yardım, yöneticinizin Yönetim Tercihleri'nde Seçenekler altında tuttuğu yardım konumunu açar. O seçenek her zaman çevrimiçi yardımı başlat diyorsa F1 bu pencere yerine onu açar. Bu tercihler bu oturumda okunana kadar SAM konumu bilmez ve bu yerel yardımı kullanır.
 
+Ignore relationships to and from other projects 
+Diğer projelerle ilişkileri yok say
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 Tarayıcı denemesinde çalışmanız ilerledikçe bu tarayıcıda tutulur. Dosya olarak kaydetmek için SAM'i ücretsiz kurun veya abone olun.
 
@@ -52020,8 +52305,17 @@ Bu projeyi bilgisayarınızda tutun veya ekibinizle paylaşın.
 Keep working in the browser
 Tarayıcıda çalışmaya devam et
 
+Level resources during scheduling 
+Programlama sırasında kaynakları dengele
+
+Leveling 
+Dengeleme
+
 Make it yours
 Kendinize uyarlayın
+
+Make open-ended activities critical 
+Açık uçlu aktiviteleri kritik yap
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 Microsoft Project XML'de görevler ve kaynaklar için onar anahat kodu vardır. Bu projede {} proje aktivite kodu tipi ve {} kaynak kodu tipi var. Dışa aktarmadan önce her grubu ona indirin.
@@ -52097,6 +52391,9 @@ Proje: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Yeni veri tarihi {} ile okundu. Uygula, aynı Değişiklikleri İncele içinde önce projenin veri tarihini oraya taşır.
+
+Recalculate assignment costs after scheduling 
+Programlamadan sonra atama maliyetlerini yeniden hesapla
 
 Relationships: set them in Activity Details > Relationships.
 İlişkiler: bunları Aktivite Ayrıntıları > İlişkiler'de ayarlayın.
@@ -52206,6 +52503,12 @@ Program Sağlığı açık projede o anki haliyle 14 standart program kontrolün
 Schedule Health: {}\n
 Program Sağlığı: {}\n
 
+Schedule automatically when a change affects dates 
+Bir değişiklik tarihleri etkilediğinde otomatik programla
+
+Scheduling 
+Programlama
+
 See SAM Cloud
 SAM Cloud'u görün
 
@@ -52238,6 +52541,9 @@ Kaynak Microsoft Project XML 2002/3 düzeni; Microsoft Project iki görev arası
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Kaynak Microsoft Project XML 2002/3 düzeni; görev ve kaynak UID'leri SAM'indir (veritabanı kimlikleri yazılmaz); SAM'in kendi Microsoft Project içe aktarması bu düzeni geri okur.
+
+Source calendar 
+Kaynak takvim
 
 Submission Pack {}\n
 Sunum Paketi {}\n
@@ -52311,8 +52617,14 @@ Sorun Notları kutusuna yazın; SAM notları kutudan çıktığınızda kaydeder
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 İlk yöneticinin parolasını yazıp Enter'a basın. Yazarken ekranda görünecektir; bunu önlemek için bir dosyaya koyup --password-file kullanın.
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+Beklenen Bitiş Tarihlerini Kullan
 
 WBS {}{}
 WBS {}{}
@@ -52320,14 +52632,23 @@ WBS {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 Düzeltmek ister misiniz? SAM Scheduler ücretsizdir. Bu dosyayı orada içe aktarın.
 
+When scheduling progressed activities use 
+İlerlemiş aktiviteleri programlarken şunu kullan
+
 Windows and Mac. Your project comes along.
 Windows ve Mac. Projeniz de sizinle gelir.
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 SAM Tipleri olmadan Fixed Units, Sabit Birim/Zaman'a; Fixed Duration, Sabit Süre ve Birim/Zaman'a; Fixed Work ise Sabit Birim'e eşlenir. Must Start On ve Must Finish On, Şu Tarihte Başla ve Şu Tarihte Bitir'e eşlenir. Bitiş kısıtlı kilometre taşı Bitiş Kilometre Taşı, diğerleri Başlangıç Kilometre Taşı olur.
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Kaynaklar, A-E fiyat tabloları, atamalar ve yinelenen takvim istisnalarıyla Microsoft Project XML yazar. Projede başka projelere bağlantı, genel takvimden devralan takvimler, kaynak dosyadan tutulan ek kaynak ayrıntıları, ikinci para birimi, Efor Düzeyi veya WBS Özet aktiviteleri, Zorunlu Başlangıç veya Zorunlu Bitiş ya da ikinci bir kısıt, beklenen bitiş, devam veya harici tarihler, atamada saatlik geçersiz kılma, yalnızca bu çalışma alanında tutulan temel planlar, kabul edilmiş dengeleme, tek kökü olmayan WBS veya tam gün sayısı olmayan bir ay varsa hiçbir şey yazılmaz.
+
+Your edit is kept. 
+Düzenlemeniz tutuldu.
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size MPP dosyası olarak verir.
@@ -52382,6 +52703,12 @@ yayımlanmış 14 maddelik standart
 
 {} It is {} now: the finish moved {} {} later.
 {} Şimdi {}: bitiş {} {} ileri kaydı.
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV satırı yüklenmedi: dosya, her birinin adını verdiği kod için hiç aktivite kodu tanımlamıyor (ACTVCODE satırı yok)
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC satırı yüklenmedi: bir aktiviteye aynı kaynak, rol, maliyet hesabı ve fiyatla yapılan sonraki atama,
 
 {} comes with a subscription
 {} abonelikle gelir

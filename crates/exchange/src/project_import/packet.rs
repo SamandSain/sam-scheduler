@@ -353,10 +353,17 @@ pub fn preview_workspace(
     if bytes.len() > MAX_SOURCE_BYTES {
         return preview(bytes, encoding, context).map(|project| vec![project]);
     }
+    // A file in another code page becomes Unicode here, before anything is read from it, and says so in its notes.
+    let page = crate::code_page::foreign(&bytes);
+    let (bytes, encoding) = match page { Some(page) => (page.read(&bytes).into_bytes(), TextEncoding::Utf8), None => (bytes, encoding) };
+    let alone = |raw: Vec<u8>, context: ImportContext| preview(raw, encoding, context).map(|mut project| {
+        if let Some(page) = page { project.report.notes.insert(0, crate::code_page::note(page)); }
+        vec![project]
+    });
     // A UTF-8 byte order mark decides the encoding (`TextEncoding::for_import`). A single-project file is read by
     // `preview`, which makes the same choice and gives the note; a packet's projects are given it below.
-    let chosen = encoding;
     let (encoding, encoding_note) = encoding.for_import(&bytes);
+    let encoding_note = page.map(crate::code_page::note).or(encoding_note);
     // No count of activities, WBS elements or relationships is a limit: the file is refused only
     // when the memory it needs cannot be had.
     sam_domain::capacity::require_memory(
@@ -366,10 +373,10 @@ pub fn preview_workspace(
     let (packet, mut notes) = XerDocument::parse_as_compat_loads(bytes, encoding)?;
     super::known_version(&packet.header[1])?;
     let Ok(projects) = packet.table("PROJECT") else {
-        return preview(packet.raw, chosen, context).map(|project| vec![project]);
+        return alone(packet.raw, context);
     };
     if projects.rows.len() <= 1 {
-        return preview(packet.raw, chosen, context).map(|project| vec![project]);
+        return alone(packet.raw, context);
     }
     if let Some(note) = encoding_note {
         notes.insert(0, note);

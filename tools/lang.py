@@ -125,6 +125,16 @@ def begins(literal):
     if re.fullmatch(r'(1|\{[^{}]*\}) [a-z]{3,}', s): return True
     return bool(re.match(r'^(\{[^{}]*\}|%|#|\d)[ ,:(A-Z]', s)) and len(words) >= 2 and not re.search(r'[=<>\\|]|::|_|;(?! [a-z(])', s)
 
+PART = re.compile(r'^(?:[;,.:|\u00b7]? +|\n(?=[A-Z]))+(?=[\w({])')
+
+def part_of(literal):
+    """A part that a message gets only when it applies, without what joins it: " Undo reverts it.", "; {} read-only skipped", " (primary role)".
+    The program says each part by itself (crates/lang, in_parts). None for any other text."""
+    s = text_of(literal); m = PART.match(s)
+    if not m or re.search(r'[<>=\\\t]|::|_|\r|(?<!\w)[a-z]+\.[a-z]{2,4}\b|\b(SELECT|INSERT|UPDATE|DELETE|WHERE|FROM|AND|VALUES|JOIN)\b', re.sub(r'\{[^{}]*\}', '{}', s)): return None
+    rest = s[m.end():].strip(); words = re.findall(r'[A-Za-z][a-z]+', re.sub(r'\{[^{}]*\}', ' ', rest))
+    return rest if len(words) >= 2 and not rest.startswith('{}: ') else None
+
 def text_of(literal):
     raw = re.match(r'b?r(#*)"(.*)"\1$', literal, re.S)
     if raw: return raw[2]
@@ -149,11 +159,13 @@ def texts(part=None):
                 for l in literals(open(path, encoding='utf-8').read()):
                     if l['test'] or l['text'].startswith('b'): continue
                     calls = [c for c, _ in l['calls']]; shown = any(c in SHOWN for c in calls)
-                    if not shown and (not (phrase(l['text']) or begins(l['text'])) or any(HIDDEN.search(c) for c in calls[-2:])): continue
+                    piece = None if shown or l['const'] or calls[-1:] and calls[-1] in ('println!', 'eprintln!', 'print!', 'include_str!', 'include_bytes!', '.find', '.split_once', '.replace', 'need', 'ask') else part_of(l['text'])
+                    if not shown and (not (piece or phrase(l['text']) or begins(l['text'])) or any(HIDDEN.search(c) for c in calls[-2:])): continue
                     if l['next'] == '=>' and not shown: continue
                     made = calls[-1:] and calls[-1] in ('format!', 'write!', 'writeln!', 'bail!', 'anyhow!')
-                    s = text_of(l['text']); s = places(s) if made or shown and 'format!' in calls else s
+                    s = piece or text_of(l['text']); s = places(s) if made or shown and 'format!' in calls else s
                     s = s.replace('\r\n', '\n')
+                    if not shown and not l['const']: s = s.strip(' ')  # the program looks a part up without the blanks around it
                     if s in KEEP or '\t' in s or not re.search(r'[A-Za-z]{2}', re.sub(r'\{\d*\}', '', s)) or re.match(r'^(https?://|[a-z_]+\.[a-z_.]+$|--)', s) or re.search(r'\b(SELECT|INSERT INTO|UPDATE|DELETE FROM|CREATE TABLE)\b.*\b(FROM|VALUES|SET|\()', s, re.S): continue
                     out.setdefault(s, base)
     return out

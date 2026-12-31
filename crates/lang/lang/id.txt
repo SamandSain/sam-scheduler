@@ -2568,6 +2568,9 @@ Nama token
 Expires in
 Kedaluwarsa dalam
 
+ days
+ hari
+
 Allow reviewed saves. Leave off for read only.
 Izinkan penyimpanan yang ditinjau. Biarkan nonaktif untuk hanya lihat.
 
@@ -4494,6 +4497,9 @@ Perbandingan Baseline: {}
 Baseline compared with the current project{}
 Baseline dibandingkan dengan proyek saat ini{}
 
+(unsaved changes)
+(perubahan belum disimpan)
+
 Page {page} of {pages}
 Halaman {page} dari {pages}
 
@@ -5058,6 +5064,9 @@ Templat kotak bagan itu tidak ada.
 A built-in template has that name. Choose another name.
 Templat bawaan sudah memakai nama itu. Pilih nama lain.
 
+{} target
+Target {}
+
 Logic - Activities missing predecessors or successors.
 Logic - Aktivitas tanpa predecessor atau successor.
 
@@ -5120,9 +5129,6 @@ Target
 
 {} threshold
 Ambang batas {}
-
-{} target
-Target {}
 
 Save Report To
 Simpan Laporan ke
@@ -7830,12 +7836,6 @@ Menampilkan {} dari {} revisi terbaru.
 File encoding
 Pengodean file
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 Data Global
 
@@ -8285,6 +8285,9 @@ Perubahan dokumen siap ditinjau
 
 The saved draft could not be set aside: {}
 Draf tersimpan tidak dapat disisihkan: {}
+
+It was kept at {}.
+Disimpan di {}.
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 Perubahan Anda yang belum di-commit dipulihkan dari draf tersimpan. Commit Perubahan (F10) menyimpannya.
@@ -9189,6 +9192,9 @@ Direktori EPS bersama dibuka
 Shared EPS directory saved
 Direktori EPS bersama disimpan
 
+Project {} is not mapped in this EPS namespace.
+Proyek {} tidak dipetakan di namespace EPS ini.
+
 {} at revision {}.{}
 {} pada revisi {}.{}
 
@@ -9366,11 +9372,17 @@ Pratinjau paket CPP sebelum membuatnya.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 IPMDAR Schedule Performance Dataset diekspor ({} byte): {}.{}
 
+{} activities were left out: {}.
+{} aktivitas tidak disertakan: {}.
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 IPMDAR Contract Performance Dataset diekspor ({} paket kerja, {}, {} byte): {}.{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML diekspor ({} byte): {}.{}
+
+Baselines stayed in SAM.
+Baseline tetap ada di SAM.
 
 Activity cost {}, cost to date {}.
 Biaya aktivitas {}, biaya hingga saat ini {}.
@@ -11184,6 +11196,9 @@ Tidak ada nama proyek yang memuat "{}".
 Replaced {} project name(s).
 {} nama proyek diganti.
 
+Not changed: {}.
+Tidak diubah: {}.
+
 Close {}
 Tutup {}
 
@@ -11301,8 +11316,14 @@ Akhir batch
 Every
 Setiap
 
+ week(s)
+ minggu
+
 ending on
 berakhir pada
+
+ month(s), to the month's last day
+ bulan, sampai hari terakhir bulan itu
 
 Every Year
 Setiap Tahun
@@ -11493,6 +11514,9 @@ Proyek berubah sejak Pratinjau ini. Pratinjau lagi perubahannya. Tidak ada yang 
 Could not start the global change request: {}
 Permintaan perubahan global tidak dapat dimulai: {}
 
+{} row(s) excluded
+{} baris dikecualikan
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 Terapkan {} "{}": {} dievaluasi, {} diubah, {} tidak berubah{}. {} record urungkan dibuang.
 
@@ -11501,6 +11525,9 @@ Urungkan penerapan {} dari {} "{}".
 
 Save rule {}{}.
 Simpan aturan {}{}.
+
+(replacing the existing rule)
+(mengganti aturan yang ada)
 
 Remove rule {}.
 Hapus aturan {}.
@@ -13674,6 +13701,9 @@ Proyek bersama dibuka. {}
 Shared project opened.
 Proyek bersama dibuka.
 
+Your duration edit is kept.
+Edit durasi Anda dipertahankan.
+
 Opened the project read-only.{}
 Proyek dibuka hanya baca.{}
 
@@ -13701,8 +13731,11 @@ Pratinjau jadwal siap. F10 melakukan commit jadwal bersama.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 Seseorang menyimpan perubahan saat SAM sedang menjadwalkan. Tekan F9 lagi.
 
-Your edit is kept. 
+Your edit is kept.
 Edit Anda dipertahankan.
+
+Or merge your change with the latest revision in the window that opened.
+Atau gabungkan perubahan Anda dengan revisi terbaru di jendela yang terbuka.
 
 The server's reply was not what SAM expected. Refresh before retrying.
 Balasan server tidak seperti yang diharapkan SAM. Segarkan sebelum mencoba ulang.
@@ -14256,6 +14289,9 @@ Server ini lebih lama daripada SAM Anda dan belum dapat menerima baris yang dite
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 Server ini lebih lama daripada SAM Anda dan belum dapat membuat ringkasan dari tabel aktivitas. Tidak ada yang diubah.
 
+Or merge it with the latest revision in the window that opened.
+Atau gabungkan dengan revisi terbaru di jendela yang terbuka.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Yang disimpan server tidak cocok dengan perubahan yang Anda konfirmasi. Segarkan sebelum mencoba ulang.
 
@@ -14279,6 +14315,12 @@ Tinjau ID Proyek baru. Tidak ada yang berubah sampai Anda Konfirmasi.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 Yang disimpan server tidak cocok dengan ID Proyek baru yang Anda konfirmasi. Segarkan sebelum mencoba ulang.
+
+1 other project follows.
+1 proyek lain ikut berubah.
+
+{} other projects follow.
+{} proyek lain ikut berubah.
 
 Project ID {} is now {} (version {}).{}
 ID Proyek {} kini {} (versi {}).{}
@@ -14528,6 +14570,9 @@ Kolom (judul dan perataan milik layout ini)
 
 Activity ID is required in every layout
 ID Aktivitas wajib ada di setiap layout
+
+ wide
+ lebar
 
 Width of {}
 Lebar {}
@@ -15543,6 +15588,9 @@ Dalam total float · overalokasi maks {}%
 Unrestricted leveling
 Leveling tanpa batasan
 
+{} minimum float
+float minimum {}
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 Total Float yang dipertahankan setiap aktivitas tertunda. Memerlukan pengaturan Level yang berada dalam total float.
 
@@ -15669,6 +15717,9 @@ Geser baris masuk satu level, di bawah baris di atasnya
 {}, {} and {} others
 {}, {}, dan {} lainnya
 
+Newer changes show when you finish yours
+Perubahan yang lebih baru tampil setelah Anda menyelesaikan perubahan Anda
+
 Live with {}{}
 Langsung bersama {}{}
 
@@ -15689,6 +15740,12 @@ Seseorang
 
 You
 Anda
+
+Click to stop following
+Klik untuk berhenti mengikuti
+
+Click to follow
+Klik untuk mengikuti
 
 Following {}
 Mengikuti {}
@@ -16290,8 +16347,23 @@ Memerlukan server:
 Projects enabled: {}. Accounts enabled: {}.
 Proyek diaktifkan: {}. Akun diaktifkan: {}.
 
+Open offline session: {} by {} from revision {}.
+Sesi offline terbuka: {} oleh {} dari revisi {}.
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {} pada revisi {}. Pengeditan offline: proyek {}; akun ini {}.
+
+You have an offline session open from revision {}.
+Anda memiliki sesi offline yang terbuka dari revisi {}.
+
+You can take an offline copy.
+Anda dapat mengambil salinan offline.
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+Anda tidak dapat bekerja offline pada proyek ini; minta administrator mengaktifkan proyek dan akun Anda.
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+Direkonsiliasi oleh {}: salinan dari revisi {}, proyek berada di {}, disimpan sebagai {}; {} perubahan offline, {} konflik diselesaikan.{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 Sudah ada salinan offline {}. Hubungkan kembali atau batalkan dahulu; mengambil yang lain akan menghilangkan edit offlinenya.
@@ -16484,6 +16556,12 @@ Proyek {} {} oleh {}{} (sejak revisi {}). Anda dapat membukanya untuk membaca.
 
 {} (saved revision {}, this window shows {})
 {} (revisi tersimpan {}, jendela ini menampilkan {})
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+Edit Anda yang belum disimpan tidak dapat disimpan di atas salinan yang lebih baru; Muat Ulang menanyakan dulu apakah akan disimpan atau dibuang.
+
+Reload to see the change.
+Muat ulang untuk melihat perubahannya.
 
 Another program saved {}.{}
 Program lain menyimpan {}.{}
@@ -17469,6 +17547,9 @@ Potret
 Landscape
 Lanskap
 
+ mm margins
+ mm margin
+
 Down, then over
 Ke bawah, lalu ke samping
 
@@ -18351,6 +18432,12 @@ Daftar printer tidak dibaca pada build ini.
 Printing uses {}.
 Pencetakan memakai {}.
 
+Page Setup takes its paper and orientation.
+Pengaturan Halaman memakai kertas dan orientasinya.
+
+Page Setup kept its own paper and orientation: {}
+Pengaturan Halaman tetap memakai kertas dan orientasinya sendiri: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 Pengaturan Cetak Windows tidak dapat dibuka ({}); daftar printer SAM ditampilkan sebagai gantinya.
 
@@ -18824,6 +18911,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 {} dihapus beserta {} revisi tersimpan{}.
+
+and its EPS placement
+dan penempatan EPS-nya
 
 Could not start the project copy request: {}
 Permintaan salin proyek tidak dapat dimulai: {}
@@ -19577,6 +19667,9 @@ Permintaan refleksi tidak dapat dimulai: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (sebelumnya {}; sumber sekarang {}; refleksi {})
+
+already in the source
+sudah ada di sumber
 
 Reflections are unavailable here: {}
 Refleksi tidak tersedia di sini: {}
@@ -20733,6 +20826,9 @@ ID risiko yang sudah ada tidak dapat diubah.
 The risk changed since removal was requested. Select it again.
 Risiko berubah sejak penghapusan diminta. Pilih lagi.
 
+value 
+nilai 
+
 The exposure cost is this percent of the cost impact level's cost
 Biaya paparan adalah persen ini dari biaya tingkat dampak biaya
 
@@ -20831,6 +20927,9 @@ Tingkat dampak
 
 Score bands
 Rentang skor
+
+from score 
+mulai skor 
 
 Add band
 Tambah rentang
@@ -20961,8 +21060,14 @@ Peran turunan: {}
 Dated rates: {}
 Tarif bertanggal: {}
 
+(primary role)
+(peran utama)
+
 Role demands
 Permintaan peran
+
+{}  planned {}  remaining {}
+{}  direncanakan {}  sisa {}
 
 Roles, resource proficiency and role demand for the open project.
 Peran, kemahiran sumber daya, dan permintaan peran untuk proyek terbuka.
@@ -21071,6 +21176,9 @@ Peran diubah. Tinjau, lalu Commit menyimpannya; Urungkan dan Ulangi tersedia.
 
 Resources for {} | {}
 Sumber daya untuk {} | {}
+
+Primary role
+Peran utama
 
 Change {}…
 Ubah {}…
@@ -21185,6 +21293,9 @@ Di proyek bersama, bandingkan proyek terbuka, pengajuannya, dan baselinenya; gun
 
 Choose a revised and an original schedule.
 Pilih jadwal revisi dan jadwal asli.
+
+Not compared: {}
+Tidak dibandingkan: {}
 
 Name the file to write.
 Beri nama file yang akan ditulis.
@@ -21428,6 +21539,9 @@ Tidak lagi gagal, masih ditandai: {} ({}). Hapus Tanda membatalkannya.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 Data date {} · {} aktivitas, {} hubungan · dihitung SAM sekarang · ambang batas dan target dari {}
+
+Not counted: {}.
+Tidak dihitung: {}.
 
 How to fix
 Cara memperbaiki
@@ -22527,6 +22641,9 @@ Mutakhir: nilai tersimpan sama dengan peringkasan baru atas proyek tersimpan.
 Stale: the project no longer gives the stored values.
 Usang: proyek tidak lagi menghasilkan nilai tersimpan.
 
+Changed rows: {}
+Baris yang berubah: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 Menampilkan {} baris pertama dari {}. Ringkasan menyimpan setiap baris.
 
@@ -22767,8 +22884,11 @@ ID Aktivitas diubah. Urungkan tersedia.
 Activity name changed. Undo is available.
 Nama aktivitas diubah. Urungkan tersedia.
 
-Activity moved to WBS 
+Activity moved to WBS
 Aktivitas dipindahkan ke WBS
+
+Undo is available.
+Dapat diurungkan.
 
 Relationships changed. F9 recalculates; F10 commits.
 Hubungan diubah. F9 menghitung ulang; F10 melakukan commit.
@@ -22868,6 +22988,9 @@ Konfirmasi perubahan sel pertama, lalu Tempel Rentang lagi untuk sisanya.
 
 Pasted {} cell(s){}. Undo is available.
 {} sel ditempel{}. Urungkan tersedia.
+
+{} read-only skipped
+{} hanya-baca dilewati
 
 Could not save the table settings: {}
 Pengaturan tabel tidak dapat disimpan: {}
@@ -23288,6 +23411,15 @@ Fungsi data atau pemrosesan terdistribusi adalah karakteristik aplikasi di dalam
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 Terapkan {} unit? Sisa unit dari {} penugasan dalam cakupan diganti (beserta unit rencananya pada aktivitas Belum Dimulai).
+
+{} assignments are added.
+{} penugasan ditambahkan.
+
+{} activities are skipped.
+{} aktivitas dilewati.
+
+Undo reverts it.
+Urungkan mengembalikannya.
 
 {} ({}) is a whole count
 {} ({}) adalah bilangan cacah
@@ -24543,6 +24675,9 @@ Pemeriksaan
 Analyst Note: {}
 Catatan Analis: {}
 
+progress {}, revisions {}
+progres {}, revisi {}
+
 No window analysis is open
 Tidak ada window analysis yang terbuka
 
@@ -24569,6 +24704,9 @@ Tanggal milik file itu sendiri
 
 Half-step split on
 Pemisahan half-step aktif
+
+path moved
+jalur berpindah
 
 First update's finish {}
 Selesai pembaruan pertama {}
@@ -25089,6 +25227,9 @@ Jalur terpanjang
 Near the path within
 Dekat jalur dalam
 
+and {} half-step schedules
+dan {} jadwal half-step
+
 Finish calculates {} updates{}
 Selesai menghitung {} pembaruan{}
 
@@ -25271,6 +25412,12 @@ Ruang kerja terbaru
 
 No workspaces opened yet.
 Belum ada ruang kerja yang dibuka.
+
+SAM reads {} in this file.
+SAM membaca {} dalam file ini.
+
+Names in the file:
+Nama dalam file:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 Pratinjau file XML berisi satu atau beberapa proyek (.xml polos, atau .zip yang memuatnya). Setiap proyek menyimpan bagian file miliknya beserta definisi bersama dan baseline miliknya, dan ditulis kembali hanya dengan edit Anda. Apa pun yang tidak dapat dibaca SAM ditolak, beserta tempatnya di file.
@@ -29511,6 +29658,9 @@ Tes berhasil: terhubung ke {}; {} proyek.
 The sample projects could not be loaded, so nothing was created: {}
 Proyek contoh tidak dapat dimuat, sehingga tidak ada yang dibuat: {}
 
+with {} sample projects
+dengan {} proyek contoh
+
 Created {}{} and saved the alias {}.
 Membuat {}{} dan menyimpan alias {}.
 
@@ -30918,6 +31068,9 @@ Skenario diterima
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 Skenario grup {} proyek: {} dari {} aktivitas mulai lebih lambat dari tanggal Jadwalkannya
 
+{} could not be leveled ({})
+{} tidak dapat di-level ({})
+
 Held scenario (replaced)
 Skenario ditahan (diganti)
 
@@ -31089,6 +31242,9 @@ Diagram Logika Berskala Waktu Visualizer
 Cannot replace an unknown layout; choose create
 Layout yang tidak dikenal tidak dapat diganti; pilih buat
 
+becomes the active layout
+menjadi layout aktif
+
 Unknown saved layout {}. {}
 Layout tersimpan tidak dikenal {}. {}
 
@@ -31172,6 +31328,9 @@ Pengaturan Level proyek ini mempertimbangkan penugasan di proyek lain; leveling 
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 Sumber daya di-leveling saat penjadwalan: {} dari {} aktivitas mulai lebih lambat dari tanggal Jadwalkannya
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+Tanggal hasil leveling adalah skenario leveling proyek; tanggal jadwal tidak berubah.
 
 Commit current changes before preparing or accepting leveling
 Commit perubahan saat ini sebelum menyiapkan atau menerima leveling
@@ -31712,6 +31871,9 @@ Record tidak ditulis.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler memindahkan pekerjaan tersimpan yang tadinya ada di folder di samping ruang kerja ini ke dalam file ruang kerja itu sendiri ({} daftar tanda disengaja, {} pengaturan paket, {} record pengajuan, {} Time Impact Analysis, {} Window Analysis). Cadangan dan salinan ruang kerja kini membawanya. Folder lama tidak diubah atau dihapus, sehingga SAM Scheduler versi lama masih membacanya. Jika dua file ruang kerja berbagi satu folder, masing-masing kini memiliki salinan sendiri dari isi folder itu, dan sejak sekarang terpisah.
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+{} file lama tidak dapat dibaca oleh SAM Scheduler ini (disimpan oleh versi yang lebih baru atau rusak) dan dibiarkan di tempatnya.
 
 {} already exists. Nothing was saved.
 {} sudah ada. Tidak ada yang disimpan.
@@ -32564,6 +32726,9 @@ Tercantum dua kali: yang pertama ({}, baris {}) dibaca; yang ini tidak.
 
 Not in this project; not read. Add it in Activities if it belongs.
 Tidak ada di proyek ini; tidak dibaca. Tambahkan di Aktivitas jika memang termasuk.
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+Aturan proyek ini menolak pekerjaan di luar urutan saat penjadwalan (F9) sampai pendahulunya selesai.
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Perubahan, tetapi di luar urutan: {}. Disimpan seperti dilaporkan; Kesehatan Jadwal mencantumkannya untuk ditinjau.{}
@@ -34287,9 +34452,6 @@ Revisi: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 Ditambah {}  Dihapus {}  Diubah {}  Tidak Berubah {}
 
-Not compared: {}
-Tidak dibandingkan: {}
-
 Grouped by activity
 Dikelompokkan menurut aktivitas
 
@@ -34376,6 +34538,9 @@ Ganti {} dengan constraint {}, atau pindahkan tanggalnya ke Harus Selesai Pada p
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 Tautkan {} ke successor (biasanya milestone selesai proyek) agar keterlambatan padanya mencapai selesai proyek. Jadwal sendiri tidak diubah.
+
+with a lag of {}d
+dengan lag {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 Jadikan tautan dari {} ke {} finish to start tanpa lag, atau masukkan masa tunggu atau tumpang tindih ke dalam aktivitas tersendiri. Jadwal sendiri tidak diubah.
@@ -34815,50 +34980,17 @@ Laporan Penjadwalan/Leveling - {} - {}
 Default Project
 Proyek Default
 
-Scheduling 
+Scheduling
 Penjadwalan
 
-Leveling 
+Leveling
 Leveling
 
-Ignore relationships to and from other projects 
-Abaikan hubungan ke dan dari proyek lain
-
-Make open-ended activities critical 
-Jadikan aktivitas open-ended kritis
-
-Use Expected Finish Dates 
-Gunakan Perkiraan Tanggal Selesai
-
-Schedule automatically when a change affects dates 
-Jadwalkan otomatis saat perubahan memengaruhi tanggal
-
-Level resources during scheduling 
-Level sumber daya saat penjadwalan
-
-Recalculate assignment costs after scheduling 
-Hitung ulang biaya penugasan setelah penjadwalan
-
-When scheduling progressed activities use 
-Saat menjadwalkan aktivitas berprogres gunakan
-
-Calculate start-to-start lag from 
-Hitung lag start-to-start dari
-
-Define critical activities as 
-Tentukan aktivitas kritis sebagai
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 Tentukan aktivitas kritis sebagai Total Float kurang dari atau sama dengan
 
-Compute Total Float As 
+Compute Total Float As
 Hitung Total Float sebagai
-
-Calculate float based on finish date of 
-Hitung float berdasarkan tanggal selesai
-
-Calendar for scheduling Relationship Lag 
-Kalender untuk menjadwalkan Lag Hubungan
 
 Level Priority {}
 Prioritas Level {}
@@ -35244,6 +35376,12 @@ Tingkat grup: {}
 Literal filter: {}
 Filter literal: {}
 
+and {} nested group(s)
+dan {} grup bersarang
+
+highlighting the matches
+dengan kecocokan disorot
+
 Named filter {}: {} rules{} joined by {}{}
 Filter bernama {}: {} aturan{} digabung dengan {}{}
 
@@ -35261,6 +35399,9 @@ Aturan ringkasan: {}
 
 Activity Network: {} box fields, {} spacing{}
 Jaringan Aktivitas: {} field kotak, jarak {}{}
+
+link labels
+label hubungan
 
 Tracking layout: {} rows, {} columns
 Layout pelacakan: {} baris, {} kolom
@@ -35543,6 +35684,12 @@ Pada proyek sumber yang diimpor, sejauh ini hanya field proyek, WBS, sumber daya
 
 {} of {} pass
 {} dari {} lulus
+
+{} fail, with how each is fixed and the items marked deliberate
+{} gagal, dengan cara memperbaiki masing-masing dan item yang ditandai disengaja
+
+with the review items and the items marked deliberate
+dengan item tinjauan dan item yang ditandai disengaja
 
 {} submission, data date {} (packed {})
 Pengajuan {}, data date {} (dikemas {})
@@ -35997,6 +36144,15 @@ Ambang batas {}: {}
 Threshold value out of range
 Nilai ambang batas di luar rentang
 
+Primary baseline {} date {}.
+Tanggal baseline utama {}: {}.
+
+Responsible user {}.
+Pengguna penanggung jawab {}.
+
+Tracking layout {}.
+Layout pelacakan {}.
+
 WBS element {} (rolled up over its activities)
 Elemen WBS {} (direkapitulasi dari aktivitasnya)
 
@@ -36426,6 +36582,9 @@ Lag (jam)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Telusuri Logika untuk {} di {} ({} tingkat predecessor dan {} successor; kritis: {}; hasil {})\n
 
+non-driving
+tidak driving
+
 There is no saved layout named {}
 Tidak ada layout tersimpan bernama {}
 
@@ -36446,6 +36605,9 @@ Baris yang diurutkan dicantumkan rata; tingkat WBS tetap ditampilkan di setiap b
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 Layout Pelacakan {} ({}), periode ringkasan {}, data date {}{}\n
+
+(stored summary is stale: see reasons)
+(ringkasan tersimpan sudah usang: lihat alasannya)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 ID {} memuat koma, yang di sini memisahkan ID. Ubah ini di Detail Aktivitas > Hubungan.
@@ -36695,9 +36857,6 @@ Kode proyek, WBS, dan sumber daya
 
 User defined fields
 Field buatan pengguna
-
-Leveling
-Leveling
 
 Schedule check settings
 Pengaturan pemeriksaan jadwal
@@ -38112,11 +38271,8 @@ Penugasan baseline merujuk ke snapshot yang tidak ada
 New project admission requires readable baseline capsules: {}
 Penerimaan proyek baru memerlukan kapsul baseline yang terbaca: {}
 
-Source calendar 
+Source calendar
 Kalender sumber
-
-Calendar 
-Kalender
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 Kalender {}: kalender dasar memerlukan tipe kalender (Proyek atau Sumber Daya)
@@ -38970,9 +39126,6 @@ Node EPS {} tidak ada, sehingga tidak dapat dihapus.
 EPS node {} is deleted twice in one change.
 Node EPS {} dihapus dua kali dalam satu perubahan.
 
-Project {} is not mapped in this EPS namespace.
-Proyek {} tidak dipetakan di namespace EPS ini.
-
 Project {} is both placed and unplaced in one change.
 Proyek {} ditempatkan dan dikeluarkan sekaligus dalam satu perubahan.
 
@@ -39392,6 +39545,9 @@ Sumber dana {} bersarang lebih dalam daripada {} tingkat.
 
 Add funding source {}: {}
 Tambah sumber dana {}: {}
+
+default share {}%
+porsi bawaan {}%
 
 Funding source {}: name {} to {}
 Sumber dana {}: nama {} menjadi {}
@@ -39815,6 +39971,9 @@ Dua field aktivitas memakai ID atau nama yang sama (mengabaikan huruf besar/keci
 
 {} with {} steps
 {} dengan {} langkah
+
+with responsibilities
+dengan tanggung jawab
 
 {} with {} values
 {} dengan {} nilai
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large. Server atau proxy menolak ukuran permintaan. Peca
 SAM LAN request failed with HTTP {}.
 Permintaan SAM LAN gagal dengan HTTP {}.
 
+Current revision {}.
+Revisi saat ini {}.
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}. {}{}
 
@@ -45104,6 +45266,9 @@ Server SAM di {} tidak menjawab. Periksa bahwa server berjalan, alamat dan port 
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 Tidak dapat berkomunikasi dengan server SAM di {}. Periksa alamat dan jaringan Anda, lalu coba lagi.
+
+more than one save since your Preview
+lebih dari satu penyimpanan sejak pratinjau Anda
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {} pada revisi {}, lebih lama daripada revisi {} tempat Anda menyimpan. Buka lagi sebelum menyimpan.
@@ -45161,6 +45326,9 @@ Server ini lebih lama daripada program ini, sehingga menyimpan proyek gabungan t
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} Hasilnya tidak diketahui: periksa daftar proyek untuk {} dan {} sebelum mengubah ID lagi.
+
+more than one change since your Preview
+lebih dari satu perubahan sejak pratinjau Anda
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {} pada revisi {}, lebih lama daripada revisi {} yang dipakai meninjau perubahan Anda. Baca lagi sebelum mengubahnya.
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP harus bilangan bulat 1 atau lebih, bukan {}. Cadangan {} sudah d
 {} The backup {} itself was written and kept.
 {} Cadangan {} sendiri sudah ditulis dan disimpan.
 
+(copied to {})
+(disalin ke {})
+
+(retention kept {}, removed {})
+(retensi: {} disimpan, {} dihapus)
+
 The saved project state is not in the backup's bytea form.
 Status proyek tersimpan tidak dalam bentuk bytea cadangan.
 
@@ -46175,6 +46349,9 @@ Impor ini akan menonaktifkan setiap administrator yang dapat dipakai. Batalkan p
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 Membuat akun {} pada revisi 1 dengan token baru yang ditampilkan sekali saat Commit{}.
+
+and the profile {} on project {}
+dan profil {} pada proyek {}
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 Memperbarui nama dan email tersimpan akun {} dan mencatatnya sebagai disediakan oleh LDIF.
@@ -46893,6 +47070,9 @@ Administrator yang terakhir menyiapkan tugas ini tidak lagi akun aktif. Edit tug
 Applied actuals up to {} {} on
 Aktual diterapkan sampai {} {} pada
 
+First skipped: {}
+Pertama dilewati: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 Revisi {}, tempat editan Anda dibuat, tidak lagi disimpan, sehingga editan tidak dapat digabungkan. Segarkan dan buat lagi perubahannya.
 
@@ -47348,6 +47528,9 @@ Anda sudah memiliki proyek ini.
 
 {} {} this project now.
 {} sekarang {} proyek ini.
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+Proyek ini juga memuat data dari {}. Bagikan juga data itu, atau proyek ini tidak akan terbuka bagi mereka.
 
 {} has this project only as part of the team now.
 {} kini memiliki proyek ini hanya sebagai bagian dari tim.
@@ -47970,6 +48153,48 @@ Digest kredensial pemilik tugas ekspor XER tidak valid.
 The project revision changed during XER preview.
 Revisi proyek berubah selama pratinjau XER.
 
+Western European letters
+huruf Eropa Barat
+
+Arabic or Persian letters
+huruf Arab atau Persia
+
+Cyrillic letters
+huruf Kiril
+
+Turkish letters
+huruf Turki
+
+Central European letters
+huruf Eropa Tengah
+
+Greek letters
+huruf Yunani
+
+Hebrew letters
+huruf Ibrani
+
+Baltic letters
+huruf Baltik
+
+Thai letters
+huruf Thai
+
+Simplified Chinese characters
+aksara Tionghoa Sederhana
+
+Traditional Chinese characters
+aksara Tionghoa Tradisional
+
+Japanese characters
+aksara Jepang
+
+Korean characters
+aksara Korea
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+File ini tidak menyebutkan hurufnya. SAM membaca {}. Jika nama terlihat salah, impor lagi dan pilih Pengodean file yang lain.
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 Pengodean {} tidak dibaca SAM. Gunakan utf8 atau windows1252 (utf-8 dan windows-1252 juga bisa).
 
@@ -47982,13 +48207,13 @@ File ini UTF-8, jadi dibaca sebagai UTF-8, bukan Windows-1252 yang dipilih.
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 File ini bukan UTF-8 yang valid, jadi dibaca sebagai Windows-1252, bukan UTF-8 yang dipilih.
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 {} baris TASKRSRC tidak dimuat: penugasan berikutnya untuk sumber daya, peran, akun biaya, dan harga yang sama pada satu aktivitas, seperti
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 {} baris TASKRSRC tidak dimuat: file tidak mendefinisikan sumber daya (tidak ada baris RSRC) untuk sumber daya yang disebut masing-masing, seperti ; baris itu tetap menetapkan durasi aktivitasnya
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 {} baris TASKACTV tidak dimuat: file tidak mendefinisikan kode aktivitas (tidak ada baris ACTVCODE) untuk kode yang disebut masing-masing, seperti
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ File tidak memiliki baris akhir %E; dibaca apa adanya
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 File berakhir sebelum baris terakhirnya, jadi mungkin terpotong. Ekspor lagi dan impor file yang baru.
+
+in table {}
+di tabel {}
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 File ini disimpan sebagai teks UTF-16, yang tidak dibaca SAM. Simpan lagi sebagai teks UTF-8 (atau Windows-1252), lalu gunakan.
@@ -48699,6 +48927,9 @@ Tanggal di luar rentang
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 Kalender {} memiliki minggu kerja sendiri untuk beberapa tanggal; minggu itu masuk sebagai {} hari bertanggal{}.
 
+for ten years from a year before the project starts
+selama sepuluh tahun sejak setahun sebelum proyek dimulai
+
 A Calendar has no UID
 Sebuah Calendar tidak memiliki UID
 
@@ -48765,6 +48996,9 @@ File tidak berisi kalender untuk {}: {}. Semuanya memakai kalender proyek.
 {} inactive tasks were
 {} tugas tidak aktif
 
+Check the start of what followed: {}.
+Periksa awal dari yang mengikutinya: {}.
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 Hubungan ke ringkasan proyek, ke tugas itu sendiri, atau ke tugas yang tidak ada di file tidak disertakan, pada {}: {}.
 
@@ -48776,6 +49010,9 @@ Hubungan ke ringkasan proyek, ke tugas itu sendiri, atau ke tugas yang tidak ada
 
 {} tasks have
 {} tugas memiliki
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM juga menghitung lag sesudahnya pada kalender itu: periksa hubungan ke {}.
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {} lag dalam waktu berlalu (hari kalender): hubungan menuju {}. SAM menghitung lag dalam waktu kerja, jadi masing-masing menjadi waktu kerja sampai tanggal yang sama. Periksa jika pekerjaan sebelumnya bergeser.
@@ -49464,6 +49701,9 @@ Kalender wajib {} tidak ada
 Global {} {}: {}{} ({} action).
 {} {} global: {}{} (tindakan {}).
 
+the database's data differs from the file's
+data di database berbeda dari data di file
+
 Project calendar is missing
 Kalender proyek tidak ada
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id mungkin merujuk baris yang sudah dihapus, tetapi subjek UDFTYPE-n
 
 {}: no complete retained XER mapping for this edit
 {}: tidak ada pemetaan XER lengkap yang dipertahankan untuk edit ini
+
+{} value(s) that could not be divided exactly were kept as written
+{} nilai yang tidak dapat dibagi tepat dibiarkan seperti tertulis
 
 {} (or just {}), {}
 {} (atau cukup {}), {}
@@ -51183,6 +51426,9 @@ Cadangan dibuat di {}, tetapi cadangan lama {} tidak dapat dihapus: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 Cadangan dibuat di {}. Disimpan {} cadangan terbaru ruang kerja ini di sini; dihapus {}.
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+Cadangan lama dengan nama file yang sama dibiarkan di tempatnya: {}. Tidak ada yang menunjukkan bahwa cadangan itu milik ruang kerja ini. Hapus sendiri jika tidak diperlukan.
+
 Choose a backup file, not the open workspace.
 Pilih file cadangan, bukan ruang kerja yang terbuka.
 
@@ -51285,8 +51531,14 @@ Slot {} milik baseline yang tidak disertakan. Check out baseline itu untuk mengu
 {} to {}. Project payload {}
 {} ke {}. Payload proyek {}
 
+Changed fields  {}
+Bidang yang berubah  {}
+
 Unnamed baseline
 Baseline tanpa nama
+
+(stays at origin)
+(tetap di asal)
 
 The transfer changed since Preview. Review the current transfer and try again.
 Transfer berubah sejak Pratinjau. Tinjau transfer saat ini dan coba lagi.
@@ -51326,6 +51578,9 @@ Sumber check-in berubah sejak Pratinjau.
 
 The working database still has a separate journal. Checkout could not be staged.
 Database kerja masih memiliki jurnal terpisah. Check-out tidak dapat disiapkan.
+
+Recovery files are in {}.
+File pemulihan ada di {}.
 
 Unable to publish {}: {}.{}
 Tidak dapat menerbitkan {}: {}.{}
@@ -51488,6 +51743,9 @@ Status yang disetujui harus digest 64 karakter atau file Pratinjau tersimpan ({}
 
 {}: the Preview's project state could not be read: {}
 {}: status proyek Pratinjau tidak dapat dibaca: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+Riwayat revisi memiliki celah; jangan menyimpan sampai diperbaiki dari cadangan.
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {} pada revisi {}, lebih lama daripada revisi {} tempat Anda menyimpan. Buka lagi sebelum menyimpan.
@@ -51858,11 +52116,26 @@ Proyek bersama menampilkan pratinjau satu perubahan WBS sekaligus: terapkan Kode
 A subscription gives your team one shared place for its schedules, lists and settings.
 Langganan memberi tim Anda satu tempat bersama untuk jadwal, daftar, dan pengaturannya.
 
+Activity moved to WBS 
+Aktivitas dipindahkan ke WBS
+
 Bring it into your team's own server.
 Masukkan ke server milik tim Anda sendiri.
 
 Built-in: Classic schedule
 Bawaan: Jadwal klasik
+
+Calculate float based on finish date of 
+Hitung float berdasarkan tanggal selesai
+
+Calculate start-to-start lag from 
+Hitung lag start-to-start dari
+
+Calendar 
+Kalender
+
+Calendar for scheduling Relationship Lag 
+Kalender untuk menjadwalkan Lag Hubungan
 
 Choose an external application first; the project's name or identifier is typed in the box.
 Pilih aplikasi eksternal terlebih dahulu; nama atau pengenal proyek diketik di kotak.
@@ -51915,6 +52188,9 @@ Dibandingkan dengan: tidak ada (pengajuan pertama)\n
 Compared with: {}, data date {}\n
 Dibandingkan dengan: {}, data date {}\n
 
+Compute Total Float As 
+Hitung Total Float sebagai
+
 Connect an app to your team's cloud.
 Hubungkan aplikasi ke cloud tim Anda.
 
@@ -51932,6 +52208,12 @@ Ctrl+Num -
 
 Data date: {}\n
 Data date: {}\n
+
+Define critical activities as 
+Tentukan aktivitas kritis sebagai
+
+Define critical activities as Total Float less than or equal to 
+Tentukan aktivitas kritis sebagai Total Float kurang dari atau sama dengan
 
 Delete Relationship...
 Hapus Hubungan...
@@ -52002,6 +52284,9 @@ Ditahan oleh
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 Bantuan > Bantuan Online membuka lokasi bantuan yang disimpan administrator Anda di Preferensi Administrasi, pada Opsi. Jika opsi itu menyatakan selalu membuka bantuan online, F1 membukanya sebagai ganti jendela ini. Sebelum preferensi itu dibaca di sesi ini, SAM tidak mengetahui lokasinya dan memakai bantuan lokal ini.
 
+Ignore relationships to and from other projects 
+Abaikan hubungan ke dan dari proyek lain
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 Pada uji coba di browser, pekerjaan Anda disimpan di browser ini selama berjalan. Untuk menyimpannya sebagai file, pasang SAM gratis atau berlangganan.
 
@@ -52017,8 +52302,17 @@ Simpan proyek ini di komputer Anda, atau bagikan dengan tim Anda.
 Keep working in the browser
 Lanjutkan bekerja di browser
 
+Level resources during scheduling 
+Level sumber daya saat penjadwalan
+
+Leveling 
+Leveling
+
 Make it yours
 Jadikan milik Anda
+
+Make open-ended activities critical 
+Jadikan aktivitas open-ended kritis
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 Microsoft Project XML memiliki sepuluh kode outline masing-masing untuk tugas dan sumber daya. Proyek ini memiliki {} tipe kode aktivitas proyek dan {} tipe kode sumber daya. Kurangi tiap grup menjadi sepuluh sebelum mengekspor.
@@ -52091,6 +52385,9 @@ Proyek: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Dibaca terhadap data date baru {}. Terapkan memindahkan data date proyek ke sana terlebih dahulu, dalam Tinjau Perubahan yang sama.
+
+Recalculate assignment costs after scheduling 
+Hitung ulang biaya penugasan setelah penjadwalan
 
 Relationships: set them in Activity Details > Relationships.
 Hubungan: atur di Detail Aktivitas > Hubungan.
@@ -52197,6 +52494,12 @@ Kesehatan Jadwal menjalankan 14 pemeriksaan jadwal standar pada proyek terbuka d
 Schedule Health: {}\n
 Kesehatan Jadwal: {}\n
 
+Schedule automatically when a change affects dates 
+Jadwalkan otomatis saat perubahan memengaruhi tanggal
+
+Scheduling 
+Penjadwalan
+
 See SAM Cloud
 Lihat SAM Cloud
 
@@ -52223,6 +52526,9 @@ Tata letak Microsoft Project XML 2002/3 sumber; Microsoft Project menyimpan satu
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Tata letak Microsoft Project XML 2002/3 sumber; UID tugas dan sumber daya adalah milik SAM (id database tidak ditulis); impor Microsoft Project milik SAM sendiri dapat membaca kembali tata letak ini.
+
+Source calendar 
+Kalender sumber
 
 Submission Pack {}\n
 Paket Pengajuan {}\n
@@ -52293,8 +52599,14 @@ Ketik di kotak Catatan Isu; SAM menyimpan catatan saat Anda meninggalkannya
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Ketik kata sandi administrator pertama dan tekan Enter. Kata sandi akan terlihat di layar saat diketik; untuk menghindarinya, masukkan ke file dan gunakan --password-file.
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 Penggunaan: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+Gunakan Perkiraan Tanggal Selesai
 
 WBS {}{}
 WBS {}{}
@@ -52302,14 +52614,23 @@ WBS {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 Ingin memperbaikinya? SAM Scheduler gratis. Impor saja file ini di sana.
 
+When scheduling progressed activities use 
+Saat menjadwalkan aktivitas berprogres gunakan
+
 Windows and Mac. Your project comes along.
 Windows dan Mac. Proyek Anda ikut.
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 Tanpa Tipe SAM, Fixed Units dipetakan ke Fixed Units/Time, Fixed Duration ke Fixed Duration and Units/Time, dan Fixed Work ke Fixed Units. Must Start On dan Must Finish On dipetakan ke Start On dan Finish On. Milestone dengan constraint selesai menjadi Finish Milestone, selain itu Start Milestone.
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Menulis Microsoft Project XML dengan sumber daya, tabel tarif A sampai E, penugasan, dan pengecualian kalender berulang. Tidak ada yang ditulis jika proyek memiliki tautan ke proyek lain, kalender yang mewarisi dari kalender global, detail sumber daya tambahan yang dipertahankan dari file sumber, mata uang kedua, aktivitas Level of Effort atau Ringkasan WBS, Mandatory Start atau Mandatory Finish atau constraint kedua, perkiraan selesai, tanggal lanjut atau eksternal, override per jam pada penugasan, baseline hanya disimpan di ruang kerja ini, leveling yang diterima, WBS tanpa satu akar tunggal, atau bulan yang bukan jumlah hari penuh.
+
+Your edit is kept. 
+Edit Anda dipertahankan.
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file MPP.
@@ -52364,6 +52685,12 @@ standar 14 poin yang dipublikasikan
 
 {} It is {} now: the finish moved {} {} later.
 {} Sekarang {}: selesai bergeser {} {} lebih lambat.
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} baris TASKACTV tidak dimuat: file tidak mendefinisikan kode aktivitas (tidak ada baris ACTVCODE) untuk kode yang disebut masing-masing, seperti
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} baris TASKRSRC tidak dimuat: penugasan berikutnya untuk sumber daya, peran, akun biaya, dan harga yang sama pada satu aktivitas, seperti
 
 {} comes with a subscription
 {} disertakan dalam langganan

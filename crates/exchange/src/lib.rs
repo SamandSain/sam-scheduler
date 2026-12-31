@@ -11,6 +11,7 @@ pub fn trace_phase(label: &str) {
     eprintln!("[phase {:8.3}] {label} ({:?})", start.elapsed().as_secs_f64(), std::thread::current().id());
 }
 
+pub mod code_page;
 pub mod project_export;
 pub mod project_options_xer;
 pub mod currency_convert;
@@ -107,6 +108,7 @@ pub enum TextEncoding {
     Windows1252,
 }
 impl TextEncoding {
+    pub fn name(self) -> &'static str { match self { Self::Utf8 => "utf8", Self::Windows1252 => "windows1252" } }
     pub fn parse(s: &str) -> Result<Self, String> {
         match s.to_ascii_lowercase().as_str() {
             "utf8" | "utf-8" => Ok(Self::Utf8),
@@ -646,6 +648,9 @@ impl XerDocument {
 
     /// Readers with no encoding option follow the same detection rules as file import.
     pub fn parse_detected(raw: Vec<u8>) -> Result<(Self, Option<String>), String> {
+        if let Some(page) = code_page::foreign(&raw) {
+            return Self::parse(page.read(&raw).into_bytes(), TextEncoding::Utf8).map(|document| (document, Some(code_page::note(page))));
+        }
         let (encoding, note) = TextEncoding::Windows1252.for_import(&raw);
         Self::parse(raw, encoding).map(|document| (document, note))
     }

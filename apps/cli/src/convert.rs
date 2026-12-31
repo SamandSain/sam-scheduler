@@ -2,16 +2,16 @@
 //! workspace. Each project is read as File > Import reads it, calculated, and written as File > Export writes it. The files read are never
 //! changed, and nothing that exists is written over.
 use sam_commands::{Session, bring, xer_export::Mode};
-use sam_exchange::{TextEncoding, msp_xml};
+use sam_exchange::msp_xml;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
-pub const HELP: &str = "\nConvert files (Microsoft Project to XER and back, a whole folder at once):\n  sam-scheduler convert FILE_OR_FOLDER [MORE ...] --to mpp|xml|xer [--folder NEW_OR_EXISTING_FOLDER] [--encoding utf8|windows1252] [--log NEW_LOG.json]\nReads .mpp, .mpx, .xml (Microsoft Project XML and project XML), .xer and .schd files, and of a folder every such file in it and in the folders inside it. Each project is calculated by SAM and written as mpp (Microsoft Project), xml (Microsoft Project XML) or xer, beside the file it came from or into --folder, under the same name and in the same folders. A file with several projects gives one file for each, with the project's ID in the name. Files that are in the wanted format already are left out of a folder. An existing file is never written over. An XER is read as UTF-8 when it is that, else as Windows 1252; --encoding says it for you. --log writes what each import and export said: what was left out, and which activities have other dates than in the file. Exit: 0 every file was converted; 2 invalid input, nothing was done; 4 at least one file could not be converted (the others are).";
+pub const HELP: &str = "\nConvert files (Microsoft Project to XER and back, a whole folder at once):\n  sam-scheduler convert FILE_OR_FOLDER [MORE ...] --to mpp|xml|xer [--folder NEW_OR_EXISTING_FOLDER] [--encoding NAME] [--log NEW_LOG.json]\nReads .mpp, .mpx, .xml (Microsoft Project XML and project XML), .xer and .schd files, and of a folder every such file in it and in the folders inside it. Each project is calculated by SAM and written as mpp (Microsoft Project), xml (Microsoft Project XML) or xer, beside the file it came from or into --folder, under the same name and in the same folders. A file with several projects gives one file for each, with the project's ID in the name. Files that are in the wanted format already are left out of a folder. An existing file is never written over. An XER is read as UTF-8 when it is that; otherwise SAM recognizes its letters by the names in it. --encoding names them when SAM is wrong: western, windows1250 (Central European), 1251 (Cyrillic), 1253 (Greek), 1254 (Turkish), 1255 (Hebrew), 1256 (Arabic, Persian), 1257 (Baltic), windows874 (Thai), gb18030, big5, shift_jis or euc_kr. --log writes what each import and export said: what was left out, and which activities have other dates than in the file. Exit: 0 every file was converted; 2 invalid input, nothing was done; 4 at least one file could not be converted (the others are).";
 
 /// A file to read, and where it lies inside the folder that was named (nothing for a file named itself).
 struct Source { file: PathBuf, inside: PathBuf }
 
-struct Options { files: Vec<Source>, to: String, folder: Option<PathBuf>, encoding: Option<TextEncoding>, log: Option<PathBuf> }
+struct Options { files: Vec<Source>, to: String, folder: Option<PathBuf>, encoding: Option<String>, log: Option<PathBuf> }
 
 fn kind(path: &Path) -> Option<&'static str> { bring::kind(&path.to_string_lossy()) }
 
@@ -40,7 +40,7 @@ fn parse(args: &[&str]) -> Result<Options, String> {
         match *arg {
             "--to" => to = Some(value("--to")?.trim_start_matches('.').to_ascii_lowercase()),
             "--folder" => folder = Some(PathBuf::from(value("--folder")?)),
-            "--encoding" => encoding = Some(TextEncoding::parse(&value("--encoding")?)?),
+            "--encoding" => { let name = value("--encoding")?; sam_exchange::code_page::known(&name)?; encoding = Some(name) }
             "--log" => log = Some(PathBuf::from(value("--log")?)),
             option if option.starts_with("--") => return Err(format!("{option} is not an option of convert.{HELP}")),
             file => named.push(PathBuf::from(file)),
@@ -67,8 +67,9 @@ fn parse(args: &[&str]) -> Result<Options, String> {
 }
 
 /// The projects of a file, each with what the import said about it.
-fn read(path: &Path, encoding: Option<TextEncoding>) -> Result<Vec<bring::Found>, String> {
+fn read(path: &Path, encoding: Option<&str>) -> Result<Vec<bring::Found>, String> {
     let bytes = std::fs::read(path).map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
+    let (bytes, encoding) = bring::told(bytes, encoding)?;
     bring::read(&path.to_string_lossy(), bytes, encoding, false)
 }
 
@@ -93,7 +94,7 @@ fn write(session: &Session, to: &str, path: &Path) -> Result<Value, String> {
 
 fn one(source: &Source, options: &Options) -> Result<Vec<Value>, String> {
     let file = source.file.as_path();
-    let projects = read(file, options.encoding)?;
+    let projects = read(file, options.encoding.as_deref())?;
     if projects.is_empty() { return Err("There is no project in it.".into()); }
     let several = projects.len() > 1;
     // In a new folder everything lies as it lay in the old one, so two files of one name don't meet.

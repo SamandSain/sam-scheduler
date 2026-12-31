@@ -90,10 +90,11 @@ fn file_request(file: &str, context: &str, options: &Options, default_policy: im
         let encoding = options.encoding.clone().ok_or(
             "Say how the XER file is encoded: add encoding=windows1252 (the usual one for an XER file) or encoding=utf8.",
 )?;
-        sam_exchange::TextEncoding::parse(&encoding)?;
+        sam_exchange::code_page::known(&encoding)?;
+        let (bytes, read_as) = sam_exchange::code_page::told(sam_commands::read_xer(Path::new(file))?, &encoding)?;
         FileSource::Xer {
-            bytes: sam_commands::read_xer(Path::new(file))?,
-            encoding,
+            bytes,
+            encoding: read_as.name().to_owned(),
             policy: options.policy.unwrap_or_else(default_policy),
         }
     };

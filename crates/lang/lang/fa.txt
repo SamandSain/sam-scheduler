@@ -2568,6 +2568,9 @@ Token name
 Expires in
 انقضا پس از
 
+ days
+ روز
+
 Allow reviewed saves. Leave off for read only.
 ذخیره‌های بررسی‌شده مجاز شود. برای «فقط خواندنی» خاموش بماند.
 
@@ -4494,6 +4497,9 @@ Baseline Comparison: {}
 Baseline compared with the current project{}
 مقایسه خط مبنا با پروژه جاری{}
 
+(unsaved changes)
+(تغییرات ذخیره‌نشده)
+
 Page {page} of {pages}
 صفحه {page} از {pages}
 
@@ -5058,6 +5064,9 @@ That chart box template does not exist.
 A built-in template has that name. Choose another name.
 یک الگوی از پیش تعریف‌شده همین نام را دارد. نام دیگری انتخاب کنید.
 
+{} target
+{} هدف
+
 Logic - Activities missing predecessors or successors.
 منطق - فعالیت‌های بدون پیش‌نیاز یا پس‌نیاز.
 
@@ -5120,9 +5129,6 @@ Target
 
 {} threshold
 {} آستانه
-
-{} target
-{} هدف
 
 Save Report To
 ذخیره گزارش در
@@ -7830,12 +7836,6 @@ Showing the newest {} of {} revisions.
 File encoding
 کدگذاری فایل
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 داده‌های سراسری
 
@@ -8285,6 +8285,9 @@ Document change ready for review
 
 The saved draft could not be set aside: {}
 پیش‌نویس ذخیره‌شده کنار گذاشته نشد: {}
+
+It was kept at {}.
+در {} نگه داشته شد.
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 تغییرات ثبت‌نشده شما از پیش‌نویس ذخیره‌شده بازیابی شد. «ثبت تغییرات» (F10) آن‌ها را ذخیره می‌کند.
@@ -9186,6 +9189,9 @@ Shared EPS directory opened
 Shared EPS directory saved
 فهرست مشترک EPS ذخیره شد
 
+Project {} is not mapped in this EPS namespace.
+پروژه {} در این فضای نام EPS نگاشت نشده است.
+
 {} at revision {}.{}
 {} در بازنگری {}.{}
 
@@ -9363,11 +9369,17 @@ Preview the CPP package before creating it.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 IPMDAR Schedule Performance Dataset خروجی گرفته شد ({} بایت): {}.{}
 
+{} activities were left out: {}.
+{} فعالیت کنار گذاشته شد: {}.
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 IPMDAR Contract Performance Dataset خروجی گرفته شد ({} بسته کاری، {}، {} بایت): {}.{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML خروجی گرفته شد ({} بایت): {}.{}
+
+Baselines stayed in SAM.
+خطوط مبنا در SAM ماندند.
 
 Activity cost {}, cost to date {}.
 هزینه فعالیت {}، هزینه تا تاریخ {}.
@@ -11181,6 +11193,9 @@ No project name contains "{}".
 Replaced {} project name(s).
 {} نام پروژه جایگزین شد.
 
+Not changed: {}.
+تغییر نکرد: {}.
+
 Close {}
 بستن {}
 
@@ -11298,8 +11313,14 @@ Batch end
 Every
 هر
 
+ week(s)
+ هفته
+
 ending on
 با پایان در
+
+ month(s), to the month's last day
+ ماه، تا آخرین روز ماه
 
 Every Year
 هر سال
@@ -11490,6 +11511,9 @@ The project changed since this Preview. Preview the change again. Nothing was sa
 Could not start the global change request: {}
 آغاز درخواست تغییر سراسری ممکن نشد: {}
 
+{} row(s) excluded
+{} ردیف کنار گذاشته شد
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 اعمال {} «{}»: {} ارزیابی شد، {} تغییر کرد، {} بدون تغییر{}. {} رکورد واگرد کنار گذاشته شد.
 
@@ -11498,6 +11522,9 @@ Undo application {} of {} "{}".
 
 Save rule {}{}.
 ذخیره قاعده {}{}.
+
+(replacing the existing rule)
+(جایگزین قاعدهٔ موجود می‌شود)
 
 Remove rule {}.
 برداشتن قاعده {}.
@@ -13671,6 +13698,9 @@ Shared project opened. {}
 Shared project opened.
 پروژه مشترک باز شد.
 
+Your duration edit is kept.
+ویرایش مدت شما نگه داشته شد.
+
 Opened the project read-only.{}
 پروژه به‌صورت فقط خواندنی باز شد.{}
 
@@ -13698,8 +13728,11 @@ Schedule preview ready. F10 commits the shared schedule.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 هنگام زمان‌بندی SAM، کسی تغییری ذخیره کرد. دوباره F9 را بزنید.
 
-Your edit is kept. 
+Your edit is kept.
 ویرایش شما نگه داشته شد.
+
+Or merge your change with the latest revision in the window that opened.
+یا تغییر خود را در پنجره‌ای که باز شد با آخرین بازنگری ادغام کنید.
 
 The server's reply was not what SAM expected. Refresh before retrying.
 پاسخ سرور آن چیزی نبود که SAM انتظار داشت. پیش از تلاش دوباره، تازه‌سازی کنید.
@@ -14253,6 +14286,9 @@ This server is older than your SAM and cannot take pasted rows yet. Nothing was 
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 این سرور قدیمی‌تر از SAM شماست و هنوز نمی‌تواند از جدول فعالیت‌ها خلاصه بسازد. چیزی تغییر نکرد.
 
+Or merge it with the latest revision in the window that opened.
+یا آن را در پنجره‌ای که باز شد با آخرین بازنگری ادغام کنید.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 آنچه سرور ذخیره کرد با تغییری که تأیید کردید مطابقت ندارد. پیش از تلاش دوباره، تازه‌سازی کنید.
 
@@ -14276,6 +14312,12 @@ Review the new Project ID. Nothing has changed until you Confirm.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 آنچه سرور ذخیره کرد با شناسه جدید پروژه که تأیید کردید مطابقت ندارد. پیش از تلاش دوباره، تازه‌سازی کنید.
+
+1 other project follows.
+1 پروژهٔ دیگر هم تغییر می‌کند.
+
+{} other projects follow.
+{} پروژهٔ دیگر هم تغییر می‌کنند.
 
 Project ID {} is now {} (version {}).{}
 شناسه پروژه {} اکنون {} است (نسخه {}).{}
@@ -14525,6 +14567,9 @@ Columns (title and alignment are this layout's own)
 
 Activity ID is required in every layout
 شناسه فعالیت در هر چیدمان لازم است
+
+ wide
+ پهنا
 
 Width of {}
 عرض {}
@@ -15540,6 +15585,9 @@ Within total float · {}% max overallocation
 Unrestricted leveling
 تسطیح بدون محدودیت
 
+{} minimum float
+حداقل شناوری {}
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 شناوری کلی که هر فعالیت تأخیریافته نگه می‌دارد. به تنظیم تسطیح «در محدوده شناوری کل» نیاز دارد.
 
@@ -15666,6 +15714,9 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}، {} و {} نفر دیگر
 
+Newer changes show when you finish yours
+تغییرات تازه‌تر وقتی نشان داده می‌شوند که کار شما تمام شود
+
 Live with {}{}
 هم‌زمان با {}{}
 
@@ -15686,6 +15737,12 @@ Somebody
 
 You
 شما
+
+Click to stop following
+برای پایان دنبال کردن کلیک کنید
+
+Click to follow
+برای دنبال کردن کلیک کنید
 
 Following {}
 دنبال کردن {}
@@ -16287,8 +16344,23 @@ Needs the server:
 Projects enabled: {}. Accounts enabled: {}.
 پروژه‌های فعال‌شده: {}. حساب‌های فعال‌شده: {}.
 
+Open offline session: {} by {} from revision {}.
+نشست آفلاین باز: {} از {} از بازنگری {}.
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {} در بازنگری {} است. ویرایش آفلاین: پروژه {}؛ این حساب {}.
+
+You have an offline session open from revision {}.
+شما یک نشست آفلاین باز از بازنگری {} دارید.
+
+You can take an offline copy.
+می‌توانید یک نسخهٔ آفلاین بردارید.
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+نمی‌توانید روی این پروژه آفلاین کار کنید؛ از یک مدیر بخواهید پروژه و حساب شما را فعال کند.
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+تطبیق‌دهنده {}: نسخه از بازنگری {}، پروژه در {} بود، ذخیره شد با شمارهٔ {}؛ {} تغییر آفلاین، {} تعارض حل شد.{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 از قبل یک نسخه آفلاین از {} وجود دارد. ابتدا آن را دوباره متصل یا لغو کنید؛ گرفتن نسخه دیگر ویرایش‌های آفلاین آن را از بین می‌برد.
@@ -16481,6 +16553,12 @@ Project {} is {} by {}{} (since revision {}). You can open it to read.
 
 {} (saved revision {}, this window shows {})
 {} (بازنگری ذخیره‌شده {}، این پنجره {} را نشان می‌دهد)
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+ویرایش‌های ذخیره‌نشدهٔ شما را نمی‌توان روی نسخهٔ تازه‌تر ذخیره کرد؛ «بارگذاری دوباره» اول می‌پرسد که ذخیره شوند یا کنار گذاشته شوند.
+
+Reload to see the change.
+برای دیدن تغییر، دوباره بارگذاری کنید.
 
 Another program saved {}.{}
 برنامه دیگری {} را ذخیره کرد.{}
@@ -17466,6 +17544,9 @@ Portrait
 Landscape
 افقی
 
+ mm margins
+ میلی‌متر حاشیه
+
 Down, then over
 اول پایین، سپس کنار
 
@@ -18348,6 +18429,12 @@ The printer list is not read in this build.
 Printing uses {}.
 چاپ با {} انجام می‌شود.
 
+Page Setup takes its paper and orientation.
+«تنظیم صفحه» کاغذ و جهت آن را می‌گیرد.
+
+Page Setup kept its own paper and orientation: {}
+«تنظیم صفحه» کاغذ و جهت خودش را نگه داشت: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 «تنظیم چاپ» Windows باز نشد ({})؛ به‌جای آن فهرست چاپگرهای SAM نشان داده می‌شود.
 
@@ -18821,6 +18908,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 {} با {} بازنگری ذخیره‌شده حذف شد{}.
+
+and its EPS placement
+و جای آن در EPS
 
 Could not start the project copy request: {}
 شروع درخواست کپی پروژه ممکن نشد: {}
@@ -19574,6 +19664,9 @@ Could not start the reflection request: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (قبلاً {}؛ مبدأ اکنون {}؛ نسخه بازتابی {})
+
+already in the source
+از قبل در مبدأ هست
 
 Reflections are unavailable here: {}
 نسخه‌های بازتابی اینجا در دسترس نیست: {}
@@ -20730,6 +20823,9 @@ An existing risk ID cannot be changed.
 The risk changed since removal was requested. Select it again.
 ریسک از زمان درخواست برداشتن تغییر کرده است. دوباره آن را انتخاب کنید.
 
+value 
+مقدار 
+
 The exposure cost is this percent of the cost impact level's cost
 هزینه مواجهه این درصد از هزینه سطح اثر هزینه است
 
@@ -20828,6 +20924,9 @@ Impact levels
 
 Score bands
 بازه‌های امتیاز
+
+from score 
+از امتیاز 
 
 Add band
 افزودن بازه
@@ -20958,8 +21057,14 @@ Child roles: {}
 Dated rates: {}
 نرخ‌های تاریخ‌دار: {}
 
+(primary role)
+(نقش اصلی)
+
 Role demands
 تقاضاهای نقش
+
+{}  planned {}  remaining {}
+{}  برنامه‌ریزی‌شده {}  باقی‌مانده {}
 
 Roles, resource proficiency and role demand for the open project.
 نقش‌ها، مهارت منابع و تقاضای نقش برای پروژه باز.
@@ -21068,6 +21173,9 @@ Role changed. Review it, then Commit saves it; Undo and Redo are available.
 
 Resources for {} | {}
 منابع {} | {}
+
+Primary role
+نقش اصلی
 
 Change {}…
 تغییر {}…
@@ -21182,6 +21290,9 @@ In a shared project, compare the open project, its submissions and its baselines
 
 Choose a revised and an original schedule.
 یک برنامه زمان‌بندی بازنگری‌شده و یک برنامه اصلی انتخاب کنید.
+
+Not compared: {}
+مقایسه‌نشده: {}
 
 Name the file to write.
 فایلی را که باید نوشته شود نام‌گذاری کنید.
@@ -21425,6 +21536,9 @@ No longer failing, still marked: {} ({}). Remove Mark takes it back.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 تاریخ داده‌ها {} · {} فعالیت، {} رابطه · اکنون توسط SAM محاسبه شد · آستانه‌ها و هدف‌ها از {}
+
+Not counted: {}.
+شمرده نشد: {}.
 
 How to fix
 روش رفع
@@ -22524,6 +22638,9 @@ Current: the stored values equal a fresh summarization of the saved project.
 Stale: the project no longer gives the stored values.
 قدیمی: پروژه دیگر مقادیر ذخیره‌شده را نمی‌دهد.
 
+Changed rows: {}
+ردیف‌های تغییرکرده: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 نمایش {} ردیف اول از {}. خلاصه همه ردیف‌ها را نگه می‌دارد.
 
@@ -22764,8 +22881,11 @@ Activity ID changed. Undo is available.
 Activity name changed. Undo is available.
 نام فعالیت تغییر کرد. «واگرد» در دسترس است.
 
-Activity moved to WBS 
+Activity moved to WBS
 فعالیت منتقل شد به WBS
+
+Undo is available.
+واگرد ممکن است.
 
 Relationships changed. F9 recalculates; F10 commits.
 روابط تغییر کردند. F9 دوباره محاسبه می‌کند؛ F10 ثبت می‌کند.
@@ -22865,6 +22985,9 @@ Confirm the first cell's change, then Range Paste again for the rest.
 
 Pasted {} cell(s){}. Undo is available.
 {} خانه چسبانده شد{}. «واگرد» در دسترس است.
+
+{} read-only skipped
+{} مورد فقط‌خواندنی رد شد
 
 Could not save the table settings: {}
 ذخیره تنظیمات جدول ممکن نشد: {}
@@ -23285,6 +23408,15 @@ Distributed data or processing functions are a characteristic of the application
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 {} واحد اعمال شود؟ واحدهای باقی‌مانده {} تخصیص در محدوده جایگزین می‌شوند (و واحدهای برنامه‌ریزی‌شده آن‌ها در فعالیت‌های شروع‌نشده).
+
+{} assignments are added.
+{} تخصیص افزوده می‌شود.
+
+{} activities are skipped.
+{} فعالیت رد می‌شود.
+
+Undo reverts it.
+واگرد آن را برمی‌گرداند.
 
 {} ({}) is a whole count
 {} ({}) شمارش صحیح است
@@ -24540,6 +24672,9 @@ Checks
 Analyst Note: {}
 یادداشت تحلیلگر: {}
 
+progress {}, revisions {}
+پیشرفت {}، بازنگری‌ها {}
+
 No window analysis is open
 هیچ تحلیل پنجره‌ای باز نیست
 
@@ -24566,6 +24701,9 @@ The files' own dates
 
 Half-step split on
 تفکیک نیم‌گام روشن
+
+path moved
+مسیر جابه‌جا شد
 
 First update's finish {}
 پایان اولین به‌روزرسانی {}
@@ -25086,6 +25224,9 @@ Longest path
 Near the path within
 نزدیک مسیر در فاصله
 
+and {} half-step schedules
+و {} زمان‌بندی نیم‌گام
+
 Finish calculates {} updates{}
 «پایان» {} به‌روزرسانی را محاسبه می‌کند{}
 
@@ -25268,6 +25409,12 @@ Recent workspaces
 
 No workspaces opened yet.
 هنوز فضای کاری باز نشده است.
+
+SAM reads {} in this file.
+SAM در این فایل {} می‌خواند.
+
+Names in the file:
+نام‌ها در فایل:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 پیش‌نمایش فایل XML یک یا چند پروژه (فایل .xml ساده، یا .zip دارای یکی). هر پروژه بخش خودش از فایل را همراه تعاریف مشترک و خطوط مبنای خود نگه می‌دارد و فقط با ویرایش‌های شما بازنویسی می‌شود. هر چه SAM نتواند بخواند، با ذکر جای آن در فایل رد می‌شود.
@@ -29508,6 +29655,9 @@ Test passed: connected to {}; {} projects.
 The sample projects could not be loaded, so nothing was created: {}
 پروژه‌های نمونه بارگذاری نشدند، بنابراین چیزی ساخته نشد: {}
 
+with {} sample projects
+با {} پروژهٔ نمونه
+
 Created {}{} and saved the alias {}.
 {}{} ساخته شد و نام مستعار {} ذخیره شد.
 
@@ -30912,6 +31062,9 @@ Accepted scenario
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 سناریوی گروهی {} پروژه: {} فعالیت از {} دیرتر از تاریخ‌های زمان‌بندی خود شروع می‌شوند
 
+{} could not be leveled ({})
+{} مورد تسطیح نشد ({})
+
 Held scenario (replaced)
 سناریوی نگه‌داشته‌شده (جایگزین‌شده)
 
@@ -31083,6 +31236,9 @@ Visualizer Timescaled Logic Diagram
 Cannot replace an unknown layout; choose create
 چیدمان ناشناخته را نمی‌توان جایگزین کرد؛ ساختن را انتخاب کنید
 
+becomes the active layout
+چیدمان فعال می‌شود
+
 Unknown saved layout {}. {}
 چیدمان ذخیره‌شده ناشناخته {}. {}
 
@@ -31166,6 +31322,9 @@ This project's Level settings consider assignments in other projects; leveling d
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 منابع هنگام زمان‌بندی تسطیح شدند: {} فعالیت از {} دیرتر از تاریخ‌های زمان‌بندی خود شروع می‌شوند
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+تاریخ‌های تسطیح‌شده سناریوی تسطیح پروژه‌اند؛ تاریخ‌های زمان‌بندی تغییر نکرده‌اند.
 
 Commit current changes before preparing or accepting leveling
 پیش از آماده‌سازی یا پذیرش تسطیح، تغییرات فعلی را ثبت کنید
@@ -31706,6 +31865,9 @@ The record was not written.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler کار ذخیره‌شده‌ای را که در پوشه‌های کنار این فضای کار نگه داشته می‌شد به داخل خود فایل فضای کار منتقل کرد ({} فهرست علامت عمدی، {} تنظیم بسته، {} سابقه ارائه، {} تحلیل اثر زمانی، {} تحلیل پنجره‌ای). اکنون پشتیبان‌ها و نسخه‌های فضای کار آن را همراه دارند. پوشه‌های قدیمی تغییر نکرده و برداشته نشده‌اند، بنابراین SAM Scheduler قدیمی‌تر هنوز آنها را می‌خواند. اگر دو فایل فضای کار یک پوشه مشترک داشتند، اکنون هر کدام نسخه خودش از محتوای پوشه را دارد و از این پس جدا هستند.
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+این SAM Scheduler نتوانست {} فایل قدیمی را بخواند (با نسخهٔ تازه‌تری ذخیره شده یا آسیب دیده‌اند) و همان‌جا که هستند ماندند.
 
 {} already exists. Nothing was saved.
 {} از پیش وجود دارد. چیزی ذخیره نشد.
@@ -32558,6 +32720,9 @@ Listed twice: the first one ({}, row {}) is read; this one is not.
 
 Not in this project; not read. Add it in Activities if it belongs.
 در این پروژه نیست؛ خوانده نشد. اگر به آن تعلق دارد، در «فعالیت‌ها» اضافه‌اش کنید.
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+قواعد این پروژه کار خارج از توالی را هنگام زمان‌بندی (F9) تا پایان پیش‌نیاز نمی‌پذیرند.
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 تغییر می‌کند، ولی خارج از توالی: {}. همان‌طور که گزارش شده نگه داشته می‌شود؛ «سلامت زمان‌بندی» آن را برای بازبینی فهرست می‌کند.{}
@@ -34281,9 +34446,6 @@ Revised: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 افزوده‌شده {}  حذف‌شده {}  تغییرکرده {}  بدون تغییر {}
 
-Not compared: {}
-مقایسه‌نشده: {}
-
 Grouped by activity
 گروه‌بندی‌شده بر اساس فعالیت
 
@@ -34370,6 +34532,9 @@ Replace the {} with a {} constraint, or move the date to the project's Must Fini
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 {} را به یک پس‌نیاز پیوند دهید (معمولاً مایلستون پایان پروژه) تا تأخیر آن به پایان پروژه برسد. خود برنامه زمان‌بندی تغییر نکرده است.
+
+with a lag of {}d
+با لگ {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 پیوند {} به {} را پایان به شروع بدون لگ کنید، یا انتظار یا همپوشانی را در فعالیت‌های جداگانه بگذارید. خود برنامه زمان‌بندی تغییر نکرده است.
@@ -34809,50 +34974,17 @@ Scheduling/Leveling Report - {} - {}
 Default Project
 پروژه پیش‌فرض
 
-Scheduling 
+Scheduling
 زمان‌بندی
 
-Leveling 
+Leveling
 تسطیح
 
-Ignore relationships to and from other projects 
-نادیده گرفتن روابط از و به پروژه‌های دیگر
-
-Make open-ended activities critical 
-بحرانی کردن فعالیت‌های با انتهای باز 
-
-Use Expected Finish Dates 
-استفاده از تاریخ‌های پایان مورد انتظار
-
-Schedule automatically when a change affects dates 
-زمان‌بندی خودکار وقتی تغییری بر تاریخ‌ها اثر بگذارد
-
-Level resources during scheduling 
-تسطیح منابع هنگام زمان‌بندی
-
-Recalculate assignment costs after scheduling 
-محاسبه دوباره هزینه تخصیص‌ها پس از زمان‌بندی
-
-When scheduling progressed activities use 
-هنگام زمان‌بندی فعالیت‌های پیشرفت‌دار استفاده شود از
-
-Calculate start-to-start lag from 
-محاسبه لگ شروع به شروع از
-
-Define critical activities as 
-تعریف فعالیت‌های بحرانی بر اساس 
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 تعریف فعالیت‌های بحرانی به صورت شناوری کل کمتر یا مساوی
 
-Compute Total Float As 
+Compute Total Float As
 محاسبه شناوری کل به صورت
-
-Calculate float based on finish date of 
-محاسبه شناوری بر اساس تاریخ پایانِ 
-
-Calendar for scheduling Relationship Lag 
-تقویم زمان‌بندی لگ رابطه
 
 Level Priority {}
 اولویت تسطیح {}
@@ -35238,6 +35370,12 @@ Group levels: {}
 Literal filter: {}
 فیلتر متنی: {}
 
+and {} nested group(s)
+و {} گروه تودرتو
+
+highlighting the matches
+با برجسته کردن موارد یافته‌شده
+
 Named filter {}: {} rules{} joined by {}{}
 فیلتر نام‌دار {}: {} قاعده{}، ترکیب با {}{}
 
@@ -35255,6 +35393,9 @@ Summary rules: {}
 
 Activity Network: {} box fields, {} spacing{}
 شبکه فعالیت‌ها: {} فیلد کادر، فاصله‌گذاری {}{}
+
+link labels
+برچسب روابط
 
 Tracking layout: {} rows, {} columns
 چیدمان پیگیری: {} ردیف، {} ستون
@@ -35537,6 +35678,12 @@ On an imported source project only project, WBS, resource and assignment fields 
 
 {} of {} pass
 {} از {} قبول
+
+{} fail, with how each is fixed and the items marked deliberate
+{} مردود، با راه رفع هر کدام و موارد علامت‌خوردهٔ عمدی
+
+with the review items and the items marked deliberate
+با موارد بررسی و موارد علامت‌خوردهٔ عمدی
 
 {} submission, data date {} (packed {})
 ارائه {}، تاریخ داده‌ها {} (بسته‌بندی {})
@@ -35991,6 +36138,15 @@ Threshold {}: {}
 Threshold value out of range
 مقدار آستانه خارج از محدوده است
 
+Primary baseline {} date {}.
+تاریخ خط مبنای اصلی {}: {}.
+
+Responsible user {}.
+کاربر مسئول {}.
+
+Tracking layout {}.
+چیدمان پیگیری {}.
+
 WBS element {} (rolled up over its activities)
 عنصر WBS {} (جمع‌بندی‌شده روی فعالیت‌هایش)
 
@@ -36420,6 +36576,9 @@ Lag (h)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 ردیابی منطق برای {} در {} ({} سطح پیش‌نیاز و {} سطح پس‌نیاز؛ بحرانی: {}؛ نتایج {})\n
 
+non-driving
+غیرمحرک
+
 There is no saved layout named {}
 چیدمان ذخیره‌شده‌ای با نام {} نیست
 
@@ -36440,6 +36599,9 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 چیدمان پیگیری {} ({})، دوره خلاصه {}، تاریخ داده‌ها {}{}\n
+
+(stored summary is stale: see reasons)
+(خلاصهٔ ذخیره‌شده قدیمی است: دلیل‌ها را ببینید)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 شناسه {} ویرگول دارد که اینجا شناسه‌ها را جدا می‌کند. این را در «جزئیات فعالیت > روابط» تغییر دهید.
@@ -36689,9 +36851,6 @@ Project, WBS and resource codes
 
 User defined fields
 فیلدهای تعریف‌شده کاربر
-
-Leveling
-تسطیح
 
 Schedule check settings
 تنظیمات بررسی زمان‌بندی
@@ -38109,11 +38268,8 @@ Baseline assignment references a missing snapshot
 New project admission requires readable baseline capsules: {}
 پذیرش پروژه جدید به کپسول‌های خط مبنای خوانا نیاز دارد: {}
 
-Source calendar 
+Source calendar
 تقویم مبدأ
-
-Calendar 
-تقویم
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 تقویم {}: تقویم پایه نوع تقویم (پروژه یا منبع) لازم دارد
@@ -38967,9 +39123,6 @@ EPS node {} does not exist, so it cannot be deleted.
 EPS node {} is deleted twice in one change.
 گره EPS {} در یک تغییر دو بار حذف شده است.
 
-Project {} is not mapped in this EPS namespace.
-پروژه {} در این فضای نام EPS نگاشت نشده است.
-
 Project {} is both placed and unplaced in one change.
 پروژه {} در یک تغییر هم جای داده شده و هم از جا برداشته شده است.
 
@@ -39389,6 +39542,9 @@ Funding source {} is nested deeper than {} levels.
 
 Add funding source {}: {}
 افزودن منبع مالی {}: {}
+
+default share {}%
+سهم پیش‌فرض {}٪
 
 Funding source {}: name {} to {}
 منبع مالی {}: نام {} به {}
@@ -39812,6 +39968,9 @@ Two activity fields share an ID or a name (ignoring case)
 
 {} with {} steps
 {} با {} گام
+
+with responsibilities
+با مسئولیت‌ها
 
 {} with {} values
 {} با {} مقدار
@@ -45090,6 +45249,9 @@ SAM LAN 413 request_too_large. سرور یا پراکسی اندازه درخو�
 SAM LAN request failed with HTTP {}.
 درخواست SAM LAN با HTTP {} ناموفق بود.
 
+Current revision {}.
+بازنگری کنونی {}.
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}. {}{}
 
@@ -45101,6 +45263,9 @@ The SAM server at {} did not answer. Check that the server is running, that the 
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 ارتباط با سرور SAM در {} برقرار نشد. نشانی و شبکه خود را بررسی کنید، سپس دوباره تلاش کنید.
+
+more than one save since your Preview
+بیش از یک ذخیره از زمان پیش‌نمایش شما
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {} در بازنگری {} است، که قدیمی‌تر از بازنگری {}ی است که از آن ذخیره کرده‌اید. پیش از ذخیره دوباره آن را باز کنید.
@@ -45158,6 +45323,9 @@ This server is older than this program, so it saved the merged project without c
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} نتیجه نامعلوم است: پیش از تغییر دوباره شناسه، فهرست پروژه‌ها را برای {} و {} بررسی کنید.
+
+more than one change since your Preview
+بیش از یک تغییر از زمان پیش‌نمایش شما
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {} در بازنگری {} است، که قدیمی‌تر از بازنگری {}ی است که تغییر شما بر اساس آن بررسی شده بود. پیش از تغییر، دوباره آن را بخوانید.
@@ -45690,6 +45858,12 @@ SAM_BACKUP_KEEP باید عدد صحیح 1 یا بیشتر باشد، نه {}. �
 {} The backup {} itself was written and kept.
 {} خود پشتیبان {} نوشته و نگه داشته شد.
 
+(copied to {})
+(کپی شد در {})
+
+(retention kept {}, removed {})
+(نگهداری: {} ماند، {} حذف شد)
+
 The saved project state is not in the backup's bytea form.
 وضعیت ذخیره‌شده پروژه به‌صورت bytea پشتیبان نیست.
 
@@ -46172,6 +46346,9 @@ This import would disable every usable administrator. Deselect an administrator 
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 حساب {} را در بازنگری 1 با توکن جدیدی که فقط یک بار هنگام ثبت{} نشان داده می‌شود ایجاد می‌کند.
+
+and the profile {} on project {}
+و نمایهٔ {} در پروژهٔ {}
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 نام و ایمیل ذخیره‌شده حساب {} را به‌روز و آن را به‌عنوان ایجادشده با LDIF ثبت می‌کند.
@@ -46890,6 +47067,9 @@ The administrator who last set this job up is no longer an enabled account. Edit
 Applied actuals up to {} {} on
 تاریخ‌های واقعی تا {} {} اعمال شد در
 
+First skipped: {}
+اولین مورد ردشده: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 بازنگری {}، که ویرایش شما روی آن انجام شده، دیگر نگه داشته نمی‌شود، پس ادغام ویرایش ممکن نیست. تازه‌سازی کنید و تغییر را دوباره انجام دهید.
 
@@ -47345,6 +47525,9 @@ You have this project already.
 
 {} {} this project now.
 {} اکنون این پروژه را {}.
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+داده‌های {} را هم در خود دارد. آن را هم با آنان به اشتراک بگذارید، وگرنه این پروژه برایشان باز نمی‌شود.
 
 {} has this project only as part of the team now.
 {} اکنون این پروژه را فقط به‌عنوان عضو تیم دارد.
@@ -47967,6 +48150,48 @@ Invalid XER export job owner credential digest.
 The project revision changed during XER preview.
 بازنگری پروژه هنگام پیش‌نمایش XER تغییر کرد.
 
+Western European letters
+حروف اروپای غربی
+
+Arabic or Persian letters
+حروف عربی یا فارسی
+
+Cyrillic letters
+حروف سیریلیک
+
+Turkish letters
+حروف ترکی
+
+Central European letters
+حروف اروپای مرکزی
+
+Greek letters
+حروف یونانی
+
+Hebrew letters
+حروف عبری
+
+Baltic letters
+حروف بالتیک
+
+Thai letters
+حروف تایلندی
+
+Simplified Chinese characters
+نویسه‌های چینی ساده‌شده
+
+Traditional Chinese characters
+نویسه‌های چینی سنتی
+
+Japanese characters
+نویسه‌های ژاپنی
+
+Korean characters
+نویسه‌های کره‌ای
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+فایل نمی‌گوید با چه حروفی نوشته شده است. SAM {} خواند. اگر نام‌ها نادرست به نظر می‌رسند، آن را دوباره وارد کنید و کدگذاری فایل دیگری انتخاب کنید.
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 رمزگذاری {} از رمزگذاری‌هایی نیست که SAM می‌خواند. از utf8 یا windows1252 استفاده کنید (utf-8 و windows-1252 هم کار می‌کنند).
 
@@ -47979,13 +48204,13 @@ The file is UTF-8, so it was read as UTF-8 rather than the chosen Windows-1252.
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 فایل UTF-8 معتبر نیست، پس به‌جای UTF-8 انتخابی، به‌صورت Windows-1252 خوانده شد.
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 {} ردیف TASKRSRC بارگذاری نشد: تخصیص بعدی همان منبع، نقش، حساب هزینه و قیمت به یک فعالیت، مانند
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 {} ردیف TASKRSRC بارگذاری نشد: فایل برای منبعی که هر ردیف نام می‌برد منبعی تعریف نکرده است (ردیف RSRC ندارد)، مانند ؛ آن‌ها همچنان مدت فعالیت‌های خود را تعیین می‌کنند
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 {} ردیف TASKACTV بارگذاری نشد: فایل برای کدی که هر ردیف نام می‌برد کد فعالیتی تعریف نکرده است (ردیف ACTVCODE ندارد)، مانند
 
 {} repeated Activity ID(s) renamed: {}
@@ -48014,6 +48239,9 @@ The file has no %E end line; read as it stands
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 فایل پیش از سطر آخرش تمام می‌شود، پس ممکن است بریده شده باشد. دوباره از آن خروجی بگیرید و فایل جدید را وارد کنید.
+
+in table {}
+در جدول {}
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 این فایل به‌صورت متن UTF-16 ذخیره شده که SAM نمی‌خواند. دوباره آن را به‌صورت متن UTF-8 (یا Windows-1252) ذخیره کنید، سپس استفاده کنید.
@@ -48696,6 +48924,9 @@ The date is out of range
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 تقویم {} برای بعضی تاریخ‌ها هفته‌های کاری خاص خود دارد؛ آن‌ها به‌صورت {} روز تاریخ‌دار{} وارد شدند.
 
+for ten years from a year before the project starts
+برای ده سال از یک سال پیش از شروع پروژه
+
 A Calendar has no UID
 یک Calendar فاقد UID است
 
@@ -48762,6 +48993,9 @@ The file does not hold the calendar of {}: {}. They use the project's calendar.
 {} inactive tasks were
 {} فعالیت غیرفعال
 
+Check the start of what followed: {}.
+شروع آنچه پس از آن آمده را بررسی کنید: {}.
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 پیوند به خلاصه پروژه، به خود فعالیت یا به فعالیتی که در فایل نیست کنار گذاشته شد، در {}: {}.
 
@@ -48773,6 +49007,9 @@ Links to the project summary, to the task itself or to a task that is not in the
 
 {} tasks have
 {} فعالیت
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM لگ‌های بعد از آن‌ها را هم با همان تقویم می‌شمارد: روابط منتهی به {} را بررسی کنید.
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {} لگ بر حسب زمان تقویمی (روزهای تقویمی) داشت: پیوندهای ورودی به {}. SAM لگ را در زمان کاری می‌شمارد، بنابراین هر لگ به زمان کاری تا همان تاریخ تبدیل شد. اگر کار پیش از آن‌ها جابه‌جا شود، آن‌ها را بررسی کنید.
@@ -49461,6 +49698,9 @@ Required calendar {} is missing
 Global {} {}: {}{} ({} action).
 سراسری {} {}: {}{} (عمل {}).
 
+the database's data differs from the file's
+داده‌های پایگاه داده با داده‌های فایل فرق دارد
+
 Project calendar is missing
 تقویم پروژه وجود ندارد
 
@@ -50078,6 +50318,9 @@ UDFVALUE.fk_id ممکن است به ردیف حذف‌شده‌ای ارجاع �
 
 {}: no complete retained XER mapping for this edit
 {}: برای این ویرایش نگاشت کامل XER حفظ‌شده‌ای نیست
+
+{} value(s) that could not be divided exactly were kept as written
+{} مقدار که دقیق تقسیم نمی‌شد همان‌طور که نوشته شده بود ماند
 
 {} (or just {}), {}
 {} (یا فقط {})، {}
@@ -51180,6 +51423,9 @@ Backup made at {}, but the older backup {} could not be removed: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 پشتیبان در {} ساخته شد. جدیدترین {} پشتیبان این فضای کار در اینجا نگه داشته شد؛ {} حذف شد.
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+پشتیبان‌های قدیمی‌تر با همین نام فایل سر جای خود ماندند: {}. چیزی نشان نمی‌دهد که مال این فضای کار باشند. اگر لازم نیستند خودتان پاکشان کنید.
+
 Choose a backup file, not the open workspace.
 یک فایل پشتیبان انتخاب کنید، نه فضای کار باز.
 
@@ -51282,8 +51528,14 @@ The {} slot belongs to an omitted baseline. Check it out to change its assignmen
 {} to {}. Project payload {}
 {} تا {}. داده پروژه {}
 
+Changed fields  {}
+فیلدهای تغییرکرده  {}
+
 Unnamed baseline
 خط مبنای بی‌نام
+
+(stays at origin)
+(در مبدأ می‌ماند)
 
 The transfer changed since Preview. Review the current transfer and try again.
 انتقال از زمان پیش‌نمایش تغییر کرده است. انتقال فعلی را بررسی کنید و دوباره تلاش کنید.
@@ -51323,6 +51575,9 @@ The check-in source changed since Preview.
 
 The working database still has a separate journal. Checkout could not be staged.
 پایگاه داده کاری هنوز یک ژورنال جداگانه دارد. تحویل‌گیری آماده نشد.
+
+Recovery files are in {}.
+فایل‌های بازیابی در {} هستند.
 
 Unable to publish {}: {}.{}
 منتشر کردن {} ممکن نشد: {}.{}
@@ -51485,6 +51740,9 @@ The approved state must be a 64-character digest or the saved Preview file ({}: 
 
 {}: the Preview's project state could not be read: {}
 {}: وضعیت پروژه در پیش‌نمایش خوانده نشد: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+در تاریخچهٔ بازنگری‌ها یک جای خالی هست؛ تا وقتی از پشتیبان تعمیر نشده ذخیره نکنید.
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {} در بازنگری {} است که قدیمی‌تر از بازنگری {} است که از روی آن ذخیره کرده‌اید. پیش از ذخیره دوباره باز کنید.
@@ -51843,8 +52101,23 @@ The {} record is too large.
 1 WBS place
 1 جایگاه WBS
 
+Activity moved to WBS 
+فعالیت منتقل شد به WBS
+
 Built-in: Classic schedule
 داخلی: زمان‌بندی کلاسیک
+
+Calculate float based on finish date of 
+محاسبه شناوری بر اساس تاریخ پایانِ 
+
+Calculate start-to-start lag from 
+محاسبه لگ شروع به شروع از
+
+Calendar 
+تقویم
+
+Calendar for scheduling Relationship Lag 
+تقویم زمان‌بندی لگ رابطه
 
 Commit (F10) saves it.
 «ثبت» (F10) آن را ذخیره می‌کند.
@@ -51894,6 +52167,9 @@ Compared with: nothing (the first submission)\n
 Compared with: {}, data date {}\n
 در مقایسه با: {}، تاریخ داده‌ها {}\n
 
+Compute Total Float As 
+محاسبه شناوری کل به صورت
+
 Could not start the SAM sign-in request.
 درخواست ورود به SAM آغاز نشد.
 
@@ -51905,6 +52181,12 @@ Ctrl+Num -
 
 Data date: {}\n
 تاریخ داده‌ها: {}\n
+
+Define critical activities as 
+تعریف فعالیت‌های بحرانی بر اساس 
+
+Define critical activities as Total Float less than or equal to 
+تعریف فعالیت‌های بحرانی به صورت شناوری کل کمتر یا مساوی
 
 Delete Relationship...
 حذف رابطه...
@@ -51945,11 +52227,23 @@ F9 دوباره محاسبه می‌کند؛ کار شما در این مرور�
 Held by
 در اختیار
 
+Ignore relationships to and from other projects 
+نادیده گرفتن روابط از و به پروژه‌های دیگر
+
 It is kept in this browser.
 در این مرورگر نگه داشته می‌شود.
 
 It is kept in this browser;
 در این مرورگر نگه داشته می‌شود؛
+
+Level resources during scheduling 
+تسطیح منابع هنگام زمان‌بندی
+
+Leveling 
+تسطیح
+
+Make open-ended activities critical 
+بحرانی کردن فعالیت‌های با انتهای باز 
 
 No {}
 بدون {}
@@ -51980,6 +52274,9 @@ Project Forecast Start Date
 
 Project: {} {}\n
 پروژه: {} {}\n
+
+Recalculate assignment costs after scheduling 
+محاسبه دوباره هزینه تخصیص‌ها پس از زمان‌بندی
 
 Resource calendar {}: base calendar {} is missing
 تقویم منبع {}: تقویم پایه {} وجود ندارد
@@ -52020,6 +52317,12 @@ Save Report...
 Schedule Health: {}\n
 سلامت زمان‌بندی: {}\n
 
+Schedule automatically when a change affects dates 
+زمان‌بندی خودکار وقتی تغییری بر تاریخ‌ها اثر بگذارد
+
+Scheduling 
+زمان‌بندی
+
 Showing the newest {} versions.
 نمایش {} نسخه آخر.
 
@@ -52031,6 +52334,9 @@ Signed in to SAM as {}.
 
 Signed out of SAM.
 از SAM خارج شدید.
+
+Source calendar 
+تقویم مبدأ
 
 Submission Pack {}\n
 بسته ارائه {}\n
@@ -52059,8 +52365,23 @@ They are kept in this browser;
 This report's definition is not available yet
 تعریف این گزارش هنوز در دسترس نیست
 
+UTF-8
+UTF-8
+
+Use Expected Finish Dates 
+استفاده از تاریخ‌های پایان مورد انتظار
+
 WBS {}{}
 WBS {}{}
+
+When scheduling progressed activities use 
+هنگام زمان‌بندی فعالیت‌های پیشرفت‌دار استفاده شود از
+
+Windows-1252
+Windows-1252
+
+Your edit is kept. 
+ویرایش شما نگه داشته شد.
 
 calendar days with hours of their own ({})
 روزهای تقویم با ساعت‌های ویژه خود ({})
@@ -52088,6 +52409,12 @@ the published 14-point standard
 
 {} It is {} now: the finish moved {} {} later.
 {} اکنون {} است: پایان {} {} دیرتر شد.
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} ردیف TASKACTV بارگذاری نشد: فایل برای کدی که هر ردیف نام می‌برد کد فعالیتی تعریف نکرده است (ردیف ACTVCODE ندارد)، مانند
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} ردیف TASKRSRC بارگذاری نشد: تخصیص بعدی همان منبع، نقش، حساب هزینه و قیمت به یک فعالیت، مانند
 
 {} dates and durations
 {} تاریخ و مدت

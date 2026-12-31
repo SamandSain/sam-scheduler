@@ -20,7 +20,7 @@ pub(crate) fn page_setup(ui: &mut egui::Ui, setup: &mut PageSetup) {
     crate::kit::row(ui, |ui| {
         ui.radio_value(&mut setup.landscape, false, tr("Portrait"));
         ui.radio_value(&mut setup.landscape, true, tr("Landscape"));
-        ui.add(egui::DragValue::new(&mut setup.margin_mm).range(5.0..=50.0).suffix(" mm margins"));
+        ui.add(egui::DragValue::new(&mut setup.margin_mm).range(5.0..=50.0).suffix(tr(" mm margins")));
     });
     let timescale = setup.part != print::Part::TableOnly;
     scaling(ui, setup, timescale);
@@ -150,7 +150,7 @@ pub(crate) fn print_controls(app: &mut App, ui: &mut egui::Ui, view: View, setup
         let id = egui::Id::unique(("planner-print-preview", view.label()));
         let mut page = ui.data_mut(|data| data.get_temp::<usize>(id).unwrap_or(1)).clamp(1, pages);
         crate::kit::row(ui, |ui| {
-            ui.add(egui::DragValue::new(&mut page).range(1..=pages).prefix("Page "));
+            ui.add(egui::DragValue::new(&mut page).range(1..=pages).prefix(tr("Page ")));
             ui.label(trs(format!("of {pages}")));
         });
         ui.data_mut(|data| data.insert_temp(id, page));

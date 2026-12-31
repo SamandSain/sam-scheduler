@@ -768,7 +768,9 @@ pub(crate) fn unknown_command(family: &str, args: &[&str], help: &str) -> String
 
 /// The last words of a refusal from a command that saves: it always says nothing was saved, and a bare word where the
 /// approval code goes is named as that instead of "Preview mismatch".
-fn final_words(args: &[String], error: String) -> String {
+/// `wrote`: this run saved something before it failed (`sam_storage::wrote_in_this_process`). It is told, not asked for here: the tests
+/// share one process, and what one of them saves would change the words of another.
+fn final_words(args: &[String], error: String, wrote: bool) -> String {
     // A pack folder that vanished before the build began wrote nothing: say so.
     if args.first().map(String::as_str) == Some("submission-pack") && error.contains("The folder for") && error.contains("does not exist") && !error.to_ascii_lowercase().contains("nothing was saved") {
         return format!("{} Nothing was saved.", error.trim_end());
@@ -790,7 +792,7 @@ fn final_words(args: &[String], error: String) -> String {
         text.push('.');
     }
     // A command that saved and then failed at a later step must not say nothing was saved.
-    if sam_storage::wrote_in_this_process() {
+    if wrote {
         // Where the change can be seen: a saved analysis is in its own list, not in the workspace's revision history.
         let shows = match args.first().map(String::as_str) {
             Some("time-impact") => "time-impact --list --workspace DB shows the saved analysis",
@@ -843,7 +845,7 @@ fn main() -> ExitCode {
                 "Your edits remain open; export them or reload the stored project.",
                 "Nothing was saved: the project was saved by someone else first. Run the command again without a code for a new Preview of the project as it is now.",
 );
-            eprintln!("sam-scheduler: {}", final_words(&args, sam_agent::plain_words(&e)));
+            eprintln!("sam-scheduler: {}", final_words(&args, sam_agent::plain_words(&e), sam_storage::wrote_in_this_process()));
             ExitCode::from(2)
         }
     }
@@ -903,12 +905,14 @@ mod round5_words_tests {
     #[test]
     fn a_refusal_of_a_saving_command_says_nothing_was_saved() {
         let apply = words(&["workspace", "apply-eps", "p.db", "c.json", CODE]);
-        assert_eq!(super::final_words(&apply, "EPS revision conflict: currently 4.".into()), "EPS revision conflict: currently 4. Nothing was saved.");
-        assert_eq!(super::final_words(&apply, "Already said. Nothing was saved.".into()), "Already said. Nothing was saved.");
+        assert_eq!(super::final_words(&apply, "EPS revision conflict: currently 4.".into(), false), "EPS revision conflict: currently 4. Nothing was saved.");
+        assert_eq!(super::final_words(&apply, "Already said. Nothing was saved.".into(), false), "Already said. Nothing was saved.");
+        // A run that saved a first step and then failed says so, and where to see it.
+        assert_eq!(super::final_words(&apply, "The second step failed".into(), true), "The second step failed. A change was saved before this step failed: workspace history shows it.");
         let show = words(&["workspace", "show", "p.db", "ID"]);
-        assert_eq!(super::final_words(&show, "No such project".into()), "No such project");
+        assert_eq!(super::final_words(&show, "No such project".into(), false), "No such project");
         let bare = words(&["workspace", "commit-network", "p.db", "ID", "n.json", "banana"]);
-        let message = super::final_words(&bare, "Activity network preview mismatch. Run Preview again before committing.".into());
+        let message = super::final_words(&bare, "Activity network preview mismatch. Run Preview again before committing.".into(), false);
         assert!(message.contains("is not the approval code") && message.contains("Nothing was saved"), "{message}");
         for list in [&["access", "release", "p.db", "ID"][..], &["undo-import", "p.db"], &["time-impact", "--save", "X"], &["health", "--workspace", "p.db", "mark"]] {
             assert!(super::saving_command(&words(list)), "{list:?}");
@@ -935,9 +939,9 @@ mod round5_words_tests {
         let saved = super::add_approval_code(format!("{{\n  \"preview_sha256\": \"{CODE}\",\n  \"saved\": true\n}}"));
         assert!(!saved.contains("approval_code") && !saved.contains("Nothing was saved"), "{saved}");
         let copy = words(&["project-copy", "commit", "p.db", "r.json", "banana"]);
-        assert!(super::final_words(&copy, "Use something else".into()).ends_with("Nothing was saved."));
+        assert!(super::final_words(&copy, "Use something else".into(), false).ends_with("Nothing was saved."));
         let pack = words(&["submission-pack", "build", "--workspace", "p.db", "--project", "ID"]);
-        let said = super::final_words(&pack, "The folder for D:\\x\\r.pdf does not exist. Make the folder first.".into());
+        let said = super::final_words(&pack, "The folder for D:\\x\\r.pdf does not exist. Make the folder first.".into(), false);
         assert!(said.ends_with("Nothing was saved."), "{said}");
         assert!(super::saving_command(&words(&["project-copy", "preview", "p.db", "A", "B", "N", "r.json"])));
     }

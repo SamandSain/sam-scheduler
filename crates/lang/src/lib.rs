@@ -150,7 +150,11 @@ struct Words {
 }
 
 /// Phrases that stand inside a sentence of a report and are SAM's though they are short: nothing a person would call an activity.
-const INSIDE: &[&str] = &["SAM's recalculation", "the file's own dates", "working days of the window's calendar", "Check Schedule Parameters"];
+const INSIDE: &[&str] = &["SAM's recalculation", "the file's own dates", "working days of the window's calendar", "Check Schedule Parameters",
+    "Western European letters", "Arabic or Persian letters", "Cyrillic letters", "Turkish letters", "Central European letters", "Greek letters", "Hebrew letters", "Baltic letters", "Thai letters", "Simplified Chinese characters", "Traditional Chinese characters", "Japanese characters", "Korean characters"];
+
+/// A message of more parts than this is a list, not sentences.
+const MOST_PARTS: usize = 12;
 
 /// How many sentences stay known. A window shows far fewer; a long list of messages starts again now and then.
 const MOST_KNOWN: usize = 4096;
@@ -358,11 +362,9 @@ impl Words {
         if let Some(said) = self.known.lock().unwrap_or_else(PoisonError::into_inner)[usize::from(made)].get(text) { return said.clone(); }
         // Several messages under each other are not one sentence with a long name at its end: only a text of several lines is tried whole.
         let several = text.contains('\n');
-        let said = [first_word(text), ""].iter().filter_map(|word| self.patterns.get(word)).flatten().filter(|p| made || p.says >= ENOUGH)
-.filter(|p| !several || p.around.iter().any(|piece| piece.contains('\n')))
-.find_map(|p| p.apply(text, |value| self.sentence(value)))
+        let said = self.pattern(text, made)
 .or_else(|| {
-                if !several { return None; }
+                if !several { return self.in_parts(text); }
                 let lines: Vec<Option<String>> = text.split('\n').map(|line| self.say(line, made)).collect();
                 lines.iter().any(Option::is_some).then(|| lines.into_iter().zip(text.split('\n')).map(|(said, line)| said.unwrap_or_else(|| line.to_owned())).collect::<Vec<_>>().join("\n"))
             });
@@ -372,17 +374,57 @@ impl Words {
         said
     }
 
+    fn pattern(&self, text: &str, made: bool) -> Option<String> {
+        let several = text.contains('\n');
+        [first_word(text), ""].iter().filter_map(|word| self.patterns.get(word)).flatten().filter(|p| made || p.says >= ENOUGH)
+.filter(|p| !several || p.around.iter().any(|piece| piece.contains('\n')))
+.find_map(|p| p.apply(text, |value| self.sentence(value)))
+    }
+
+    /// Many messages are put together: a second sentence is added only when it applies ("Another program saved P-1. Reload to see the
+    /// change."), and so is a remark ("; 3 read-only skipped", " (primary role)"). Each part is said by itself, as many together as one
+    /// entry of the language has. A part nobody has words for stays as it is.
+    fn in_parts(&self, text: &str) -> Option<String> {
+        let parts = parts(text);
+        if parts.len() > MOST_PARTS { return None; }
+        let mut out = String::with_capacity(text.len() + 16);
+        out.push_str(&text[..parts[0].0]);
+        let (mut any, mut at) = (false, 0);
+        while at < parts.len() {
+            let told = (at + 1..=parts.len()).rev().find_map(|to| {
+                let piece = &text[parts[at].0..parts[to - 1].1];
+                if piece.is_empty() || piece.len() == text.len() { return None; }  // the whole text was looked up already
+                self.exact.get(piece).map(|told| (*told).to_owned()).or_else(|| self.pattern(piece, false)).map(|said| (said, to))
+            });
+            any |= told.is_some();
+            let (said, to) = told.unwrap_or_else(|| (text[parts[at].0..parts[at].1].to_owned(), at + 1));
+            out.push_str(&said);
+            // What stood between this part and the next one.
+            let between = &text[parts[to - 1].1..parts.get(to).map_or(text.len(), |next| next.0)];
+            out.push_str(if between == "; " && self.code == "fa" { "\u{61b} " } else { between });
+            at = to;
+        }
+        any.then_some(out)
+    }
+
     /// What stands in a place when it is a sentence of SAM's itself: "Could not save: the disk is full." A short one may be a name
     /// a person gave, so it stays.
     fn sentence(&self, value: &str) -> Option<String> {
         // "3 activities", "can edit": the small words SAM puts together with a name (tools/lang.py WORDS) are all in small letters.
         if value.bytes().all(|b| b.is_ascii_lowercase() || b == b' ') {
-            return self.exact.get(value).map(|told| (*told).to_owned());
+            let core = value.trim();
+            return self.exact.get(core).filter(|_| !core.is_empty()).map(|told| value.replacen(core, told, 1));
         }
         if let Some(day) = in_calendar(value) { return Some(day); }
         if is_day(value) { return Some(self.day(value)); }
         if INSIDE.contains(&value) { return self.exact.get(value).map(|told| (*told).to_owned()); }
-        (value.split_whitespace().count() >= 4).then(|| self.say(value, false)).flatten()
+        // A part that is put on only when it applies brings its own beginning with it: " Reload to see the change.", "; 3 read-only
+        // skipped", " (primary role)". A name does not begin like this, so a short one is said too.
+        let part = value.trim_start_matches([' ', ';', ',', '.', ':', '|', '\u{b7}']);
+        let core = part.trim_end();
+        if core.is_empty() || part.len() == value.len() && core.split_whitespace().count() < 4 { return None; }
+        let begin = value.len() - part.len();
+        self.say(core, part.len() < value.len()).map(|said| format!("{}{said}{}", &value[..begin], &value[begin + core.len()..]))
     }
 
     /// "02-Mar-26" with this language's short name of the month.
@@ -430,6 +472,29 @@ fn is_iso(text: &str) -> bool {
     let b = text.as_bytes();
     let like = |shape: &[u8]| b.len() == shape.len() && b.iter().zip(shape).all(|(b, s)| if *s == b'0' { b.is_ascii_digit() } else { b == s });
     like(b"0000-00-00") || like(b"0000-00-00 00:00")
+}
+
+/// The parts of a message that is put together, each from where to where: its sentences, what stands between "; " and " \u{b7} ", and a
+/// remark in brackets at its end.
+fn parts(text: &str) -> Vec<(usize, usize)> {
+    let (mut out, mut from) = (Vec::new(), text.len() - text.trim_start().len());
+    let remark = text.ends_with(')').then(|| text.rfind(" (")).flatten();
+    for (at, c) in text.char_indices() {
+        let rest = &text[at + c.len_utf8()..];
+        let (end, next) = match c {
+            '.' | '!' | '?' if rest.starts_with(' ') && !rest.trim_start().starts_with(char::is_lowercase) => (at + 1, at + 2),
+            ';' if rest.starts_with(' ') => (at, at + 2),
+            ' ' if rest.starts_with("\u{b7} ") => (at, at + 4),
+            ' ' if remark == Some(at) => (at, at + 1),
+            _ => continue,
+        };
+        if end > from && !text[next..].trim().is_empty() {
+            out.push((from, end));
+            from = next + text[next..].len() - text[next..].trim_start().len();
+        }
+    }
+    out.push((from, text.trim_end().len().max(from)));
+    out
 }
 
 fn first_word(text: &str) -> &str {
@@ -488,6 +553,22 @@ mod tests {
         assert_eq!(w.say("Saved 3 rows of Pont\nPont itself\nThe disk is full today", true).as_deref(), Some("Pont : 3 lignes enregistrées\nPont itself\nLe disque est plein aujourd'hui"), "a line at a time");
         assert_eq!(w.say("Finish is Finish now", false), None, "a name could read like this, so a variable is not taken for it");
         assert_eq!(w.say("Saved 3 rows of Pont, phase 2", true), w.say("Saved 3 rows of Pont, phase 2", true));
+    }
+
+    #[test]
+    fn a_message_put_together_from_parts_is_said_part_by_part() {
+        let w = Words::from_text("fr", "Another program saved {}\nUn autre programme a enregistré {}\n\nReload to see the change.\nRechargez pour voir la modification.\n\nPasted {} cell(s){}. Undo is available.\n{} cellule(s) collée(s){}. Annulation possible.\n\n{} read-only skipped\n{} en lecture seule ignorée(s)\n\n(primary role)\n(rôle principal)\n\nSchedule finished today\nCalcul terminé aujourd'hui\n\nNewer changes show later\nLa suite viendra plus tard\n\nOne thing. Two things.\nUne chose et deux.\n\nCould not save: {}\nÉchec de l'enregistrement : {}\n");
+        let say = |text: &str| w.say(text, true).unwrap_or_else(|| format!("NOT SAID: {text}"));
+        assert_eq!(say("Another program saved P-1. Reload to see the change."), "Un autre programme a enregistré P-1. Rechargez pour voir la modification.");
+        assert_eq!(say("Pasted 4 cell(s); 3 read-only skipped. Undo is available."), "4 cellule(s) collée(s); 3 en lecture seule ignorée(s). Annulation possible.");
+        assert_eq!(say("Pasted 4 cell(s). Undo is available."), "4 cellule(s) collée(s). Annulation possible.");
+        assert_eq!(say("Engineer (primary role)"), "Engineer (rôle principal)");
+        assert_eq!(say("Schedule finished today \u{b7} Newer changes show later"), "Calcul terminé aujourd'hui \u{b7} La suite viendra plus tard");
+        assert_eq!(say("Bridge St. Mary was opened. One thing. Two things. Reload to see the change."), "Bridge St. Mary was opened. Une chose et deux. Rechargez pour voir la modification.", "the longest entry first, a part without words stays");
+        assert_eq!(say("Could not save: no room. Reload to see the change."), "Échec de l'enregistrement : no room. Rechargez pour voir la modification.");
+        assert_eq!(say("    Reload to see the change."), "    Rechargez pour voir la modification.");
+        assert_eq!(w.say("St. Mary (north)", true), None);
+        for text in ["", " ", ". ", "; ", "()", " ()", "a (b) c", "é. É", "· · ·", "A. "] { let _ = w.say(text, true); assert!(!parts(text).is_empty()); }
     }
 
     #[test]

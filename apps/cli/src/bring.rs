@@ -3,18 +3,17 @@
 //! named with its reason, and the others go on. The files are never changed.
 use super::convert::counted;
 use sam_commands::bring::{self, Line, Parcel};
-use sam_exchange::TextEncoding;
 use sam_lan_client::Client;
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-pub const HELP: &str = "\n\nSee what SAM makes of your files (nothing is written or sent):\n  sam-scheduler bring FILE_OR_FOLDER [MORE ...] [--same newest|versions|copies] [--encoding utf8|windows1252] [--log NEW_LOG.json]\nReads every schedule in a folder and the folders inside it, whatever the files are called, archives (.zip) too, and shows each project's finish in its old program beside SAM's. lan bring puts them on a server.";
+pub const HELP: &str = "\n\nSee what SAM makes of your files (nothing is written or sent):\n  sam-scheduler bring FILE_OR_FOLDER [MORE ...] [--same newest|versions|copies] [--encoding NAME] [--log NEW_LOG.json]\nReads every schedule in a folder and the folders inside it, whatever the files are called, archives (.zip) too, and shows each project's finish in its old program beside SAM's. --encoding names the letters of the XER files when SAM reads their names wrongly (convert --help lists them). lan bring puts them on a server.";
 
 const WORKED_ON: &str = "The file is newer, and the project has been worked on in SAM since. SAM's was left as it is. --again copy brings the file's beside it, --again replace puts it in its place.";
 
-const USE: &str = "Use lan bring SERVER_ORIGIN FILE_OR_FOLDER [MORE ...] [--go] [--same newest|versions|copies] [--again newer|skip|replace|copy] [--encoding utf8|windows1252] [--log NEW_LOG.json]. lan --help says what each does. Nothing was sent.";
+const USE: &str = "Use lan bring SERVER_ORIGIN FILE_OR_FOLDER [MORE ...] [--go] [--same newest|versions|copies] [--again newer|skip|replace|copy] [--encoding NAME] [--log NEW_LOG.json]. lan --help says what each does. Nothing was sent.";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Same { Newest, Versions, Copies }
@@ -26,7 +25,7 @@ enum Again { Newer, Skip, Replace, Copy }
 struct There { revision: i64, file: Option<String>, untouched: bool }
 type Held = BTreeMap<String, There>;
 
-struct Options { files: Vec<PathBuf>, go: bool, same: Same, again: Again, encoding: Option<TextEncoding>, log: Option<PathBuf> }
+struct Options { files: Vec<PathBuf>, go: bool, same: Same, again: Again, encoding: Option<String>, log: Option<PathBuf> }
 
 /// What became of a project.
 #[derive(Default, Serialize)]
@@ -58,7 +57,7 @@ fn parse(args: &[&str]) -> Result<Options, String> {
             "--go" => options.go = true,
             "--same" => options.same = match value()? { "newest" => Same::Newest, "versions" => Same::Versions, "copies" => Same::Copies, other => return Err(format!("--same is newest, versions or copies, not {other}. {USE}")) },
             "--again" => options.again = match value()? { "newer" => Again::Newer, "skip" => Again::Skip, "replace" => Again::Replace, "copy" => Again::Copy, other => return Err(format!("--again is newer, skip, replace or copy, not {other}. {USE}")) },
-            "--encoding" => options.encoding = Some(TextEncoding::parse(value()?)?),
+            "--encoding" => { let name = value()?; sam_exchange::code_page::known(name)?; options.encoding = Some(name.to_owned()) }
             "--log" => options.log = Some(PathBuf::from(value()?)),
             option if option.starts_with("--") => return Err(format!("{option} is not an option of lan bring. {USE}")),
             path => named.push(PathBuf::from(path)),
@@ -129,7 +128,7 @@ fn look_at(options: &Options, on_disk: &PathBuf) -> Vec<Row> {
     for (file, content) in files {
         let started = Instant::now();
         let (bytes, sum) = (content.len(), sam_domain::sha256(&content));
-        match bring::read(&file, content, options.encoding, true) {
+        match bring::told(content, options.encoding.as_deref()).and_then(|(content, encoding)| bring::read(&file, content, encoding, true)) {
             Err(why) => rows.push(Row { file, on_disk: on_disk.clone(), left_out: Some(why), ..Row::default() }),
             Ok(found) => {
                 let several = found.len().max(1) as f64;
@@ -178,11 +177,12 @@ fn say(row: &Row) {
 fn send(client: &Client, options: &Options, held: &mut Held, rows: &mut [Row], picked: &[usize]) -> Result<(), String> {
     let (name, on_disk) = (rows[picked[0]].file.clone(), rows[picked[0]].on_disk.clone());
     let bytes = bring::unpack(&on_disk.display().to_string(), load(&on_disk)?)?.into_iter().find(|(file, _)| *file == name).map(|(_, bytes)| bytes).ok_or("The file has changed since it was read.")?;
-    let found = bring::read(&name, bytes.clone(), options.encoding, true)?;
+    let (bytes, encoding) = bring::told(bytes, options.encoding.as_deref())?;
+    let found = bring::read(&name, bytes.clone(), encoding, true)?;
     let sum = rows[picked[0]].sum.clone();
     let id_of = |at: usize| found[at].session.document().input.project.id.clone();
     let wanted: Vec<String> = picked.iter().map(|p| rows[*p].line.project.clone()).collect();
-    for parcel in bring::parcels(&bytes, options.encoding, &found)? {
+    for parcel in bring::parcels(&bytes, encoding, &found)? {
         let started = Instant::now();
         let mut note = |ids: &[usize], result: Result<Vec<(String, i64)>, String>, held: &mut Held| {
             let seconds = (started.elapsed().as_secs_f64() * 100.).round() / 100.;

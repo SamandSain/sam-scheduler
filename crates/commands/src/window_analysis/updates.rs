@@ -107,6 +107,7 @@ fn load_file(source: &Source, path: &Path, context: &ImportContext) -> Result<Lo
     } else {
         // The encoding is worked out here (UTF-8, else Windows-1252), so only the size and end line are checked first.
         sam_exchange::check_incoming_xer(&unpacked, None).map_err(|e| format!("{shown}: {e}"))?;
+        let unpacked = sam_exchange::code_page::unicode(unpacked);
         let first = sam_exchange::project_import::preview_source(unpacked.clone(), TextEncoding::Utf8, context.clone());
         let preview = match first {
             Ok(preview) => preview,

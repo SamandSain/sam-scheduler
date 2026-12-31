@@ -49,7 +49,7 @@ A short session, using any XER file:
     sam-scheduler workspace export-xer plans.db PROJECT_ID 2026-11-28 USD out.xer calculated APPROVAL_CODE
         (writes out.xer, a new file; add `version=22.12` or another XER version before the approval code to choose the version; 22.12, 23.12, 24.12 and 25.12 all name the default "22.12 and later" file)
 
-`context.json` holds the four import choices, for example `{"admin_use_assigned_calendar_conversions": false, "automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false}`. The encoding is `utf8` or `windows1252`.
+`context.json` holds the four import choices, for example `{"admin_use_assigned_calendar_conversions": false, "automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false}`. The encoding is `utf8` or `windows1252`; see [Letters of an XER](#letters-of-an-xer) for other letters.
 
 `calculated` exports the dates of the last Schedule; `inputs` exports only what a planner entered. The export date is `YYYY-MM-DD` and the currency a three-letter code such as USD. For a project that came in from a file, the file keeps its own export date and currency: SAM still checks the two you give and says in the preview that they are not used.
 
@@ -85,6 +85,23 @@ Command families and what they do:
 | `calculate`, `inspect-xer`, `copy-xer`, `compare`, `hash` | File tools that work on a file without a workspace. |
 
 Exit codes: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a report holds errors.
+
+### Letters of an XER
+
+An XER does not say in which letters it is written. SAM reads UTF-8 when the file is that, and otherwise recognizes the letters by the names in it: a file with Persian, Cyrillic, Turkish or Chinese names comes in with its own names, also when `windows1252` was given. The import notes say what was read. SAM keeps the project as Unicode from then on.
+
+With only a few names in the file the letters can be taken for others. Then name them. `bring`, `convert` and `lan bring` take `--encoding NAME`, `lan import-file` takes `encoding=NAME`, and the program asks for it under **File encoding** in **File > Import**:
+
+| Name | Letters |
+|---|---|
+| `western` | Western European (Windows-1252), without recognizing anything |
+| `windows1250`, `windows1257` | Central European, Baltic |
+| `windows1251` | Cyrillic |
+| `windows1253`, `windows1254`, `windows1255` | Greek, Turkish, Hebrew |
+| `windows1256` | Arabic and Persian |
+| `windows874` | Thai |
+| `gb18030`, `big5` | Simplified Chinese, Traditional Chinese |
+| `shift_jis`, `euc_kr` | Japanese, Korean |
 
 ### Importing safely: automatic backups and Undo Last Import
 
@@ -315,6 +332,6 @@ An administrator puts a project on the server from a file with one command, in t
     sam-scheduler lan import-file https://sam.example plan.xer context.json encoding=windows1252 APPROVAL_CODE
         (saves the project; the person who imported it becomes its Editor)
 
-`context.json` holds the four local calculation choices, for example `{"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true}`. An XER needs `encoding=windows1252` or `encoding=utf8`; a SAM XML file is recognised by its `.xml` name. When the server already holds a project with the same ID, say what to do with it: `replace=ID` saves a new revision of the stored project, `copy=ID` adds the file's project under the next free ID (`ID,ID,...` or `all`). `policy=keep_existing|do_not_import|update_existing` chooses what happens to responsible managers; without it the server's own setting is used. Only an administrator may import. `lan import-source ORIGIN REQUEST.json` is the same import for a request you write yourself. The full steps, with accounts and access, are in docs/SERVER-SETUP.md section 4.
+`context.json` holds the four local calculation choices, for example `{"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true}`. An XER needs `encoding=windows1252` or `encoding=utf8`, or another name of [Letters of an XER](#letters-of-an-xer); a SAM XML file is recognised by its `.xml` name. When the server already holds a project with the same ID, say what to do with it: `replace=ID` saves a new revision of the stored project, `copy=ID` adds the file's project under the next free ID (`ID,ID,...` or `all`). `policy=keep_existing|do_not_import|update_existing` chooses what happens to responsible managers; without it the server's own setting is used. Only an administrator may import. `lan import-source ORIGIN REQUEST.json` is the same import for a request you write yourself. The full steps, with accounts and access, are in docs/SERVER-SETUP.md section 4.
 
 A merge of a project (`merge commit`) saves a calculated project only when the project is set to schedule automatically; otherwise the command prints that the merged project has no calculated dates yet and says to run Schedule.

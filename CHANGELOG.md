@@ -2,6 +2,14 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.10]
+
+- **Names in other letters.** An `.xer` with Persian, Arabic, Cyrillic, Turkish, Greek, Hebrew, Chinese, Japanese or Korean names comes in as it was written. SAM recognizes the letters by itself and says which it read.
+- **See the names before you import.** File > Import shows the first names of such a file as they will come in. If they don't look right, choose the letters yourself under File encoding.
+- **Messages in your language to the end.** Some began in your language and ended in English. That is put right in all 14 other languages.
+- **On the command line,** `--encoding` names the letters for `bring`, `convert` and `lan bring`.
+- **The browser version** shows SAM's icon in the tab.
+
 ## [0.5.9]
 
 - **Say what a spreadsheet's columns hold.** Import a sheet on SAM Cloud whose headings SAM doesn't know, and SAM shows its first rows and asks. It remembers your answer for the whole company, so next month's sheet comes in by itself.

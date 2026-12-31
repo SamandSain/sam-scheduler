@@ -2568,6 +2568,9 @@ Nombre del token
 Expires in
 Caduca en
 
+ days
+ días
+
 Allow reviewed saves. Leave off for read only.
 Permitir guardados revisados. Déjelo desactivado para solo lectura.
 
@@ -4494,6 +4497,9 @@ Comparación de líneas base: {}
 Baseline compared with the current project{}
 Línea base comparada con el proyecto actual{}
 
+(unsaved changes)
+(cambios sin guardar)
+
 Page {page} of {pages}
 Página {page} de {pages}
 
@@ -5058,6 +5064,9 @@ Esa plantilla de cuadro del diagrama no existe.
 A built-in template has that name. Choose another name.
 Una plantilla integrada tiene ese nombre. Elija otro nombre.
 
+{} target
+Meta de {}
+
 Logic - Activities missing predecessors or successors.
 Lógica: actividades sin predecesoras o sucesoras.
 
@@ -5120,9 +5129,6 @@ Meta
 
 {} threshold
 Umbral de {}
-
-{} target
-Meta de {}
 
 Save Report To
 Guardar informe en
@@ -7830,12 +7836,6 @@ Se muestran las {} revisiones más recientes de {}.
 File encoding
 Codificación del archivo
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 Datos globales
 
@@ -8285,6 +8285,9 @@ Cambio del documento listo para revisar
 
 The saved draft could not be set aside: {}
 No se pudo apartar el borrador guardado: {}
+
+It was kept at {}.
+Se conservó en {}.
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 Se recuperaron sus cambios sin registrar del borrador guardado. Registrar cambios (F10) los guarda.
@@ -9189,6 +9192,9 @@ Directorio de EPS compartido abierto
 Shared EPS directory saved
 Directorio de EPS compartido guardado
 
+Project {} is not mapped in this EPS namespace.
+El proyecto {} no está asignado en este espacio de nombres de EPS.
+
 {} at revision {}.{}
 {} en la revisión {}.{}
 
@@ -9366,11 +9372,17 @@ Vea el paquete CPP en la vista previa antes de crearlo.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 Se exportó el conjunto de datos de rendimiento del cronograma IPMDAR ({} bytes): {}.{}
 
+{} activities were left out: {}.
+Se omitieron {} actividades: {}.
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 Se exportó el conjunto de datos de rendimiento del contrato IPMDAR ({} paquetes de trabajo, {}, {} bytes): {}.{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 Se exportó XML de UN/CEFACT ({} bytes): {}.{}
+
+Baselines stayed in SAM.
+Las líneas base se quedaron en SAM.
 
 Activity cost {}, cost to date {}.
 Costo de las actividades {}, costo a la fecha {}.
@@ -11184,6 +11196,9 @@ Ningún nombre de proyecto contiene "{}".
 Replaced {} project name(s).
 Se reemplazaron {} nombre(s) de proyecto.
 
+Not changed: {}.
+Sin cambiar: {}.
+
 Close {}
 Cerrar {}
 
@@ -11301,8 +11316,14 @@ Fin del lote
 Every
 Cada
 
+ week(s)
+ semana(s)
+
 ending on
 que termina el
+
+ month(s), to the month's last day
+ mes(es), hasta el último día del mes
 
 Every Year
 Cada año
@@ -11493,6 +11514,9 @@ El proyecto cambió desde esta vista previa. Vuelva a ver el cambio. No se guard
 Could not start the global change request: {}
 No se pudo iniciar la solicitud de cambio global: {}
 
+{} row(s) excluded
+{} fila(s) excluida(s)
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 Aplicar {} "{}": {} evaluadas, {} modificadas, {} sin cambios{}. {} registro(s) de deshacer descartados.
 
@@ -11501,6 +11525,9 @@ Deshacer la aplicación {} de {} "{}".
 
 Save rule {}{}.
 Guardar regla {}{}.
+
+(replacing the existing rule)
+(sustituye la regla existente)
 
 Remove rule {}.
 Quitar regla {}.
@@ -13674,6 +13701,9 @@ Proyecto compartido abierto. {}
 Shared project opened.
 Proyecto compartido abierto.
 
+Your duration edit is kept.
+Su edición de la duración se conserva.
+
 Opened the project read-only.{}
 El proyecto se abrió en solo lectura.{}
 
@@ -13701,8 +13731,11 @@ Vista previa de la programación lista. F10 registra el cronograma compartido.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 Alguien guardó un cambio mientras SAM programaba. Pulse F9 de nuevo.
 
-Your edit is kept. 
+Your edit is kept.
 Su edición se conserva.
+
+Or merge your change with the latest revision in the window that opened.
+O combine su cambio con la última revisión en la ventana que se abrió.
 
 The server's reply was not what SAM expected. Refresh before retrying.
 La respuesta del servidor no fue la que SAM esperaba. Actualice antes de reintentar.
@@ -14256,6 +14289,9 @@ Este servidor es más antiguo que su SAM y todavía no puede recibir filas pegad
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 Este servidor es más antiguo que su SAM y todavía no puede crear resúmenes desde la tabla de actividades. No se cambió nada.
 
+Or merge it with the latest revision in the window that opened.
+O combínelo con la última revisión en la ventana que se abrió.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Lo que guardó el servidor no coincide con el cambio que confirmó. Actualice antes de reintentar.
 
@@ -14279,6 +14315,12 @@ Revise el nuevo ID de proyecto. Nada cambia hasta que confirme.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 Lo que guardó el servidor no coincide con el nuevo ID de proyecto que confirmó. Actualice antes de reintentar.
+
+1 other project follows.
+Le sigue 1 proyecto más.
+
+{} other projects follow.
+Le siguen {} proyectos más.
 
 Project ID {} is now {} (version {}).{}
 El ID de proyecto {} ahora es {} (versión {}).{}
@@ -14528,6 +14570,9 @@ Columnas (el título y la alineación son propios de este diseño)
 
 Activity ID is required in every layout
 El ID de actividad es obligatorio en todos los diseños
+
+ wide
+ de ancho
 
 Width of {}
 Ancho de {}
@@ -15543,6 +15588,9 @@ Dentro de la holgura total · sobreasignación máxima del {}%
 Unrestricted leveling
 Nivelación sin restricciones
 
+{} minimum float
+{} de holgura mínima
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 Holgura total que conserva cada actividad retrasada. Requiere ajustes de Nivelar que estén dentro de la holgura total.
 
@@ -15669,6 +15717,9 @@ Meter la fila un nivel, bajo la fila de arriba
 {}, {} and {} others
 {}, {} y otros {}
 
+Newer changes show when you finish yours
+Los cambios más nuevos aparecen cuando termine los suyos
+
 Live with {}{}
 En vivo con {}{}
 
@@ -15689,6 +15740,12 @@ Alguien
 
 You
 Usted
+
+Click to stop following
+Haga clic para dejar de seguir
+
+Click to follow
+Haga clic para seguir
 
 Following {}
 Siguiendo a {}
@@ -16290,8 +16347,23 @@ Necesita el servidor:
 Projects enabled: {}. Accounts enabled: {}.
 Proyectos habilitados: {}. Cuentas habilitadas: {}.
 
+Open offline session: {} by {} from revision {}.
+Sesión sin conexión abierta: {} de {} desde la revisión {}.
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {} está en la revisión {}. Edición sin conexión: proyecto {}; esta cuenta {}.
+
+You have an offline session open from revision {}.
+Tiene una sesión sin conexión abierta desde la revisión {}.
+
+You can take an offline copy.
+Puede llevarse una copia sin conexión.
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+No puede trabajar sin conexión en este proyecto; pida a un administrador que habilite el proyecto y su cuenta.
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+Conciliado por {}: copia de la revisión {}, el proyecto estaba en {}, guardado como {}; {} cambios sin conexión, {} conflictos resueltos.{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 Ya hay una copia sin conexión de {}. Primero reconéctela o cancélela; tomar otra perdería sus ediciones sin conexión.
@@ -16484,6 +16556,12 @@ El proyecto {} está {} por {}{} (desde la revisión {}). Puede abrirlo para lee
 
 {} (saved revision {}, this window shows {})
 {} (revisión guardada {}; esta ventana muestra {})
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+Sus ediciones sin guardar no se pueden guardar encima de la copia más nueva; Recargar pregunta primero si las guarda o las descarta.
+
+Reload to see the change.
+Recargue para ver el cambio.
 
 Another program saved {}.{}
 Otro programa guardó {}.{}
@@ -17469,6 +17547,9 @@ Vertical
 Landscape
 Horizontal
 
+ mm margins
+ mm de márgenes
+
 Down, then over
 Hacia abajo y luego a lo ancho
 
@@ -18351,6 +18432,12 @@ En esta compilación no se lee la lista de impresoras.
 Printing uses {}.
 La impresión usa {}.
 
+Page Setup takes its paper and orientation.
+Configurar página toma su papel y orientación.
+
+Page Setup kept its own paper and orientation: {}
+Configurar página conservó su propio papel y orientación: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 No se pudo abrir Configurar impresora de Windows ({}); en su lugar se muestra la lista de impresoras de SAM.
 
@@ -18824,6 +18911,9 @@ Se copió {} como {} (revisión {}). Actualice la lista de proyectos para verlo.
 
 Deleted {} with {} stored revisions{}.
 Se eliminó {} con {} revisiones guardadas{}.
+
+and its EPS placement
+y su ubicación en la EPS
 
 Could not start the project copy request: {}
 No se pudo iniciar la solicitud de copia del proyecto: {}
@@ -19577,6 +19667,9 @@ No se pudo iniciar la solicitud de reflejo: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (era {}; origen ahora {}; reflejo {})
+
+already in the source
+ya está en el origen
 
 Reflections are unavailable here: {}
 Los reflejos no están disponibles aquí: {}
@@ -20733,6 +20826,9 @@ No se puede cambiar el ID de un riesgo existente.
 The risk changed since removal was requested. Select it again.
 El riesgo cambió desde que se pidió quitarlo. Selecciónelo de nuevo.
 
+value 
+valor 
+
 The exposure cost is this percent of the cost impact level's cost
 El costo de exposición es este porcentaje del costo del nivel de impacto en costo
 
@@ -20831,6 +20927,9 @@ Niveles de impacto
 
 Score bands
 Rangos de puntuación
+
+from score 
+desde la puntuación 
 
 Add band
 Agregar rango
@@ -20961,8 +21060,14 @@ Roles inferiores: {}
 Dated rates: {}
 Tarifas con fecha: {}
 
+(primary role)
+(rol principal)
+
 Role demands
 Demandas de rol
+
+{}  planned {}  remaining {}
+{}  planificado {}  restante {}
 
 Roles, resource proficiency and role demand for the open project.
 Roles, dominio de recursos y demanda de roles del proyecto abierto.
@@ -21071,6 +21176,9 @@ Rol modificado. Revíselo; después Registrar lo guarda; puede usar Deshacer y R
 
 Resources for {} | {}
 Recursos de {} | {}
+
+Primary role
+Rol principal
 
 Change {}…
 Cambiar {}…
@@ -21185,6 +21293,9 @@ En un proyecto compartido, compare el proyecto abierto, sus entregas y sus líne
 
 Choose a revised and an original schedule.
 Elija un cronograma revisado y uno original.
+
+Not compared: {}
+No comparado: {}
 
 Name the file to write.
 Dé nombre al archivo que se va a escribir.
@@ -21428,6 +21539,9 @@ Ya cumplen, pero siguen marcados: {} ({}). Quitar marca lo revierte.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 Fecha de corte {} · {} actividades, {} relaciones · calculado ahora por SAM · umbrales y metas de {}
+
+Not counted: {}.
+No se cuenta: {}.
 
 How to fix
 Cómo corregir
@@ -22527,6 +22641,9 @@ Actualizado: los valores almacenados coinciden con un resumen nuevo del proyecto
 Stale: the project no longer gives the stored values.
 Desactualizado: el proyecto ya no da los valores almacenados.
 
+Changed rows: {}
+Filas cambiadas: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 Se muestran las primeras {} de {} filas. El resumen conserva todas las filas.
 
@@ -22767,8 +22884,11 @@ ID de actividad modificado. Puede usar Deshacer.
 Activity name changed. Undo is available.
 Nombre de actividad modificado. Puede usar Deshacer.
 
-Activity moved to WBS 
+Activity moved to WBS
 Actividad movida a la EDT
+
+Undo is available.
+Se puede deshacer.
 
 Relationships changed. F9 recalculates; F10 commits.
 Relaciones modificadas. F9 recalcula; F10 registra.
@@ -22868,6 +22988,9 @@ Confirme el cambio de la primera celda y vuelva a elegir Pegar intervalo para el
 
 Pasted {} cell(s){}. Undo is available.
 Se pegaron {} celda(s){}. Puede usar Deshacer.
+
+{} read-only skipped
+{} de solo lectura omitidas
 
 Could not save the table settings: {}
 No se pudieron guardar los ajustes de la tabla: {}
@@ -23288,6 +23411,15 @@ Las funciones distribuidas de datos o de proceso son una característica de la a
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 ¿Aplicar {} unidades? Se reemplazan las unidades restantes de {} asignaciones del alcance (y sus unidades planificadas en actividades No iniciadas).
+
+{} assignments are added.
+Se añaden {} asignaciones.
+
+{} activities are skipped.
+Se omiten {} actividades.
+
+Undo reverts it.
+Deshacer lo revierte.
 
 {} ({}) is a whole count
 {} ({}) es un número entero
@@ -24543,6 +24675,9 @@ Comprobaciones
 Analyst Note: {}
 Nota del analista: {}
 
+progress {}, revisions {}
+progreso {}, revisiones {}
+
 No window analysis is open
 No hay ningún análisis por ventanas abierto
 
@@ -24569,6 +24704,9 @@ Las fechas propias de los archivos
 
 Half-step split on
 División de medio paso activada
+
+path moved
+la ruta cambió
 
 First update's finish {}
 Fin de la primera actualización {}
@@ -25089,6 +25227,9 @@ Ruta más larga
 Near the path within
 Cerca de la ruta a menos de
 
+and {} half-step schedules
+y {} cronogramas de medio paso
+
 Finish calculates {} updates{}
 Finalizar calcula {} actualizaciones{}
 
@@ -25271,6 +25412,12 @@ Espacios de trabajo recientes
 
 No workspaces opened yet.
 Todavía no se ha abierto ningún espacio de trabajo.
+
+SAM reads {} in this file.
+SAM lee {} en este archivo.
+
+Names in the file:
+Nombres en el archivo:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 Muestra la vista previa de un archivo XML de uno o varios proyectos (un .xml simple o un .zip que contenga uno). Cada proyecto conserva su parte del archivo con las definiciones compartidas y las líneas base que le pertenecen, y se escribe de vuelta solo con sus ediciones. Todo lo que SAM no puede leer se rechaza, indicando el lugar del archivo.
@@ -29511,6 +29658,9 @@ Prueba superada: conectado a {}; {} proyectos.
 The sample projects could not be loaded, so nothing was created: {}
 No se pudieron cargar los proyectos de ejemplo, así que no se creó nada: {}
 
+with {} sample projects
+con {} proyectos de ejemplo
+
 Created {}{} and saved the alias {}.
 Se creó {}{} y se guardó el alias {}.
 
@@ -30918,6 +31068,9 @@ Escenario aceptado
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 Escenario de grupo de {} proyectos: {} de {} actividades comienzan más tarde que sus fechas de Programar
 
+{} could not be leveled ({})
+{} no se pudieron nivelar ({})
+
 Held scenario (replaced)
 Escenario retenido (reemplazado)
 
@@ -31089,6 +31242,9 @@ Diagrama lógico a escala de tiempo del Visualizador
 Cannot replace an unknown layout; choose create
 No se puede reemplazar un diseño desconocido; elija crear
 
+becomes the active layout
+pasa a ser el diseño activo
+
 Unknown saved layout {}. {}
 Diseño guardado desconocido {}. {}
 
@@ -31172,6 +31328,9 @@ La configuración de Level de este proyecto considera asignaciones de otros proy
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 Recursos nivelados al programar: {} de {} actividades comienzan más tarde que sus fechas de Programar
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+Las fechas niveladas son el escenario de nivelación del proyecto; las fechas del cronograma no cambian.
 
 Commit current changes before preparing or accepting leveling
 Registre los cambios actuales antes de preparar o aceptar la nivelación
@@ -31712,6 +31871,9 @@ El registro no se escribió.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler trasladó al propio archivo del espacio de trabajo el trabajo guardado que estaba en carpetas junto a este espacio de trabajo ({} lista(s) de marcas de intencional, {} configuración(es) de paquete, {} registro(s) de entrega, {} análisis de impacto en el tiempo, {} análisis por ventanas). Ahora las copias de seguridad y las copias del espacio de trabajo lo incluyen. Las carpetas antiguas no se cambiaron ni se quitaron, así que un SAM Scheduler anterior todavía las lee. Si dos archivos de espacio de trabajo compartían una carpeta, ahora cada uno tiene su propia copia de lo que contenía y en adelante son independientes.
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+Este SAM Scheduler no pudo leer {} archivo(s) antiguo(s) (guardados por uno más nuevo o dañados) y se dejaron donde están.
 
 {} already exists. Nothing was saved.
 {} ya existe. No se guardó nada.
@@ -32564,6 +32726,9 @@ Aparece dos veces: se lee la primera ({}, fila {}); esta no.
 
 Not in this project; not read. Add it in Activities if it belongs.
 No está en este proyecto; no se leyó. Agréguela en Actividades si corresponde.
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+Las reglas de este proyecto rechazan el trabajo fuera de secuencia al calcular (F9) hasta que la predecesora haya terminado.
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Cambios, pero fuera de secuencia: {}. Se conservan según lo informado; Salud del cronograma los muestra para revisión.{}
@@ -34287,9 +34452,6 @@ Revisado: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 Agregadas {}  Eliminadas {}  Modificadas {}  Sin cambios {}
 
-Not compared: {}
-No comparado: {}
-
 Grouped by activity
 Agrupado por actividad
 
@@ -34376,6 +34538,9 @@ Reemplace la {} por una restricción {} o mueva la fecha a la fecha de fin oblig
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 Vincule {} con una sucesora (normalmente el hito de fin del proyecto) para que un retraso en ella llegue al fin del proyecto. El cronograma en sí no se cambió.
+
+with a lag of {}d
+con un desfase de {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 Convierta el vínculo de {} a {} en fin a inicio sin desfase, o ponga la espera o el solapamiento en actividades propias. El cronograma en sí no se cambió.
@@ -34815,50 +34980,17 @@ Informe de programación/nivelación - {} - {}
 Default Project
 Proyecto predeterminado
 
-Scheduling 
+Scheduling
 Programación
 
-Leveling 
+Leveling
 Nivelación
 
-Ignore relationships to and from other projects 
-Ignorar relaciones hacia y desde otros proyectos
-
-Make open-ended activities critical 
-Hacer críticas las actividades de extremos abiertos
-
-Use Expected Finish Dates 
-Usar fechas de fin previsto
-
-Schedule automatically when a change affects dates 
-Programar automáticamente cuando un cambio afecte las fechas
-
-Level resources during scheduling 
-Nivelar recursos al programar
-
-Recalculate assignment costs after scheduling 
-Recalcular costos de las asignaciones después de programar
-
-When scheduling progressed activities use 
-Al programar actividades con avance, usar
-
-Calculate start-to-start lag from 
-Calcular el desfase de inicio a inicio desde
-
-Define critical activities as 
-Definir actividades críticas como
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 Definir actividades críticas como holgura total menor o igual que
 
-Compute Total Float As 
+Compute Total Float As
 Calcular la holgura total como
-
-Calculate float based on finish date of 
-Calcular la holgura según la fecha de fin de
-
-Calendar for scheduling Relationship Lag 
-Calendario para programar el desfase de las relaciones
 
 Level Priority {}
 Prioridad de Level {}
@@ -35244,6 +35376,12 @@ Niveles de grupo: {}
 Literal filter: {}
 Filtro literal: {}
 
+and {} nested group(s)
+y {} grupo(s) anidado(s)
+
+highlighting the matches
+con las coincidencias resaltadas
+
 Named filter {}: {} rules{} joined by {}{}
 Filtro con nombre {}: {} reglas{} unidas por {}{}
 
@@ -35261,6 +35399,9 @@ Reglas de resumen: {}
 
 Activity Network: {} box fields, {} spacing{}
 Red de actividades: {} campos de casilla, {} de separación{}
+
+link labels
+etiquetas de las relaciones
 
 Tracking layout: {} rows, {} columns
 Diseño de seguimiento: {} filas, {} columnas
@@ -35543,6 +35684,12 @@ En un proyecto de origen importado, por ahora solo los campos de proyecto, EDT, 
 
 {} of {} pass
 {} de {} superadas
+
+{} fail, with how each is fixed and the items marked deliberate
+{} no superadas, con la forma de corregir cada una y los elementos marcados como intencionales
+
+with the review items and the items marked deliberate
+con los elementos por revisar y los marcados como intencionales
 
 {} submission, data date {} (packed {})
 Entrega {}, fecha de corte {} (empaquetada el {})
@@ -35997,6 +36144,15 @@ Umbral {}: {}
 Threshold value out of range
 Valor de umbral fuera de rango
 
+Primary baseline {} date {}.
+Fecha de la línea base principal {}: {}.
+
+Responsible user {}.
+Usuario responsable {}.
+
+Tracking layout {}.
+Diseño de seguimiento {}.
+
 WBS element {} (rolled up over its activities)
 Elemento de la EDT {} (acumulado a partir de sus actividades)
 
@@ -36426,6 +36582,9 @@ Desfase (h)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Rastrear lógica de {} en {} ({} niveles de predecesoras y {} de sucesoras; crítica: {}; resultados {})\n
 
+non-driving
+no determinante
+
 There is no saved layout named {}
 No hay ningún diseño guardado llamado {}
 
@@ -36446,6 +36605,9 @@ Las filas ordenadas se muestran sin jerarquía; el nivel de la EDT se sigue most
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 Diseño de seguimiento {} ({}), período de resumen {}, fecha de corte {}{}\n
+
+(stored summary is stale: see reasons)
+(el resumen guardado está desactualizado: vea los motivos)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 El ID de {} contiene una coma, que aquí separa los ID. Cambie esto en Detalles de la actividad > Relaciones.
@@ -36695,9 +36857,6 @@ Códigos de proyecto, EDT y recursos
 
 User defined fields
 Campos definidos por el usuario
-
-Leveling
-Nivelación
 
 Schedule check settings
 Configuración de las verificaciones del cronograma
@@ -38112,11 +38271,8 @@ La asignación de línea base hace referencia a una instantánea que falta
 New project admission requires readable baseline capsules: {}
 La admisión de un proyecto nuevo requiere cápsulas de línea base legibles: {}
 
-Source calendar 
+Source calendar
 Calendario de origen
-
-Calendar 
-Calendario
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 Calendario {}: un calendario base necesita un tipo de calendario (Proyecto o Recurso)
@@ -38970,9 +39126,6 @@ El nodo de EPS {} no existe, así que no se puede eliminar.
 EPS node {} is deleted twice in one change.
 El nodo de EPS {} se elimina dos veces en un mismo cambio.
 
-Project {} is not mapped in this EPS namespace.
-El proyecto {} no está asignado en este espacio de nombres de EPS.
-
 Project {} is both placed and unplaced in one change.
 El proyecto {} se ubica y se desubica en un mismo cambio.
 
@@ -39392,6 +39545,9 @@ La fuente de financiamiento {} está anidada a más de {} niveles.
 
 Add funding source {}: {}
 Agregar la fuente de financiamiento {}: {}
+
+default share {}%
+parte predeterminada {}%
 
 Funding source {}: name {} to {}
 Fuente de financiamiento {}: nombre de {} a {}
@@ -39815,6 +39971,9 @@ Dos campos de actividad comparten un ID o un nombre (sin distinguir mayúsculas 
 
 {} with {} steps
 {} con {} pasos
+
+with responsibilities
+con responsabilidades
 
 {} with {} values
 {} con {} valores
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large. El servidor o el proxy rechazó el tamaño de la 
 SAM LAN request failed with HTTP {}.
 La solicitud de SAM LAN falló con HTTP {}.
 
+Current revision {}.
+Revisión actual {}.
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}. {}{}
 
@@ -45104,6 +45266,9 @@ El servidor SAM de {} no respondió. Compruebe que el servidor esté en funciona
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 No se pudo comunicar con el servidor SAM de {}. Compruebe la dirección y su red y vuelva a intentarlo.
+
+more than one save since your Preview
+más de un guardado desde su vista previa
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {} está en la revisión {}, anterior a la revisión {} desde la que guardó. Vuelva a abrirlo antes de guardar.
@@ -45161,6 +45326,9 @@ Este servidor es más antiguo que este programa, así que guardó el proyecto co
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} El resultado es desconocido: revise la lista de proyectos en busca de {} y {} antes de volver a cambiar el ID.
+
+more than one change since your Preview
+más de un cambio desde su vista previa
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {} está en la revisión {}, anterior a la revisión {} sobre la que se revisó su cambio. Vuelva a leerlo antes de cambiarlo.
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP debe ser un número entero de 1 o más, no {}. La copia de segur
 {} The backup {} itself was written and kept.
 {} La copia de seguridad {} en sí se escribió y se conservó.
 
+(copied to {})
+(copiado a {})
+
+(retention kept {}, removed {})
+(retención: {} conservadas, {} eliminadas)
+
 The saved project state is not in the backup's bytea form.
 El estado guardado del proyecto no está en la forma bytea de la copia de seguridad.
 
@@ -46175,6 +46349,9 @@ Esta importación desactivaría todos los administradores utilizables. Quite la 
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 Crea la cuenta {} en la revisión 1 con un token nuevo que se muestra una sola vez al registrar{}.
+
+and the profile {} on project {}
+y el perfil {} en el proyecto {}
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 Actualiza el nombre y el correo guardados de la cuenta {} y la registra como aprovisionada por LDIF.
@@ -46893,6 +47070,9 @@ El administrador que configuró por última vez este trabajo ya no es una cuenta
 Applied actuals up to {} {} on
 Se aplicaron reales hasta {} {} el
 
+First skipped: {}
+Primero omitido: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 La revisión {}, sobre la que se hizo su edición, ya no se conserva, así que la edición no se puede combinar. Actualice y vuelva a hacer el cambio.
 
@@ -47348,6 +47528,9 @@ Ya tiene este proyecto.
 
 {} {} this project now.
 {} ahora {} este proyecto.
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+También contiene datos de {}. Compártalo también, o este proyecto no se les abrirá.
 
 {} has this project only as part of the team now.
 Ahora {} tiene este proyecto solo como parte del equipo.
@@ -47970,6 +48153,48 @@ Resumen de credencial no válido del propietario del trabajo de exportación XER
 The project revision changed during XER preview.
 La revisión del proyecto cambió durante la vista previa XER.
 
+Western European letters
+letras de Europa occidental
+
+Arabic or Persian letters
+letras árabes o persas
+
+Cyrillic letters
+letras cirílicas
+
+Turkish letters
+letras turcas
+
+Central European letters
+letras de Europa central
+
+Greek letters
+letras griegas
+
+Hebrew letters
+letras hebreas
+
+Baltic letters
+letras bálticas
+
+Thai letters
+letras tailandesas
+
+Simplified Chinese characters
+caracteres chinos simplificados
+
+Traditional Chinese characters
+caracteres chinos tradicionales
+
+Japanese characters
+caracteres japoneses
+
+Korean characters
+caracteres coreanos
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+El archivo no indica con qué letras está escrito. SAM leyó {}. Si los nombres se ven mal, impórtelo de nuevo y elija otra Codificación del archivo.
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 SAM no lee la codificación {}. Use utf8 o windows1252 (utf-8 y windows-1252 también sirven).
 
@@ -47982,13 +48207,13 @@ El archivo es UTF-8, así que se leyó como UTF-8 en lugar del Windows-1252 eleg
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 El archivo no es UTF-8 válido, así que se leyó como Windows-1252 en lugar del UTF-8 elegido.
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 {} fila(s) TASKRSRC sin cargar: una asignación posterior del mismo recurso, rol, cuenta de costos y precio a una actividad, como
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 {} fila(s) TASKRSRC sin cargar: el archivo no define recursos (no hay filas RSRC) para el recurso que cada una nombra, como ; aun así fijan las duraciones de sus actividades
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 {} fila(s) TASKACTV sin cargar: el archivo no define códigos de actividad (no hay filas ACTVCODE) para el código que cada una nombra, como
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ El archivo no tiene línea final %E; se leyó tal como está
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 El archivo termina antes de su última línea, así que puede estar cortado. Expórtelo de nuevo e importe el archivo nuevo.
+
+in table {}
+en la tabla {}
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 Este archivo está guardado como texto UTF-16, que SAM no lee. Vuelva a guardarlo como texto UTF-8 (o Windows-1252) y después úselo.
@@ -48699,6 +48927,9 @@ La fecha está fuera del intervalo
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 El calendario {} tiene semanas laborables propias para algunas fechas; entraron como {} días con fecha{}.
 
+for ten years from a year before the project starts
+durante diez años desde un año antes del inicio del proyecto
+
 A Calendar has no UID
 Un Calendar no tiene UID
 
@@ -48765,6 +48996,9 @@ El archivo no contiene el calendario de {}: {}. Usan el calendario del proyecto.
 {} inactive tasks were
 {} tareas inactivas quedaron
 
+Check the start of what followed: {}.
+Compruebe el inicio de lo que seguía: {}.
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 Se omitieron los vínculos con el resumen del proyecto, con la propia tarea o con una tarea que no está en el archivo, en {}: {}.
 
@@ -48776,6 +49010,9 @@ Se omitieron los vínculos con el resumen del proyecto, con la propia tarea o co
 
 {} tasks have
 {} tareas tienen
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM también cuenta en ese calendario los desfases posteriores: compruebe las relaciones hacia {}.
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {} un desfase en tiempo transcurrido (días naturales): los vínculos hacia {}. SAM cuenta el desfase en tiempo laborable, así que cada uno pasó a ser el tiempo laborable hasta la misma fecha. Compruébelos si se mueve el trabajo anterior.
@@ -49464,6 +49701,9 @@ Falta el calendario obligatorio {}
 Global {} {}: {}{} ({} action).
 {} global {}: {}{} (acción {}).
 
+the database's data differs from the file's
+los datos de la base de datos difieren de los del archivo
+
 Project calendar is missing
 Falta el calendario del proyecto
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id puede hacer referencia a una fila eliminada, pero no se conoce su
 
 {}: no complete retained XER mapping for this edit
 {}: no hay una correspondencia XER conservada completa para esta edición
+
+{} value(s) that could not be divided exactly were kept as written
+{} valor(es) que no se podían dividir exactamente quedaron como estaban escritos
 
 {} (or just {}), {}
 {} (o solo {}), {}
@@ -51183,6 +51426,9 @@ Copia de seguridad hecha en {}, pero no se pudo quitar la copia anterior {}: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 Copia de seguridad hecha en {}. Se conservaron aquí las {} copias más recientes de este espacio de trabajo; se quitaron {}.
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+Quedaron en su sitio copias de seguridad anteriores con el mismo nombre de archivo: {}. Nada indica que pertenezcan a este espacio de trabajo. Elimínelas usted si no hacen falta.
+
 Choose a backup file, not the open workspace.
 Elija un archivo de copia de seguridad, no el espacio de trabajo abierto.
 
@@ -51285,8 +51531,14 @@ La posición {} pertenece a una línea base omitida. Retírela para cambiar su a
 {} to {}. Project payload {}
 {} a {}. Carga del proyecto {}
 
+Changed fields  {}
+Campos cambiados  {}
+
 Unnamed baseline
 Línea base sin nombre
+
+(stays at origin)
+(se queda en el origen)
 
 The transfer changed since Preview. Review the current transfer and try again.
 La transferencia cambió desde la vista previa. Revise la transferencia actual e inténtelo de nuevo.
@@ -51326,6 +51578,9 @@ El origen de la devolución cambió desde la vista previa.
 
 The working database still has a separate journal. Checkout could not be staged.
 La base de datos de trabajo todavía tiene un diario aparte. No se pudo preparar el retiro.
+
+Recovery files are in {}.
+Los archivos de recuperación están en {}.
 
 Unable to publish {}: {}.{}
 No se puede publicar {}: {}.{}
@@ -51488,6 +51743,9 @@ El estado aprobado debe ser un resumen de 64 caracteres o el archivo de vista pr
 
 {}: the Preview's project state could not be read: {}
 {}: no se pudo leer el estado de proyecto de la vista previa: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+El historial de revisiones tiene un hueco; no guarde hasta repararlo desde una copia de seguridad.
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {} está en la revisión {}, anterior a la revisión {} desde la que usted guardó. Vuelva a abrirlo antes de guardar.
@@ -51858,11 +52116,26 @@ Un proyecto compartido muestra la vista previa de un cambio de EDT cada vez: apl
 A subscription gives your team one shared place for its schedules, lists and settings.
 Una suscripción da a su equipo un solo lugar compartido para sus cronogramas, listas y ajustes.
 
+Activity moved to WBS 
+Actividad movida a la EDT
+
 Bring it into your team's own server.
 Tráigalo al servidor propio de su equipo.
 
 Built-in: Classic schedule
 Integrado: Cronograma clásico
+
+Calculate float based on finish date of 
+Calcular la holgura según la fecha de fin de
+
+Calculate start-to-start lag from 
+Calcular el desfase de inicio a inicio desde
+
+Calendar 
+Calendario
+
+Calendar for scheduling Relationship Lag 
+Calendario para programar el desfase de las relaciones
 
 Choose an external application first; the project's name or identifier is typed in the box.
 Primero elija una aplicación externa; el nombre o identificador del proyecto se escribe en el cuadro.
@@ -51915,6 +52188,9 @@ Comparado con: nada (la primera entrega)\n
 Compared with: {}, data date {}\n
 Comparado con: {}, fecha de corte {}\n
 
+Compute Total Float As 
+Calcular la holgura total como
+
 Connect an app to your team's cloud.
 Conecte una aplicación a la nube de su equipo.
 
@@ -51935,6 +52211,12 @@ Ctrl+Num -
 
 Data date: {}\n
 Fecha de corte: {}\n
+
+Define critical activities as 
+Definir actividades críticas como
+
+Define critical activities as Total Float less than or equal to 
+Definir actividades críticas como holgura total menor o igual que
 
 Delete Relationship...
 Eliminar relación...
@@ -52005,6 +52287,9 @@ En poder de
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 Ayuda > Ayuda en línea abre la ubicación de ayuda que su administrador guarda en Preferencias de administración, en Opciones. Si esa opción indica abrir siempre la ayuda en línea, F1 la abre en lugar de esta ventana. Hasta que esas preferencias se hayan leído en esta sesión, SAM no conoce la ubicación y usa esta ayuda local.
 
+Ignore relationships to and from other projects 
+Ignorar relaciones hacia y desde otros proyectos
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 En la prueba en el navegador, su trabajo se conserva en este navegador a medida que avanza. Para guardarlo como archivo, instale SAM gratis o suscríbase.
 
@@ -52020,8 +52305,17 @@ Conserve este proyecto en su equipo o compártalo con su equipo.
 Keep working in the browser
 Seguir trabajando en el navegador
 
+Level resources during scheduling 
+Nivelar recursos al programar
+
+Leveling 
+Nivelación
+
 Make it yours
 Hágalo suyo
+
+Make open-ended activities critical 
+Hacer críticas las actividades de extremos abiertos
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 Microsoft Project XML tiene diez códigos de esquema para tareas y diez para recursos. Este proyecto tiene {} tipos de código de actividad de proyecto y {} tipos de código de recurso. Reduzca cada grupo a diez antes de exportar.
@@ -52097,6 +52391,9 @@ Proyecto: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Leída con la nueva fecha de corte {}. Aplicar mueve primero allí la fecha de corte del proyecto, en la misma revisión de cambios.
+
+Recalculate assignment costs after scheduling 
+Recalcular costos de las asignaciones después de programar
 
 Relationships: set them in Activity Details > Relationships.
 Relaciones: defínalas en Detalles de la actividad > Relaciones.
@@ -52206,6 +52503,12 @@ Salud del cronograma ejecuta las 14 verificaciones estándar de cronogramas sobr
 Schedule Health: {}\n
 Salud del cronograma: {}\n
 
+Schedule automatically when a change affects dates 
+Programar automáticamente cuando un cambio afecte las fechas
+
+Scheduling 
+Programación
+
 See SAM Cloud
 Ver SAM Cloud
 
@@ -52238,6 +52541,9 @@ Diseño Microsoft Project XML 2002/3 de origen; Microsoft Project admite un solo
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Diseño Microsoft Project XML 2002/3 de origen; los UID de tareas y recursos son de SAM (no se escriben los ids de base de datos); la importación de Microsoft Project de SAM vuelve a leer este diseño.
+
+Source calendar 
+Calendario de origen
 
 Submission Pack {}\n
 Paquete de entrega {}\n
@@ -52311,8 +52617,14 @@ Escriba en el cuadro Notas de la incidencia; SAM guarda las notas cuando sale de
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Escriba la contraseña del primer administrador y pulse Enter. Se mostrará en la pantalla mientras escribe; para evitarlo, póngala en un archivo y use --password-file.
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 Uso: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+Usar fechas de fin previsto
 
 WBS {}{}
 EDT {}{}
@@ -52320,14 +52632,23 @@ EDT {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 ¿Quiere corregirlo? SAM Scheduler es gratis. Importe este archivo allí.
 
+When scheduling progressed activities use 
+Al programar actividades con avance, usar
+
 Windows and Mac. Your project comes along.
 Windows y Mac. Su proyecto viene con usted.
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 Sin los tipos de SAM, Fixed Units corresponde a Unidades/Tiempo fijas, Fixed Duration a Duración fija y Unidades/Tiempo, y Fixed Work a Unidades fijas. Must Start On y Must Finish On corresponden a Comenzar el y Terminar el. Un hito con una restricción de fin pasa a ser un Hito de fin; si no, un Hito de inicio.
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Escribe XML de Microsoft Project con recursos, tablas de tarifas de A a E, asignaciones y excepciones periódicas de calendario. No se escribe nada si el proyecto tiene vínculos con otros proyectos, calendarios que heredan de un calendario global, detalles de recursos adicionales conservados del archivo de origen, una segunda moneda, actividades de nivel de esfuerzo o resumen de EDT, Inicio obligatorio o Fin obligatorio o una segunda restricción, fechas de fin previsto, reanudación o externas, un cambio horario en una asignación, líneas base guardadas solo en este espacio de trabajo, nivelación aceptada, una EDT sin una raíz única o un mes que no sea un número entero de días.
+
+Your edit is kept. 
+Su edición se conserva.
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 Su propio proyecto está abierto. SAM lo conserva en este navegador mientras trabaja. Guardar se lo entrega como archivo MPP.
@@ -52382,6 +52703,12 @@ la norma publicada de 14 puntos
 
 {} It is {} now: the finish moved {} {} later.
 {} Ahora es el {}: el fin se retrasó {} {}.
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} fila(s) TASKACTV sin cargar: el archivo no define códigos de actividad (no hay filas ACTVCODE) para el código que cada una nombra, como
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} fila(s) TASKRSRC sin cargar: una asignación posterior del mismo recurso, rol, cuenta de costos y precio a una actividad, como
 
 {} comes with a subscription
 {} viene con una suscripción

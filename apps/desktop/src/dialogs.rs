@@ -3073,10 +3073,12 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     path_text(ui,path,crate::file_picker::Kind::Open);
                     crate::layout::form_grid("xer-import").show(ui,|ui| {
                         let label=ui.label(tr("File encoding"));
-                        egui::ComboBox::from_id_salt("encoding").width(crate::kit::within(ui, 310.)).selected_text(if encoding=="windows1252"{tr("Windows-1252")}else{tr("UTF-8")}).show_ui(ui,|ui| {
-                            ui.selectable_value(encoding,"windows1252".into(),tr("Windows-1252"));ui.selectable_value(encoding,"utf8".into(),tr("UTF-8"));
+                        let shown = |name: &str| crate::xer_letters::caption(name);
+                        egui::ComboBox::from_id_salt("encoding").width(crate::kit::within(ui, 310.)).selected_text(shown(encoding)).show_ui(ui,|ui| {
+                            for name in crate::xer_letters::CHOICES { ui.selectable_value(encoding, name.into(), shown(name)); }
                         }).response.labelled_by(label.id);ui.end_row();
                     });
+                    crate::xer_letters::names(ui, path, encoding);
                     // The browser try-out has no workspace lists to keep or update: no Global Data choices there.
                     if !crate::app::in_tryout() { ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, tr("Global Data")); }
                     #[cfg(target_arch = "wasm32")]
@@ -3129,8 +3131,8 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     if (ok || browser_call::working(ui.ctx(), "shared-import-preview")) && shared {
                         use sam_commands::obs_import::{FileRequest, FileSource};
                         let (file, encoding, policy, context) = (path.clone(), encoding.clone(), *policy, context.clone());
-                        match self.begin_shared_compat_import(move || crate::files::read_xer(Path::new(&file)).map(|bytes| FileRequest {
-                            source: FileSource::Xer { bytes, encoding, policy },
+                        match self.begin_shared_compat_import(move || crate::files::read_xer(Path::new(&file)).and_then(|bytes| sam_exchange::code_page::told(bytes, &encoding)).map(|(bytes, encoding)| FileRequest {
+                            source: FileSource::Xer { bytes, encoding: encoding.name().to_owned(), policy },
                             context, expected_revisions: Default::default(), new_copies: Default::default(),
                         })) {
                             Ok(dialog) => replacement = Some(dialog),
@@ -3144,7 +3146,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                             Ok(document) => { action = Some(Action::ImportDocument(Box::new(document))); close = true; }
                             Err(error) => outcome = Some(Err(error)),
                         }
-                    } else if ok {match sam_exchange::TextEncoding::parse(encoding).and_then(|e|{let existing=self.store.as_ref().and_then(|s|sam_commands::workspace_global_data(s).ok()).unwrap_or_default();sam_commands::preview_workspace_xer_into(Path::new(path),e,context.clone(),&existing.with_actions(*globals))}) {
+                    } else if ok {match {let existing=self.store.as_ref().and_then(|s|sam_commands::workspace_global_data(s).ok()).unwrap_or_default();sam_commands::preview_workspace_xer_told(Path::new(path),encoding,context.clone(),&existing.with_actions(*globals))} {
                         Ok(projects) => {
                             use sam_commands::xer_import_actions::{self, ImportAction};
                             let choices = projects.iter().map(|p| {

@@ -64,6 +64,7 @@ pub(super) fn load_compared(record: &Record, session: &Session, records: &crate:
     let document = if head == Some(b'<') {
         sam_exchange::xml_import::preview(unpacked, context.clone()).map_err(|e| format!("{shown} is not a schedule SAM can read: {e}"))?.document
     } else {
+        let unpacked = sam_exchange::code_page::unicode(unpacked);
         match sam_exchange::project_import::preview_source(unpacked.clone(), TextEncoding::Utf8, context.clone()) {
             Ok(preview) => preview.document,
             // An XER written in Windows-1252 is not valid UTF-8; read it that way before refusing it.

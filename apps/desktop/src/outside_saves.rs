@@ -121,4 +121,18 @@ mod tests {
         assert!(notice(&newer, false).contains("A (saved revision 4, this window shows 3)"));
         assert!(notice(&newer, true).contains("unsaved edits"));
     }
+
+    /// The notice is two sentences put together: both are said in the person's language, and the project's ID stays.
+    #[test]
+    fn the_whole_notice_is_said_in_every_language() {
+        let newer = vec![Newer { project: "A-7".into(), head: 4, held: 3 }];
+        for language in crate::lang::LANGUAGES.iter().filter(|l| **l != crate::lang::ENGLISH) {
+            crate::lang::speak(language.code);
+            for unsaved in [false, true] {
+                let said = crate::lang::told(notice(&newer, unsaved)).into_owned();
+                assert!(said.contains("A-7") && !["Another", "saved", "window", "Your", "Reload", "change"].iter().any(|word| said.contains(word)), "{}: {said}", language.code);
+            }
+        }
+        crate::lang::speak("en");
+    }
 }

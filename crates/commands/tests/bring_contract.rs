@@ -210,3 +210,40 @@ fn a_file_sam_wrote_has_its_finish_too() {
         assert!(line.finish_there.is_some() && line.same(), "{name}: {line:?}");
     }
 }
+
+/// A file with Persian, Cyrillic or Chinese names in their old code page: they come in right by themselves, the
+/// project says how it was read, and a person may say otherwise.
+#[test]
+fn an_xer_in_another_code_page_comes_in_with_its_names() {
+    use sam_exchange::code_page;
+    let plain = String::from_utf8(fixture("maple-grove-1-march.xer")).unwrap();
+    let row = plain.lines().find(|l| l.starts_with("%R\t") && l.contains("\tA2010\t")).unwrap().to_owned();
+    let name = bring::read("a.xer", plain.clone().into_bytes(), None, true).unwrap()[0].session.document().activity_names["A2010"].clone();
+    for (page, words, letters) in [
+        (encoding_rs::WINDOWS_1256, "ارسال نقشه هاي کارگاهي فولاد", "Arabic or Persian letters"),
+        (encoding_rs::WINDOWS_1251, "Отправка рабочих чертежей", "Cyrillic letters"),
+        (encoding_rs::GB18030, "钢结构施工图提交审批", "Simplified Chinese characters"),
+    ] {
+        // Every activity's name in that language, as such a file has it.
+        let text = plain.replace(&row, &row.replace(&name, words));
+        let (bytes, _, lost) = page.encode(&text);
+        assert!(!lost);
+        let found = bring::read("a.xer", bytes.clone().into_owned(), None, true).unwrap();
+        assert_eq!(found[0].session.document().activity_names["A2010"], words, "{letters}");
+        assert_eq!(code_page::foreign(&bytes).map(|p| p.says), Some(letters));
+        // What is kept is Unicode, so an export and the next update have the same letters.
+        let kept = found[0].session.document().source_xer.as_ref().unwrap();
+        assert_eq!((kept.encoding.as_str(), std::str::from_utf8(&kept.bytes).is_ok()), ("utf8", true));
+        let previews = sam_exchange::project_import::preview_workspace(bytes.clone().into_owned(), sam_exchange::TextEncoding::Windows1252,
+            sam_exchange::project_import::ImportContext { automatic_scheduling: false, level_during_scheduling: false, recalculate_assignment_costs: false, admin_use_assigned_calendar_conversions: true }).unwrap();
+        assert!(previews[0].report.notes.iter().any(|n| n.contains(letters)), "{:?}", previews[0].report.notes);
+        // Western letters because a person says so.
+        let (as_said, encoding) = bring::told(bytes.into_owned(), Some(code_page::WESTERN_CHOSEN)).unwrap();
+        // Chinese read as Western letters may hold control characters, which no name has: then the file is refused.
+        assert!(bring::read("a.xer", as_said, encoding, true).map_or(true, |found| found[0].session.document().activity_names["A2010"] != words));
+    }
+    // A file as before: no note, nothing changed.
+    let found = bring::read("a.xer", plain.clone().into_bytes(), None, true).unwrap();
+    assert_eq!(found[0].session.document().activity_names["A2010"], name);
+    assert!(code_page::foreign(plain.as_bytes()).is_none());
+}

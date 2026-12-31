@@ -16,7 +16,7 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan preview-availability SERVER_ORIGIN PROJECT_ID REQUEST.json
   lan commit-availability SERVER_ORIGIN PROJECT_ID REQUEST.json PREVIEW_SHA256
   lan projects SERVER_ORIGIN
-  lan bring SERVER_ORIGIN FILE_OR_FOLDER [MORE ...] [--go] [--same newest|versions|copies] [--again newer|skip|replace|copy] [--encoding utf8|windows1252] [--log NEW_LOG.json]
+  lan bring SERVER_ORIGIN FILE_OR_FOLDER [MORE ...] [--go] [--same newest|versions|copies] [--again newer|skip|replace|copy] [--encoding NAME] [--log NEW_LOG.json]
     (every project of a folder and the folders inside it onto the server: .mpp, .mpx, .xml, .xer and .schd files. Without --go it only
      reads them and shows each project's finish in its old program beside SAM's. --same says what happens to files that hold the same
      project: only the newest by its data date, all of them as versions one after the other, or each older one as a project of its own.

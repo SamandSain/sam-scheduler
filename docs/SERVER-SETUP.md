@@ -20,9 +20,9 @@ sudo apt-get update && sudo apt-get install -y postgresql curl zstd openssl
 2. Download SAM's server, check it and unpack it. The check must say `OK`:
 
 ```bash
-cd ~ && P=sam-server-0.5.9-linux-x86_64
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.9/$P.tar.zst
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.9/SHA256SUMS.txt
+cd ~ && P=sam-server-0.5.10-linux-x86_64
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.10/$P.tar.zst
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.10/SHA256SUMS.txt
 sha256sum -c --ignore-missing SHA256SUMS.txt && tar --zstd -xf $P.tar.zst && cd $P
 ```
 
@@ -226,9 +226,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.9-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.10-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.9-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.10-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 

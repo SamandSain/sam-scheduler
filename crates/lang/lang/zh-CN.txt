@@ -2568,6 +2568,9 @@ Token name
 Expires in
 有效期
 
+ days
+ 天
+
 Allow reviewed saves. Leave off for read only.
 允许经审阅的保存。不选则为只读。
 
@@ -4494,6 +4497,9 @@ Baseline Comparison: {}
 Baseline compared with the current project{}
 基线与当前项目对比{}
 
+(unsaved changes)
+(有未保存的更改)
+
 Page {page} of {pages}
 第 {page} 页，共 {pages} 页
 
@@ -5058,6 +5064,9 @@ That chart box template does not exist.
 A built-in template has that name. Choose another name.
 内置模板已使用该名称。请换一个名称。
 
+{} target
+{} 目标
+
 Logic - Activities missing predecessors or successors.
 逻辑 - 缺少紧前或后续作业的作业。
 
@@ -5120,9 +5129,6 @@ Target
 
 {} threshold
 {} 临界值
-
-{} target
-{} 目标
 
 Save Report To
 报告保存到
@@ -7830,12 +7836,6 @@ Showing the newest {} of {} revisions.
 File encoding
 文件编码
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 全局数据
 
@@ -8285,6 +8285,9 @@ Document change ready for review
 
 The saved draft could not be set aside: {}
 无法搁置已保存的草稿：{}
+
+It was kept at {}.
+已保留在 {}。
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 已从已保存的草稿恢复您未提交的更改。“提交更改”(F10) 保存它们。
@@ -9189,6 +9192,9 @@ Shared EPS directory opened
 Shared EPS directory saved
 共享 EPS 目录已保存
 
+Project {} is not mapped in this EPS namespace.
+项目 {} 未映射到此 EPS 命名空间。
+
 {} at revision {}.{}
 {}，版本 {}。{}
 
@@ -9366,11 +9372,17 @@ Preview the CPP package before creating it.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 已导出 IPMDAR 进度绩效数据集（{} 字节）：{}。{}
 
+{} activities were left out: {}.
+已略去 {} 项作业：{}。
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 已导出 IPMDAR 合同绩效数据集（{} 个工作包，{}，{} 字节）：{}。{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 已导出 UN/CEFACT XML（{} 字节）：{}。{}
+
+Baselines stayed in SAM.
+基线仍留在 SAM 中。
 
 Activity cost {}, cost to date {}.
 作业费用 {}，截至目前费用 {}。
@@ -11184,6 +11196,9 @@ No project name contains "{}".
 Replaced {} project name(s).
 已替换 {} 个项目名称。
 
+Not changed: {}.
+未更改：{}。
+
 Close {}
 关闭 {}
 
@@ -11301,8 +11316,14 @@ Batch end
 Every
 每
 
+ week(s)
+ 周
+
 ending on
 结束于
+
+ month(s), to the month's last day
+ 个月，至当月最后一天
 
 Every Year
 每年
@@ -11493,6 +11514,9 @@ The project changed since this Preview. Preview the change again. Nothing was sa
 Could not start the global change request: {}
 无法启动全局更改请求：{}
 
+{} row(s) excluded
+已排除 {} 行
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 应用 {}“{}”：评估 {}，更改 {}，未更改 {}{}。丢弃了 {} 条撤消记录。
 
@@ -11501,6 +11525,9 @@ Undo application {} of {} "{}".
 
 Save rule {}{}.
 保存规则 {}{}。
+
+(replacing the existing rule)
+(替换现有规则)
 
 Remove rule {}.
 移除规则 {}。
@@ -13674,6 +13701,9 @@ Shared project opened. {}
 Shared project opened.
 共享项目已打开。
 
+Your duration edit is kept.
+您对工期的编辑已保留。
+
 Opened the project read-only.{}
 已以只读方式打开项目。{}
 
@@ -13701,8 +13731,11 @@ Schedule preview ready. F10 commits the shared schedule.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 SAM 进度计算期间有人保存了更改。请再次按 F9。
 
-Your edit is kept. 
+Your edit is kept.
 您的编辑已保留。
+
+Or merge your change with the latest revision in the window that opened.
+或者在打开的窗口中将您的更改与最新版本合并。
 
 The server's reply was not what SAM expected. Refresh before retrying.
 服务器回复与 SAM 预期不符。请刷新后重试。
@@ -14256,6 +14289,9 @@ This server is older than your SAM and cannot take pasted rows yet. Nothing was 
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 此服务器版本比您的 SAM 旧，还不能从作业表创建汇总。未做任何更改。
 
+Or merge it with the latest revision in the window that opened.
+或者在打开的窗口中将其与最新版本合并。
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 服务器保存的内容与您确认的更改不一致。请刷新后重试。
 
@@ -14279,6 +14315,12 @@ Review the new Project ID. Nothing has changed until you Confirm.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 服务器保存的内容与您确认的新项目代码不一致。请刷新后重试。
+
+1 other project follows.
+另有 1 个项目随之更改。
+
+{} other projects follow.
+另有 {} 个项目随之更改。
 
 Project ID {} is now {} (version {}).{}
 项目代码 {} 现为 {}（版本 {}）。{}
@@ -14528,6 +14570,9 @@ Columns (title and alignment are this layout's own)
 
 Activity ID is required in every layout
 每个布局都必须包含作业代码
+
+ wide
+ 宽
 
 Width of {}
 {} 的宽度
@@ -15543,6 +15588,9 @@ Within total float · {}% max overallocation
 Unrestricted leveling
 无限制资源平衡
 
+{} minimum float
+最小浮时 {}
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 每个延迟作业保留的总浮时。需要资源平衡设置为总浮时范围内。
 
@@ -15669,6 +15717,9 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}、{} 及另外 {} 个
 
+Newer changes show when you finish yours
+您完成编辑后会显示更新的更改
+
 Live with {}{}
 正在与 {}{} 实时协作
 
@@ -15689,6 +15740,12 @@ Somebody
 
 You
 您
+
+Click to stop following
+单击可停止跟随
+
+Click to follow
+单击可跟随
 
 Following {}
 正在跟随 {}
@@ -16290,8 +16347,23 @@ Needs the server:
 Projects enabled: {}. Accounts enabled: {}.
 已启用的项目：{}。已启用的账户：{}。
 
+Open offline session: {} by {} from revision {}.
+打开的离线会话：{}，{}，自版本 {}。
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {} 位于版本 {}。脱机编辑：项目 {}；此账户 {}。
+
+You have an offline session open from revision {}.
+您有一个自版本 {} 起打开的离线会话。
+
+You can take an offline copy.
+您可以取得离线副本。
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+您不能离线处理此项目；请让管理员启用该项目和您的帐户。
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+由 {} 核对：副本来自版本 {}，项目当时为 {}，另存为 {}；{} 项离线更改，已解决 {} 处冲突。{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 已存在 {} 的脱机副本。请先重新连接或取消它；另取一个会丢失其脱机编辑。
@@ -16484,6 +16556,12 @@ Project {} is {} by {}{} (since revision {}). You can open it to read.
 
 {} (saved revision {}, this window shows {})
 {}（已保存版本 {}，本窗口显示 {}）
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+此处未保存的编辑无法覆盖保存到较新的副本；“重新加载”会先询问是保存还是放弃。
+
+Reload to see the change.
+重新加载即可看到更改。
 
 Another program saved {}.{}
 另一程序保存了 {}。{}
@@ -17469,6 +17547,9 @@ Portrait
 Landscape
 横向
 
+ mm margins
+ 毫米页边距
+
 Down, then over
 先下后右
 
@@ -18351,6 +18432,12 @@ The printer list is not read in this build.
 Printing uses {}.
 打印使用 {}。
 
+Page Setup takes its paper and orientation.
+页面设置采用其纸张和方向。
+
+Page Setup kept its own paper and orientation: {}
+页面设置保留了自己的纸张和方向：{}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 无法打开 Windows 的打印设置（{}）；改为显示 SAM 的打印机列表。
 
@@ -18824,6 +18911,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 已删除 {}，含 {} 个存储版本{}。
+
+and its EPS placement
+及其 EPS 位置
 
 Could not start the project copy request: {}
 无法启动项目复制请求：{}
@@ -19577,6 +19667,9 @@ Could not start the reflection request: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}：{}（原为 {}；来源现为 {}；映像 {}）
+
+already in the source
+已在来源中
 
 Reflections are unavailable here: {}
 此处无法使用映像：{}
@@ -20733,6 +20826,9 @@ An existing risk ID cannot be changed.
 The risk changed since removal was requested. Select it again.
 自请求移除后风险已更改。请重新选择。
 
+value 
+值 
+
 The exposure cost is this percent of the cost impact level's cost
 风险敞口费用为费用影响等级费用的此百分比
 
@@ -20831,6 +20927,9 @@ Impact levels
 
 Score bands
 评分区间
+
+from score 
+起始评分 
 
 Add band
 添加区间
@@ -20961,8 +21060,14 @@ Child roles: {}
 Dated rates: {}
 分时段费率：{}
 
+(primary role)
+(主要角色)
+
 Role demands
 角色需求
+
+{}  planned {}  remaining {}
+{}  计划 {}  剩余 {}
 
 Roles, resource proficiency and role demand for the open project.
 打开项目的角色、资源熟练度和角色需求。
@@ -21071,6 +21176,9 @@ Role changed. Review it, then Commit saves it; Undo and Redo are available.
 
 Resources for {} | {}
 {} 的资源 | {}
+
+Primary role
+主要角色
 
 Change {}…
 更改 {}…
@@ -21185,6 +21293,9 @@ In a shared project, compare the open project, its submissions and its baselines
 
 Choose a revised and an original schedule.
 请选择修订版和原始进度计划。
+
+Not compared: {}
+未比较：{}
 
 Name the file to write.
 请命名要写入的文件。
@@ -21428,6 +21539,9 @@ No longer failing, still marked: {} ({}). Remove Mark takes it back.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 数据日期 {} · {} 个作业，{} 条逻辑关系 · 由 SAM 当前计算 · 临界值和目标来自 {}
+
+Not counted: {}.
+未计入：{}。
 
 How to fix
 如何修复
@@ -22527,6 +22641,9 @@ Current: the stored values equal a fresh summarization of the saved project.
 Stale: the project no longer gives the stored values.
 过期：项目已不再得出存储值。
 
+Changed rows: {}
+已更改的行：{}
+
 Showing the first {} of {} rows. The summary keeps every row.
 显示前 {} / {} 行。摘要保留每一行。
 
@@ -22767,8 +22884,11 @@ Activity ID changed. Undo is available.
 Activity name changed. Undo is available.
 作业名称已更改。可撤消。
 
-Activity moved to WBS 
+Activity moved to WBS
 作业已移至 WBS
+
+Undo is available.
+可以撤消。
 
 Relationships changed. F9 recalculates; F10 commits.
 逻辑关系已更改。F9 重新计算；F10 提交。
@@ -22868,6 +22988,9 @@ Confirm the first cell's change, then Range Paste again for the rest.
 
 Pasted {} cell(s){}. Undo is available.
 已粘贴 {} 个单元格{}。可撤消。
+
+{} read-only skipped
+已跳过 {} 个只读项
 
 Could not save the table settings: {}
 无法保存表格设置：{}
@@ -23288,6 +23411,15 @@ Distributed data or processing functions are a characteristic of the application
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 是否应用 {} 数量？范围内 {} 个分配的尚需数量将被替换（未开始作业的计划数量也会替换）。
+
+{} assignments are added.
+将添加 {} 项分配。
+
+{} activities are skipped.
+将跳过 {} 项作业。
+
+Undo reverts it.
+“撤消”可还原。
 
 {} ({}) is a whole count
 {}（{}）为整数计数
@@ -24543,6 +24675,9 @@ Checks
 Analyst Note: {}
 分析人员备注：{}
 
+progress {}, revisions {}
+进度 {}，修订 {}
+
 No window analysis is open
 没有打开的窗口分析
 
@@ -24569,6 +24704,9 @@ The files' own dates
 
 Half-step split on
 半步拆分开启
+
+path moved
+路径已移动
 
 First update's finish {}
 首次更新的完成时间 {}
@@ -25089,6 +25227,9 @@ Longest path
 Near the path within
 路径附近范围
 
+and {} half-step schedules
+以及 {} 个半步进度计划
+
 Finish calculates {} updates{}
 “完成”将计算 {} 次更新{}
 
@@ -25271,6 +25412,12 @@ Recent workspaces
 
 No workspaces opened yet.
 尚未打开过工作区。
+
+SAM reads {} in this file.
+SAM 在此文件中读到的是{}。
+
+Names in the file:
+文件中的名称：
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 预览含一个或多个项目的 XML 文件（纯 .xml，或含一个 XML 的 .zip）。每个项目保留其在文件中的部分以及共享定义和其拥有的基线，写回时仅包含您的编辑。SAM 无法读取的内容会被拒绝，并指出其在文件中的位置。
@@ -29511,6 +29658,9 @@ Test passed: connected to {}; {} projects.
 The sample projects could not be loaded, so nothing was created: {}
 无法加载示例项目，因此未创建任何内容：{}
 
+with {} sample projects
+附带 {} 个示例项目
+
 Created {}{} and saved the alias {}.
 已创建 {}{} 并保存别名 {}。
 
@@ -30918,6 +31068,9 @@ Accepted scenario
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 {0} 个项目的组方案：{2} 个作业中有 {1} 个晚于其进度计算日期开始
 
+{} could not be leveled ({})
+{} 项无法平衡 ({})
+
 Held scenario (replaced)
 保留的方案（已替换）
 
@@ -31089,6 +31242,9 @@ Visualizer 时标逻辑图
 Cannot replace an unknown layout; choose create
 无法替换未知布局；请选择新建
 
+becomes the active layout
+成为当前布局
+
 Unknown saved layout {}. {}
 未知的已保存布局 {}。{}
 
@@ -31172,6 +31328,9 @@ This project's Level settings consider assignments in other projects; leveling d
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 进度计算时已进行资源平衡：{1} 个作业中有 {0} 个晚于其进度计算日期开始
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+平衡后的日期是项目的资源平衡方案；进度计划日期不变。
 
 Commit current changes before preparing or accepting leveling
 准备或接受平衡前请先提交当前更改
@@ -31712,6 +31871,9 @@ The record was not written.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler 已将此工作区旁文件夹中保存的工作移入工作区文件本身（{} 个有意标记列表、{} 个资料包设置、{} 条报审记录、{} 个时间影响分析、{} 个窗口分析）。工作区的备份和副本现在会携带它们。旧文件夹未更改或移除，因此旧版 SAM Scheduler 仍可读取。如果两个工作区文件共用一个文件夹，现在各自持有该文件夹内容的副本，此后相互独立。
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+此 SAM Scheduler 无法读取 {} 个旧文件（由较新版本保存或已损坏），已原样保留。
 
 {} already exists. Nothing was saved.
 {} 已存在。未保存任何内容。
@@ -32564,6 +32726,9 @@ Listed twice: the first one ({}, row {}) is read; this one is not.
 
 Not in this project; not read. Add it in Activities if it belongs.
 不在本项目中；未读取。如确属本项目，请在“作业”中添加。
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+在紧前作业完成之前，此项目的规则在计算进度 (F9) 时不接受顺序颠倒的工作。
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 更改，但顺序颠倒：{}。按所报内容保留；进度计划健康度会将其列出以供审阅。{}
@@ -34287,9 +34452,6 @@ Revised: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 新增 {}  删除 {}  更改 {}  未更改 {}
 
-Not compared: {}
-未比较：{}
-
 Grouped by activity
 按作业分组
 
@@ -34376,6 +34538,9 @@ Replace the {} with a {} constraint, or move the date to the project's Must Fini
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 将 {} 链接到后续作业（通常为项目的完成里程碑），使其延误能传到项目完成。进度计划本身未更改。
+
+with a lag of {}d
+延时 {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 将 {} 到 {} 的链接设为无延时的完成-开始，或将等待或搭接单列为作业。进度计划本身未更改。
@@ -34815,50 +34980,17 @@ Scheduling/Leveling Report - {} - {}
 Default Project
 默认项目
 
-Scheduling 
+Scheduling
 进度计算
 
-Leveling 
+Leveling
 资源平衡
 
-Ignore relationships to and from other projects 
-忽略与其他项目之间的逻辑关系
-
-Make open-ended activities critical 
-将开口端作业视为关键
-
-Use Expected Finish Dates 
-使用预计完成日期
-
-Schedule automatically when a change affects dates 
-当更改影响日期时自动进度计算
-
-Level resources during scheduling 
-进度计算时进行资源平衡
-
-Recalculate assignment costs after scheduling 
-进度计算后重新计算分配费用
-
-When scheduling progressed activities use 
-对已开展作业进行进度计算时使用
-
-Calculate start-to-start lag from 
-开始-开始延时的计算起点
-
-Define critical activities as 
-关键作业定义为
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 将总浮时小于或等于以下值的作业定义为关键作业
 
-Compute Total Float As 
+Compute Total Float As
 总浮时计算方式
-
-Calculate float based on finish date of 
-浮时计算所依据的完成日期
-
-Calendar for scheduling Relationship Lag 
-计算逻辑关系延时的日历
 
 Level Priority {}
 平衡优先级 {}
@@ -35244,6 +35376,12 @@ Group levels: {}
 Literal filter: {}
 文字过滤器：{}
 
+and {} nested group(s)
+以及 {} 个嵌套组
+
+highlighting the matches
+突出显示匹配项
+
 Named filter {}: {} rules{} joined by {}{}
 命名过滤器 {}：{} 条规则{}，以{}连接{}
 
@@ -35261,6 +35399,9 @@ Summary rules: {}
 
 Activity Network: {} box fields, {} spacing{}
 网络图：{} 个框内字段，{} 间距{}
+
+link labels
+关系标签
 
 Tracking layout: {} rows, {} columns
 跟踪布局：{} 行，{} 列
@@ -35543,6 +35684,12 @@ On an imported source project only project, WBS, resource and assignment fields 
 
 {} of {} pass
 {1} 项中 {0} 项通过
+
+{} fail, with how each is fixed and the items marked deliberate
+{} 项未通过，附各项的修正方法和标记为有意的项目
+
+with the review items and the items marked deliberate
+附待审阅的项目和标记为有意的项目
 
 {} submission, data date {} (packed {})
 {} 报审，数据日期 {}（打包于 {}）
@@ -35997,6 +36144,15 @@ Threshold {}: {}
 Threshold value out of range
 临界值超出范围
 
+Primary baseline {} date {}.
+主要基线 {} 日期 {}。
+
+Responsible user {}.
+负责用户 {}。
+
+Tracking layout {}.
+跟踪布局 {}。
+
 WBS element {} (rolled up over its activities)
 WBS 元素 {}（按其作业汇总）
 
@@ -36426,6 +36582,9 @@ Lag (h)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 跟踪逻辑：{1} 中的 {0}（{2} 层紧前作业和 {3} 层后续作业；关键：{4}；结果 {5}）\n
 
+non-driving
+非驱动
+
 There is no saved layout named {}
 没有名为 {} 的已保存布局
 
@@ -36446,6 +36605,9 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 跟踪布局 {}（{}），汇总周期 {}，数据日期 {}{}\n
+
+(stored summary is stale: see reasons)
+(已存储的汇总已过期：见原因)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 {} 的 ID 中含有逗号，而逗号在此处用于分隔 ID。请在“作业详情 > 逻辑关系”中更改。
@@ -36695,9 +36857,6 @@ Project, WBS and resource codes
 
 User defined fields
 用户定义字段
-
-Leveling
-资源平衡
 
 Schedule check settings
 进度计划检查设置
@@ -38112,11 +38271,8 @@ Baseline assignment references a missing snapshot
 New project admission requires readable baseline capsules: {}
 新项目接纳要求可读取的基线胶囊：{}
 
-Source calendar 
+Source calendar
 源日历
-
-Calendar 
-日历
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 日历 {}：基准日历需要日历类型（项目或资源）
@@ -38970,9 +39126,6 @@ EPS 节点 {} 不存在，因此无法删除。
 EPS node {} is deleted twice in one change.
 EPS 节点 {} 在一次更改中被删除两次。
 
-Project {} is not mapped in this EPS namespace.
-项目 {} 未映射到此 EPS 命名空间。
-
 Project {} is both placed and unplaced in one change.
 项目 {} 在一次更改中既被放置又被取消放置。
 
@@ -39392,6 +39545,9 @@ Funding source {} is nested deeper than {} levels.
 
 Add funding source {}: {}
 添加资金来源 {}：{}
+
+default share {}%
+默认份额 {}%
 
 Funding source {}: name {} to {}
 资金来源 {}：名称由 {} 改为 {}
@@ -39815,6 +39971,9 @@ Two activity fields share an ID or a name (ignoring case)
 
 {} with {} steps
 {} 含 {} 个步骤
+
+with responsibilities
+含职责
 
 {} with {} values
 {} 含 {} 个值
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large。服务器或代理拒绝了请求大小。请拆
 SAM LAN request failed with HTTP {}.
 SAM LAN 请求失败，HTTP {}。
 
+Current revision {}.
+当前版本 {}。
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}。{}{}
 
@@ -45104,6 +45266,9 @@ The SAM server at {} did not answer. Check that the server is running, that the 
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 无法与 {} 处的 SAM 服务器通信。请检查地址和网络，然后重试。
+
+more than one save since your Preview
+自您预览后已保存不止一次
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {} 的版本为 {}，早于您保存时所基于的版本 {}。保存前请重新打开。
@@ -45161,6 +45326,9 @@ This server is older than this program, so it saved the merged project without c
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} 结果未知：再次更改代码前请在项目列表中检查 {} 和 {}。
+
+more than one change since your Preview
+自您预览后已更改不止一次
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {} 的版本为 {}，早于您的更改审阅时所依据的版本 {}。更改前请重新读取。
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP 必须是 1 或更大的整数，而非 {}。备份 {} 已写入
 {} The backup {} itself was written and kept.
 {} 备份 {} 本身已写入并保留。
 
+(copied to {})
+(已复制到 {})
+
+(retention kept {}, removed {})
+(保留策略：保留 {}，删除 {})
+
 The saved project state is not in the backup's bytea form.
 备份中已保存的项目状态不是 bytea 形式。
 
@@ -46175,6 +46349,9 @@ This import would disable every usable administrator. Deselect an administrator 
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 以版本 1 创建账户 {}，新令牌在提交时仅显示一次{}。
+
+and the profile {} on project {}
+以及配置文件 {}（项目 {}）
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 更新账户 {} 已存储的姓名和电子邮件，并将其记录为由 LDIF 配置。
@@ -46893,6 +47070,9 @@ The administrator who last set this job up is no longer an enabled account. Edit
 Applied actuals up to {} {} on
 已应用实际值至 {} {}于
 
+First skipped: {}
+首个跳过的项：{}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 您的编辑所基于的版本 {} 已不再保留，因此无法合并该编辑。请刷新后重新进行更改。
 
@@ -47348,6 +47528,9 @@ You have this project already.
 
 {} {} this project now.
 {}现在{}此项目。
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+其中还包含 {} 的数据。请一并共享，否则对方无法打开此项目。
 
 {} has this project only as part of the team now.
 {} 现在仅作为团队成员拥有此项目。
@@ -47970,6 +48153,48 @@ XER 导出作业任务所有者的凭据摘要无效。
 The project revision changed during XER preview.
 XER 预览期间项目版本已更改。
 
+Western European letters
+西欧字母
+
+Arabic or Persian letters
+阿拉伯语或波斯语字母
+
+Cyrillic letters
+西里尔字母
+
+Turkish letters
+土耳其语字母
+
+Central European letters
+中欧字母
+
+Greek letters
+希腊字母
+
+Hebrew letters
+希伯来字母
+
+Baltic letters
+波罗的海字母
+
+Thai letters
+泰文字母
+
+Simplified Chinese characters
+简体中文字符
+
+Traditional Chinese characters
+繁体中文字符
+
+Japanese characters
+日文字符
+
+Korean characters
+韩文字符
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+该文件未说明所用的文字。SAM 按{}读取。如果名称显示不正确，请重新导入并选择其他文件编码。
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 SAM 不能读取编码 {}。请使用 utf8 或 windows1252（utf-8 和 windows-1252 也可以）。
 
@@ -47982,13 +48207,13 @@ The file is UTF-8, so it was read as UTF-8 rather than the chosen Windows-1252.
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 文件不是有效的 UTF-8，因此按 Windows-1252 读取，而不是按所选的 UTF-8 读取。
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 {} 行 TASKRSRC 未载入：同一资源、角色、费用科目和价格对同一作业的后续分配，例如
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 {} 行 TASKRSRC 未载入：文件没有为各行指定的资源作任何定义（没有 RSRC 行），例如 ；这些行仍会设定其作业的工期
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 {} 行 TASKACTV 未载入：文件没有为各行指定的分类码定义任何作业分类码（没有 ACTVCODE 行），例如
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ The file has no %E end line; read as it stands
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 文件在最后一行之前就结束了，可能已被截断。请重新导出，然后导入新文件。
+
+in table {}
+在表 {} 中
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 此文件以 UTF-16 文本保存，SAM 不能读取。请另存为 UTF-8（或 Windows-1252）文本后再使用。
@@ -48699,6 +48927,9 @@ The date is out of range
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 日历 {} 对某些日期有自己的工作周；它们已作为 {} 个指定日期导入{}。
 
+for ten years from a year before the project starts
+自项目开始前一年起共十年
+
 A Calendar has no UID
 某个 Calendar 没有 UID
 
@@ -48765,6 +48996,9 @@ The file does not hold the calendar of {}: {}. They use the project's calendar.
 {} inactive tasks were
 {} 个非活动任务
 
+Check the start of what followed: {}.
+请检查其后续部分的开始：{}。
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 指向项目摘要任务、任务自身或文件中不存在的任务的链接已略去，涉及{}：{}。
 
@@ -48776,6 +49010,9 @@ Links to the project summary, to the task itself or to a task that is not in the
 
 {} tasks have
 {} 个任务
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM 也按该日历计算其后的延时：请检查指向 {} 的关系。
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {}的延时按经过时间（日历天）计：指向 {} 的链接。SAM 按工作时间计算延时，因此每个延时改为截至同一日期的工作时间。如果它们之前的工作发生移动，请检查。
@@ -49464,6 +49701,9 @@ Required calendar {} is missing
 Global {} {}: {}{} ({} action).
 全局{} {}：{}{}（{} 操作）。
 
+the database's data differs from the file's
+数据库中的数据与文件不同
+
 Project calendar is missing
 缺少项目日历
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id 可能引用了已删除的行，但其 UDFTYPE 主题未知
 
 {}: no complete retained XER mapping for this edit
 {}：此编辑没有完整的保留 XER 映射
+
+{} value(s) that could not be divided exactly were kept as written
+{} 个无法整除的值按原样保留
 
 {} (or just {}), {}
 {}（或仅 {}），{}
@@ -51183,6 +51426,9 @@ Backup made at {}, but the older backup {} could not be removed: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 已在 {} 创建备份。此处保留此工作区最新的 {} 个备份；已删除 {}。
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+同名文件的旧备份仍保留在原处：{}。没有迹象表明它们属于此工作区。如不需要，请自行删除。
+
 Choose a backup file, not the open workspace.
 请选择备份文件，而不是打开中的工作区。
 
@@ -51285,8 +51531,14 @@ The {} slot belongs to an omitted baseline. Check it out to change its assignmen
 {} to {}. Project payload {}
 {} 到 {}。项目数据量 {}
 
+Changed fields  {}
+已更改的字段  {}
+
 Unnamed baseline
 未命名基线
+
+(stays at origin)
+(保留在原处)
 
 The transfer changed since Preview. Review the current transfer and try again.
 自“预览”以来传输内容已更改。请审阅当前传输内容后重试。
@@ -51326,6 +51578,9 @@ The check-in source changed since Preview.
 
 The working database still has a separate journal. Checkout could not be staged.
 工作数据库仍有单独的日志文件。无法暂存签出。
+
+Recovery files are in {}.
+恢复文件位于 {}。
 
 Unable to publish {}: {}.{}
 无法发布 {}：{}。{}
@@ -51488,6 +51743,9 @@ The approved state must be a 64-character digest or the saved Preview file ({}: 
 
 {}: the Preview's project state could not be read: {}
 {}：无法读取“预览”的项目状态：{}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+版本历史有缺口；在用备份修复之前请勿保存。
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {} 位于版本 {}，早于您保存所依据的版本 {}。请重新打开后再保存。
@@ -51858,11 +52116,26 @@ A shared project previews one WBS change at a time: apply the new WBS Code first
 A subscription gives your team one shared place for its schedules, lists and settings.
 订阅可为您的团队提供一个共享位置，存放进度计划、列表和设置。
 
+Activity moved to WBS 
+作业已移至 WBS
+
 Bring it into your team's own server.
 将其带入您团队自己的服务器。
 
 Built-in: Classic schedule
 内置：经典进度计划
+
+Calculate float based on finish date of 
+浮时计算所依据的完成日期
+
+Calculate start-to-start lag from 
+开始-开始延时的计算起点
+
+Calendar 
+日历
+
+Calendar for scheduling Relationship Lag 
+计算逻辑关系延时的日历
 
 Choose an external application first; the project's name or identifier is typed in the box.
 请先选择外部应用程序；在框中输入项目的名称或标识。
@@ -51915,6 +52188,9 @@ Compared with: nothing (the first submission)\n
 Compared with: {}, data date {}\n
 对比对象：{}，数据日期 {}\n
 
+Compute Total Float As 
+总浮时计算方式
+
 Connect an app to your team's cloud.
 将应用连接到您团队的云端。
 
@@ -51932,6 +52208,12 @@ Ctrl+Num -
 
 Data date: {}\n
 数据日期：{}\n
+
+Define critical activities as 
+关键作业定义为
+
+Define critical activities as Total Float less than or equal to 
+将总浮时小于或等于以下值的作业定义为关键作业
 
 Delete Relationship...
 删除逻辑关系...
@@ -52002,6 +52284,9 @@ Held by
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 “帮助 > 联机帮助”打开管理员在“管理首选项”的“选项”中设置的帮助位置。如果该选项设为始终启动联机帮助，F1 会打开它而不是本窗口。在本会话读取过这些首选项之前，SAM 不知道该位置，使用本地帮助。
 
+Ignore relationships to and from other projects 
+忽略与其他项目之间的逻辑关系
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 在浏览器试用版中，您的工作随时保存在此浏览器中。若要另存为文件，请免费安装 SAM 或订阅。
 
@@ -52017,8 +52302,17 @@ Keep this project on your computer, or share it with your team.
 Keep working in the browser
 继续在浏览器中工作
 
+Level resources during scheduling 
+进度计算时进行资源平衡
+
+Leveling 
+资源平衡
+
 Make it yours
 让它成为您的项目
+
+Make open-ended activities critical 
+将开口端作业视为关键
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 Microsoft Project XML 为任务和资源各提供十个大纲代码。此项目有 {} 个项目作业分类码类型和 {} 个资源分类码类型。请在导出前将每组减少到十个。
@@ -52091,6 +52385,9 @@ Project: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 按新数据日期 {} 读取。“应用”会先在同一“审阅更改”中将项目数据日期移到该日期。
+
+Recalculate assignment costs after scheduling 
+进度计算后重新计算分配费用
 
 Relationships: set them in Activity Details > Relationships.
 逻辑关系：请在“作业详情 > 逻辑关系”中设置。
@@ -52197,6 +52494,12 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 进度计划健康度：{}\n
 
+Schedule automatically when a change affects dates 
+当更改影响日期时自动进度计算
+
+Scheduling 
+进度计算
+
 See SAM Cloud
 了解 SAM Cloud
 
@@ -52223,6 +52526,9 @@ Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link bet
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 源 Microsoft Project XML 2002/3 布局；任务和资源的 UID 是 SAM 的（不写入数据库 id）；SAM 自己的 Microsoft Project 导入可读回此布局。
+
+Source calendar 
+源日历
 
 Submission Pack {}\n
 报审资料包 {}\n
@@ -52293,8 +52599,14 @@ Type in the Issue Notes box; SAM saves the notes when you leave it
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 请输入首个管理员的密码并按 Enter。输入时会显示在屏幕上；为避免此情况，请将其放入文件并使用 --password-file。
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 用法：sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+使用预计完成日期
 
 WBS {}{}
 WBS {}{}
@@ -52302,14 +52614,23 @@ WBS {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 想修复吗？SAM Scheduler 免费使用，在那里导入此文件即可。
 
+When scheduling progressed activities use 
+对已开展作业进行进度计算时使用
+
 Windows and Mac. Your project comes along.
 支持 Windows 和 Mac。您的项目一同带走。
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 没有 SAM Types 时，固定数量对应固定单位时间用量，固定工期对应固定工期和单位时间用量，固定工时对应固定数量。Must Start On 和 Must Finish On 对应“开始于”和“完成于”。带完成限制条件的里程碑成为完成里程碑，否则成为开始里程碑。
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 写出含资源、费率表 A 至 E、分配和重复日历例外的 Microsoft Project XML。如果项目有与其他项目的链接、继承全局日历的日历、从源文件保留的额外资源详情、第二种货币、配合作业或 WBS 汇总作业、强制开始或强制完成或第二个限制条件、预计完成、复工或外部日期、分配上的逐小时覆盖、仅保存在本工作区的基线、已接受的资源平衡、没有单一根的 WBS，或不是整数天的月份，则不写入任何内容。
+
+Your edit is kept. 
+您的编辑已保留。
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 MPP 文件。
@@ -52364,6 +52685,12 @@ the published 14-point standard
 
 {} It is {} now: the finish moved {} {} later.
 {}现在为 {}：完成日期推迟了 {} {}。
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} 行 TASKACTV 未载入：文件没有为各行指定的分类码定义任何作业分类码（没有 ACTVCODE 行），例如
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} 行 TASKRSRC 未载入：同一资源、角色、费用科目和价格对同一作业的后续分配，例如
 
 {} comes with a subscription
 {} 随订阅提供

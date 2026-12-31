@@ -148,6 +148,14 @@ fn context(moves: bool) -> ImportContext {
 
 fn encoding_of(bytes: &[u8]) -> TextEncoding { if std::str::from_utf8(bytes).is_ok() { TextEncoding::Utf8 } else { TextEncoding::Windows1252 } }
 
+/// A file before `read`, with the code page a person named: only an XER is written in one.
+pub fn told(bytes: Vec<u8>, encoding: Option<&str>) -> Result<(Vec<u8>, Option<TextEncoding>)> {
+    let Some(name) = encoding else { return Ok((bytes, None)) };
+    let bytes = if bytes.starts_with(b"PK") { sam_exchange::xer_zip::unpack_if_zip(bytes.clone()).unwrap_or(bytes) } else { bytes };
+    if !bytes.starts_with(b"ERMHDR") { return Ok((bytes, sam_exchange::TextEncoding::parse(name).ok())); }
+    sam_exchange::code_page::told(bytes, name).map(|(bytes, encoding)| (bytes, Some(encoding)))
+}
+
 /// What people said about the columns of spreadsheets: of this file, and of others before it.
 #[derive(Clone, Debug, Default)]
 pub struct Told { pub columns: Option<Columns>, pub remembered: Remembered }
@@ -284,8 +292,9 @@ pub fn parcels(bytes: &[u8], encoding: Option<TextEncoding>, found: &[Found]) ->
         let source = if kind_inside(bytes) == Some("xml") {
             crate::obs_import::FileSource::Xml { bytes: bytes.to_vec() }
         } else {
-            let bytes = sam_exchange::xer_zip::unpack_if_zip(bytes.to_vec())?;
-            let encoding = match encoding.unwrap_or_else(|| encoding_of(&bytes)) { TextEncoding::Utf8 => "utf8", TextEncoding::Windows1252 => "windows1252" }.to_owned();
+            // Unicode before it goes, so that an older server reads the same letters.
+            let bytes = sam_exchange::code_page::unicode(sam_exchange::xer_zip::unpack_if_zip(bytes.to_vec())?);
+            let encoding = match encoding.filter(|_| std::str::from_utf8(&bytes).is_err()).unwrap_or_else(|| encoding_of(&bytes)) { TextEncoding::Utf8 => "utf8", TextEncoding::Windows1252 => "windows1252" }.to_owned();
             crate::obs_import::FileSource::Xer { bytes, encoding, policy: Default::default() }
         };
         let request = crate::obs_import::FileRequest { source, context: context(false), expected_revisions: Default::default(), new_copies: Default::default() };

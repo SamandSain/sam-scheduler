@@ -2568,6 +2568,9 @@ Token name
 Expires in
 Срок действия
 
+ days
+ дн.
+
 Allow reviewed saves. Leave off for read only.
 Разрешить сохранения после проверки. Без этого — только чтение.
 
@@ -4494,6 +4497,9 @@ Baseline Comparison: {}
 Baseline compared with the current project{}
 Базовый план в сравнении с текущим проектом{}
 
+(unsaved changes)
+(есть несохранённые изменения)
+
 Page {page} of {pages}
 Страница {page} из {pages}
 
@@ -5058,6 +5064,9 @@ That chart box template does not exist.
 A built-in template has that name. Choose another name.
 Это название носит встроенный шаблон. Выберите другое название.
 
+{} target
+Цель {}
+
 Logic - Activities missing predecessors or successors.
 Логика: работы без предшественников или последователей.
 
@@ -5120,9 +5129,6 @@ Target
 
 {} threshold
 Порог {}
-
-{} target
-Цель {}
 
 Save Report To
 Сохранить отчёт в
@@ -7830,12 +7836,6 @@ Showing the newest {} of {} revisions.
 File encoding
 Кодировка файла
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 Глобальные данные
 
@@ -8285,6 +8285,9 @@ Document change ready for review
 
 The saved draft could not be set aside: {}
 Не удалось отложить сохранённый черновик: {}
+
+It was kept at {}.
+Сохранено в {}.
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 Из сохранённого черновика восстановлены незафиксированные изменения. «Зафиксировать изменения» (F10) сохранит их.
@@ -9189,6 +9192,9 @@ Shared EPS directory opened
 Shared EPS directory saved
 Общий каталог EPS сохранён
 
+Project {} is not mapped in this EPS namespace.
+Проект {} не сопоставлен в этом пространстве имён EPS.
+
 {} at revision {}.{}
 {} в ревизии {}.{}
 
@@ -9366,11 +9372,17 @@ Preview the CPP package before creating it.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 Экспортирован IPMDAR Schedule Performance Dataset (байт: {}): {}.{}
 
+{} activities were left out: {}.
+Не вошли работы ({}): {}.
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 Экспортирован IPMDAR Contract Performance Dataset (пакетов работ: {}, {}, байт: {}): {}.{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 Экспортирован UN/CEFACT XML (байт: {}): {}.{}
+
+Baselines stayed in SAM.
+Базовые планы остались в SAM.
 
 Activity cost {}, cost to date {}.
 Стоимость работ {}, затраты на текущую дату {}.
@@ -11184,6 +11196,9 @@ No project name contains "{}".
 Replaced {} project name(s).
 Заменено названий проектов: {}.
 
+Not changed: {}.
+Не изменено: {}.
+
 Close {}
 Закрыть {}
 
@@ -11301,8 +11316,14 @@ Batch end
 Every
 Каждые
 
+ week(s)
+ нед.
+
 ending on
 с окончанием в
+
+ month(s), to the month's last day
+ мес., до последнего дня месяца
 
 Every Year
 Каждый год
@@ -11493,6 +11514,9 @@ The project changed since this Preview. Preview the change again. Nothing was sa
 Could not start the global change request: {}
 Не удалось начать запрос глобального изменения: {}
 
+{} row(s) excluded
+исключено строк: {}
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 Применить {} «{}»: проверено {}, изменено {}, без изменений {}{}. Отброшено записей отмены: {}.
 
@@ -11501,6 +11525,9 @@ Undo application {} of {} "{}".
 
 Save rule {}{}.
 Сохранить правило {}{}.
+
+(replacing the existing rule)
+(заменяет существующее правило)
 
 Remove rule {}.
 Удалить правило {}.
@@ -13674,6 +13701,9 @@ Shared project opened. {}
 Shared project opened.
 Общий проект открыт.
 
+Your duration edit is kept.
+Ваша правка длительности сохранена.
+
 Opened the project read-only.{}
 Проект открыт только для чтения.{}
 
@@ -13701,8 +13731,11 @@ Schedule preview ready. F10 commits the shared schedule.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 Пока SAM рассчитывал график, кто-то сохранил изменение. Нажмите F9 ещё раз.
 
-Your edit is kept. 
+Your edit is kept.
 Ваша правка сохранена.
+
+Or merge your change with the latest revision in the window that opened.
+Или объедините своё изменение с последней ревизией в открывшемся окне.
 
 The server's reply was not what SAM expected. Refresh before retrying.
 Ответ сервера отличается от ожидаемого SAM. Обновите перед повторной попыткой.
@@ -14256,6 +14289,9 @@ This server is older than your SAM and cannot take pasted rows yet. Nothing was 
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 Этот сервер старше вашего SAM и пока не может создавать суммарные элементы из таблицы работ. Ничего не изменено.
 
+Or merge it with the latest revision in the window that opened.
+Или объедините её с последней ревизией в открывшемся окне.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Сохранённое сервером не совпадает с подтверждённым вами изменением. Обновите перед повторной попыткой.
 
@@ -14279,6 +14315,12 @@ Review the new Project ID. Nothing has changed until you Confirm.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 Сохранённое сервером не совпадает с подтверждённым вами новым ID проекта. Обновите перед повторной попыткой.
+
+1 other project follows.
+Изменится ещё 1 проект.
+
+{} other projects follow.
+Изменятся и другие проекты: {}.
 
 Project ID {} is now {} (version {}).{}
 ID проекта {} теперь {} (версия {}).{}
@@ -14528,6 +14570,9 @@ Columns (title and alignment are this layout's own)
 
 Activity ID is required in every layout
 ID работы обязателен в каждом макете
+
+ wide
+ ширина
 
 Width of {}
 Ширина {}
@@ -15543,6 +15588,9 @@ Within total float · {}% max overallocation
 Unrestricted leveling
 Выравнивание без ограничений
 
+{} minimum float
+минимальный резерв {}
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 Полный резерв, который сохраняет каждая задержанная работа. Нужны настройки выравнивания в пределах полного резерва.
 
@@ -15669,6 +15717,9 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}, {} и ещё {}
 
+Newer changes show when you finish yours
+Более новые изменения появятся, когда вы закончите свои
+
 Live with {}{}
 Совместно с {}{}
 
@@ -15689,6 +15740,12 @@ Somebody
 
 You
 Вы
+
+Click to stop following
+Щёлкните, чтобы перестать следить
+
+Click to follow
+Щёлкните, чтобы следить
 
 Following {}
 Следим за {}
@@ -16290,8 +16347,23 @@ Needs the server:
 Projects enabled: {}. Accounts enabled: {}.
 Включённые проекты: {}. Включённые учётные записи: {}.
 
+Open offline session: {} by {} from revision {}.
+Открытый автономный сеанс: {}, {}, с ревизии {}.
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {}: ревизия {}. Автономное редактирование: проект {}; эта учётная запись {}.
+
+You have an offline session open from revision {}.
+У вас открыт автономный сеанс с ревизии {}.
+
+You can take an offline copy.
+Вы можете взять автономную копию.
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+Вы не можете работать с этим проектом автономно; попросите администратора разрешить это для проекта и вашей учётной записи.
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+Согласовал(а) {}: копия с ревизии {}, проект был на {}, сохранено как {}; автономных изменений: {}, решено конфликтов: {}.{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 Автономная копия {} уже есть. Сначала восстановите связь или отмените её; новая копия потеряла бы автономные правки.
@@ -16484,6 +16556,12 @@ Project {} is {} by {}{} (since revision {}). You can open it to read.
 
 {} (saved revision {}, this window shows {})
 {} (сохранённая ревизия {}, в этом окне показана {})
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+Ваши несохранённые правки нельзя сохранить поверх более новой копии; «Перезагрузить» сначала спросит, сохранить их или отбросить.
+
+Reload to see the change.
+Перезагрузите, чтобы увидеть изменение.
 
 Another program saved {}.{}
 Другая программа сохранила {}.{}
@@ -17469,6 +17547,9 @@ Portrait
 Landscape
 Альбомная
 
+ mm margins
+ мм поля
+
 Down, then over
 Вниз, затем вправо
 
@@ -18351,6 +18432,12 @@ The printer list is not read in this build.
 Printing uses {}.
 Печать использует {}.
 
+Page Setup takes its paper and orientation.
+Параметры страницы берут его бумагу и ориентацию.
+
+Page Setup kept its own paper and orientation: {}
+Параметры страницы оставили свою бумагу и ориентацию: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 Не удалось открыть настройку принтера Windows ({}); вместо этого показан список принтеров SAM.
 
@@ -18824,6 +18911,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 Удалён {}, сохранённых ревизий: {}{}.
+
+and its EPS placement
+и его место в EPS
 
 Could not start the project copy request: {}
 Не удалось начать запрос копирования проекта: {}
@@ -19577,6 +19667,9 @@ Could not start the reflection request: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (было {}; источник сейчас {}; отражение {})
+
+already in the source
+уже в источнике
 
 Reflections are unavailable here: {}
 Отражения здесь недоступны: {}
@@ -20733,6 +20826,9 @@ ID существующего риска изменить нельзя.
 The risk changed since removal was requested. Select it again.
 Риск изменился после запроса удаления. Выберите его снова.
 
+value 
+значение 
+
 The exposure cost is this percent of the cost impact level's cost
 Стоимость подверженности — этот процент от стоимости уровня влияния по стоимости
 
@@ -20831,6 +20927,9 @@ Impact levels
 
 Score bands
 Диапазоны баллов
+
+from score 
+от балла 
 
 Add band
 Добавить диапазон
@@ -20961,8 +21060,14 @@ Child roles: {}
 Dated rates: {}
 Ставки по датам: {}
 
+(primary role)
+(основная роль)
+
 Role demands
 Потребности в ролях
+
+{}  planned {}  remaining {}
+{}  план {}  остаток {}
 
 Roles, resource proficiency and role demand for the open project.
 Роли, квалификация ресурсов и потребность в ролях открытого проекта.
@@ -21071,6 +21176,9 @@ Role changed. Review it, then Commit saves it; Undo and Redo are available.
 
 Resources for {} | {}
 Ресурсы для {} | {}
+
+Primary role
+Основная роль
 
 Change {}…
 Изменить {}…
@@ -21185,6 +21293,9 @@ In a shared project, compare the open project, its submissions and its baselines
 
 Choose a revised and an original schedule.
 Выберите пересмотренный и исходный графики.
+
+Not compared: {}
+Не сравнивалось: {}
 
 Name the file to write.
 Задайте имя файла для записи.
@@ -21428,6 +21539,9 @@ No longer failing, still marked: {} ({}). Remove Mark takes it back.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 Дата данных {} · работ: {}, связей: {} · рассчитано SAM сейчас · пороги и цели из {}
+
+Not counted: {}.
+Не учтено: {}.
 
 How to fix
 Как исправить
@@ -22527,6 +22641,9 @@ Current: the stored values equal a fresh summarization of the saved project.
 Stale: the project no longer gives the stored values.
 Устарела: проект больше не даёт сохранённые значения.
 
+Changed rows: {}
+Изменённые строки: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 Показаны первые {} из {} строк. Сводка хранит все строки.
 
@@ -22767,8 +22884,11 @@ ID работы изменён. Доступна отмена.
 Activity name changed. Undo is available.
 Название работы изменено. Доступна отмена.
 
-Activity moved to WBS 
+Activity moved to WBS
 Работа перемещена в ИСР
+
+Undo is available.
+Можно отменить.
 
 Relationships changed. F9 recalculates; F10 commits.
 Связи изменены. F9 пересчитывает; F10 фиксирует.
@@ -22868,6 +22988,9 @@ Confirm the first cell's change, then Range Paste again for the rest.
 
 Pasted {} cell(s){}. Undo is available.
 Вставлено ячеек: {}{}. Доступна отмена.
+
+{} read-only skipped
+пропущено ячеек только для чтения: {}
 
 Could not save the table settings: {}
 Не удалось сохранить настройки таблицы: {}
@@ -23288,6 +23411,15 @@ Distributed data or processing functions are a characteristic of the application
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 Применить объём {}? Оставшийся объём назначений в охвате ({}) будет заменён (и плановый объём на не начатых работах).
+
+{} assignments are added.
+Добавляется назначений: {}.
+
+{} activities are skipped.
+Пропускается работ: {}.
+
+Undo reverts it.
+«Отменить» вернёт всё назад.
 
 {} ({}) is a whole count
 {} ({}) — это целое количество
@@ -24543,6 +24675,9 @@ Checks
 Analyst Note: {}
 Примечание аналитика: {}
 
+progress {}, revisions {}
+выполнение {}, правки {}
+
 No window analysis is open
 Нет открытого оконного анализа
 
@@ -24569,6 +24704,9 @@ The files' own dates
 
 Half-step split on
 Разделение полушагом включено
+
+path moved
+путь сместился
 
 First update's finish {}
 Окончание первой актуализации {}
@@ -25089,6 +25227,9 @@ Longest path
 Near the path within
 Близко к пути в пределах
 
+and {} half-step schedules
+и графиков полушага: {}
+
 Finish calculates {} updates{}
 «Готово» рассчитывает актуализации: {}{}
 
@@ -25271,6 +25412,12 @@ Recent workspaces
 
 No workspaces opened yet.
 Рабочие пространства ещё не открывались.
+
+SAM reads {} in this file.
+SAM читает в этом файле: {}.
+
+Names in the file:
+Имена в файле:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 Просмотр файла XML с одним или несколькими проектами (обычный .xml или содержащий его .zip). Каждый проект сохраняет свою часть файла с общими определениями и своими базовыми планами и записывается обратно только с вашими правками. Всё, что SAM не может прочитать, отклоняется с указанием места в файле.
@@ -29511,6 +29658,9 @@ Test passed: connected to {}; {} projects.
 The sample projects could not be loaded, so nothing was created: {}
 Не удалось загрузить образцы проектов, поэтому ничего не создано: {}
 
+with {} sample projects
+с примерами проектов: {}
+
 Created {}{} and saved the alias {}.
 Создано {}{}; псевдоним {} сохранён.
 
@@ -30918,6 +31068,9 @@ Accepted scenario
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 Групповой сценарий проектов: {}; работ, начинающихся позже дат расчёта графика: {} из {}
 
+{} could not be leveled ({})
+не удалось выровнять: {} ({})
+
 Held scenario (replaced)
 Удерживаемый сценарий (заменён)
 
@@ -31089,6 +31242,9 @@ Visualizer Timescaled Logic Diagram
 Cannot replace an unknown layout; choose create
 Нельзя заменить неизвестный макет; выберите создание
 
+becomes the active layout
+становится активным макетом
+
 Unknown saved layout {}. {}
 Неизвестный сохранённый макет {}. {}
 
@@ -31172,6 +31328,9 @@ This project's Level settings consider assignments in other projects; leveling d
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 Ресурсы выровнены при расчёте графика: {} из {} работ начинаются позже дат расчёта графика
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+Выровненные даты — это сценарий выравнивания проекта; даты графика не изменились.
 
 Commit current changes before preparing or accepting leveling
 Перед подготовкой или принятием выравнивания зафиксируйте текущие изменения
@@ -31712,6 +31871,9 @@ The record was not written.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler перенёс сохранённые данные из папок рядом с этим рабочим пространством в сам файл рабочего пространства (списков намеренных отметок: {}, настроек пакета: {}, записей о подачах: {}, анализов влияния на сроки: {}, оконных анализов: {}). Теперь они входят в резервные копии и копии рабочего пространства. Старые папки не изменены и не удалены, поэтому более старый SAM Scheduler по-прежнему их читает. Если два файла рабочих пространств использовали одну папку, у каждого теперь своя копия её содержимого, и дальше они независимы.
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+Старых файлов, которые этот SAM Scheduler не смог прочитать (сохранены более новым или повреждены): {}. Они остались на своих местах.
 
 {} already exists. Nothing was saved.
 {} уже существует. Ничего не сохранено.
@@ -32564,6 +32726,9 @@ Listed twice: the first one ({}, row {}) is read; this one is not.
 
 Not in this project; not read. Add it in Activities if it belongs.
 Нет в этом проекте; не прочитано. Если должна быть, добавьте её в разделе «Работы».
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+Правила этого проекта не допускают работу с нарушением последовательности при расчёте (F9), пока не закончен предшественник.
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Изменения, но с нарушением последовательности: {}. Сохраняется как сообщено; «Оценка качества графика» покажет это для проверки.{}
@@ -34287,9 +34452,6 @@ Revised: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 Добавлено {}  Удалено {}  Изменено {}  Без изменений {}
 
-Not compared: {}
-Не сравнивалось: {}
-
 Grouped by activity
 Сгруппировано по работам
 
@@ -34376,6 +34538,9 @@ Replace the {} with a {} constraint, or move the date to the project's Must Fini
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 Свяжите {} с последователем (обычно с вехой окончания проекта), чтобы задержка по ней доходила до окончания проекта. Сам график не менялся.
+
+with a lag of {}d
+с задержкой {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 Сделайте связь от {} к {} типа «окончание-начало» без задержки или вынесите ожидание или перекрытие в отдельные работы. Сам график не менялся.
@@ -34815,50 +34980,17 @@ Scheduling/Leveling Report - {} - {}
 Default Project
 Проект по умолчанию
 
-Scheduling 
+Scheduling
 Расчёт графика
 
-Leveling 
+Leveling
 Выравнивание
 
-Ignore relationships to and from other projects 
-Игнорировать связи с другими проектами
-
-Make open-ended activities critical 
-Считать работы с разорванными связями критическими
-
-Use Expected Finish Dates 
-Использовать даты ожидаемого окончания
-
-Schedule automatically when a change affects dates 
-Рассчитывать график автоматически, когда изменение влияет на даты
-
-Level resources during scheduling 
-Выравнивать ресурсы при расчёте графика
-
-Recalculate assignment costs after scheduling 
-Пересчитывать стоимость назначений после расчёта графика
-
-When scheduling progressed activities use 
-При расчёте графика с начатыми работами использовать
-
-Calculate start-to-start lag from 
-Считать задержку «начало-начало» от
-
-Define critical activities as 
-Считать критическими работы
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 Считать критическими работы с полным резервом не более
 
-Compute Total Float As 
+Compute Total Float As
 Рассчитывать полный резерв как
-
-Calculate float based on finish date of 
-Рассчитывать резерв по дате окончания
-
-Calendar for scheduling Relationship Lag 
-Календарь для расчёта задержки связи
 
 Level Priority {}
 Приоритет выравнивания {}
@@ -35244,6 +35376,12 @@ Group levels: {}
 Literal filter: {}
 Буквальный фильтр: {}
 
+and {} nested group(s)
+и вложенных групп: {}
+
+highlighting the matches
+с выделением совпадений
+
 Named filter {}: {} rules{} joined by {}{}
 Именованный фильтр {}: правил: {}{}, объединённых через {}{}
 
@@ -35261,6 +35399,9 @@ Summary rules: {}
 
 Activity Network: {} box fields, {} spacing{}
 Сетевой график: полей в блоке: {}, интервал {}{}
+
+link labels
+подписи связей
 
 Tracking layout: {} rows, {} columns
 Макет отслеживания: строк {}, столбцов {}
@@ -35543,6 +35684,12 @@ On an imported source project only project, WBS, resource and assignment fields 
 
 {} of {} pass
 Пройдено {} из {}
+
+{} fail, with how each is fixed and the items marked deliberate
+не пройдено: {}, с указанием, как исправить каждую, и пунктами, отмеченными как намеренные
+
+with the review items and the items marked deliberate
+с пунктами для проверки и пунктами, отмеченными как намеренные
 
 {} submission, data date {} (packed {})
 Подача {}, дата данных {} (упаковано {})
@@ -35997,6 +36144,15 @@ Threshold {}: {}
 Threshold value out of range
 Значение порога вне диапазона
 
+Primary baseline {} date {}.
+Дата основного базового плана {}: {}.
+
+Responsible user {}.
+Ответственный пользователь {}.
+
+Tracking layout {}.
+Макет отслеживания {}.
+
 WBS element {} (rolled up over its activities)
 Элемент ИСР {} (сведён по его работам)
 
@@ -36426,6 +36582,9 @@ Lag (h)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Трассировка логики для {} в {} (уровней предшественников: {}, последователей: {}; критические: {}; результаты {})\n
 
+non-driving
+не определяющая
+
 There is no saved layout named {}
 Нет сохранённого макета с именем {}
 
@@ -36446,6 +36605,9 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 Макет отслеживания {} ({}), период сводки {}, дата данных {}{}\n
+
+(stored summary is stale: see reasons)
+(сохранённая сводка устарела: см. причины)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 ID {} содержит запятую, а здесь она разделяет ID. Измените это в разделе «Сведения о работе > Связи».
@@ -36695,9 +36857,6 @@ Project, WBS and resource codes
 
 User defined fields
 Пользовательские поля
-
-Leveling
-Выравнивание
 
 Schedule check settings
 Параметры проверки графика
@@ -38112,11 +38271,8 @@ Baseline assignment references a missing snapshot
 New project admission requires readable baseline capsules: {}
 Для приёма нового проекта нужны читаемые капсулы базовых планов: {}
 
-Source calendar 
+Source calendar
 Исходный календарь
-
-Calendar 
-Календарь
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 Календарь {}: базовому календарю нужен тип календаря (проекта или ресурса)
@@ -38970,9 +39126,6 @@ EPS node {} does not exist, so it cannot be deleted.
 EPS node {} is deleted twice in one change.
 Узел EPS {} удаляется в одном изменении дважды.
 
-Project {} is not mapped in this EPS namespace.
-Проект {} не сопоставлен в этом пространстве имён EPS.
-
 Project {} is both placed and unplaced in one change.
 Проект {} в одном изменении и размещается, и снимается с расположения.
 
@@ -39392,6 +39545,9 @@ Funding source {} is nested deeper than {} levels.
 
 Add funding source {}: {}
 Добавить источник финансирования {}: {}
+
+default share {}%
+доля по умолчанию {}%
 
 Funding source {}: name {} to {}
 Источник финансирования {}: название {} на {}
@@ -39815,6 +39971,9 @@ Two activity fields share an ID or a name (ignoring case)
 
 {} with {} steps
 {}, шагов: {}
+
+with responsibilities
+с обязанностями
 
 {} with {} values
 {}, значений: {}
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large. Сервер или прокси отклонил
 SAM LAN request failed with HTTP {}.
 Запрос SAM LAN не выполнен: HTTP {}.
 
+Current revision {}.
+Текущая ревизия {}.
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}. {}{}
 
@@ -45104,6 +45266,9 @@ The SAM server at {} did not answer. Check that the server is running, that the 
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 Не удалось связаться с сервером SAM на {}. Проверьте адрес и сеть, затем повторите.
+
+more than one save since your Preview
+более одного сохранения после вашего просмотра
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {} в ревизии {}, что старше ревизии {}, из которой вы сохраняли. Откройте его снова перед сохранением.
@@ -45161,6 +45326,9 @@ This server is older than this program, so it saved the merged project without c
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} Результат неизвестен: прежде чем менять ID снова, проверьте список проектов на наличие {} и {}.
+
+more than one change since your Preview
+более одного изменения после вашего просмотра
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {} в ревизии {}, что старше ревизии {}, с которой сверялось ваше изменение. Прочитайте его снова перед изменением.
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP должен быть целым числом не менее 1,
 {} The backup {} itself was written and kept.
 {} Сама резервная копия {} записана и сохранена.
 
+(copied to {})
+(скопировано в {})
+
+(retention kept {}, removed {})
+(хранение: оставлено {}, удалено {})
+
 The saved project state is not in the backup's bytea form.
 Сохранённое состояние проекта не в форме bytea резервной копии.
 
@@ -46175,6 +46349,9 @@ This import would disable every usable administrator. Deselect an administrator 
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 Создаёт учётную запись {} в ревизии 1 с новым токеном, который показывается один раз при фиксации{}.
+
+and the profile {} on project {}
+и профиль {} в проекте {}
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 Обновляет сохранённые имя и адрес электронной почты учётной записи {} и отмечает её как заведённую через LDIF.
@@ -46893,6 +47070,9 @@ The administrator who last set this job up is no longer an enabled account. Edit
 Applied actuals up to {} {} on
 Фактические данные применены по {} {}
 
+First skipped: {}
+Первым пропущено: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 Ревизия {}, в которой сделана ваша правка, больше не хранится, поэтому правку нельзя объединить. Обновите и сделайте изменение снова.
 
@@ -47348,6 +47528,9 @@ You have this project already.
 
 {} {} this project now.
 {} теперь {} этот проект.
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+Здесь есть и данные: {}. Откройте доступ и к ним, иначе этот проект у этих людей не откроется.
 
 {} has this project only as part of the team now.
 Теперь у {} этот проект только как у части команды.
@@ -47970,6 +48153,48 @@ Invalid XER export job owner credential digest.
 The project revision changed during XER preview.
 Ревизия проекта изменилась во время просмотра XER.
 
+Western European letters
+западноевропейские буквы
+
+Arabic or Persian letters
+арабские или персидские буквы
+
+Cyrillic letters
+кириллица
+
+Turkish letters
+турецкие буквы
+
+Central European letters
+центральноевропейские буквы
+
+Greek letters
+греческие буквы
+
+Hebrew letters
+еврейские буквы
+
+Baltic letters
+балтийские буквы
+
+Thai letters
+тайские буквы
+
+Simplified Chinese characters
+упрощённые китайские иероглифы
+
+Traditional Chinese characters
+традиционные китайские иероглифы
+
+Japanese characters
+японские знаки
+
+Korean characters
+корейские знаки
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+Файл не сообщает, какими буквами он записан. SAM прочитал: {}. Если имена выглядят неверно, импортируйте его ещё раз и выберите другую кодировку файла.
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 SAM не читает кодировку {}. Используйте utf8 или windows1252 (utf-8 и windows-1252 тоже подходят).
 
@@ -47982,13 +48207,13 @@ The file is UTF-8, so it was read as UTF-8 rather than the chosen Windows-1252.
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 Файл не является корректным UTF-8, поэтому он прочитан как Windows-1252, а не как выбранная UTF-8.
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 Не загружено строк TASKRSRC: {} — более позднее назначение того же ресурса, роли, статьи затрат и цены на одну работу, например
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 Не загружено строк TASKRSRC: {} — в файле не определены ресурсы (нет строк RSRC) для ресурса, который называет каждая строка, например ; они всё равно задают длительности своих работ
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 Не загружено строк TASKACTV: {} — в файле не определены коды работ (нет строк ACTVCODE) для кода, который называет каждая строка, например
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ The file has no %E end line; read as it stands
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 Файл кончается раньше своей последней строки, поэтому, возможно, он обрезан. Экспортируйте его снова и импортируйте новый файл.
+
+in table {}
+в таблице {}
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 Этот файл сохранён как текст UTF-16, который SAM не читает. Сохраните его снова как текст UTF-8 (или Windows-1252) и затем используйте.
@@ -48699,6 +48927,9 @@ The date is out of range
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 У календаря {} есть собственные рабочие недели на некоторые даты; они перенесены как дни с датами: {}{}.
 
+for ten years from a year before the project starts
+на десять лет, начиная за год до начала проекта
+
 A Calendar has no UID
 У элемента Calendar нет UID
 
@@ -48765,6 +48996,9 @@ The file does not hold the calendar of {}: {}. They use the project's calendar.
 {} inactive tasks were
 Пропущено неактивных задач: {}
 
+Check the start of what followed: {}.
+Проверьте начало того, что следовало дальше: {}.
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 Связи со сводной задачей проекта, с самой задачей или с задачей, которой нет в файле, пропущены, на {}: {}.
 
@@ -48776,6 +49010,9 @@ Links to the project summary, to the task itself or to a task that is not in the
 
 {} tasks have
 У задач ({})
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM считает по этому календарю и последующие задержки: проверьте связи к {}.
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {} задержка задана в календарном времени: связи с {}. SAM считает задержку в рабочем времени, поэтому каждая стала рабочим временем до той же даты. Проверьте их, если работа перед ними сдвинется.
@@ -49464,6 +49701,9 @@ Required calendar {} is missing
 Global {} {}: {}{} ({} action).
 Глобальный объект {} {}: {}{} (действие {}).
 
+the database's data differs from the file's
+данные в базе отличаются от данных в файле
+
 Project calendar is missing
 Календарь проекта отсутствует
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id может ссылаться на удалённую строк�
 
 {}: no complete retained XER mapping for this edit
 {}: для этой правки нет полного сохранённого соответствия XER
+
+{} value(s) that could not be divided exactly were kept as written
+значений, которые нельзя разделить точно и которые оставлены как есть: {}
 
 {} (or just {}), {}
 {} (или просто {}), {}
@@ -51183,6 +51426,9 @@ Backup made at {}, but the older backup {} could not be removed: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 Резервная копия создана в {}. Здесь сохранены новейшие {} копий этого рабочего пространства; удалено {}.
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+Более старые резервные копии с тем же именем файла остались на месте: {}. Ничто не указывает, что они относятся к этому рабочему пространству. Удалите их сами, если они не нужны.
+
 Choose a backup file, not the open workspace.
 Выберите файл резервной копии, а не открытое рабочее пространство.
 
@@ -51285,8 +51531,14 @@ The {} slot belongs to an omitted baseline. Check it out to change its assignmen
 {} to {}. Project payload {}
 {} в {}. Данные проекта {}
 
+Changed fields  {}
+Изменённые поля  {}
+
 Unnamed baseline
 Базовый план без имени
+
+(stays at origin)
+(остаётся в источнике)
 
 The transfer changed since Preview. Review the current transfer and try again.
 Перенос изменился после предварительного просмотра. Проверьте текущий перенос и повторите попытку.
@@ -51326,6 +51578,9 @@ The check-in source changed since Preview.
 
 The working database still has a separate journal. Checkout could not be staged.
 У рабочей базы данных всё ещё есть отдельный журнал. Взятие на редактирование не удалось подготовить.
+
+Recovery files are in {}.
+Файлы восстановления находятся в {}.
 
 Unable to publish {}: {}.{}
 Не удалось опубликовать {}: {}.{}
@@ -51488,6 +51743,9 @@ The approved state must be a 64-character digest or the saved Preview file ({}: 
 
 {}: the Preview's project state could not be read: {}
 {}: состояние проекта из предварительного просмотра не удалось прочитать: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+В истории ревизий есть пробел; не сохраняйте, пока она не восстановлена из резервной копии.
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {} имеет ревизию {}, более старую, чем ревизия {}, из которой вы сохраняли. Откройте его снова перед сохранением.
@@ -51858,11 +52116,26 @@ A shared project previews one WBS change at a time: apply the new WBS Code first
 A subscription gives your team one shared place for its schedules, lists and settings.
 Подписка даёт вашей команде одно общее место для графиков, списков и настроек.
 
+Activity moved to WBS 
+Работа перемещена в ИСР
+
 Bring it into your team's own server.
 Перенесите его на собственный сервер вашей команды.
 
 Built-in: Classic schedule
 Встроенный: классический график
+
+Calculate float based on finish date of 
+Рассчитывать резерв по дате окончания
+
+Calculate start-to-start lag from 
+Считать задержку «начало-начало» от
+
+Calendar 
+Календарь
+
+Calendar for scheduling Relationship Lag 
+Календарь для расчёта задержки связи
 
 Choose an external application first; the project's name or identifier is typed in the box.
 Сначала выберите внешнее приложение; название или идентификатор проекта вводится в поле.
@@ -51915,6 +52188,9 @@ Compared with: nothing (the first submission)\n
 Compared with: {}, data date {}\n
 Сравнивается с: {}, дата данных {}\n
 
+Compute Total Float As 
+Рассчитывать полный резерв как
+
 Connect an app to your team's cloud.
 Подключите приложение к облаку вашей команды.
 
@@ -51932,6 +52208,12 @@ Ctrl+Num -
 
 Data date: {}\n
 Дата данных: {}\n
+
+Define critical activities as 
+Считать критическими работы
+
+Define critical activities as Total Float less than or equal to 
+Считать критическими работы с полным резервом не более
 
 Delete Relationship...
 Удалить связь...
@@ -52002,6 +52284,9 @@ Held by
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 Справка > Онлайн-справка открывает адрес справки, который ваш администратор хранит в настройках администратора в разделе «Параметры». Если там указано всегда открывать онлайн-справку, F1 открывает её вместо этого окна. Пока эти настройки не прочитаны в этом сеансе, SAM не знает адреса и использует эту локальную справку.
 
+Ignore relationships to and from other projects 
+Игнорировать связи с другими проектами
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 В пробной версии в браузере ваша работа сохраняется в этом браузере по ходу. Чтобы сохранить её в файл, установите SAM бесплатно или оформите подписку.
 
@@ -52017,8 +52302,17 @@ Keep this project on your computer, or share it with your team.
 Keep working in the browser
 Продолжить работу в браузере
 
+Level resources during scheduling 
+Выравнивать ресурсы при расчёте графика
+
+Leveling 
+Выравнивание
+
 Make it yours
 Сделайте его своим
+
+Make open-ended activities critical 
+Считать работы с разорванными связями критическими
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 В Microsoft Project XML есть по десять кодов структуры для задач и для ресурсов. В этом проекте типов кодов работ проекта: {}, типов кодов ресурсов: {}. Сократите каждую группу до десяти перед экспортом.
@@ -52091,6 +52385,9 @@ Project: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Прочитано относительно новой даты данных {}. «Применить» сначала переносит туда дату данных проекта в том же «Просмотре изменений».
+
+Recalculate assignment costs after scheduling 
+Пересчитывать стоимость назначений после расчёта графика
 
 Relationships: set them in Activity Details > Relationships.
 Связи: задайте их в разделе «Сведения о работе > Связи».
@@ -52197,6 +52494,12 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 Оценка качества графика: {}\n
 
+Schedule automatically when a change affects dates 
+Рассчитывать график автоматически, когда изменение влияет на даты
+
+Scheduling 
+Расчёт графика
+
 See SAM Cloud
 Посмотреть SAM Cloud
 
@@ -52223,6 +52526,9 @@ Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link bet
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Структура Microsoft Project XML 2002/3 по источнику; UID задач и ресурсов принадлежат SAM (идентификаторы базы данных не записываются); собственный импорт Microsoft Project в SAM читает эту структуру обратно.
+
+Source calendar 
+Исходный календарь
 
 Submission Pack {}\n
 Пакет подачи {}\n
@@ -52293,8 +52599,14 @@ Type in the Issue Notes box; SAM saves the notes when you leave it
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Введите пароль первого администратора и нажмите Enter. Он будет виден на экране при вводе; чтобы этого избежать, положите его в файл и используйте --password-file.
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 Использование: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+Использовать даты ожидаемого окончания
 
 WBS {}{}
 ИСР {}{}
@@ -52302,14 +52614,23 @@ WBS {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 Хотите исправить? SAM Scheduler бесплатен. Импортируйте туда этот файл.
 
+When scheduling progressed activities use 
+При расчёте графика с начатыми работами использовать
+
 Windows and Mac. Your project comes along.
 Windows и Mac. Ваш проект переедет вместе с вами.
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 Без SAM Types тип Fixed Units соответствует Fixed Units/Time, Fixed Duration — Fixed Duration and Units/Time, а Fixed Work — Fixed Units. Must Start On и Must Finish On соответствуют Start On и Finish On. Веха с ограничением окончания становится вехой окончания, иначе — вехой начала.
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Записывает Microsoft Project XML с ресурсами, таблицами ставок A–E, назначениями и повторяющимися исключениями календарей. Ничего не записывается, если в проекте есть связи с другими проектами, календари, наследующие глобальный, дополнительные сведения о ресурсах из исходного файла, вторая валюта, работы типа «уровень усилий» или «сводка ИСР», «Обязательное начало» или «Обязательное окончание» или второе ограничение, ожидаемое окончание, дата возобновления или внешние даты, почасовая замена в назначении, базовые планы только в этом рабочем пространстве, принятое выравнивание, ИСР без единого корня или месяц не из целого числа дней.
+
+Your edit is kept. 
+Ваша правка сохранена.
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 Ваш собственный проект открыт. SAM хранит его в этом браузере, пока вы работаете. Команда «Сохранить» отдаёт его в виде файла MPP.
@@ -52364,6 +52685,12 @@ the published 14-point standard
 
 {} It is {} now: the finish moved {} {} later.
 {} Сейчас {}: окончание сдвинулось на {} {} позже.
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+Не загружено строк TASKACTV: {} — в файле не определены коды работ (нет строк ACTVCODE) для кода, который называет каждая строка, например
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+Не загружено строк TASKRSRC: {} — более позднее назначение того же ресурса, роли, статьи затрат и цены на одну работу, например
 
 {} comes with a subscription
 {} входит в подписку

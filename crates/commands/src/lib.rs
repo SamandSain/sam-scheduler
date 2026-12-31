@@ -4496,6 +4496,18 @@ pub fn preview_workspace_xer_into(
     sam_exchange::project_import::with_global_data(globals, || preview_workspace_xer(path, encoding, context))
 }
 
+/// As `preview_workspace_xer_into`, with the file's code page as a person says it (`sam_exchange::code_page::told`).
+pub fn preview_workspace_xer_told(
+    path: &Path,
+    encoding: &str,
+    context: sam_exchange::project_import::ImportContext,
+    globals: &sam_exchange::project_import::GlobalData,
+) -> Result<Vec<sam_exchange::project_import::Preview>> {
+    if let Ok(encoding) = sam_exchange::TextEncoding::parse(encoding) { return preview_workspace_xer_into(path, encoding, context, globals); }
+    let (bytes, encoding) = sam_exchange::code_page::told(read_xer_file(path)?, encoding)?;
+    sam_exchange::project_import::with_global_data(globals, || preview_workspace_xer_bytes(bytes, encoding, context))
+}
+
 fn preview_workspace_xer_bytes(
     bytes: Vec<u8>,
     encoding: sam_exchange::TextEncoding,

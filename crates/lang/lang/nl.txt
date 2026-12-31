@@ -2568,6 +2568,9 @@ Tokennaam
 Expires in
 Verloopt over
 
+ days
+ dagen
+
 Allow reviewed saves. Leave off for read only.
 Gecontroleerd opslaan toestaan. Laat dit uit voor alleen-lezen.
 
@@ -4494,6 +4497,9 @@ Basisplanningen vergelijken: {}
 Baseline compared with the current project{}
 Basisplanning vergeleken met het huidige project{}
 
+(unsaved changes)
+(niet-opgeslagen wijzigingen)
+
 Page {page} of {pages}
 Pagina {page} van {pages}
 
@@ -5058,6 +5064,9 @@ Die sjabloon voor diagramvakken bestaat niet.
 A built-in template has that name. Choose another name.
 Een ingebouwde sjabloon heeft die naam. Kies een andere naam.
 
+{} target
+Streefwaarde {}
+
 Logic - Activities missing predecessors or successors.
 Logica - Activiteiten zonder voorgangers of opvolgers.
 
@@ -5120,9 +5129,6 @@ Streefwaarde
 
 {} threshold
 Drempel {}
-
-{} target
-Streefwaarde {}
 
 Save Report To
 Rapport opslaan in
@@ -7830,12 +7836,6 @@ De nieuwste {} van {} revisies worden getoond.
 File encoding
 Bestandscodering
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 Globale gegevens
 
@@ -8285,6 +8285,9 @@ Documentwijziging klaar om te controleren
 
 The saved draft could not be set aside: {}
 Het opgeslagen concept kon niet terzijde worden gelegd: {}
+
+It was kept at {}.
+Het is bewaard in {}.
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 Uw niet-vastgelegde wijzigingen zijn hersteld uit het opgeslagen concept. Wijzigingen vastleggen (F10) slaat ze op.
@@ -9189,6 +9192,9 @@ Gedeelde EPS-map geopend
 Shared EPS directory saved
 Gedeelde EPS-map opgeslagen
 
+Project {} is not mapped in this EPS namespace.
+Project {} is niet toegewezen in deze EPS-naamruimte.
+
 {} at revision {}.{}
 {} bij revisie {}.{}
 
@@ -9366,11 +9372,17 @@ Bekijk het voorbeeld van het CPP-pakket voordat u het maakt.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 IPMDAR Schedule Performance Dataset geëxporteerd ({} bytes): {}.{}
 
+{} activities were left out: {}.
+{} activiteiten zijn weggelaten: {}.
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 IPMDAR Contract Performance Dataset geëxporteerd ({} werkpakketten, {}, {} bytes): {}.{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML geëxporteerd ({} bytes): {}.{}
+
+Baselines stayed in SAM.
+De basisplanningen bleven in SAM.
 
 Activity cost {}, cost to date {}.
 Kosten van de activiteiten {}, kosten tot nu toe {}.
@@ -11184,6 +11196,9 @@ Geen projectnaam bevat "{}".
 Replaced {} project name(s).
 {} projectna(a)m(en) vervangen.
 
+Not changed: {}.
+Niet gewijzigd: {}.
+
 Close {}
 {} sluiten
 
@@ -11301,8 +11316,14 @@ Einde van reeks
 Every
 Elke
 
+ week(s)
+ week/weken
+
 ending on
 eindigend op
+
+ month(s), to the month's last day
+ maand(en), tot de laatste dag van de maand
 
 Every Year
 Elk jaar
@@ -11493,6 +11514,9 @@ Het project is sinds dit voorbeeld gewijzigd. Bekijk het voorbeeld van de wijzig
 Could not start the global change request: {}
 Kan het verzoek voor globale wijziging niet starten: {}
 
+{} row(s) excluded
+{} rij(en) uitgesloten
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 {} "{}" toepassen: {} beoordeeld, {} gewijzigd, {} ongewijzigd{}. {} record(s) voor ongedaan maken verworpen.
 
@@ -11501,6 +11525,9 @@ Toepassing {} van {} "{}" ongedaan maken.
 
 Save rule {}{}.
 Regel {}{} opslaan.
+
+(replacing the existing rule)
+(vervangt de bestaande regel)
 
 Remove rule {}.
 Regel {} verwijderen.
@@ -13674,6 +13701,9 @@ Gedeeld project geopend. {}
 Shared project opened.
 Gedeeld project geopend.
 
+Your duration edit is kept.
+Uw wijziging van de duur is behouden.
+
 Opened the project read-only.{}
 Het project alleen-lezen geopend.{}
 
@@ -13701,8 +13731,11 @@ Voorbeeld van planning klaar. F10 legt de gedeelde planning vast.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 Iemand heeft een wijziging opgeslagen terwijl SAM aan het doorrekenen was. Druk opnieuw op F9.
 
-Your edit is kept. 
+Your edit is kept.
 Uw bewerking is behouden.
+
+Or merge your change with the latest revision in the window that opened.
+Of voeg uw wijziging samen met de nieuwste revisie in het geopende venster.
 
 The server's reply was not what SAM expected. Refresh before retrying.
 Het antwoord van de server was niet wat SAM verwachtte. Vernieuw voordat u het opnieuw probeert.
@@ -14256,6 +14289,9 @@ Deze server is ouder dan uw SAM en kan nog geen geplakte rijen aannemen. Er is n
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 Deze server is ouder dan uw SAM en kan nog geen samenvattingen maken vanuit de activiteitentabel. Er is niets gewijzigd.
 
+Or merge it with the latest revision in the window that opened.
+Of voeg die samen met de nieuwste revisie in het geopende venster.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Wat de server heeft opgeslagen, komt niet overeen met de wijziging die u hebt bevestigd. Vernieuw voordat u het opnieuw probeert.
 
@@ -14279,6 +14315,12 @@ Controleer het nieuwe project-ID. Er is niets gewijzigd tot u op Bevestigen klik
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 Wat de server heeft opgeslagen, komt niet overeen met het nieuwe project-ID dat u hebt bevestigd. Vernieuw voordat u het opnieuw probeert.
+
+1 other project follows.
+1 ander project gaat mee.
+
+{} other projects follow.
+{} andere projecten gaan mee.
 
 Project ID {} is now {} (version {}).{}
 Project-ID {} is nu {} (versie {}).{}
@@ -14528,6 +14570,9 @@ Kolommen (titel en uitlijning horen bij deze lay-out)
 
 Activity ID is required in every layout
 Activiteit-ID is in elke lay-out verplicht
+
+ wide
+ breed
 
 Width of {}
 Breedte van {}
@@ -15543,6 +15588,9 @@ Binnen totale speling · {}% maximale overallocatie
 Unrestricted leveling
 Onbeperkt nivelleren
 
+{} minimum float
+{} minimale speling
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 Totale speling die elke vertraagde activiteit behoudt. Vereist nivelleringsinstellingen binnen de totale speling.
 
@@ -15669,6 +15717,9 @@ De rij één niveau naar binnen verplaatsen, onder de rij erboven
 {}, {} and {} others
 {}, {} en {} andere
 
+Newer changes show when you finish yours
+Nieuwere wijzigingen verschijnen als u klaar bent met die van u
+
 Live with {}{}
 Live met {}{}
 
@@ -15689,6 +15740,12 @@ Iemand
 
 You
 U
+
+Click to stop following
+Klik om niet meer te volgen
+
+Click to follow
+Klik om te volgen
 
 Following {}
 U volgt {}
@@ -16290,8 +16347,23 @@ Heeft de server nodig:
 Projects enabled: {}. Accounts enabled: {}.
 Ingeschakelde projecten: {}. Ingeschakelde accounts: {}.
 
+Open offline session: {} by {} from revision {}.
+Open offlinesessie: {} door {} vanaf revisie {}.
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {} staat op revisie {}. Offline bewerken: project {}; dit account {}.
+
+You have an offline session open from revision {}.
+U hebt een offlinesessie open vanaf revisie {}.
+
+You can take an offline copy.
+U kunt een offline kopie nemen.
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+U kunt niet offline aan dit project werken; vraag een beheerder het project en uw account hiervoor vrij te geven.
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+Afgestemd door {}: kopie van revisie {}, project stond op {}, opgeslagen als {}; {} offline wijzigingen, {} conflicten opgelost.{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 Er is al een offline kopie van {}. Maak eerst weer verbinding of annuleer deze; een nieuwe maken zou de offline bewerkingen verloren laten gaan.
@@ -16484,6 +16556,12 @@ Project {} is {} door {}{} (sinds revisie {}). U kunt het openen om te lezen.
 
 {} (saved revision {}, this window shows {})
 {} (opgeslagen revisie {}, dit venster toont {})
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+Uw niet-opgeslagen bewerkingen hier kunnen niet over de nieuwere kopie worden opgeslagen; Opnieuw laden vraagt eerst of u ze wilt opslaan of weggooien.
+
+Reload to see the change.
+Laad opnieuw om de wijziging te zien.
 
 Another program saved {}.{}
 Een ander programma heeft {} opgeslagen.{}
@@ -17469,6 +17547,9 @@ Staand
 Landscape
 Liggend
 
+ mm margins
+ mm marges
+
 Down, then over
 Eerst omlaag, dan opzij
 
@@ -18351,6 +18432,12 @@ De printerlijst wordt in deze build niet gelezen.
 Printing uses {}.
 Er wordt op {} afgedrukt.
 
+Page Setup takes its paper and orientation.
+Pagina-instelling neemt het papier en de richting ervan over.
+
+Page Setup kept its own paper and orientation: {}
+Pagina-instelling hield het eigen papier en de eigen richting: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 De Printerinstelling van Windows kon niet openen ({}); in plaats daarvan wordt de printerlijst van SAM getoond.
 
@@ -18824,6 +18911,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 {} met {} opgeslagen revisies{} verwijderd.
+
+and its EPS placement
+en de plaats in de EPS
 
 Could not start the project copy request: {}
 Kan het verzoek voor projectkopie niet starten: {}
@@ -19577,6 +19667,9 @@ Kan het reflectieverzoek niet starten: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (was {}; bron nu {}; reflectie {})
+
+already in the source
+al in de bron
 
 Reflections are unavailable here: {}
 Reflecties zijn hier niet beschikbaar: {}
@@ -20733,6 +20826,9 @@ Een bestaand risico-ID kan niet worden gewijzigd.
 The risk changed since removal was requested. Select it again.
 Het risico is gewijzigd sinds het verwijderen is aangevraagd. Selecteer het opnieuw.
 
+value 
+waarde 
+
 The exposure cost is this percent of the cost impact level's cost
 De blootstellingskosten zijn dit percentage van de kosten van het kostenimpactniveau
 
@@ -20831,6 +20927,9 @@ Impactniveaus
 
 Score bands
 Scorebanden
+
+from score 
+vanaf score 
 
 Add band
 Band toevoegen
@@ -20961,8 +21060,14 @@ Onderliggende rollen: {}
 Dated rates: {}
 Gedateerde tarieven: {}
 
+(primary role)
+(primaire rol)
+
 Role demands
 Rolvragen
+
+{}  planned {}  remaining {}
+{}  gepland {}  resterend {}
 
 Roles, resource proficiency and role demand for the open project.
 Rollen, vaardigheidsniveaus van resources en rolvraag voor het geopende project.
@@ -21071,6 +21176,9 @@ Rol gewijzigd. Controleer dit, daarna slaat Vastleggen het op; Ongedaan maken en
 
 Resources for {} | {}
 Resources voor {} | {}
+
+Primary role
+Primaire rol
 
 Change {}…
 {} wijzigen…
@@ -21185,6 +21293,9 @@ Vergelijk in een gedeeld project het geopende project, de indieningen en de basi
 
 Choose a revised and an original schedule.
 Kies een herziene en een oorspronkelijke planning.
+
+Not compared: {}
+Niet vergeleken: {}
 
 Name the file to write.
 Geef het te schrijven bestand een naam.
@@ -21428,6 +21539,9 @@ Voldoet weer, nog gemarkeerd: {} ({}). Markering verwijderen draait dit terug.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 Peildatum {} · {} activiteiten, {} relaties · nu door SAM berekend · drempels en streefwaarden uit {}
+
+Not counted: {}.
+Niet meegeteld: {}.
 
 How to fix
 Hoe te herstellen
@@ -22527,6 +22641,9 @@ Actueel: de opgeslagen waarden zijn gelijk aan een nieuwe samenvatting van het o
 Stale: the project no longer gives the stored values.
 Verouderd: het project geeft niet meer de opgeslagen waarden.
 
+Changed rows: {}
+Gewijzigde rijen: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 De eerste {} van {} rijen worden getoond. De samenvatting bewaart elke rij.
 
@@ -22767,8 +22884,11 @@ Activiteit-ID gewijzigd. Ongedaan maken is beschikbaar.
 Activity name changed. Undo is available.
 Activiteitsnaam gewijzigd. Ongedaan maken is beschikbaar.
 
-Activity moved to WBS 
+Activity moved to WBS
 Activiteit verplaatst naar WBS
+
+Undo is available.
+Ongedaan maken is mogelijk.
 
 Relationships changed. F9 recalculates; F10 commits.
 Relaties gewijzigd. F9 rekent opnieuw; F10 legt vast.
@@ -22868,6 +22988,9 @@ Bevestig de wijziging van de eerste cel en voer dan opnieuw Bereik plakken uit v
 
 Pasted {} cell(s){}. Undo is available.
 {} cel(len) geplakt{}. Ongedaan maken is beschikbaar.
+
+{} read-only skipped
+{} alleen-lezen overgeslagen
 
 Could not save the table settings: {}
 Kan de tabelinstellingen niet opslaan: {}
@@ -23288,6 +23411,15 @@ Gedistribueerde gegevens- of verwerkingsfuncties zijn een kenmerk van de toepass
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 {} eenheden toepassen? De resterende eenheden van {} toewijzingen binnen het bereik worden vervangen (en hun geplande eenheden bij niet-gestarte activiteiten).
+
+{} assignments are added.
+{} toewijzingen worden toegevoegd.
+
+{} activities are skipped.
+{} activiteiten worden overgeslagen.
+
+Undo reverts it.
+Ongedaan maken draait het terug.
 
 {} ({}) is a whole count
 {} ({}) is een geheel aantal
@@ -24543,6 +24675,9 @@ Controles
 Analyst Note: {}
 Notitie van analist: {}
 
+progress {}, revisions {}
+voortgang {}, revisies {}
+
 No window analysis is open
 Er is geen window-analyse geopend
 
@@ -24569,6 +24704,9 @@ De eigen datums van de bestanden
 
 Half-step split on
 Splitsing in halve stappen aan
+
+path moved
+pad verschoven
 
 First update's finish {}
 Einde van eerste update {}
@@ -25089,6 +25227,9 @@ Langste pad
 Near the path within
 Dicht bij het pad binnen
 
+and {} half-step schedules
+en {} planningen van een halve stap
+
 Finish calculates {} updates{}
 Voltooien berekent {} updates{}
 
@@ -25271,6 +25412,12 @@ Recente werkruimten
 
 No workspaces opened yet.
 Nog geen werkruimten geopend.
+
+SAM reads {} in this file.
+SAM leest {} in dit bestand.
+
+Names in the file:
+Namen in het bestand:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 Een voorbeeld van een XML-bestand met een of meer projecten tonen (een gewone .xml, of een .zip met één ervan). Elk project behoudt zijn eigen deel van het bestand met de gedeelde definities en de basisplanningen die erbij horen, en wordt teruggeschreven met alleen uw bewerkingen. Alles wat SAM niet kan lezen, wordt geweigerd, met de plaats in het bestand.
@@ -29511,6 +29658,9 @@ Test geslaagd: verbonden met {}; {} projecten.
 The sample projects could not be loaded, so nothing was created: {}
 De voorbeeldprojecten konden niet worden geladen, dus er is niets gemaakt: {}
 
+with {} sample projects
+met {} voorbeeldprojecten
+
 Created {}{} and saved the alias {}.
 {}{} gemaakt en de alias {} opgeslagen.
 
@@ -30918,6 +31068,9 @@ Geaccepteerd scenario
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 Groepsscenario van {} projecten: {} van {} activiteiten starten later dan hun doorgerekende datums
 
+{} could not be leveled ({})
+{} konden niet worden genivelleerd ({})
+
 Held scenario (replaced)
 Vastgehouden scenario (vervangen)
 
@@ -31089,6 +31242,9 @@ Logicadiagram op tijdschaal van Visualizer
 Cannot replace an unknown layout; choose create
 Kan een onbekende lay-out niet vervangen; kies maken
 
+becomes the active layout
+wordt de actieve lay-out
+
 Unknown saved layout {}. {}
 Onbekende opgeslagen lay-out {}. {}
 
@@ -31172,6 +31328,9 @@ De nivelleringsinstellingen van dit project houden rekening met toewijzingen in 
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 Resources genivelleerd tijdens het doorrekenen: {} van {} activiteiten starten later dan hun doorgerekende datums
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+De genivelleerde datums zijn het nivelleringsscenario van het project; de datums van de planning zijn ongewijzigd.
 
 Commit current changes before preparing or accepting leveling
 Leg de huidige wijzigingen vast voordat u nivellering voorbereidt of accepteert
@@ -31712,6 +31871,9 @@ Het record is niet geschreven.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler heeft het opgeslagen werk dat in mappen naast deze werkruimte stond, naar het werkruimtebestand zelf verplaatst ({} lijst(en) met bewuste markeringen, {} pakketinstelling(en), {} indieningsrecord(s), {} tijdsimpactanalyse(s), {} window-analyse(s)). Back-ups en kopieën van de werkruimte nemen dit nu mee. De oude mappen zijn niet gewijzigd of verwijderd, dus een oudere SAM Scheduler leest ze nog steeds. Als twee werkruimtebestanden één map deelden, heeft elk nu een eigen kopie van wat de map bevatte, en ze zijn voortaan los van elkaar.
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+{} oude bestand(en) konden niet door deze SAM Scheduler worden gelezen (opgeslagen door een nieuwere of beschadigd) en bleven waar ze zijn.
 
 {} already exists. Nothing was saved.
 {} bestaat al. Er is niets opgeslagen.
@@ -32564,6 +32726,9 @@ Twee keer vermeld: de eerste ({}, regel {}) wordt gelezen; deze niet.
 
 Not in this project; not read. Add it in Activities if it belongs.
 Niet in dit project; niet gelezen. Voeg deze toe in Activiteiten als ze erbij hoort.
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+De regels van dit project weigeren werk buiten volgorde bij het berekenen (F9) totdat de voorganger klaar is.
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Wijzigingen, maar buiten de volgorde: {}. Bewaard zoals gemeld; Planningskwaliteit toont dit ter controle.{}
@@ -34287,9 +34452,6 @@ Herzien: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 Toegevoegd {}  Verwijderd {}  Gewijzigd {}  Ongewijzigd {}
 
-Not compared: {}
-Niet vergeleken: {}
-
 Grouped by activity
 Gegroepeerd op activiteit
 
@@ -34376,6 +34538,9 @@ Vervang de {} door een beperking {}, of verplaats de datum naar Moet gereed zijn
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 Koppel {} aan een opvolger (meestal de eindmijlpaal van het project), zodat een vertraging erop het projecteinde bereikt. De planning zelf is niet gewijzigd.
+
+with a lag of {}d
+met een wachttijd van {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 Maak de relatie van {} naar {} einde-start zonder wachttijd, of zet de wachttijd of overlap in eigen activiteiten. De planning zelf is niet gewijzigd.
@@ -34815,50 +34980,17 @@ Doorreken-/nivelleringsrapport - {} - {}
 Default Project
 Standaardproject
 
-Scheduling 
+Scheduling
 Doorrekenen
 
-Leveling 
-Nivelleren
+Leveling
+Nivellering
 
-Ignore relationships to and from other projects 
-Relaties van en naar andere projecten negeren
-
-Make open-ended activities critical 
-Activiteiten met open eind kritiek maken
-
-Use Expected Finish Dates 
-Verwachte einddatums gebruiken
-
-Schedule automatically when a change affects dates 
-Automatisch doorrekenen wanneer een wijziging datums beïnvloedt
-
-Level resources during scheduling 
-Resources nivelleren tijdens het doorrekenen
-
-Recalculate assignment costs after scheduling 
-Toewijzingskosten herberekenen na het doorrekenen
-
-When scheduling progressed activities use 
-Bij het doorrekenen van activiteiten met voortgang gebruiken
-
-Calculate start-to-start lag from 
-Start-start-wachttijd berekenen vanaf
-
-Define critical activities as 
-Kritieke activiteiten definiëren als
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 Kritieke activiteiten definiëren als totale speling kleiner dan of gelijk aan
 
-Compute Total Float As 
+Compute Total Float As
 Totale speling berekenen als
-
-Calculate float based on finish date of 
-Speling berekenen op basis van de einddatum van
-
-Calendar for scheduling Relationship Lag 
-Kalender voor het doorrekenen van relatiewachttijd
 
 Level Priority {}
 Nivelleringsprioriteit {}
@@ -35244,6 +35376,12 @@ Groepsniveaus: {}
 Literal filter: {}
 Letterlijk filter: {}
 
+and {} nested group(s)
+en {} geneste groep(en)
+
+highlighting the matches
+met de treffers gemarkeerd
+
 Named filter {}: {} rules{} joined by {}{}
 Benoemd filter {}: {} regels{} verbonden met {}{}
 
@@ -35261,6 +35399,9 @@ Samenvattingsregels: {}
 
 Activity Network: {} box fields, {} spacing{}
 Activiteitennetwerk: {} vakvelden, {} tussenruimte{}
+
+link labels
+labels van de relaties
 
 Tracking layout: {} rows, {} columns
 Lay-out voortgangsbewaking: {} rijen, {} kolommen
@@ -35543,6 +35684,12 @@ Bij een geïmporteerd bronproject worden tot nu toe alleen project-, WBS-, resou
 
 {} of {} pass
 {} van {} geslaagd
+
+{} fail, with how each is fixed and the items marked deliberate
+{} niet geslaagd, met de oplossing voor elk en de als bewust gemarkeerde items
+
+with the review items and the items marked deliberate
+met de te controleren items en de als bewust gemarkeerde items
 
 {} submission, data date {} (packed {})
 Indiening {}, peildatum {} (ingepakt op {})
@@ -35997,6 +36144,15 @@ Drempel {}: {}
 Threshold value out of range
 Drempelwaarde buiten bereik
 
+Primary baseline {} date {}.
+Datum van primaire basisplanning {}: {}.
+
+Responsible user {}.
+Verantwoordelijke gebruiker {}.
+
+Tracking layout {}.
+Trackinglay-out {}.
+
 WBS element {} (rolled up over its activities)
 WBS-element {} (samengeteld over de activiteiten ervan)
 
@@ -36426,6 +36582,9 @@ Wachttijd (u)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Logica traceren voor {} in {} ({} niveaus voorgangers en {} niveaus opvolgers; kritiek: {}; resultaten {})\n
 
+non-driving
+niet sturend
+
 There is no saved layout named {}
 Er is geen opgeslagen lay-out met de naam {}
 
@@ -36446,6 +36605,9 @@ Gesorteerde rijen worden vlak weergegeven; het WBS-niveau staat nog in elke rij
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 Lay-out voortgangsbewaking {} ({}), samenvattingsperiode {}, peildatum {}{}\n
+
+(stored summary is stale: see reasons)
+(opgeslagen samenvatting is verouderd: zie redenen)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 De ID van {} bevat een komma, die hier de ID's scheidt. Wijzig dit in Activiteitsdetails > Relaties.
@@ -36695,9 +36857,6 @@ Project-, WBS- en resourcecodes
 
 User defined fields
 Gebruikersvelden
-
-Leveling
-Nivellering
 
 Schedule check settings
 Instellingen voor planningscontrole
@@ -38112,11 +38271,8 @@ Toewijzing van basisplanning verwijst naar een ontbrekende momentopname
 New project admission requires readable baseline capsules: {}
 Toelating van een nieuw project vereist leesbare capsules van basisplanningen: {}
 
-Source calendar 
+Source calendar
 Bronkalender
-
-Calendar 
-Kalender
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 Kalender {}: een basiskalender heeft een kalendertype nodig (Project of Resource)
@@ -38970,9 +39126,6 @@ EPS-knooppunt {} bestaat niet en kan dus niet worden verwijderd.
 EPS node {} is deleted twice in one change.
 EPS-knooppunt {} wordt in één wijziging twee keer verwijderd.
 
-Project {} is not mapped in this EPS namespace.
-Project {} is niet toegewezen in deze EPS-naamruimte.
-
 Project {} is both placed and unplaced in one change.
 Project {} wordt in één wijziging zowel geplaatst als uit de plaatsing gehaald.
 
@@ -39392,6 +39545,9 @@ Financieringsbron {} is dieper genest dan {} niveaus.
 
 Add funding source {}: {}
 Financieringsbron {} toevoegen: {}
+
+default share {}%
+standaarddeel {}%
 
 Funding source {}: name {} to {}
 Financieringsbron {}: naam {} naar {}
@@ -39815,6 +39971,9 @@ Twee activiteitsvelden hebben hetzelfde ID of dezelfde naam (hoofdletters niet m
 
 {} with {} steps
 {} met {} stappen
+
+with responsibilities
+met verantwoordelijkheden
 
 {} with {} values
 {} met {} waarden
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large. De server of proxy heeft de grootte van het verzo
 SAM LAN request failed with HTTP {}.
 Het SAM LAN-verzoek is mislukt met HTTP {}.
 
+Current revision {}.
+Huidige revisie {}.
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}. {}{}
 
@@ -45104,6 +45266,9 @@ De SAM-server op {} antwoordde niet. Controleer of de server draait, of het adre
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 Kan niet met de SAM-server op {} communiceren. Controleer het adres en uw netwerk en probeer het opnieuw.
+
+more than one save since your Preview
+meer dan één keer opgeslagen sinds uw voorbeeld
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {} is op revisie {}, ouder dan de revisie {} van waaruit u hebt opgeslagen. Open het opnieuw voordat u opslaat.
@@ -45161,6 +45326,9 @@ Deze server is ouder dan dit programma en heeft het samengevoegde project daarom
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} Het resultaat is onbekend: controleer de projectenlijst op {} en {} voordat u het ID opnieuw wijzigt.
+
+more than one change since your Preview
+meer dan één wijziging sinds uw voorbeeld
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {} is op revisie {}, ouder dan de revisie {} waartegen uw wijziging is gecontroleerd. Lees het opnieuw voordat u het wijzigt.
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP moet een geheel getal van 1 of meer zijn, niet {}. De back-up {}
 {} The backup {} itself was written and kept.
 {} De back-up {} zelf is geschreven en behouden.
 
+(copied to {})
+(gekopieerd naar {})
+
+(retention kept {}, removed {})
+(bewaring: {} behouden, {} verwijderd)
+
 The saved project state is not in the backup's bytea form.
 De opgeslagen projecttoestand staat niet in de bytea-vorm van de back-up.
 
@@ -46175,6 +46349,9 @@ Deze import zou elke bruikbare beheerder uitschakelen. Deselecteer een beheerder
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 Maakt account {} op revisie 1 met een nieuw token dat één keer bij Vastleggen wordt getoond{}.
+
+and the profile {} on project {}
+en het profiel {} op project {}
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 Werkt de opgeslagen naam en het e-mailadres van account {} bij en legt het vast als ingericht via LDIF.
@@ -46893,6 +47070,9 @@ De beheerder die deze taak het laatst heeft ingesteld, is geen ingeschakeld acco
 Applied actuals up to {} {} on
 Werkelijke waarden tot {} {} toegepast op
 
+First skipped: {}
+Eerst overgeslagen: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 Revisie {}, waarop uw bewerking is gedaan, wordt niet meer bewaard, dus de bewerking kan niet worden samengevoegd. Vernieuw en maak de wijziging opnieuw.
 
@@ -47348,6 +47528,9 @@ U hebt dit project al.
 
 {} {} this project now.
 {} {} dit project nu.
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+Het bevat ook gegevens van {}. Deel die ook, anders gaat dit project bij hen niet open.
 
 {} has this project only as part of the team now.
 {} heeft dit project nu alleen als lid van het team.
@@ -47970,6 +48153,48 @@ Ongeldige digest van de referentie van de eigenaar van de XER-exporttaak.
 The project revision changed during XER preview.
 De projectrevisie is tijdens het XER-voorbeeld gewijzigd.
 
+Western European letters
+West-Europese letters
+
+Arabic or Persian letters
+Arabische of Perzische letters
+
+Cyrillic letters
+Cyrillische letters
+
+Turkish letters
+Turkse letters
+
+Central European letters
+Midden-Europese letters
+
+Greek letters
+Griekse letters
+
+Hebrew letters
+Hebreeuwse letters
+
+Baltic letters
+Baltische letters
+
+Thai letters
+Thaise letters
+
+Simplified Chinese characters
+vereenvoudigde Chinese tekens
+
+Traditional Chinese characters
+traditionele Chinese tekens
+
+Japanese characters
+Japanse tekens
+
+Korean characters
+Koreaanse tekens
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+Het bestand geeft niet aan waarmee het is geschreven. SAM heeft {} gelezen. Als namen er verkeerd uitzien, importeer het dan opnieuw en kies een andere Bestandscodering.
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 SAM leest de codering {} niet. Gebruik utf8 of windows1252 (utf-8 en windows-1252 werken ook).
 
@@ -47982,13 +48207,13 @@ Het bestand is UTF-8 en is daarom gelezen als UTF-8 in plaats van als het gekoze
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 Het bestand is geen geldige UTF-8 en is daarom gelezen als Windows-1252 in plaats van als het gekozen UTF-8.
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 {} TASKRSRC-rij(en) niet geladen: een latere toewijzing van dezelfde resource, rol, kostenrekening en prijs aan één activiteit, zoals
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 {} TASKRSRC-rij(en) niet geladen: het bestand definieert geen resources (geen RSRC-rijen) voor de resource die elke rij noemt, zoals ; ze bepalen nog wel de duur van hun activiteiten
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 {} TASKACTV-rij(en) niet geladen: het bestand definieert geen activiteitscodes (geen ACTVCODE-rijen) voor de code die elke rij noemt, zoals
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ Het bestand heeft geen %E-eindregel; gelezen zoals het is
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 Het bestand eindigt vóór de laatste regel en is mogelijk afgekapt. Exporteer het opnieuw en importeer het nieuwe bestand.
+
+in table {}
+in tabel {}
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 Dit bestand is opgeslagen als UTF-16-tekst, die SAM niet leest. Sla het opnieuw op als UTF-8-tekst (of Windows-1252) en gebruik het dan.
@@ -48699,6 +48927,9 @@ De datum valt buiten het bereik
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 Kalender {} heeft eigen werkweken voor sommige datums; die zijn binnengekomen als {} gedateerde dagen{}.
 
+for ten years from a year before the project starts
+voor tien jaar vanaf een jaar voor het begin van het project
+
 A Calendar has no UID
 Een Calendar heeft geen UID
 
@@ -48765,6 +48996,9 @@ Het bestand bevat de kalender van {} niet: {}. Ze gebruiken de projectkalender.
 {} inactive tasks were
 {} inactieve taken zijn
 
+Check the start of what followed: {}.
+Controleer het begin van wat volgde: {}.
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 Koppelingen met de projectsamenvatting, met de taak zelf of met een taak die niet in het bestand staat, zijn weggelaten, bij {}: {}.
 
@@ -48776,6 +49010,9 @@ Koppelingen met de projectsamenvatting, met de taak zelf of met een taak die nie
 
 {} tasks have
 {} taken hebben
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM telt ook de wachttijden erna op die kalender: controleer de relaties naar {}.
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {} een wachttijd in kalendertijd (kalenderdagen): de koppelingen naar {}. SAM telt een wachttijd in werktijd, dus is elk de werktijd tot dezelfde datum geworden. Controleer ze als het werk ervoor verschuift.
@@ -49464,6 +49701,9 @@ Vereiste kalender {} ontbreekt
 Global {} {}: {}{} ({} action).
 Globaal {} {}: {}{} (actie {}).
 
+the database's data differs from the file's
+de gegevens van de database wijken af van die van het bestand
+
 Project calendar is missing
 De projectkalender ontbreekt
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id verwijst mogelijk naar een verwijderde rij, maar het UDFTYPE-onde
 
 {}: no complete retained XER mapping for this edit
 {}: geen volledige bewaarde XER-toewijzing voor deze bewerking
+
+{} value(s) that could not be divided exactly were kept as written
+{} waarde(n) die niet precies deelbaar waren, bleven zoals ze geschreven waren
 
 {} (or just {}), {}
 {} (of alleen {}), {}
@@ -51183,6 +51426,9 @@ Back-up gemaakt op {}, maar de oudere back-up {} kon niet worden verwijderd: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 Back-up gemaakt op {}. De nieuwste {} back-ups van deze werkruimte hier bewaard; {} verwijderd.
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+Oudere back-ups met dezelfde bestandsnaam bleven staan: {}. Niets wijst erop dat ze bij deze werkruimte horen. Verwijder ze zelf als ze niet nodig zijn.
+
 Choose a backup file, not the open workspace.
 Kies een back-upbestand, niet de geopende werkruimte.
 
@@ -51285,8 +51531,14 @@ Het vak {} hoort bij een weggelaten basisplanning. Check deze uit om de toewijzi
 {} to {}. Project payload {}
 {} naar {}. Projectgegevens {}
 
+Changed fields  {}
+Gewijzigde velden  {}
+
 Unnamed baseline
 Naamloze basisplanning
+
+(stays at origin)
+(blijft bij de oorsprong)
 
 The transfer changed since Preview. Review the current transfer and try again.
 De overdracht is sinds het voorbeeld gewijzigd. Controleer de huidige overdracht en probeer het opnieuw.
@@ -51326,6 +51578,9 @@ De bron van het inchecken is sinds het voorbeeld gewijzigd.
 
 The working database still has a separate journal. Checkout could not be staged.
 De werkdatabase heeft nog een apart journaal. Het uitchecken kon niet worden voorbereid.
+
+Recovery files are in {}.
+De herstelbestanden staan in {}.
 
 Unable to publish {}: {}.{}
 Kan {} niet publiceren: {}.{}
@@ -51488,6 +51743,9 @@ De goedgekeurde status moet een samenvatting van 64 tekens zijn of het opgeslage
 
 {}: the Preview's project state could not be read: {}
 {}: de projectstatus van het voorbeeld kon niet worden gelezen: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+De revisiegeschiedenis heeft een gat; sla niet op voordat dat vanuit een back-up is hersteld.
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {} is bij revisie {}, ouder dan revisie {} waarvan u hebt opgeslagen. Open het opnieuw voordat u opslaat.
@@ -51858,11 +52116,26 @@ Een gedeeld project toont van één WBS-wijziging tegelijk een voorbeeld: pas ee
 A subscription gives your team one shared place for its schedules, lists and settings.
 Met een abonnement krijgt uw team één gedeelde plek voor zijn planningen, lijsten en instellingen.
 
+Activity moved to WBS 
+Activiteit verplaatst naar WBS
+
 Bring it into your team's own server.
 Breng het naar de eigen server van uw team.
 
 Built-in: Classic schedule
 Ingebouwd: Klassieke planning
+
+Calculate float based on finish date of 
+Speling berekenen op basis van de einddatum van
+
+Calculate start-to-start lag from 
+Start-start-wachttijd berekenen vanaf
+
+Calendar 
+Kalender
+
+Calendar for scheduling Relationship Lag 
+Kalender voor het doorrekenen van relatiewachttijd
 
 Choose an external application first; the project's name or identifier is typed in the box.
 Kies eerst een externe toepassing; de naam of het ID van het project typt u in het vak.
@@ -51915,6 +52188,9 @@ Vergeleken met: niets (de eerste indiening)\n
 Compared with: {}, data date {}\n
 Vergeleken met: {}, peildatum {}\n
 
+Compute Total Float As 
+Totale speling berekenen als
+
 Connect an app to your team's cloud.
 Verbind een app met de cloud van uw team.
 
@@ -51932,6 +52208,12 @@ Ctrl+Num -
 
 Data date: {}\n
 Peildatum: {}\n
+
+Define critical activities as 
+Kritieke activiteiten definiëren als
+
+Define critical activities as Total Float less than or equal to 
+Kritieke activiteiten definiëren als totale speling kleiner dan of gelijk aan
 
 Delete Relationship...
 Relatie verwijderen...
@@ -52002,6 +52284,9 @@ Vastgehouden door
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 Help > Online help opent de helplocatie die uw beheerder in de beheervoorkeuren onder Opties bewaart. Als die optie bepaalt dat altijd de online help wordt geopend, opent F1 die in plaats van dit venster. Zolang die voorkeuren in deze sessie niet zijn gelezen, kent SAM de locatie niet en gebruikt het deze lokale help.
 
+Ignore relationships to and from other projects 
+Relaties van en naar andere projecten negeren
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 In de browserproefversie wordt uw werk tijdens het werken in deze browser bewaard. Installeer SAM gratis of neem een abonnement om het als bestand op te slaan.
 
@@ -52017,8 +52302,17 @@ Bewaar dit project op uw computer of deel het met uw team.
 Keep working in the browser
 In de browser blijven werken
 
+Level resources during scheduling 
+Resources nivelleren tijdens het doorrekenen
+
+Leveling 
+Nivelleren
+
 Make it yours
 Maak het van u
+
+Make open-ended activities critical 
+Activiteiten met open eind kritiek maken
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 Microsoft Project XML heeft voor taken en resources elk tien overzichtscodes. Dit project heeft {} typen projectactiviteitscodes en {} typen resourcecodes. Beperk elke groep tot tien voordat u exporteert.
@@ -52091,6 +52385,9 @@ Project: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Gelezen tegen de nieuwe peildatum {}. Toepassen zet de peildatum van het project eerst daarheen, in dezelfde Wijzigingen controleren.
+
+Recalculate assignment costs after scheduling 
+Toewijzingskosten herberekenen na het doorrekenen
 
 Relationships: set them in Activity Details > Relationships.
 Relaties: stel ze in bij Activiteitdetails > Relaties.
@@ -52197,6 +52494,12 @@ Planningskwaliteit voert de 14 standaard planningscontroles uit op het geopende 
 Schedule Health: {}\n
 Planningskwaliteit: {}\n
 
+Schedule automatically when a change affects dates 
+Automatisch doorrekenen wanneer een wijziging datums beïnvloedt
+
+Scheduling 
+Doorrekenen
+
 See SAM Cloud
 SAM Cloud bekijken
 
@@ -52223,6 +52526,9 @@ Bronindeling van Microsoft Project XML 2002/3; Microsoft Project houdt één kop
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Bronindeling van Microsoft Project XML 2002/3; de UID's van taken en resources zijn die van SAM (database-id's worden niet geschreven); de eigen Microsoft Project-import van SAM leest deze indeling terug.
+
+Source calendar 
+Bronkalender
 
 Submission Pack {}\n
 Indieningspakket {}\n
@@ -52293,8 +52599,14 @@ Typ in het vak met knelpuntnotities; SAM slaat de notities op wanneer u het vak 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Typ het wachtwoord voor de eerste beheerder en druk op Enter. Het wordt tijdens het typen op het scherm getoond; om dat te voorkomen zet u het in een bestand en gebruikt u --password-file.
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 Gebruik: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+Verwachte einddatums gebruiken
 
 WBS {}{}
 WBS {}{}
@@ -52302,14 +52614,23 @@ WBS {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 Wilt u het herstellen? SAM Scheduler is gratis. Importeer daar dit bestand.
 
+When scheduling progressed activities use 
+Bij het doorrekenen van activiteiten met voortgang gebruiken
+
 Windows and Mac. Your project comes along.
 Windows en Mac. Uw project gaat mee.
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 Zonder SAM-typen wordt Vaste eenheden omgezet in Vaste eenheden/tijd, Vaste duur in Vaste duur en eenheden/tijd, en Vast werk in Vaste eenheden. Must Start On en Must Finish On worden Start op en Einde op. Een mijlpaal met een eindbeperking wordt een Eindmijlpaal, anders een Startmijlpaal.
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Schrijft Microsoft Project XML met resources, tarieftabellen A tot E, toewijzingen en terugkerende kalenderuitzonderingen. Er wordt niets geschreven als het project koppelingen met andere projecten heeft, kalenders die van een globale kalender overnemen, extra resourcegegevens uit het bronbestand, een tweede valuta, activiteiten Level of Effort of WBS-verzameling, Verplichte start of Verplicht einde of een tweede beperking, verwacht einde, hervatdatums of externe datums, een afwijking per uur op een toewijzing, basisplanningen die alleen in deze werkruimte worden bewaard, geaccepteerde nivellering, een WBS zonder één enkele wortel, of een maand die geen geheel aantal dagen is.
+
+Your edit is kept. 
+Uw bewerking is behouden.
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als MPP-bestand.
@@ -52364,6 +52685,12 @@ de gepubliceerde 14-puntenstandaard
 
 {} It is {} now: the finish moved {} {} later.
 {} Het is nu {}: het einde is {} {} later geworden.
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV-rij(en) niet geladen: het bestand definieert geen activiteitscodes (geen ACTVCODE-rijen) voor de code die elke rij noemt, zoals
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC-rij(en) niet geladen: een latere toewijzing van dezelfde resource, rol, kostenrekening en prijs aan één activiteit, zoals
 
 {} comes with a subscription
 {} hoort bij een abonnement

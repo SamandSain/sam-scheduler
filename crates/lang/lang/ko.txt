@@ -2568,6 +2568,9 @@ Token name
 Expires in
 만료 기간
 
+ days
+ 일
+
 Allow reviewed saves. Leave off for read only.
 검토 후 저장 허용. 읽기 전용으로 하려면 해제하십시오.
 
@@ -4494,6 +4497,9 @@ Baseline Comparison: {}
 Baseline compared with the current project{}
 기준공정과 현재 프로젝트 비교{}
 
+(unsaved changes)
+(저장하지 않은 변경 있음)
+
 Page {page} of {pages}
 {page}/{pages}페이지
 
@@ -5058,6 +5064,9 @@ That chart box template does not exist.
 A built-in template has that name. Choose another name.
 기본 제공 템플릿이 같은 이름을 사용합니다. 다른 이름을 선택하십시오.
 
+{} target
+{} 목표
+
 Logic - Activities missing predecessors or successors.
 로직 - 선행 또는 후행 액티비티가 없는 액티비티.
 
@@ -5120,9 +5129,6 @@ Target
 
 {} threshold
 {} 임계값
-
-{} target
-{} 목표
 
 Save Report To
 보고서 저장 위치
@@ -7830,12 +7836,6 @@ Showing the newest {} of {} revisions.
 File encoding
 파일 인코딩
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 전역 데이터
 
@@ -8285,6 +8285,9 @@ Document change ready for review
 
 The saved draft could not be set aside: {}
 저장된 초안을 따로 보관할 수 없습니다: {}
+
+It was kept at {}.
+{}에 보관했습니다.
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 저장된 초안에서 반영하지 않은 변경 사항을 복구했습니다. 변경 사항 반영(F10)으로 저장합니다.
@@ -9189,6 +9192,9 @@ Shared EPS directory opened
 Shared EPS directory saved
 공유 EPS 디렉터리를 저장했습니다
 
+Project {} is not mapped in this EPS namespace.
+프로젝트 {}은(는) 이 EPS 네임스페이스에 매핑되어 있지 않습니다.
+
 {} at revision {}.{}
 리비전 {1}의 {0}.{2}
 
@@ -9366,11 +9372,17 @@ CPP 패키지를 만들기 전에 미리 보십시오.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 IPMDAR Schedule Performance Dataset을 내보냈습니다({}바이트): {}.{}
 
+{} activities were left out: {}.
+액티비티 {}개를 제외했습니다: {}.
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 IPMDAR Contract Performance Dataset을 내보냈습니다(작업 패키지 {}개, {}, {}바이트): {}.{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML을 내보냈습니다({}바이트): {}.{}
+
+Baselines stayed in SAM.
+기준공정은 SAM에 남았습니다.
 
 Activity cost {}, cost to date {}.
 액티비티 비용 {}, 현재까지 비용 {}.
@@ -11184,6 +11196,9 @@ No project name contains "{}".
 Replaced {} project name(s).
 프로젝트 이름 {}개를 바꿨습니다.
 
+Not changed: {}.
+변경하지 않음: {}.
+
 Close {}
 {} 닫기
 
@@ -11301,8 +11316,14 @@ Batch end
 Every
 간격
 
+ week(s)
+ 주
+
 ending on
 종료 기준일
+
+ month(s), to the month's last day
+ 개월, 그 달의 마지막 날까지
 
 Every Year
 매년
@@ -11493,6 +11514,9 @@ The project changed since this Preview. Preview the change again. Nothing was sa
 Could not start the global change request: {}
 전체 변경 요청을 시작할 수 없습니다: {}
 
+{} row(s) excluded
+{}개 행 제외
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 {} "{}" 적용: {}건 평가, {}건 변경, {}건 유지{}. 실행 취소 레코드 {}개를 버렸습니다.
 
@@ -11501,6 +11525,9 @@ Undo application {} of {} "{}".
 
 Save rule {}{}.
 규칙 {}{} 저장.
+
+(replacing the existing rule)
+(기존 규칙을 대체)
 
 Remove rule {}.
 규칙 {} 제거.
@@ -13674,6 +13701,9 @@ Shared project opened. {}
 Shared project opened.
 공유 프로젝트를 열었습니다.
 
+Your duration edit is kept.
+기간 편집 내용은 유지됩니다.
+
 Opened the project read-only.{}
 프로젝트를 읽기 전용으로 열었습니다.{}
 
@@ -13701,8 +13731,11 @@ Schedule preview ready. F10 commits the shared schedule.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 SAM이 일정을 계산하는 동안 누군가 변경 사항을 저장했습니다. F9를 다시 누르십시오.
 
-Your edit is kept. 
+Your edit is kept.
 편집 내용은 유지됩니다.
+
+Or merge your change with the latest revision in the window that opened.
+또는 열린 창에서 변경 내용을 최신 리비전과 병합하십시오.
 
 The server's reply was not what SAM expected. Refresh before retrying.
 서버 응답이 SAM에서 예상한 것과 다릅니다. 다시 시도하기 전에 새로 고치십시오.
@@ -14256,6 +14289,9 @@ This server is older than your SAM and cannot take pasted rows yet. Nothing was 
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 이 서버는 사용 중인 SAM보다 오래된 버전이어서 액티비티 표에서 요약을 아직 만들 수 없습니다. 변경된 내용이 없습니다.
 
+Or merge it with the latest revision in the window that opened.
+또는 열린 창에서 최신 리비전과 병합하십시오.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 서버에 저장된 내용이 확인한 변경 사항과 일치하지 않습니다. 다시 시도하기 전에 새로 고치십시오.
 
@@ -14279,6 +14315,12 @@ Review the new Project ID. Nothing has changed until you Confirm.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 서버에 저장된 내용이 확인한 새 프로젝트 ID와 일치하지 않습니다. 다시 시도하기 전에 새로 고치십시오.
+
+1 other project follows.
+다른 프로젝트 1개도 함께 바뀝니다.
+
+{} other projects follow.
+다른 프로젝트 {}개도 함께 바뀝니다.
 
 Project ID {} is now {} (version {}).{}
 프로젝트 ID {}이(가) 이제 {}입니다(버전 {}).{}
@@ -14528,6 +14570,9 @@ Columns (title and alignment are this layout's own)
 
 Activity ID is required in every layout
 모든 레이아웃에는 액티비티 ID가 필요합니다
+
+ wide
+ 너비
 
 Width of {}
 {} 너비
@@ -15543,6 +15588,9 @@ Within total float · {}% max overallocation
 Unrestricted leveling
 제한 없는 평준화
 
+{} minimum float
+최소 여유 {}
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 지연되는 모든 액티비티가 유지할 총여유입니다. 총여유 내 평준화 설정이 필요합니다.
 
@@ -15669,6 +15717,9 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}, {} 외 {}개
 
+Newer changes show when you finish yours
+새 변경은 내 편집을 마치면 표시됩니다
+
 Live with {}{}
 {}{}과(와) 실시간 연결
 
@@ -15689,6 +15740,12 @@ Somebody
 
 You
 나
+
+Click to stop following
+클릭하면 따라가기를 멈춥니다
+
+Click to follow
+클릭하면 따라갑니다
 
 Following {}
 {} 따라보기
@@ -16290,8 +16347,23 @@ Needs the server:
 Projects enabled: {}. Accounts enabled: {}.
 사용 설정한 프로젝트: {}. 사용 설정한 계정: {}.
 
+Open offline session: {} by {} from revision {}.
+열린 오프라인 세션: {}, {}, 리비전 {}부터.
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {}은(는) 리비전 {}입니다. 오프라인 편집: 프로젝트 {}, 이 계정 {}.
+
+You have an offline session open from revision {}.
+리비전 {}부터 열린 오프라인 세션이 있습니다.
+
+You can take an offline copy.
+오프라인 사본을 가져올 수 있습니다.
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+이 프로젝트에서는 오프라인으로 작업할 수 없습니다. 관리자에게 프로젝트와 계정을 사용 설정해 달라고 요청하십시오.
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+{} 조정: 리비전 {}의 사본, 프로젝트는 {}, {}(으)로 저장; 오프라인 변경 {}건, 충돌 {}건 해결.{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 {}의 오프라인 사본이 이미 있습니다. 먼저 다시 연결하거나 취소하십시오. 새로 가져오면 오프라인 편집 내용이 손실됩니다.
@@ -16484,6 +16556,12 @@ Project {} is {} by {}{} (since revision {}). You can open it to read.
 
 {} (saved revision {}, this window shows {})
 {}(저장 리비전 {}, 이 창은 {} 표시)
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+여기의 저장하지 않은 편집은 더 새로운 사본 위에 저장할 수 없습니다. 다시 불러오기를 누르면 먼저 저장할지 버릴지 묻습니다.
+
+Reload to see the change.
+변경을 보려면 다시 불러오십시오.
 
 Another program saved {}.{}
 다른 프로그램이 {}을(를) 저장했습니다.{}
@@ -17469,6 +17547,9 @@ Portrait
 Landscape
 가로
 
+ mm margins
+ mm 여백
+
 Down, then over
 아래로, 그다음 옆으로
 
@@ -18351,6 +18432,12 @@ The printer list is not read in this build.
 Printing uses {}.
 {}(으)로 인쇄합니다.
 
+Page Setup takes its paper and orientation.
+페이지 설정이 그 용지와 방향을 사용합니다.
+
+Page Setup kept its own paper and orientation: {}
+페이지 설정은 자체 용지와 방향을 유지했습니다: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 Windows 인쇄 설정을 열 수 없어({}) SAM의 프린터 목록을 대신 표시합니다.
 
@@ -18824,6 +18911,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 저장된 리비전 {1}개와 함께 {0}을(를) 삭제했습니다{2}.
+
+and its EPS placement
+및 EPS 배치
 
 Could not start the project copy request: {}
 프로젝트 복사 요청을 시작할 수 없습니다: {}
@@ -19577,6 +19667,9 @@ Could not start the reflection request: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (이전 {}, 현재 원본 {}, 리플렉션 {})
+
+already in the source
+이미 원본에 있음
 
 Reflections are unavailable here: {}
 여기에서는 리플렉션을 사용할 수 없습니다: {}
@@ -20733,6 +20826,9 @@ An existing risk ID cannot be changed.
 The risk changed since removal was requested. Select it again.
 제거를 요청한 이후 리스크가 변경되었습니다. 다시 선택하십시오.
 
+value 
+값 
+
 The exposure cost is this percent of the cost impact level's cost
 노출 비용은 비용 영향 수준 비용의 이 비율입니다
 
@@ -20831,6 +20927,9 @@ Impact levels
 
 Score bands
 점수 구간
+
+from score 
+최소 점수 
 
 Add band
 구간 추가
@@ -20961,8 +21060,14 @@ Child roles: {}
 Dated rates: {}
 기간별 단가: {}
 
+(primary role)
+(주 역할)
+
 Role demands
 역할 수요
+
+{}  planned {}  remaining {}
+{}  계획 {}  잔여 {}
 
 Roles, resource proficiency and role demand for the open project.
 열린 프로젝트의 역할, 자원 숙련도, 역할 수요입니다.
@@ -21071,6 +21176,9 @@ Role changed. Review it, then Commit saves it; Undo and Redo are available.
 
 Resources for {} | {}
 {}의 자원 | {}
+
+Primary role
+주 역할
 
 Change {}…
 {} 변경…
@@ -21185,6 +21293,9 @@ In a shared project, compare the open project, its submissions and its baselines
 
 Choose a revised and an original schedule.
 수정 공정표와 당초 공정표를 선택하십시오.
+
+Not compared: {}
+비교하지 않음: {}
 
 Name the file to write.
 작성할 파일 이름을 지정하십시오.
@@ -21428,6 +21539,9 @@ No longer failing, still marked: {} ({}). Remove Mark takes it back.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 데이터 기준일 {} · 액티비티 {}개, 연관관계 {}개 · 지금 SAM이 계산함 · 임계값 및 목표 출처: {}
+
+Not counted: {}.
+세지 않음: {}.
 
 How to fix
 수정 방법
@@ -22527,6 +22641,9 @@ Current: the stored values equal a fresh summarization of the saved project.
 Stale: the project no longer gives the stored values.
 오래됨: 프로젝트에서 더 이상 저장된 값이 나오지 않습니다.
 
+Changed rows: {}
+변경된 행: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 {1}개 행 중 처음 {0}개를 표시합니다. 요약에는 모든 행이 보관됩니다.
 
@@ -22767,8 +22884,11 @@ Activity ID changed. Undo is available.
 Activity name changed. Undo is available.
 액티비티 이름을 변경했습니다. 실행 취소할 수 있습니다.
 
-Activity moved to WBS 
+Activity moved to WBS
 액티비티를 다음 WBS로 이동:
+
+Undo is available.
+실행 취소할 수 있습니다.
 
 Relationships changed. F9 recalculates; F10 commits.
 연관관계를 변경했습니다. F9는 다시 계산하고, F10은 반영합니다.
@@ -22868,6 +22988,9 @@ Confirm the first cell's change, then Range Paste again for the rest.
 
 Pasted {} cell(s){}. Undo is available.
 셀 {}개를 붙여넣었습니다{}. 실행 취소할 수 있습니다.
+
+{} read-only skipped
+읽기 전용 {}개 건너뜀
 
 Could not save the table settings: {}
 표 설정을 저장할 수 없습니다: {}
@@ -23288,6 +23411,15 @@ Distributed data or processing functions are a characteristic of the application
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 {} 투입량을 적용하시겠습니까? 범위 내 배정 {}개의 잔여 투입량이 바뀝니다(미착수 액티비티는 계획 투입량도 바뀜).
+
+{} assignments are added.
+배정 {}개가 추가됩니다.
+
+{} activities are skipped.
+액티비티 {}개를 건너뜁니다.
+
+Undo reverts it.
+실행 취소로 되돌립니다.
 
 {} ({}) is a whole count
 {}({})은(는) 정수 개수입니다
@@ -24543,6 +24675,9 @@ Checks
 Analyst Note: {}
 분석자 메모: {}
 
+progress {}, revisions {}
+진척 {}, 개정 {}
+
 No window analysis is open
 열린 윈도우 분석이 없습니다
 
@@ -24569,6 +24704,9 @@ The files' own dates
 
 Half-step split on
 반단계 분할 사용
+
+path moved
+경로 이동
 
 First update's finish {}
 첫 업데이트의 종료일 {}
@@ -25089,6 +25227,9 @@ Longest path
 Near the path within
 경로 근접 기준
 
+and {} half-step schedules
+및 반단계 공정표 {}개
+
 Finish calculates {} updates{}
 마침을 누르면 업데이트 {}개를 계산{}
 
@@ -25271,6 +25412,12 @@ Recent workspaces
 
 No workspaces opened yet.
 아직 연 작업공간이 없습니다.
+
+SAM reads {} in this file.
+SAM은 이 파일을 {}(으)로 읽습니다.
+
+Names in the file:
+파일의 이름:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 프로젝트 하나 또는 여러 개의 XML 파일(일반 .xml 또는 하나를 담은 .zip)을 미리 봅니다. 각 프로젝트는 공유 정의와 소유 기준공정을 포함한 파일의 해당 부분을 유지하며, 편집한 부분만 반영하여 다시 씁니다. SAM이 읽을 수 없는 항목은 파일 내 위치와 함께 거부합니다.
@@ -29511,6 +29658,9 @@ Test passed: connected to {}; {} projects.
 The sample projects could not be loaded, so nothing was created: {}
 샘플 프로젝트를 로드할 수 없어 아무것도 생성하지 않았습니다: {}
 
+with {} sample projects
+샘플 프로젝트 {}개 포함
+
 Created {}{} and saved the alias {}.
 {}{}을(를) 생성하고 별칭 {}을(를) 저장했습니다.
 
@@ -30918,6 +31068,9 @@ Accepted scenario
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 프로젝트 {}개의 그룹 시나리오: {}/{}개 액티비티가 일정 계산 날짜보다 늦게 시작
 
+{} could not be leveled ({})
+{}개는 평준화할 수 없었습니다({})
+
 Held scenario (replaced)
 보류한 시나리오(대체됨)
 
@@ -31089,6 +31242,9 @@ Visualizer Timescaled Logic Diagram
 Cannot replace an unknown layout; choose create
 알 수 없는 레이아웃은 교체할 수 없습니다. 만들기를 선택하십시오
 
+becomes the active layout
+활성 레이아웃이 됩니다
+
 Unknown saved layout {}. {}
 알 수 없는 저장된 레이아웃 {}. {}
 
@@ -31172,6 +31328,9 @@ This project's Level settings consider assignments in other projects; leveling d
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 일정 계산 중 자원을 평준화했습니다: {}/{}개 액티비티가 일정 계산 날짜보다 늦게 시작합니다
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+평준화된 날짜는 프로젝트의 평준화 시나리오이며, 공정표 날짜는 바뀌지 않습니다.
 
 Commit current changes before preparing or accepting leveling
 평준화를 준비하거나 확정하기 전에 현재 변경 사항을 반영하십시오
@@ -31712,6 +31871,9 @@ The record was not written.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler가 이 작업공간 옆 폴더에 보관하던 저장 작업을 작업공간 파일로 옮겼습니다(의도적 표시 목록 {}개, 패키지 설정 {}개, 제출 기록 {}개, 시간영향분석 {}개, 윈도우 분석 {}개). 이제 작업공간의 백업과 사본에 포함됩니다. 이전 폴더는 변경하거나 제거하지 않았으므로 이전 버전 SAM Scheduler는 계속 읽을 수 있습니다. 두 작업공간 파일이 폴더 하나를 공유했다면, 이제 각 파일이 폴더에 있던 내용의 자체 사본을 가지며 이후 서로 분리됩니다.
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+이 SAM Scheduler가 읽을 수 없는 이전 파일 {}개(더 새로운 버전으로 저장되었거나 손상됨)는 그대로 두었습니다.
 
 {} already exists. Nothing was saved.
 {}이(가) 이미 있습니다. 저장된 내용이 없습니다.
@@ -32564,6 +32726,9 @@ Listed twice: the first one ({}, row {}) is read; this one is not.
 
 Not in this project; not read. Add it in Activities if it belongs.
 이 프로젝트에 없어 읽지 않았습니다. 해당 항목이면 액티비티에서 추가하십시오.
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+이 프로젝트의 규칙은 선행이 끝날 때까지 일정 계산(F9)에서 순서 이탈 작업을 거부합니다.
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 변경 사항이지만 순서 이탈: {}. 보고한 대로 유지하며, 공정표 건전성에서 검토 대상으로 나열합니다.{}
@@ -34287,9 +34452,6 @@ Revised: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 추가 {}  삭제 {}  변경 {}  변경 없음 {}
 
-Not compared: {}
-비교하지 않음: {}
-
 Grouped by activity
 액티비티별 그룹
 
@@ -34376,6 +34538,9 @@ Replace the {} with a {} constraint, or move the date to the project's Must Fini
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 {}을(를) 후속 액티비티(일반적으로 프로젝트의 완료 마일스톤)에 연결하여 지연이 프로젝트 종료일에 반영되게 하십시오. 공정표 자체는 변경되지 않았습니다.
+
+with a lag of {}d
+래그 {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 {}에서 {}(으)로의 연결을 래그 없는 종료-시작으로 만들거나, 대기 또는 중첩을 별도의 액티비티로 만드십시오. 공정표 자체는 변경되지 않았습니다.
@@ -34815,50 +34980,17 @@ Scheduling/Leveling Report - {} - {}
 Default Project
 기본 프로젝트
 
-Scheduling 
+Scheduling
 일정 계산
 
-Leveling 
+Leveling
 평준화
 
-Ignore relationships to and from other projects 
-다른 프로젝트와의 연관관계 무시
-
-Make open-ended activities critical 
-열린 끝 액티비티를 주공정으로 지정
-
-Use Expected Finish Dates 
-예상 종료일 사용
-
-Schedule automatically when a change affects dates 
-변경이 날짜에 영향을 주면 자동으로 일정 계산
-
-Level resources during scheduling 
-일정 계산 시 자원 평준화
-
-Recalculate assignment costs after scheduling 
-일정 계산 후 배정 비용 다시 계산
-
-When scheduling progressed activities use 
-진도가 있는 액티비티의 일정 계산 시 사용
-
-Calculate start-to-start lag from 
-시작-시작 래그 계산 기준
-
-Define critical activities as 
-주공정 액티비티 정의 기준
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 총여유가 다음 이하이면 주공정 액티비티로 정의
 
-Compute Total Float As 
+Compute Total Float As
 총여유 계산 방식
-
-Calculate float based on finish date of 
-여유 계산 기준 종료일
-
-Calendar for scheduling Relationship Lag 
-연관관계 래그 일정 계산 달력
 
 Level Priority {}
 평준화 우선순위 {}
@@ -35244,6 +35376,12 @@ Group levels: {}
 Literal filter: {}
 리터럴 필터: {}
 
+and {} nested group(s)
+및 중첩 그룹 {}개
+
+highlighting the matches
+일치 항목 강조
+
 Named filter {}: {} rules{} joined by {}{}
 이름 있는 필터 {}: 규칙 {}개{}, {} 조건으로 결합{}
 
@@ -35261,6 +35399,9 @@ Summary rules: {}
 
 Activity Network: {} box fields, {} spacing{}
 액티비티 네트워크: 상자 필드 {}개, {} 간격{}
+
+link labels
+연관관계 레이블
 
 Tracking layout: {} rows, {} columns
 추적 레이아웃: {}행, {}열
@@ -35543,6 +35684,12 @@ On an imported source project only project, WBS, resource and assignment fields 
 
 {} of {} pass
 {}/{}개 통과
+
+{} fail, with how each is fixed and the items marked deliberate
+{}개 불합격, 각각의 수정 방법과 의도적으로 표시한 항목 포함
+
+with the review items and the items marked deliberate
+검토 항목과 의도적으로 표시한 항목 포함
 
 {} submission, data date {} (packed {})
 {} 제출본, 데이터 기준일 {} (패키지 생성 {})
@@ -35997,6 +36144,15 @@ Threshold {}: {}
 Threshold value out of range
 임계값이 범위를 벗어났습니다
 
+Primary baseline {} date {}.
+주 기준공정 {} 날짜 {}.
+
+Responsible user {}.
+담당 사용자 {}.
+
+Tracking layout {}.
+추적 레이아웃 {}.
+
 WBS element {} (rolled up over its activities)
 WBS 요소 {}(하위 액티비티를 합산)
 
@@ -36426,6 +36582,9 @@ Lag (h)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 {1}의 {0} 로직 추적(선행 {2}단계, 후속 {3}단계. 주공정: {4}. 결과 {5})\n
 
+non-driving
+비주도
+
 There is no saved layout named {}
 이름이 {}인 저장된 레이아웃이 없습니다
 
@@ -36446,6 +36605,9 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 추적 레이아웃 {}({}), 요약 기간 {}, 데이터 기준일 {}{}\n
+
+(stored summary is stale: see reasons)
+(저장된 요약이 오래되었습니다: 이유 참조)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 {}의 ID에 쉼표가 있습니다. 여기서는 쉼표가 ID를 구분합니다. 액티비티 상세 > 연관관계에서 변경하십시오.
@@ -36695,9 +36857,6 @@ Project, WBS and resource codes
 
 User defined fields
 사용자 정의 필드
-
-Leveling
-평준화
 
 Schedule check settings
 공정표 점검 설정
@@ -38112,11 +38271,8 @@ Baseline assignment references a missing snapshot
 New project admission requires readable baseline capsules: {}
 새 프로젝트를 수용하려면 읽을 수 있는 기준공정 캡슐이 필요합니다: {}
 
-Source calendar 
+Source calendar
 원본 달력
-
-Calendar 
-달력
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 달력 {}: 기반 달력에는 달력 유형(프로젝트 또는 자원)이 필요합니다
@@ -38970,9 +39126,6 @@ EPS 노드 {}이(가) 없어 삭제할 수 없습니다.
 EPS node {} is deleted twice in one change.
 EPS 노드 {}이(가) 한 변경에서 두 번 삭제됩니다.
 
-Project {} is not mapped in this EPS namespace.
-프로젝트 {}은(는) 이 EPS 네임스페이스에 매핑되어 있지 않습니다.
-
 Project {} is both placed and unplaced in one change.
 프로젝트 {}이(가) 한 변경에서 배치와 배치 해제가 모두 지정되었습니다.
 
@@ -39392,6 +39545,9 @@ Funding source {} is nested deeper than {} levels.
 
 Add funding source {}: {}
 재원 {} 추가: {}
+
+default share {}%
+기본 비율 {}%
 
 Funding source {}: name {} to {}
 재원 {}: 이름 {} → {}
@@ -39815,6 +39971,9 @@ Two activity fields share an ID or a name (ignoring case)
 
 {} with {} steps
 {}(단계 {}개)
+
+with responsibilities
+책임 업무 포함
 
 {} with {} values
 {}(값 {}개)
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large. 서버 또는 프록시가 요청 크기를 거�
 SAM LAN request failed with HTTP {}.
 SAM LAN 요청이 HTTP {}(으)로 실패했습니다.
 
+Current revision {}.
+현재 리비전 {}.
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}. {}{}
 
@@ -45104,6 +45266,9 @@ The SAM server at {} did not answer. Check that the server is running, that the 
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 {}의 SAM 서버와 통신할 수 없습니다. 주소와 네트워크를 확인한 후 다시 시도하십시오.
+
+more than one save since your Preview
+미리 보기 이후 두 번 이상 저장됨
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {}은(는) 리비전 {}이며 저장할 때 기준이 된 리비전 {}보다 오래되었습니다. 저장하기 전에 다시 여십시오.
@@ -45161,6 +45326,9 @@ This server is older than this program, so it saved the merged project without c
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} 결과를 알 수 없습니다. ID를 다시 변경하기 전에 프로젝트 목록에서 {}와(과) {}을(를) 확인하십시오.
+
+more than one change since your Preview
+미리 보기 이후 두 번 이상 변경됨
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {}은(는) 리비전 {}이며, 변경을 검토한 리비전 {}보다 오래되었습니다. 변경하기 전에 다시 읽으십시오.
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP은 {}이(가) 아니라 1 이상의 정수여야 합니다. 백�
 {} The backup {} itself was written and kept.
 {} 백업 {} 자체는 기록하여 보관했습니다.
 
+(copied to {})
+({}에 복사됨)
+
+(retention kept {}, removed {})
+(보존: {}개 유지, {}개 제거)
+
 The saved project state is not in the backup's bytea form.
 저장된 프로젝트 상태가 백업의 bytea 형식이 아닙니다.
 
@@ -46175,6 +46349,9 @@ This import would disable every usable administrator. Deselect an administrator 
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 반영 시 한 번 표시되는 새 토큰과 함께 리비전 1에서 계정 {}을(를) 만듭니다{}.
+
+and the profile {} on project {}
+및 프로필 {} (프로젝트 {})
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 계정 {}의 저장된 이름과 이메일을 업데이트하고 LDIF로 프로비저닝된 것으로 기록합니다.
@@ -46893,6 +47070,9 @@ The administrator who last set this job up is no longer an enabled account. Edit
 Applied actuals up to {} {} on
 {}까지 실적 적용 {} 실행
 
+First skipped: {}
+처음 건너뛴 항목: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 편집한 기준인 리비전 {}이(가) 더 이상 보관되지 않아 편집을 병합할 수 없습니다. 새로 고친 후 다시 변경하십시오.
 
@@ -47348,6 +47528,9 @@ You have this project already.
 
 {} {} this project now.
 {}은(는) 이제 이 프로젝트에 대해 {} 상태입니다.
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+{}의 데이터도 들어 있습니다. 그것도 함께 공유해야 상대방이 이 프로젝트를 열 수 있습니다.
 
 {} has this project only as part of the team now.
 {}은(는) 이제 팀의 일원으로서만 이 프로젝트를 가집니다.
@@ -47970,6 +48153,48 @@ XER 내보내기 작업 소유자의 자격 증명 다이제스트가 잘못되�
 The project revision changed during XER preview.
 XER 미리 보기 중에 프로젝트 리비전이 변경되었습니다.
 
+Western European letters
+서유럽 문자
+
+Arabic or Persian letters
+아랍어 또는 페르시아어 문자
+
+Cyrillic letters
+키릴 문자
+
+Turkish letters
+튀르키예어 문자
+
+Central European letters
+중부 유럽 문자
+
+Greek letters
+그리스 문자
+
+Hebrew letters
+히브리 문자
+
+Baltic letters
+발트어 문자
+
+Thai letters
+태국 문자
+
+Simplified Chinese characters
+중국어 간체
+
+Traditional Chinese characters
+중국어 번체
+
+Japanese characters
+일본어 문자
+
+Korean characters
+한국어 문자
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+파일에 어떤 문자로 작성되었는지 나와 있지 않습니다. SAM은 {}(으)로 읽었습니다. 이름이 잘못 보이면 다시 가져와서 다른 파일 인코딩을 선택하십시오.
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 {} 인코딩은 SAM이 읽을 수 있는 형식이 아닙니다. utf8 또는 windows1252를 사용하십시오(utf-8 및 windows-1252도 됩니다).
 
@@ -47982,13 +48207,13 @@ The file is UTF-8, so it was read as UTF-8 rather than the chosen Windows-1252.
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 파일이 올바른 UTF-8이 아니므로, 선택한 UTF-8 대신 Windows-1252로 읽었습니다.
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 TASKRSRC 행 {}개를 불러오지 않았습니다: 한 액티비티에 같은 자원, 역할, 원가계정, 단가를 가진 배정이 뒤에 또 있습니다. 방식은
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 TASKRSRC 행 {}개를 불러오지 않았습니다: 각 행이 지정한 자원이 파일에 정의되어 있지 않습니다(RSRC 행 없음). 해당 행은 여전히 액티비티의 기간을 정합니다
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 TASKACTV 행 {}개를 불러오지 않았습니다: 각 행이 지정한 코드의 액티비티 코드가 파일에 정의되어 있지 않습니다(ACTVCODE 행 없음). 방식은
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ The file has no %E end line; read as it stands
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 파일이 마지막 줄 전에 끝나므로 잘렸을 수 있습니다. 다시 내보낸 뒤 새 파일을 가져오십시오.
+
+in table {}
+표 {}에서
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 이 파일은 SAM이 읽지 못하는 UTF-16 텍스트로 저장되어 있습니다. UTF-8(또는 Windows-1252) 텍스트로 다시 저장한 뒤 사용하십시오.
@@ -48699,6 +48927,9 @@ The date is out of range
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 달력 {}에는 일부 날짜에 적용되는 자체 근무 주가 있으며, {}개의 날짜 지정 일{}(으)로 가져왔습니다.
 
+for ten years from a year before the project starts
+프로젝트 시작 1년 전부터 10년간
+
 A Calendar has no UID
 Calendar에 UID가 없습니다
 
@@ -48765,6 +48996,9 @@ The file does not hold the calendar of {}: {}. They use the project's calendar.
 {} inactive tasks were
 비활성 작업 {}개가
 
+Check the start of what followed: {}.
+뒤따르는 항목의 시작을 확인하십시오: {}.
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 프로젝트 요약, 작업 자신 또는 파일에 없는 작업에 대한 연결을 {}에서 제외했습니다: {}.
 
@@ -48776,6 +49010,9 @@ Links to the project summary, to the task itself or to a task that is not in the
 
 {} tasks have
 작업 {}개에
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM은 그 뒤의 래그도 그 달력으로 셉니다. {}(으)로 이어지는 연관관계를 확인하십시오.
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {} 경과 시간(달력일) 단위 래그가 있습니다: {}(으)로 들어가는 연결. SAM은 래그를 작업 시간으로 계산하므로 각 래그를 같은 날짜까지의 작업 시간으로 바꿨습니다. 앞선 작업이 이동하면 확인하십시오.
@@ -49464,6 +49701,9 @@ Required calendar {} is missing
 Global {} {}: {}{} ({} action).
 전역 {} {}: {}{}({} 작업).
 
+the database's data differs from the file's
+데이터베이스의 데이터가 파일과 다릅니다
+
 Project calendar is missing
 프로젝트 달력이 없습니다
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id가 삭제된 행을 참조할 수 있으나 해당 UDFTYPE 주체
 
 {}: no complete retained XER mapping for this edit
 {}: 이 편집에 대한 완전한 유지 XER 대응이 없습니다
+
+{} value(s) that could not be divided exactly were kept as written
+정확히 나눌 수 없는 값 {}개는 적힌 그대로 두었습니다
 
 {} (or just {}), {}
 {}(또는 {}만), {}
@@ -51183,6 +51426,9 @@ Backup made at {}, but the older backup {} could not be removed: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 {}에 백업을 만들었습니다. 이 작업공간의 백업 중 최신 {}개를 여기에 보관하고 {}개를 제거했습니다.
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+같은 파일 이름의 이전 백업을 그대로 두었습니다: {}. 이 작업공간의 것인지 알 수 없습니다. 필요 없으면 직접 삭제하십시오.
+
 Choose a backup file, not the open workspace.
 열려 있는 작업공간이 아닌 백업 파일을 선택하십시오.
 
@@ -51285,8 +51531,14 @@ The {} slot belongs to an omitted baseline. Check it out to change its assignmen
 {} to {}. Project payload {}
 {}에서 {}(으)로. 프로젝트 페이로드 {}
 
+Changed fields  {}
+변경된 필드  {}
+
 Unnamed baseline
 이름 없는 기준공정
+
+(stays at origin)
+(원래 위치에 남음)
 
 The transfer changed since Preview. Review the current transfer and try again.
 미리 보기 이후 전송 내용이 변경되었습니다. 현재 전송 내용을 검토하고 다시 시도하십시오.
@@ -51326,6 +51578,9 @@ The check-in source changed since Preview.
 
 The working database still has a separate journal. Checkout could not be staged.
 작업 데이터베이스에 별도의 저널이 남아 있습니다. 체크아웃을 준비할 수 없습니다.
+
+Recovery files are in {}.
+복구 파일은 {}에 있습니다.
 
 Unable to publish {}: {}.{}
 {}을(를) 게시할 수 없습니다: {}.{}
@@ -51488,6 +51743,9 @@ The approved state must be a 64-character digest or the saved Preview file ({}: 
 
 {}: the Preview's project state could not be read: {}
 {}: 미리 보기의 프로젝트 상태를 읽을 수 없습니다: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+리비전 이력에 빈 곳이 있습니다. 백업에서 복구할 때까지 저장하지 마십시오.
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {}은(는) 리비전 {}이며, 저장을 시작한 리비전 {}보다 오래되었습니다. 저장하기 전에 다시 여십시오.
@@ -51858,11 +52116,26 @@ A shared project previews one WBS change at a time: apply the new WBS Code first
 A subscription gives your team one shared place for its schedules, lists and settings.
 구독하면 팀이 공정표, 목록, 설정을 함께 쓰는 하나의 공간을 사용합니다.
 
+Activity moved to WBS 
+액티비티를 다음 WBS로 이동:
+
 Bring it into your team's own server.
 팀 자체 서버로 가져가십시오.
 
 Built-in: Classic schedule
 기본 제공: 기본 공정표
+
+Calculate float based on finish date of 
+여유 계산 기준 종료일
+
+Calculate start-to-start lag from 
+시작-시작 래그 계산 기준
+
+Calendar 
+달력
+
+Calendar for scheduling Relationship Lag 
+연관관계 래그 일정 계산 달력
 
 Choose an external application first; the project's name or identifier is typed in the box.
 먼저 외부 애플리케이션을 선택하십시오. 프로젝트 이름이나 식별자는 상자에 입력합니다.
@@ -51915,6 +52188,9 @@ Compared with: nothing (the first submission)\n
 Compared with: {}, data date {}\n
 비교 대상: {}, 데이터 기준일 {}\n
 
+Compute Total Float As 
+총여유 계산 방식
+
 Connect an app to your team's cloud.
 팀 클라우드에 앱을 연결하십시오.
 
@@ -51932,6 +52208,12 @@ Ctrl+Num -
 
 Data date: {}\n
 데이터 기준일: {}\n
+
+Define critical activities as 
+주공정 액티비티 정의 기준
+
+Define critical activities as Total Float less than or equal to 
+총여유가 다음 이하이면 주공정 액티비티로 정의
 
 Delete Relationship...
 연관관계 삭제...
@@ -52002,6 +52284,9 @@ Held by
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 도움말 > 온라인 도움말은 관리자가 관리자 환경 설정의 옵션에 지정한 도움말 위치를 엽니다. 해당 옵션이 항상 온라인 도움말을 실행하도록 설정되어 있으면 F1이 이 창 대신 온라인 도움말을 엽니다. 이번 세션에서 환경 설정을 읽기 전까지 SAM은 위치를 알 수 없어 이 로컬 도움말을 사용합니다.
 
+Ignore relationships to and from other projects 
+다른 프로젝트와의 연관관계 무시
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 브라우저 체험판에서는 작업이 진행되는 대로 이 브라우저에 보관됩니다. 파일로 저장하려면 무료 SAM을 설치하거나 구독하십시오.
 
@@ -52017,8 +52302,17 @@ Keep this project on your computer, or share it with your team.
 Keep working in the browser
 브라우저에서 계속 작업
 
+Level resources during scheduling 
+일정 계산 시 자원 평준화
+
+Leveling 
+평준화
+
 Make it yours
 나만의 프로젝트로 만들기
+
+Make open-ended activities critical 
+열린 끝 액티비티를 주공정으로 지정
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 Microsoft Project XML에는 작업과 자원에 각각 개요 코드가 10개씩 있습니다. 이 프로젝트에는 프로젝트 액티비티 코드 유형이 {}개, 자원 코드 유형이 {}개 있습니다. 내보내기 전에 각 그룹을 10개로 줄이십시오.
@@ -52091,6 +52385,9 @@ Project: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 새 데이터 기준일 {}을(를) 기준으로 읽었습니다. 적용하면 같은 변경 검토에서 먼저 프로젝트의 데이터 기준일을 그 날짜로 옮깁니다.
+
+Recalculate assignment costs after scheduling 
+일정 계산 후 배정 비용 다시 계산
 
 Relationships: set them in Activity Details > Relationships.
 연관관계: 액티비티 세부 정보 > 연관관계에서 설정하세요.
@@ -52197,6 +52494,12 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 공정표 건전성: {}\n
 
+Schedule automatically when a change affects dates 
+변경이 날짜에 영향을 주면 자동으로 일정 계산
+
+Scheduling 
+일정 계산
+
 See SAM Cloud
 SAM Cloud 보기
 
@@ -52223,6 +52526,9 @@ Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link bet
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 원본 Microsoft Project XML 2002/3 레이아웃입니다. 작업과 자원 UID는 SAM의 것입니다(데이터베이스 ID는 기록하지 않음). SAM의 Microsoft Project 가져오기가 이 레이아웃을 다시 읽습니다.
+
+Source calendar 
+원본 달력
 
 Submission Pack {}\n
 제출 패키지 {}\n
@@ -52293,8 +52599,14 @@ Type in the Issue Notes box; SAM saves the notes when you leave it
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 첫 관리자의 암호를 입력하고 Enter를 누르십시오. 입력하는 동안 화면에 표시됩니다. 피하려면 파일에 넣고 --password-file을 사용하십시오.
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 사용법: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+예상 종료일 사용
 
 WBS {}{}
 WBS {}{}
@@ -52302,14 +52614,23 @@ WBS {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 고치고 싶으신가요? SAM Scheduler는 무료입니다. 거기에서 이 파일을 가져오세요.
 
+When scheduling progressed activities use 
+진도가 있는 액티비티의 일정 계산 시 사용
+
 Windows and Mac. Your project comes along.
 Windows 및 Mac. 프로젝트도 함께 옮겨집니다.
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 SAM 유형이 없으면 Fixed Units는 고정 시간당 투입량으로, Fixed Duration은 고정 기간 및 시간당 투입량으로, Fixed Work는 고정 투입량으로 대응합니다. Must Start On과 Must Finish On은 지정일 착수와 지정일 종료로 대응합니다. 종료 제약조건이 있는 마일스톤은 종료 마일스톤이 되고, 그 밖에는 시작 마일스톤이 됩니다.
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 자원, 단가 표 A~E, 배정, 반복 달력 예외를 포함한 Microsoft Project XML을 씁니다. 프로젝트에 다른 프로젝트와의 연결, 전역 달력에서 상속하는 달력, 원본 파일에서 유지한 추가 자원 상세, 두 번째 통화, LOE 또는 WBS 요약 액티비티, 강제 시작, 강제 종료 또는 2차 제약, 예상 종료·재개·외부 날짜, 배정의 시간별 재정의, 이 작업공간에만 있는 기준공정, 확정한 평준화, 단일 루트가 없는 WBS, 일수가 정수가 아닌 월이 있으면 아무것도 쓰지 않습니다.
+
+Your edit is kept. 
+편집 내용은 유지됩니다.
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 MPP 파일로 받습니다.
@@ -52364,6 +52685,12 @@ the published 14-point standard
 
 {} It is {} now: the finish moved {} {} later.
 {} 현재는 {}이며 종료일이 {} {} 늦어졌습니다.
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+TASKACTV 행 {}개를 불러오지 않았습니다: 각 행이 지정한 코드의 액티비티 코드가 파일에 정의되어 있지 않습니다(ACTVCODE 행 없음). 방식은
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+TASKRSRC 행 {}개를 불러오지 않았습니다: 한 액티비티에 같은 자원, 역할, 원가계정, 단가를 가진 배정이 뒤에 또 있습니다. 방식은
 
 {} comes with a subscription
 {}은(는) 구독에서 제공됩니다

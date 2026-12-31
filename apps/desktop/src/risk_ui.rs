@@ -222,7 +222,7 @@ fn level_rows(ui: &mut egui::Ui, id: &str, levels: &mut Vec<Level>) {
     for (index, level) in levels.iter_mut().enumerate() {
         crate::kit::row(ui, |ui| {
             ui.add(egui::TextEdit::singleline(&mut level.label).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).id_salt((id, index, "label")));
-            ui.add(egui::DragValue::new(&mut level.value).range(1..=100).prefix("value "));
+            ui.add(egui::DragValue::new(&mut level.value).range(1..=100).prefix(tr("value ")));
             let (amount, hint) = if id == "probability" { (&mut level.percent, "percent") } else { (&mut level.cost, "cost") };
             let mut text = amount.clone().unwrap_or_default();
             if ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_SHORT).hint_text(told(hint)).id_salt((id, index, "amount")))
@@ -663,7 +663,7 @@ impl App {
             for (index, band) in m.bands.iter_mut().enumerate() {
                 crate::kit::row(ui, |ui| {
                     ui.add(egui::TextEdit::singleline(&mut band.label).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).id_salt(("band", index)));
-                    ui.add(egui::DragValue::new(&mut band.min_score).range(0..=10_000).prefix("from score "));
+                    ui.add(egui::DragValue::new(&mut band.min_score).range(0..=10_000).prefix(tr("from score ")));
                     if ui.add(crate::kit::cmd("Remove")).clicked() { remove = Some(index); }
                 });
             }

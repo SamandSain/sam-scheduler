@@ -648,7 +648,7 @@ impl PeriodsWindow {
                         });
                         crate::kit::row(ui, |ui| {
                             ui.radio_value(&mut b.pattern, 0, tr("Every"));
-                            ui.add(egui::DragValue::new(&mut b.weeks).range(1..=52).suffix(" week(s)"));
+                            ui.add(egui::DragValue::new(&mut b.weeks).range(1..=52).suffix(tr(" week(s)")));
                             let ending = ui.label(tr("ending on"));
                             egui::ComboBox::from_id_salt("batch-weekday").selected_text(word(weekday_name(b.weekday))).show_ui(ui, |ui| {
                                 for w in [chrono::Weekday::Sun, chrono::Weekday::Mon, chrono::Weekday::Tue, chrono::Weekday::Wed, chrono::Weekday::Thu, chrono::Weekday::Fri, chrono::Weekday::Sat] {
@@ -658,7 +658,7 @@ impl PeriodsWindow {
                         });
                         crate::kit::row(ui, |ui| {
                             ui.radio_value(&mut b.pattern, 1, tr("Every"));
-                            ui.add(egui::DragValue::new(&mut b.months).range(1..=12).suffix(" month(s), to the month's last day"));
+                            ui.add(egui::DragValue::new(&mut b.months).range(1..=12).suffix(tr(" month(s), to the month's last day")));
                         });
                         ui.radio_value(&mut b.pattern, 2, tr("Every Year"));
                         let made = b.periods();

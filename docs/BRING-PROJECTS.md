@@ -15,6 +15,7 @@ The import page takes files or a whole folder, with its subfolders and ZIP files
 
 - A sheet with other headings, or none, is not left out: the page shows its first rows, and you say what each column holds. SAM remembers that for every sheet with the same headings.
 - A file is known by what is in it, not by its name.
+- An `.xer` holds its names in the letters of the computer it was saved on: Persian, Arabic, Cyrillic, Turkish, Greek, Hebrew, Chinese, Japanese or Korean ones, among others. SAM recognizes them by the names in the file and says which letters it read. A file with hardly any names in it can be read wrongly: choose the letters yourself under File encoding, in **File > Import**. It shows the first names of the file as they will come in.
 - Projects that relationships tie together in one file go in together, or not at all. A relationship to a project that is not in the file is kept as a date.
 - The same folder can be chosen again. A file that has not changed is left out. A newer one becomes the next version of its project, as long as nobody has worked on that project in SAM. When both have changed, the file's project comes beside SAM's as a copy.
 - The server keeps the files only until the projects are in.
@@ -34,4 +35,4 @@ Then it puts the projects on a server (sign in first, see [SERVER-SETUP](SERVER-
     sam-scheduler lan bring SERVER FOLDER           shows what would happen
     sam-scheduler lan bring SERVER FOLDER --go      does it
 
-`--same newest|versions|copies` says what to do with several files of one project, and `--again newer|skip|replace|copy` with a project the server has already. `--log FILE.json` writes down every project with both finishes.
+`--same newest|versions|copies` says what to do with several files of one project, and `--again newer|skip|replace|copy` with a project the server has already. `--log FILE.json` writes down every project with both finishes. `--encoding NAME` names the letters of the `.xer` files when SAM reads their names wrongly ([the names](COMMAND-LINE-AND-MCP.md#letters-of-an-xer)).

@@ -161,7 +161,7 @@ impl Panel {
 .desired_width(crate::kit::within(ui, 170.)),
 );
                 ui.label(tr("Expires in"));
-                ui.add(egui::DragValue::new(&mut self.days).range(1..=365).suffix(" days"));
+                ui.add(egui::DragValue::new(&mut self.days).range(1..=365).suffix(tr(" days")));
             });
             ui.checkbox(&mut self.allow_save, tr("Allow reviewed saves. Leave off for read only."));
             if ui

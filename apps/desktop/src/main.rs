@@ -166,6 +166,7 @@ mod driving_path_ui;
 mod schedule_comparison_ui;
 mod window_analysis_ui;
 mod window_analysis_windows;
+mod xer_letters;
 mod ai_agent_ui;
 mod schedule_health_ui;
 mod schedule_health_view;

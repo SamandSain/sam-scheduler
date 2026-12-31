@@ -2568,6 +2568,9 @@ Token name
 Expires in
 有効期間
 
+ days
+ 日
+
 Allow reviewed saves. Leave off for read only.
 確認済みの保存を許可する。読み取り専用にする場合はオフのままにしてください。
 
@@ -4494,6 +4497,9 @@ Baseline Comparison: {}
 Baseline compared with the current project{}
 ベースラインと現在のプロジェクト{}の比較
 
+(unsaved changes)
+(未保存の変更あり)
+
 Page {page} of {pages}
 {page} / {pages} ページ
 
@@ -5058,6 +5064,9 @@ That chart box template does not exist.
 A built-in template has that name. Choose another name.
 組み込みテンプレートがその名前を使っています。別の名前を選んでください。
 
+{} target
+{} の目標値
+
 Logic - Activities missing predecessors or successors.
 ロジック - 先行または後続がないアクティビティ。
 
@@ -5120,9 +5129,6 @@ Target
 
 {} threshold
 {} のしきい値
-
-{} target
-{} の目標値
 
 Save Report To
 レポートの保存先
@@ -7830,12 +7836,6 @@ Showing the newest {} of {} revisions.
 File encoding
 ファイルの文字コード
 
-Windows-1252
-Windows-1252
-
-UTF-8
-UTF-8
-
 Global Data
 グローバルデータ
 
@@ -8285,6 +8285,9 @@ Document change ready for review
 
 The saved draft could not be set aside: {}
 保存された下書きを退避できませんでした: {}
+
+It was kept at {}.
+{} に保管しました。
 
 Recovered your uncommitted changes from the saved draft. Commit Changes (F10) saves them.
 保存された下書きから未コミットの変更を復元しました。「変更をコミット」(F10)で保存されます。
@@ -9189,6 +9192,9 @@ Shared EPS directory opened
 Shared EPS directory saved
 共有EPSディレクトリを保存しました
 
+Project {} is not mapped in this EPS namespace.
+プロジェクト {} はこのEPS名前空間に対応付けられていません。
+
 {} at revision {}.{}
 {}(リビジョン {})。{}
 
@@ -9366,11 +9372,17 @@ Preview the CPP package before creating it.
 Exported the IPMDAR Schedule Performance Dataset ({} bytes): {}.{}
 IPMDARスケジュールパフォーマンスデータセット({} バイト)をエクスポートしました: {}。{}
 
+{} activities were left out: {}.
+{} 件のアクティビティを除外しました: {}。
+
 Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {}.{}{}
 IPMDAR契約パフォーマンスデータセット(ワークパッケージ {} 件、{}、{} バイト)をエクスポートしました: {}。{}{}
 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML({} バイト)をエクスポートしました: {}。{}
+
+Baselines stayed in SAM.
+ベースラインは SAM に残りました。
 
 Activity cost {}, cost to date {}.
 アクティビティのコスト {}、現在までのコスト {}。
@@ -11184,6 +11196,9 @@ No project name contains "{}".
 Replaced {} project name(s).
 プロジェクト名を {} 件置換しました。
 
+Not changed: {}.
+変更しなかったもの: {}。
+
 Close {}
 {} を閉じる
 
@@ -11301,8 +11316,14 @@ Batch end
 Every
 間隔
 
+ week(s)
+ 週間
+
 ending on
 終了日
+
+ month(s), to the month's last day
+ か月 (月の最終日まで)
 
 Every Year
 毎年
@@ -11493,6 +11514,9 @@ The project changed since this Preview. Preview the change again. Nothing was sa
 Could not start the global change request: {}
 グローバル変更の要求を開始できませんでした: {}
 
+{} row(s) excluded
+{} 行を除外
+
 Apply {} "{}": {} evaluated, {} changed, {} unchanged{}. {} undo record(s) discarded.
 適用 {}「{}」: {} 件を評価、{} 件を変更、{} 件は変更なし{}。元に戻すレコード {} 件を破棄しました。
 
@@ -11501,6 +11525,9 @@ Undo application {} of {} "{}".
 
 Save rule {}{}.
 ルール {}{} を保存します。
+
+(replacing the existing rule)
+(既存のルールを置き換え)
 
 Remove rule {}.
 ルール {} を削除します。
@@ -13674,6 +13701,9 @@ Shared project opened. {}
 Shared project opened.
 共有プロジェクトを開きました。
 
+Your duration edit is kept.
+期間の編集内容は保持されています。
+
 Opened the project read-only.{}
 プロジェクトを読み取り専用で開きました。{}
 
@@ -13701,8 +13731,11 @@ Schedule preview ready. F10 commits the shared schedule.
 Somebody saved a change while SAM was scheduling. Press F9 again.
 SAMがスケジュール計算している間に、他のユーザーが変更を保存しました。もう一度F9を押してください。
 
-Your edit is kept. 
+Your edit is kept.
 編集内容は保持されています。
+
+Or merge your change with the latest revision in the window that opened.
+または、開いたウィンドウで変更を最新のリビジョンと統合してください。
 
 The server's reply was not what SAM expected. Refresh before retrying.
 サーバーの応答がSAMの想定と異なります。再試行する前に更新してください。
@@ -14256,6 +14289,9 @@ This server is older than your SAM and cannot take pasted rows yet. Nothing was 
 This server is older than your SAM and cannot make summaries from the activity table yet. Nothing was changed.
 このサーバーはお使いの SAM より古いバージョンのため、アクティビティ表からサマリーをまだ作成できません。何も変更されていません。
 
+Or merge it with the latest revision in the window that opened.
+または、開いたウィンドウで最新のリビジョンと統合してください。
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 サーバーが保存した内容が、確定した変更と一致しません。再試行する前に更新してください。
 
@@ -14279,6 +14315,12 @@ Review the new Project ID. Nothing has changed until you Confirm.
 
 What the server saved does not match the new Project ID you confirmed. Refresh before retrying.
 サーバーが保存した内容が、確定した新しいプロジェクトIDと一致しません。再試行する前に更新してください。
+
+1 other project follows.
+ほかに 1 件のプロジェクトも変わります。
+
+{} other projects follow.
+ほかに {} 件のプロジェクトも変わります。
 
 Project ID {} is now {} (version {}).{}
 プロジェクトID {} は {} になりました(バージョン {})。{}
@@ -14528,6 +14570,9 @@ Columns (title and alignment are this layout's own)
 
 Activity ID is required in every layout
 アクティビティIDはすべてのレイアウトに必須です
+
+ wide
+ 幅
 
 Width of {}
 {} の幅
@@ -15543,6 +15588,9 @@ Within total float · {}% max overallocation
 Unrestricted leveling
 制限なしの平準化
 
+{} minimum float
+最小フロート {}
+
 Total Float every delayed activity keeps. Needs Level settings that are within total float.
 遅れるすべてのアクティビティに残すトータルフロート。トータルフロート内の平準化設定が必要です。
 
@@ -15669,6 +15717,9 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}、{}、他 {} 件
 
+Newer changes show when you finish yours
+新しい変更は、ご自分の編集が終わると表示されます
+
 Live with {}{}
 {}{} とライブ接続中
 
@@ -15689,6 +15740,12 @@ Somebody
 
 You
 あなた
+
+Click to stop following
+クリックで追従をやめる
+
+Click to follow
+クリックで追従
 
 Following {}
 {} を追従中
@@ -16290,8 +16347,23 @@ Needs the server:
 Projects enabled: {}. Accounts enabled: {}.
 有効なプロジェクト: {}。有効なアカウント: {}。
 
+Open offline session: {} by {} from revision {}.
+開いているオフラインセッション: {} ({}、リビジョン {} から)。
+
 {} is at revision {}. Offline editing: project {}; this account {}.
 {} はリビジョン {} です。オフライン編集: プロジェクト {}、このアカウント {}。
+
+You have an offline session open from revision {}.
+リビジョン {} からのオフラインセッションが開いています。
+
+You can take an offline copy.
+オフラインコピーを取得できます。
+
+You cannot work offline on this project; ask an administrator to enable the project and your account.
+このプロジェクトではオフラインで作業できません。プロジェクトとアカウントを有効にするよう管理者に依頼してください。
+
+Reconciled by {}: copy from revision {}, project was at {}, saved as {}; {} offline changes, {} conflicts settled.{}
+{} が照合: リビジョン {} のコピー、プロジェクトは {}、{} として保存。オフラインの変更 {} 件、競合 {} 件を解決。{}
 
 There is already an offline copy of {}. Reconnect or cancel it first; taking another would lose its offline edits.
 {} のオフラインコピーがすでにあります。先に再接続するかキャンセルしてください。別のコピーを取ると、オフラインの編集が失われます。
@@ -16484,6 +16556,12 @@ Project {} is {} by {}{} (since revision {}). You can open it to read.
 
 {} (saved revision {}, this window shows {})
 {}(保存リビジョン {}、このウィンドウの表示は {})
+
+Your unsaved edits here cannot be saved over the newer copy; Reload asks whether to save or discard them first.
+ここの未保存の編集は、新しいコピーに上書き保存できません。「再読み込み」では、先に保存するか破棄するかを確認します。
+
+Reload to see the change.
+再読み込みすると変更が表示されます。
 
 Another program saved {}.{}
 別のプログラムが {} を保存しました。{}
@@ -17469,6 +17547,9 @@ Portrait
 Landscape
 横
 
+ mm margins
+ mm の余白
+
 Down, then over
 上から下、次に右
 
@@ -18351,6 +18432,12 @@ The printer list is not read in this build.
 Printing uses {}.
 印刷には {} を使います。
 
+Page Setup takes its paper and orientation.
+ページ設定はその用紙と向きを使います。
+
+Page Setup kept its own paper and orientation: {}
+ページ設定は元の用紙と向きのままです: {}
+
 Windows' Print Setup could not open ({}); SAM's printer list is shown instead.
 Windowsの「印刷設定」を開けませんでした({})。代わりにSAMのプリンター一覧を表示します。
 
@@ -18824,6 +18911,9 @@ Copied {} as {} (revision {}). Refresh the project list to see it.
 
 Deleted {} with {} stored revisions{}.
 {} を保存済みリビジョン {} 件とともに削除しました{}。
+
+and its EPS placement
+とその EPS の配置
 
 Could not start the project copy request: {}
 プロジェクトのコピー要求を開始できませんでした: {}
@@ -19577,6 +19667,9 @@ Could not start the reflection request: {}
 
 {}  {} {}{}: {} (was {}; source now {}; reflection {})
 {}  {} {}{}: {} (以前は {}、現在の参照元は {}、リフレクション {})
+
+already in the source
+既にソースにあります
 
 Reflections are unavailable here: {}
 ここではリフレクションを利用できません: {}
@@ -20733,6 +20826,9 @@ An existing risk ID cannot be changed.
 The risk changed since removal was requested. Select it again.
 削除を要求した後にリスクが変更されました。選び直してください。
 
+value 
+値 
+
 The exposure cost is this percent of the cost impact level's cost
 エクスポージャーコストは、コスト影響レベルのコストにこの割合を掛けた値です
 
@@ -20831,6 +20927,9 @@ Impact levels
 
 Score bands
 スコア区分
+
+from score 
+スコア下限 
 
 Add band
 区分を追加
@@ -20961,8 +21060,14 @@ Child roles: {}
 Dated rates: {}
 日付別単価: {}
 
+(primary role)
+(主ロール)
+
 Role demands
 ロール需要
+
+{}  planned {}  remaining {}
+{}  計画 {}  残り {}
 
 Roles, resource proficiency and role demand for the open project.
 開いているプロジェクトのロール、リソースの熟練度、ロール需要です。
@@ -21071,6 +21176,9 @@ Role changed. Review it, then Commit saves it; Undo and Redo are available.
 
 Resources for {} | {}
 {} のリソース | {}
+
+Primary role
+主ロール
 
 Change {}…
 {} を変更…
@@ -21185,6 +21293,9 @@ In a shared project, compare the open project, its submissions and its baselines
 
 Choose a revised and an original schedule.
 改訂版と当初版のスケジュールを選んでください。
+
+Not compared: {}
+比較していないもの: {}
 
 Name the file to write.
 書き出すファイル名を指定してください。
@@ -21428,6 +21539,9 @@ No longer failing, still marked: {} ({}). Remove Mark takes it back.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
 データ日付 {} · アクティビティ {} 件、リレーションシップ {} 件 · SAMが今計算 · しきい値と目標値の参照元: {}
+
+Not counted: {}.
+集計対象外: {}。
 
 How to fix
 直し方
@@ -22527,6 +22641,9 @@ Current: the stored values equal a fresh summarization of the saved project.
 Stale: the project no longer gives the stored values.
 古い: プロジェクトは保存された値と一致しなくなりました。
 
+Changed rows: {}
+変更された行: {}
+
 Showing the first {} of {} rows. The summary keeps every row.
 {} / {} 行の先頭を表示しています。サマリーはすべての行を保持します。
 
@@ -22767,8 +22884,11 @@ Activity ID changed. Undo is available.
 Activity name changed. Undo is available.
 アクティビティ名を変更しました。元に戻すを使えます。
 
-Activity moved to WBS 
+Activity moved to WBS
 アクティビティの移動先WBS:
+
+Undo is available.
+元に戻せます。
 
 Relationships changed. F9 recalculates; F10 commits.
 リレーションシップを変更しました。F9で再計算、F10でコミットします。
@@ -22868,6 +22988,9 @@ Confirm the first cell's change, then Range Paste again for the rest.
 
 Pasted {} cell(s){}. Undo is available.
 {} セル{}を貼り付けました。元に戻すを使えます。
+
+{} read-only skipped
+読み取り専用 {} 件をスキップ
 
 Could not save the table settings: {}
 表の設定を保存できませんでした: {}
@@ -23288,6 +23411,15 @@ Distributed data or processing functions are a characteristic of the application
 
 Apply {} units? The remaining units of {} assignments in scope are replaced (and their planned units on Not Started activities).
 {} 単位を適用しますか? 対象の {} 件の割り当ての残数量(未開始アクティビティは予定数量も)が置き換わります。
+
+{} assignments are added.
+割り当て {} 件を追加します。
+
+{} activities are skipped.
+アクティビティ {} 件をスキップします。
+
+Undo reverts it.
+「元に戻す」で取り消せます。
 
 {} ({}) is a whole count
 {}({})は整数の件数です
@@ -24543,6 +24675,9 @@ Checks
 Analyst Note: {}
 分析者のメモ: {}
 
+progress {}, revisions {}
+進捗 {}、改訂 {}
+
 No window analysis is open
 開いているウィンドウ分析はありません
 
@@ -24569,6 +24704,9 @@ The files' own dates
 
 Half-step split on
 ハーフステップ分割オン
+
+path moved
+パスが移動
 
 First update's finish {}
 最初の更新の終了 {}
@@ -25089,6 +25227,9 @@ Longest path
 Near the path within
 パスの近くとみなす範囲
 
+and {} half-step schedules
+とハーフステップのスケジュール {} 件
+
 Finish calculates {} updates{}
 「完了」で {} 件の更新を計算します{}
 
@@ -25271,6 +25412,12 @@ Recent workspaces
 
 No workspaces opened yet.
 ワークスペースはまだ開かれていません。
+
+SAM reads {} in this file.
+SAMはこのファイルを{}として読み取ります。
+
+Names in the file:
+ファイル内の名前:
 
 Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.
 1つまたは複数のプロジェクトのXMLファイル(素の .xml、またはそれを含む .zip)をプレビューします。各プロジェクトは、共有定義と所有するベースラインを含むファイルの自分の部分を保持し、編集した内容のみを反映して書き戻されます。SAMが読み取れないものは、ファイル内の位置とともに拒否します。
@@ -29511,6 +29658,9 @@ Test passed: connected to {}; {} projects.
 The sample projects could not be loaded, so nothing was created: {}
 サンプルプロジェクトを読み込めなかったため、何も作成されていません: {}
 
+with {} sample projects
+サンプルプロジェクト {} 件付き
+
 Created {}{} and saved the alias {}.
 {}{} を作成し、エイリアス {} を保存しました。
 
@@ -30918,6 +31068,9 @@ Accepted scenario
 Group scenario of {} projects: {} of {} activities start later than their Schedule dates
 {} 件のプロジェクトのグループシナリオ: {} / {} 件のアクティビティがスケジュール日付より遅れて開始します
 
+{} could not be leveled ({})
+{} 件は平準化できませんでした ({})
+
 Held scenario (replaced)
 保持しているシナリオ(置き換え済み)
 
@@ -31089,6 +31242,9 @@ Visualizer Timescaled Logic Diagram
 Cannot replace an unknown layout; choose create
 不明なレイアウトは置き換えられません。作成を選んでください
 
+becomes the active layout
+使用中のレイアウトになります
+
 Unknown saved layout {}. {}
 保存されたレイアウト {} は不明です。{}
 
@@ -31172,6 +31328,9 @@ This project's Level settings consider assignments in other projects; leveling d
 
 Resources leveled during scheduling: {} of {} activities start later than their Schedule dates
 スケジュール計算時にリソースを平準化しました: {} / {} 件のアクティビティがスケジュール日付より遅れて開始します
+
+The leveled dates are the project's leveling scenario; the Schedule dates are unchanged.
+平準化後の日付はプロジェクトの平準化シナリオです。スケジュールの日付は変わりません。
 
 Commit current changes before preparing or accepting leveling
 平準化を準備または承認する前に、現在の変更をコミットしてください
@@ -31712,6 +31871,9 @@ The record was not written.
 
 SAM Scheduler moved the saved work that was kept in folders beside this workspace into the workspace file itself ({} deliberate-mark list(s), {} pack setting(s), {} submission record(s), {} Time Impact Analysis/Analyses, {} Window Analysis/Analyses). Backups and copies of the workspace now carry it. The old folders were not changed or removed, so an older SAM Scheduler still reads them. If two workspace files shared one folder, each now holds its own copy of what the folder held, and they are separate from now on.
 SAM Scheduler は、このワークスペースの横のフォルダーに保存していた作業を、ワークスペースファイル自体に移しました(意図的な印の一覧 {} 件、パック設定 {} 件、提出記録 {} 件、タイムインパクト分析 {} 件、ウィンドウ分析 {} 件)。今後はワークスペースのバックアップとコピーに含まれます。古いフォルダーは変更も削除もしていないため、以前の SAM Scheduler でも読み込めます。2つのワークスペースファイルが1つのフォルダーを共有していた場合は、それぞれがフォルダーの内容の自分のコピーを持ち、今後は別々になります。
+
+{} old file(s) could not be read by this SAM Scheduler (saved by a newer one or damaged) and were left where they are.
+古いファイル {} 件は、この SAM Scheduler では読み取れず (新しい版で保存されたか破損)、元の場所に残しました。
 
 {} already exists. Nothing was saved.
 {} はすでに存在します。何も保存されていません。
@@ -32564,6 +32726,9 @@ Listed twice: the first one ({}, row {}) is read; this one is not.
 
 Not in this project; not read. Add it in Activities if it belongs.
 このプロジェクトにないため読み込みません。必要なら「アクティビティ」で追加してください。
+
+This project's rules refuse out-of-sequence work at Schedule (F9) until the predecessor has finished.
+このプロジェクトのルールでは、先行が完了するまで、順序外の作業はスケジュール計算 (F9) で受け付けられません。
 
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 順序外の変更です: {}。報告どおりに保持します。スケジュール健全性で確認項目に出ます。{}
@@ -34287,9 +34452,6 @@ Revised: {}
 Added {}  Deleted {}  Changed {}  Unchanged {}
 追加 {}  削除 {}  変更 {}  変更なし {}
 
-Not compared: {}
-比較していないもの: {}
-
 Grouped by activity
 アクティビティごと
 
@@ -34376,6 +34538,9 @@ Replace the {} with a {} constraint, or move the date to the project's Must Fini
 
 Link {} to a successor (usually the project's finish milestone) so a delay on it reaches the project finish. The schedule itself was not changed.
 {} の遅延がプロジェクト終了に届くように、後続(通常はプロジェクトの終了マイルストーン)にリンクしてください。スケジュール自体は変更していません。
+
+with a lag of {}d
+ラグ {}d
 
 Make the link from {} to {} finish to start with no lag, or put the wait or the overlap into activities of their own. The schedule itself was not changed.
 {} から {} へのリンクをラグなしの終了-開始にするか、待ち時間や重なりを独立したアクティビティにしてください。スケジュール自体は変更していません。
@@ -34815,50 +34980,17 @@ Scheduling/Leveling Report - {} - {}
 Default Project
 既定のプロジェクト
 
-Scheduling 
+Scheduling
 スケジュール計算
 
-Leveling 
+Leveling
 平準化
 
-Ignore relationships to and from other projects 
-他のプロジェクトとのリレーションシップを無視
-
-Make open-ended activities critical 
-オープンエンドのアクティビティをクリティカルにする
-
-Use Expected Finish Dates 
-見込終了日を使う
-
-Schedule automatically when a change affects dates 
-変更が日付に影響するときに自動でスケジュール計算
-
-Level resources during scheduling 
-スケジュール計算時にリソースを平準化
-
-Recalculate assignment costs after scheduling 
-スケジュール計算の後に割り当てコストを再計算
-
-When scheduling progressed activities use 
-進捗のあるアクティビティのスケジュール計算に使う方法
-
-Calculate start-to-start lag from 
-開始-開始のラグの計算基準
-
-Define critical activities as 
-クリティカルアクティビティの定義
-
-Define critical activities as Total Float less than or equal to 
+Define critical activities as Total Float less than or equal to
 クリティカルアクティビティの定義: トータルフロートが次の値以下
 
-Compute Total Float As 
+Compute Total Float As
 トータルフロートの計算方法
-
-Calculate float based on finish date of 
-フロート計算の基準にする終了日
-
-Calendar for scheduling Relationship Lag 
-リレーションシップのラグのスケジュール計算に使うカレンダー
 
 Level Priority {}
 平準化優先度 {}
@@ -35244,6 +35376,12 @@ Group levels: {}
 Literal filter: {}
 文字列フィルター: {}
 
+and {} nested group(s)
+と入れ子のグループ {} 件
+
+highlighting the matches
+一致を強調表示
+
 Named filter {}: {} rules{} joined by {}{}
 名前付きフィルター {}: ルール {} 件{}、{}で結合{}
 
@@ -35261,6 +35399,9 @@ Summary rules: {}
 
 Activity Network: {} box fields, {} spacing{}
 アクティビティネットワーク: ボックスのフィールド {} 個、間隔 {}{}
+
+link labels
+リンクのラベル
 
 Tracking layout: {} rows, {} columns
 トラッキングレイアウト: {} 行、{} 列
@@ -35543,6 +35684,12 @@ On an imported source project only project, WBS, resource and assignment fields 
 
 {} of {} pass
 {1} 件中 {0} 件が合格
+
+{} fail, with how each is fixed and the items marked deliberate
+{} 件が不合格。それぞれの直し方と、意図的とした項目付き
+
+with the review items and the items marked deliberate
+確認項目と、意図的とした項目付き
 
 {} submission, data date {} (packed {})
 {} の提出、データ日付 {}(パック作成 {})
@@ -35997,6 +36144,15 @@ Threshold {}: {}
 Threshold value out of range
 しきい値の値が範囲外です
 
+Primary baseline {} date {}.
+主ベースライン {} の日付 {}。
+
+Responsible user {}.
+担当ユーザー {}。
+
+Tracking layout {}.
+トラッキングレイアウト {}。
+
 WBS element {} (rolled up over its activities)
 WBS要素 {}(配下のアクティビティを集計)
 
@@ -36426,6 +36582,9 @@ Lag (h)
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 {} のロジックのトレース({} 内、先行 {} 階層と後続 {} 階層。クリティカル: {}、結果 {})\n
 
+non-driving
+非ドライビング
+
 There is no saved layout named {}
 {} という名前の保存されたレイアウトはありません
 
@@ -36446,6 +36605,9 @@ Sorted rows are listed flat; the WBS level is still shown in each row
 
 Tracking layout {} ({}), summary period {}, data date {}{}\n
 トラッキングレイアウト {}({})、サマリー期間 {}、データ日付 {}{}\n
+
+(stored summary is stale: see reasons)
+(保存された要約は古くなっています: 理由を参照)
 
 The ID {} has a comma, which parts the IDs here. Change this in Activity Details > Relationships.
 {}のIDにはカンマが含まれています。ここではカンマがIDの区切りになります。アクティビティの詳細 > リレーションシップで変更してください。
@@ -36695,9 +36857,6 @@ Project, WBS and resource codes
 
 User defined fields
 ユーザー定義フィールド
-
-Leveling
-平準化
 
 Schedule check settings
 スケジュールチェックの設定
@@ -38112,11 +38271,8 @@ Baseline assignment references a missing snapshot
 New project admission requires readable baseline capsules: {}
 新規プロジェクトの受け付けには、読み取り可能なベースラインカプセルが必要です: {}
 
-Source calendar 
+Source calendar
 参照元カレンダー
-
-Calendar 
-カレンダー
 
 Calendar {}: a base calendar needs a calendar type (Project or Resource)
 カレンダー {}: 基本カレンダーにはカレンダータイプ(プロジェクトかリソース)が必要です
@@ -38970,9 +39126,6 @@ EPSノード {} は存在しないため、削除できません。
 EPS node {} is deleted twice in one change.
 EPSノード {} が1つの変更で2回削除されています。
 
-Project {} is not mapped in this EPS namespace.
-プロジェクト {} はこのEPS名前空間に対応付けられていません。
-
 Project {} is both placed and unplaced in one change.
 プロジェクト {} が1つの変更で配置と配置解除の両方になっています。
 
@@ -39392,6 +39545,9 @@ Funding source {} is nested deeper than {} levels.
 
 Add funding source {}: {}
 資金源 {} を追加: {}
+
+default share {}%
+既定の割合 {}%
 
 Funding source {}: name {} to {}
 資金源 {}: 名前を {} から {} に変更
@@ -39815,6 +39971,9 @@ Two activity fields share an ID or a name (ignoring case)
 
 {} with {} steps
 {}、ステップ {} 件
+
+with responsibilities
+責任付き
 
 {} with {} values
 {}、値 {} 件
@@ -45093,6 +45252,9 @@ SAM LAN 413 request_too_large。サーバーかプロキシが要求の大きさ
 SAM LAN request failed with HTTP {}.
 SAM LAN の要求がHTTP {} で失敗しました。
 
+Current revision {}.
+現在のリビジョン {}。
+
 SAM LAN {} {}. {}{}
 SAM LAN {} {}。{}{}
 
@@ -45104,6 +45266,9 @@ The SAM server at {} did not answer. Check that the server is running, that the 
 
 Could not talk to the SAM server at {}. Check the address and your network, then try again.
 {} のSAMサーバーと通信できませんでした。アドレスとネットワークを確認してから、もう一度試してください。
+
+more than one save since your Preview
+プレビュー後に 2 回以上保存されています
 
 {} is at revision {}, older than the revision {} you saved from. Open it again before saving.
 {} はリビジョン {} で、保存元のリビジョン {} より古くなっています。保存する前に開き直してください。
@@ -45161,6 +45326,9 @@ This server is older than this program, so it saved the merged project without c
 
 {} The outcome is unknown: check the project list for {} and {} before changing the ID again.
 {} 結果は不明です。もう一度IDを変更する前に、プロジェクト一覧で {} と {} を確認してください。
+
+more than one change since your Preview
+プレビュー後に 2 回以上変更されています
 
 {} is at revision {}, older than the revision {} your change was reviewed against. Read it again before changing it.
 {} はリビジョン {} で、変更を確認したリビジョン {} より古くなっています。変更する前に読み直してください。
@@ -45693,6 +45861,12 @@ SAM_BACKUP_KEEP は {} ではなく、1以上の整数にしてください。�
 {} The backup {} itself was written and kept.
 {} バックアップ {} 自体は書き込んで保持しています。
 
+(copied to {})
+({} にコピー)
+
+(retention kept {}, removed {})
+(保持: {} 件を残し、{} 件を削除)
+
 The saved project state is not in the backup's bytea form.
 保存されたプロジェクトの状態が、バックアップの bytea 形式ではありません。
 
@@ -46175,6 +46349,9 @@ This import would disable every usable administrator. Deselect an administrator 
 
 Creates account {} at revision 1 with a new token shown once at Commit{}.
 アカウント {} をリビジョン1で作成し、新しいトークンをコミット時に1回だけ表示します{}。
+
+and the profile {} on project {}
+と、プロフィール {} (プロジェクト {})
 
 Updates the stored name and e-mail of account {} and records it as provisioned by LDIF.
 アカウント {} の保存された名前とメールアドレスを更新し、LDIFで登録されたものとして記録します。
@@ -46893,6 +47070,9 @@ The administrator who last set this job up is no longer an enabled account. Edit
 Applied actuals up to {} {} on
 実績を {} {} まで適用しました。日付
 
+First skipped: {}
+最初にスキップしたもの: {}
+
 Revision {}, which your edit was made at, is no longer kept, so the edit cannot be merged. Refresh and make the change again.
 あなたが編集したリビジョン {} はもう保持していないため、編集を統合できません。更新して、もう一度変更してください。
 
@@ -47348,6 +47528,9 @@ You have this project already.
 
 {} {} this project now.
 {}は現在このプロジェクトで{}です。
+
+It also holds data of {}. Share that with them too, or this project does not open for them.
+{} のデータも含まれています。それも共有しないと、相手はこのプロジェクトを開けません。
 
 {} has this project only as part of the team now.
 {} がこのプロジェクトを持つのは、今はチームの一員としてだけです。
@@ -47970,6 +48153,48 @@ XERエクスポートジョブの所有者の資格情報のダイジェスト�
 The project revision changed during XER preview.
 XERのプレビュー中にプロジェクトのリビジョンが変更されました。
 
+Western European letters
+西ヨーロッパの文字
+
+Arabic or Persian letters
+アラビア文字またはペルシア文字
+
+Cyrillic letters
+キリル文字
+
+Turkish letters
+トルコ語の文字
+
+Central European letters
+中央ヨーロッパの文字
+
+Greek letters
+ギリシャ文字
+
+Hebrew letters
+ヘブライ文字
+
+Baltic letters
+バルト諸国の文字
+
+Thai letters
+タイ文字
+
+Simplified Chinese characters
+簡体字中国語
+
+Traditional Chinese characters
+繁体字中国語
+
+Japanese characters
+日本語の文字
+
+Korean characters
+韓国語の文字
+
+The file does not say what it is written in. SAM read {}. If names look wrong, import it again and choose another File encoding.
+ファイルには使用している文字の種類が記されていません。SAMは{}として読み取りました。名前が正しく表示されない場合は、もう一度インポートして別の「ファイルの文字コード」を選択してください。
+
 The encoding {} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).
 エンコード {} はSAMが読み取れるものではありません。utf8 または windows1252 を使ってください(utf-8 と windows-1252 も使えます)。
 
@@ -47982,13 +48207,13 @@ The file is UTF-8, so it was read as UTF-8 rather than the chosen Windows-1252.
 The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.
 ファイルは有効なUTF-8ではないため、選択されたUTF-8ではなくWindows-1252として読み取りました。
 
-{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as
 TASKRSRCの {} 行は読み込まれていません: 同じリソース、ロール、コストアカウント、単価を1つのアクティビティに後から割り当てた行があるためです。例:
 
 {} TASKRSRC row(s) not loaded: the file defines no resources (no RSRC rows) for the resource each names, as ; they still set their activities' durations
 TASKRSRCの {} 行は読み込まれていません: 各行が指すリソースがファイルに定義されていないためです(RSRC行がありません)。例: ; アクティビティの所要期間には引き続き反映されます
 
-{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as
 TASKACTVの {} 行は読み込まれていません: 各行が指すコードのアクティビティコードがファイルに定義されていないためです(ACTVCODE行がありません)。例:
 
 {} repeated Activity ID(s) renamed: {}
@@ -48017,6 +48242,9 @@ The file has no %E end line; read as it stands
 
 The file ends before its last line, so it may be cut off. Export it again and import the new file.
 ファイルが最終行の前で終わっているため、途切れている可能性があります。もう一度エクスポートして、新しいファイルをインポートしてください。
+
+in table {}
+表 {} 内
 
 This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.
 このファイルはUTF-16テキストとして保存されており、SAMは読み取れません。UTF-8(またはWindows-1252)テキストとして保存し直してから使ってください。
@@ -48699,6 +48927,9 @@ The date is out of range
 Calendar {} has work weeks of its own for some dates; they came in as {} dated days{}.
 カレンダー {} には一部の日付に独自の週の稼働日がありました。それらは {} 件の日付指定の日として取り込みました{}。
 
+for ten years from a year before the project starts
+プロジェクト開始の 1 年前から 10 年間
+
 A Calendar has no UID
 UIDのない Calendar があります
 
@@ -48765,6 +48996,9 @@ The file does not hold the calendar of {}: {}. They use the project's calendar.
 {} inactive tasks were
 {} 件の非アクティブなタスクは
 
+Check the start of what followed: {}.
+その後に続くものの開始を確認してください: {}。
+
 Links to the project summary, to the task itself or to a task that is not in the file were left out, on {}: {}.
 プロジェクトサマリー、タスク自身、またはファイルにないタスクへのリンクは除外しました。対象は {} です: {}。
 
@@ -48776,6 +49010,9 @@ Links to the project summary, to the task itself or to a task that is not in the
 
 {} tasks have
 {} 件のタスクは
+
+SAM counts the lags after them on that calendar too: check the links into {}.
+SAM はその後のラグもそのカレンダーで数えます。{} へのリンクを確認してください。
 
 {} a lag in elapsed time (calendar days): the links into {}. SAM counts a lag in working time, so each became the working time up to the same date. Check them if the work before them moves.
 {}経過時間(暦日)のラグがあります: {}へのリンクです。SAMはラグを稼働時間で数えるため、それぞれ同じ日付までの稼働時間に変換しました。前の作業が移動する場合は確認してください。
@@ -49464,6 +49701,9 @@ Required calendar {} is missing
 Global {} {}: {}{} ({} action).
 グローバル{} {}: {}{} (操作: {})。
 
+the database's data differs from the file's
+データベースのデータがファイルと異なります
+
 Project calendar is missing
 プロジェクトカレンダーがありません
 
@@ -50081,6 +50321,9 @@ UDFVALUE.fk_id は削除された行を参照している可能性がありま�
 
 {}: no complete retained XER mapping for this edit
 {}: この編集に対応する、保持されたXERへの完全な対応付けがありません
+
+{} value(s) that could not be divided exactly were kept as written
+割り切れない値 {} 件は元のまま残しました
 
 {} (or just {}), {}
 {} (または単に {})、{}
@@ -51183,6 +51426,9 @@ Backup made at {}, but the older backup {} could not be removed: {}
 Backup made at {}. Kept the newest {} of this workspace's backups here; removed {}.
 {} にバックアップを作成しました。ここにあるこのワークスペースのバックアップは最新の {} 個を残し、{} を削除しました。
 
+Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.
+同じファイル名の古いバックアップをそのまま残しました: {}。このワークスペースのものとは確認できません。不要な場合はご自分で削除してください。
+
 Choose a backup file, not the open workspace.
 開いているワークスペースではなく、バックアップファイルを選んでください。
 
@@ -51285,8 +51531,14 @@ The {} slot belongs to an omitted baseline. Check it out to change its assignmen
 {} to {}. Project payload {}
 {} から {} へ。プロジェクトのデータ {}
 
+Changed fields  {}
+変更されたフィールド  {}
+
 Unnamed baseline
 名称のないベースライン
+
+(stays at origin)
+(元の場所に残ります)
 
 The transfer changed since Preview. Review the current transfer and try again.
 プレビュー以降に転送内容が変わりました。現在の転送内容を確認して、もう一度実行してください。
@@ -51326,6 +51578,9 @@ The check-in source changed since Preview.
 
 The working database still has a separate journal. Checkout could not be staged.
 作業用データベースに別のジャーナルが残っています。チェックアウトを準備できませんでした。
+
+Recovery files are in {}.
+復旧ファイルは {} にあります。
 
 Unable to publish {}: {}.{}
 {} を公開できません: {}。{}
@@ -51488,6 +51743,9 @@ The approved state must be a 64-character digest or the saved Preview file ({}: 
 
 {}: the Preview's project state could not be read: {}
 {}: プレビューのプロジェクトの状態を読み取れませんでした: {}
+
+The revision history has a gap; do not save until it is repaired from a backup.
+リビジョン履歴に欠けがあります。バックアップから修復するまで保存しないでください。
 
 {} is at revision {}, older than the revision {} you saved from. Reopen it before saving.
 {} はリビジョン {} で、保存元のリビジョン {} より古いものです。保存する前に開き直してください。
@@ -51858,11 +52116,26 @@ A shared project previews one WBS change at a time: apply the new WBS Code first
 A subscription gives your team one shared place for its schedules, lists and settings.
 サブスクリプションでは、チームのスケジュール、一覧、設定をまとめる1つの共有の場所が使えます。
 
+Activity moved to WBS 
+アクティビティの移動先WBS:
+
 Bring it into your team's own server.
 チーム独自のサーバーに取り込みます。
 
 Built-in: Classic schedule
 組み込み: クラシックスケジュール
+
+Calculate float based on finish date of 
+フロート計算の基準にする終了日
+
+Calculate start-to-start lag from 
+開始-開始のラグの計算基準
+
+Calendar 
+カレンダー
+
+Calendar for scheduling Relationship Lag 
+リレーションシップのラグのスケジュール計算に使うカレンダー
 
 Choose an external application first; the project's name or identifier is typed in the box.
 先に外部アプリケーションを選んでください。プロジェクトの名称または識別子は入力欄に入力します。
@@ -51915,6 +52188,9 @@ Compared with: nothing (the first submission)\n
 Compared with: {}, data date {}\n
 比較対象: {}、データ日付 {}\n
 
+Compute Total Float As 
+トータルフロートの計算方法
+
 Connect an app to your team's cloud.
 アプリをチームのクラウドに接続します。
 
@@ -51932,6 +52208,12 @@ Ctrl+Num -
 
 Data date: {}\n
 データ日付: {}\n
+
+Define critical activities as 
+クリティカルアクティビティの定義
+
+Define critical activities as Total Float less than or equal to 
+クリティカルアクティビティの定義: トータルフロートが次の値以下
 
 Delete Relationship...
 リレーションシップを削除...
@@ -52002,6 +52284,9 @@ Held by
 Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
 ヘルプ > オンラインヘルプ は、管理者が管理者設定の「オプション」に保持するヘルプの場所を開きます。そのオプションで常にオンラインヘルプを起動する設定の場合、F1はこのウィンドウの代わりにオンラインヘルプを開きます。このセッションでその設定を読み込むまで、SAMは場所を把握できないため、このローカルヘルプを使います。
 
+Ignore relationships to and from other projects 
+他のプロジェクトとのリレーションシップを無視
+
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 ブラウザー体験版では、作業は進めるごとにこのブラウザーに保持されます。ファイルとして保存するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
 
@@ -52017,8 +52302,17 @@ Keep this project on your computer, or share it with your team.
 Keep working in the browser
 ブラウザーで作業を続ける
 
+Level resources during scheduling 
+スケジュール計算時にリソースを平準化
+
+Leveling 
+平準化
+
 Make it yours
 自分のものにする
+
+Make open-ended activities critical 
+オープンエンドのアクティビティをクリティカルにする
 
 Microsoft Project XML has ten outline codes each for tasks and resources. This project has {} project activity code types and {} resource code types. Reduce each group to ten before exporting.
 Microsoft Project XMLには、タスクとリソースにそれぞれアウトラインコードが10個あります。このプロジェクトには、プロジェクトアクティビティコードタイプが {} 個、リソースコードタイプが {} 個あります。エクスポートする前に、それぞれを10個以下にしてください。
@@ -52091,6 +52385,9 @@ Project: {} {}\n
 
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 新しいデータ日付 {} を基準に読み込みました。「適用」すると、同じ「変更の確認」の中で、先にプロジェクトのデータ日付をそこに移します。
+
+Recalculate assignment costs after scheduling 
+スケジュール計算の後に割り当てコストを再計算
 
 Relationships: set them in Activity Details > Relationships.
 リレーションシップ: アクティビティ詳細 > リレーションシップで設定します。
@@ -52197,6 +52494,12 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 スケジュール健全性: {}\n
 
+Schedule automatically when a change affects dates 
+変更が日付に影響するときに自動でスケジュール計算
+
+Scheduling 
+スケジュール計算
+
 See SAM Cloud
 SAM Cloud を見る
 
@@ -52223,6 +52526,9 @@ Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link bet
 
 Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 出力元はMicrosoft Project XML 2002/3のレイアウトです。タスクとリソースのUIDはSAMのものです(データベースのIDは書き込みません)。このレイアウトはSAM自身のMicrosoft Projectインポートで読み戻せます。
+
+Source calendar 
+参照元カレンダー
 
 Submission Pack {}\n
 提出パック {}\n
@@ -52293,8 +52599,14 @@ Type in the Issue Notes box; SAM saves the notes when you leave it
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 最初の管理者のパスワードを入力して Enter を押してください。入力中は画面に表示されます。避けるにはファイルに入れて --password-file を使ってください。
 
+UTF-8
+UTF-8
+
 Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
 使い方: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]
+
+Use Expected Finish Dates 
+見込終了日を使う
 
 WBS {}{}
 WBS {}{}
@@ -52302,14 +52614,23 @@ WBS {}{}
 Want to fix it? SAM Scheduler is free. Import this file there.
 直したいですか？ SAM Scheduler は無料です。このファイルをインポートしてください。
 
+When scheduling progressed activities use 
+進捗のあるアクティビティのスケジュール計算に使う方法
+
 Windows and Mac. Your project comes along.
 WindowsとMac。プロジェクトも引き継がれます。
+
+Windows-1252
+Windows-1252
 
 Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.
 SAMタイプがない場合、Fixed Units は「固定数量/時間」に、Fixed Duration は「固定期間・固定数量/時間」に、Fixed Work は「固定数量」に対応します。Must Start On と Must Finish On は Start On と Finish On に対応します。終了制約のあるマイルストーンは終了マイルストーンに、それ以外は開始マイルストーンになります。
 
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 リソース、単価テーブルA～E、割り当て、繰り返しのカレンダー例外を含むMicrosoft Project XMLを書き出します。次の場合は何も書き出しません: 他のプロジェクトへのリンク、グローバルカレンダーを継承するカレンダー、元ファイルから保持した追加のリソース詳細、2つ目の通貨、レベルオブエフォートやWBSサマリーのアクティビティ、「必須開始」「必須終了」や第2制約、見込終了、再開または外部の日付、割り当ての時間単位の上書き、このワークスペースにのみ保持するベースライン、確定した平準化、単一のルートがないWBS、整数日でない月。
+
+Your edit is kept. 
+編集内容は保持されています。
 
 Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
 ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でMPPファイルとして受け取れます。
@@ -52364,6 +52685,12 @@ the published 14-point standard
 
 {} It is {} now: the finish moved {} {} later.
 {} 現在は {} です。終了は {}{}遅くなりました。
+
+{} TASKACTV row(s) not loaded: the file defines no activity codes (no ACTVCODE rows) for the code each names, as 
+TASKACTVの {} 行は読み込まれていません: 各行が指すコードのアクティビティコードがファイルに定義されていないためです(ACTVCODE行がありません)。例:
+
+{} TASKRSRC row(s) not loaded: a later assignment of the same resource, role, cost account and price to one activity, as 
+TASKRSRCの {} 行は読み込まれていません: 同じリソース、ロール、コストアカウント、単価を1つのアクティビティに後から割り当てた行があるためです。例:
 
 {} comes with a subscription
 {} はサブスクリプションに含まれます

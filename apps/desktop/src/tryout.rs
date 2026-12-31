@@ -701,8 +701,7 @@ mod web {
     /// The Import window's Preview in the try-out: the chosen file (brought with Browse...) as one project. A file of
     /// several projects needs the workspace's import review, so it is locked here.
     pub(crate) fn import_xer_file(path: &std::path::Path, encoding: &str) -> Result<sam_domain::workspace::ProjectDocument, String> {
-        let encoding = sam_exchange::TextEncoding::parse(encoding)?;
-        let bytes = crate::files::read_xer(path)?;
+        let (bytes, encoding) = sam_exchange::code_page::told(crate::files::read_xer(path)?, encoding)?;
         let mut documents = documents_from_bytes(bytes, encoding)?.into_iter();
         match (documents.next(), documents.next()) {
             (Some(document), None) => Ok(document),

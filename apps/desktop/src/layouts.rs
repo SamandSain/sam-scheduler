@@ -473,7 +473,7 @@ impl App {
                             }
                             let mut width = draft.layout.width_of(*column);
                             if ui
-.add(egui::DragValue::new(&mut width).range(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH).suffix(" wide"))
+.add(egui::DragValue::new(&mut width).range(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH).suffix(tr(" wide")))
 .with_hint(format!("Width of {}", column.label()))
 .changed()
                             {
