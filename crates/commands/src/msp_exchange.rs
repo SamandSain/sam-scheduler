@@ -23,6 +23,7 @@ pub fn import_check(format: msp_xml::Format, bytes: Vec<u8>, context: ImportCont
         if trial.schedule().is_ok() {
             let dates = shown_dates(&trial);
             imported.report.notes.extend(imported.dates.compare(|id| dates.get(id).cloned()));
+            imported.apart = imported.dates.apart(|id| dates.get(id).cloned());
         }
     }
     Ok((imported, session))

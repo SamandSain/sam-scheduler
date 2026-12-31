@@ -484,9 +484,9 @@ impl Obs {
             ui.vertical(|ui| {
                 let size = egui::vec2(108., 25.);
                 // The same column of every list window: Close, the row commands, the moves, Help.
-                close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
-                add = ui.add(crate::kit::cmd("Add").min_size(size)).clicked();
-                delete = ui.add_enabled(on, crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
+                close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
+                add = crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked();
+                delete = crate::dialogs::side_button(ui, on, crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
                 let kept = crate::dictionary_clipboard::kept::<Vec<(String, Node)>>(ui.ctx(), "obs");
                 match crate::dictionary_clipboard::buttons_cut(ui, on, false, kept.is_some()) {
                     Some(crate::dictionary_clipboard::Act::Cut) => cut = true,

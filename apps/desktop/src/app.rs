@@ -235,6 +235,8 @@ pub enum Action {
     Workspace(PathBuf, bool),
     Import(PathBuf),
     ImportDocument(Box<sam_domain::workspace::ProjectDocument>),
+    /// A project read from a file in place of the one of this workspace with its ID; not saved yet.
+    ReplaceWithDocument(Box<sam_domain::workspace::ProjectDocument>),
     /// The project of a.schd that was read and shown (schd_ui.rs).
     AddSchd(std::sync::Arc<sam_commands::schd::Opened>, crate::schd_ui::Add),
     CommitLocalWorkbook(Box<sam_commands::obs_import::FileRequest>, String),
@@ -709,7 +711,7 @@ impl App {
             | Dialog::UserPreferences(_) | Dialog::MailSettings(_)
             | Dialog::Currencies(_)
             | Dialog::AdminCategories(_) | Dialog::FundingDictionary(_) | Dialog::CompanyCalendars(_) | Dialog::WorkspaceAdmin(_) | Dialog::ScheduleComparison(_) | Dialog::CircularRelationships(_) | Dialog::DrivingPath(_) | Dialog::Portfolios(_) | Dialog::Obs(_) | Dialog::ReviewedObsDirectory { .. } | Dialog::GlobalSecurity(_) | Dialog::ExchangeTemplates(_) | Dialog::Jobs(_)
-            | Dialog::ProjectAccess(_)
+            | Dialog::ProjectAccess(_) | Dialog::BringDatabase(_)
             | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::SendProject(_)
             | Dialog::ProjectCopyDelete(_)
             | Dialog::DefaultProject(_)
@@ -1875,6 +1877,11 @@ impl App {
             Action::ImportDocument(doc) => {
                 self.stage_import(*doc)?;
             }
+            Action::ReplaceWithDocument(doc) => {
+                let mut session = Session::open(self.store.as_ref().ok_or("No workspace")?, &doc.input.project.id)?;
+                session.take_newer_file(crate::exchange_formats_ui::imported_session(*doc)?.state())?;
+                self.stage_session(session, None);
+            }
             Action::ImportProjects(documents) => {
                 #[cfg(target_arch = "wasm32")]
                 if crate::tryout::active() { return crate::tryout::open_first(self, documents); }
@@ -2075,11 +2082,7 @@ impl App {
             Some(copy) => (sam_commands::xer_import_actions::rename_document(&doc, &copy)?, Some(doc.input.project.id.clone())),
             None => (doc, None),
         };
-        let mut session = Session::new(doc)?;
-        // The preview said what comes with the file; a baseline that cannot be kept was named there.
-        sam_commands::msp_exchange::take_baselines(&mut session).ok();
-        sam_commands::msp_exchange::first_dates(&mut session);
-        self.stage_session(session, copied_from);
+        self.stage_session(crate::exchange_formats_ui::imported_session(doc)?, copied_from);
         Ok(())
     }
 
@@ -2963,6 +2966,8 @@ impl App {
                 Err(error) => self.report(Err(error)),
             },
 #[cfg(not(target_arch = "wasm32"))]
+            Cmd::BringDatabase => self.open_dialog(Dialog::BringDatabase(Box::new(crate::compat_database_ui::BringDatabase::new(&self.workspace_path)))),
+            #[cfg(not(target_arch = "wasm32"))]
             Cmd::OpenCompatDatabase => self.open_dialog(Dialog::OpenCompatDatabase(Box::new(crate::compat_database_ui::OpenCompatDatabase::new(&self.workspace_path)))),
 #[cfg(not(target_arch = "wasm32"))]
             Cmd::EppmConnections => self.open_dialog(Dialog::EppmConnections(Box::new(crate::eppm_ui::EppmConnections::new()))),
@@ -3110,7 +3115,7 @@ impl App {
             }
             // These need a local workspace or database, which the browser does not have.
             #[cfg(target_arch = "wasm32")]
-            Cmd::DatabaseConnectionSettings | Cmd::OpenCompatDatabase | Cmd::EppmConnections | Cmd::StatusUpdates | Cmd::ProjectAccess
+            Cmd::DatabaseConnectionSettings | Cmd::OpenCompatDatabase | Cmd::BringDatabase | Cmd::EppmConnections | Cmd::StatusUpdates | Cmd::ProjectAccess
             | Cmd::ProjectCopyDelete | Cmd::SendProject | Cmd::WorkOffline | Cmd::UndoLastImport | Cmd::Reflections | Cmd::WorkspaceAdmin => {
                 self.report(Err("This is not available in the browser.".into()));
             }
@@ -4181,6 +4186,7 @@ impl eframe::App for App {
         let screen = ctx.content_rect().size();
         self.phone = self.saves_height && crate::phone::small(screen);
         crate::gantt::set_finger(&ctx, self.phone);
+        crate::kit::set_small(&ctx, self.phone);
         let (phone, sideways) = (self.phone, self.phone && screen.y < 440.);
         if phone {
             egui::Panel::top("phone-row").exact_size(crate::phone::ROW)
@@ -4588,8 +4594,11 @@ impl eframe::App for App {
                     None => d.remove::<sam_domain::layouts::TableLook>(crate::table_style::projects_look_id()),
                 });
                 // An unscheduled project has no bars to draw: say so, and what to press.
+                let mut schedule_now = false;
                 if self.view == View::Activities && self.chart_visible && self.session.as_ref().is_some_and(|s| s.state().calculation.is_none()) {
-                    ui.add(egui::Label::new(egui::RichText::new(tr("Not scheduled yet. Press F9 to schedule.")).color(crate::theme::SECONDARY)).selectable(false));
+                    // A phone has no F9: there the line itself is pressed.
+                    let line = if self.phone { egui::RichText::new(tr("Not scheduled yet. Tap here to schedule.")).color(ui.visuals().hyperlink_color).underline() } else { egui::RichText::new(tr("Not scheduled yet. Press F9 to schedule.")).color(crate::theme::SECONDARY) };
+                    schedule_now = ui.add(egui::Label::new(line).selectable(false).sense(if self.phone { egui::Sense::click() } else { egui::Sense::hover() })).clicked();
                 }
                 let show_span = crate::probe::span("show_layout (table and Gantt)");
                 let selection = gantt::show_layout(
@@ -4617,7 +4626,9 @@ impl eframe::App for App {
                 drop(show_span);
                 let _handling = crate::probe::span("selection handling after show_layout");
                 self.find_scroll_to = None;
-                if let Some(selection) = selection {
+                if schedule_now {
+                    self.run(Cmd::Schedule, &ctx);
+                } else if let Some(selection) = selection {
                     if selection.blank {
                         if let Some(cmd) = selection.context { self.run(cmd, &ctx); }
                     } else if self.view == View::Projects && !selection.group {
@@ -5027,7 +5038,8 @@ mod menu_source {
         // Shared Project…"); it was 19 until A1 part 2 (5ea84be6) added "Import Codes from XML..." beside the XER one
         //. U2 part 1 added the standard Page Setup, Print Preview, Select Project Portfolio and Recent
         // Projects; Print Setup is still missing (U3). The window and the printed list must still agree (below).
-        assert_eq!(printed.len(), 30); // "Progress by Phone..." (25 Dec 2026) makes it 30. Undo Last Import (r23-import) made it 25; Print Setup made it 25; 0.4's Import and Export Progress Sheet made it 27; "Open Shared Project…" is back with SAM's shared server (4 Dec, menus::SHARED_SERVER_UI) and makes it 28; "Share Project..." makes it 29.
+        assert!(printed.iter().any(|label| label.starts_with("Import from a Database")));
+        assert_eq!(printed.len(), 31); // "Import from a Database..." (0.5.8) makes it 31. "Progress by Phone..." (25 Dec 2026) makes it 30. Undo Last Import (r23-import) made it 25; Print Setup made it 25; 0.4's Import and Export Progress Sheet made it 27; "Open Shared Project…" is back with SAM's shared server (4 Dec, menus::SHARED_SERVER_UI) and makes it 28; "Share Project..." makes it 29.
         assert!(printed.iter().any(|label| label == "Open Shared Project…"));
         assert!(printed.iter().any(|label| label == "Import Codes from XML..."));
         assert_eq!(drawn, printed, "the window's File menu must be the list dump_menus prints");

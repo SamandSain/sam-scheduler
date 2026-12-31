@@ -494,7 +494,7 @@ fn password(ui: &mut egui::Ui) {
     ui.label(tr("Change the password you use to sign in to the application."));
     ui.add_space(crate::layout::SP_SM);
     // Left aligned under the sentence and named for what it does, not for the tab.
-    if ui.add(crate::kit::cmd("Change Password...").min_size(egui::vec2(140., 25.))).clicked() {
+    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Change Password...").min_size(egui::vec2(140., 25.))).clicked() {
         ui.ctx().data_mut(|d| d.insert_temp(open_password_id(), true));
     }
 }
@@ -681,8 +681,8 @@ fn financial_periods(ctx: &egui::Context, open: egui::Id, f: &mut FinancialPerio
         });
         ui.horizontal(|ui| {
             let size = egui::vec2(120., 25.);
-            if ui.add(crate::kit::cmd("Remove").min_size(size)).clicked() { *f = FinancialPeriods::default(); }
-            if ui.add_enabled(f.validate().is_ok(), crate::kit::cmd("Select").min_size(size)).clicked() { done = true; }
+            if crate::dialogs::side_button(ui, true, crate::kit::cmd("Remove").min_size(size)).clicked() { *f = FinancialPeriods::default(); }
+            if crate::dialogs::side_button(ui, f.validate().is_ok(), crate::kit::cmd("Select").min_size(size)).clicked() { done = true; }
         });
         if let Err(e) = f.validate() {
             ui.colored_label(crate::theme::CRITICAL, told(e));

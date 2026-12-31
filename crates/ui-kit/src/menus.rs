@@ -102,6 +102,7 @@ pub const fn browser_off(cmd: Cmd) -> bool {
             | Cmd::Reflections
             | Cmd::DatabaseConnectionSettings
             | Cmd::OpenCompatDatabase
+            | Cmd::BringDatabase
             | Cmd::EppmConnections
             | Cmd::StatusUpdates
             // Portfolios as a local filter, and the Projects window's list tools: in the browser the Projects window
@@ -388,6 +389,8 @@ pub enum Cmd {
     ProjectAccess,
     DatabaseConnectionSettings,
     OpenCompatDatabase,
+    /// File > Import from a Database (0.5.8): the projects of a scheduling program's database, to SAM Cloud or into files; it is only read.
+    BringDatabase,
     /// Admin > EPPM Connections.
     EppmConnections,
     /// Tools > Approvals > Status Updates.
@@ -730,6 +733,7 @@ pub const FILE: &[Entry] = &[
     keyed("Print...", "Ctrl+P", Cmd::Print, When::Always),
     Entry::Separator,
     item("Import...", Cmd::Import, When::Always),
+    item("Import from a Database...", Cmd::BringDatabase, When::Always),
     item("Undo Last Import...", Cmd::UndoLastImport, When::Always),
     // 0.4 (the progress update job): the field's workbook out and back, beside the other exchange formats.
     item("Import Progress Sheet...", Cmd::ImportProgressSheet, When::Open),

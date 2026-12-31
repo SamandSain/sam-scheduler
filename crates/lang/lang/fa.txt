@@ -3138,6 +3138,9 @@ No activities match this check.
 Not scheduled yet. Press F9 to schedule.
 هنوز زمان‌بندی نشده است. برای زمان‌بندی F9 را فشار دهید.
 
+Not scheduled yet. Tap here to schedule.
+هنوز زمان‌بندی نشده است. برای زمان‌بندی اینجا را لمس کنید.
+
 Apply Actuals
 اعمال مقادیر واقعی
 
@@ -9476,6 +9479,24 @@ Import Project
 
 Created {}.
 {} ایجاد شد.
+
+In the file
+در فایل
+
+All tasks with other dates: {}
+همه وظایف با تاریخ‌های متفاوت: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: {} تا {} در فایل، {} تا {} در SAM
+
+Replaced {}. Revision History keeps the version before.
+{} جایگزین شد. «تاریخچه بازنگری» نسخه قبلی را نگه می‌دارد.
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+این سرور نسخه قدیمی‌تری از SAM دارد که نمی‌تواند پروژه را با این نوع فایل جایگزین کند. «افزودن به‌صورت نسخه» را انتخاب کنید یا بخواهید سرور به‌روزرسانی شود.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+پروژه با خط‌های مبنایش بزرگ‌تر از اندازه‌ای می‌شود که SAM نگه می‌دارد. ابتدا یک خط مبنا را حذف کنید یا فایل را به‌صورت نسخه بیفزایید.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF فقط برنامه زمان‌بندی فعلی را دارد. خطوط مبنای شما در SAM می‌مانند.
@@ -25622,6 +25643,66 @@ Print Setup...
 
 Import...
 وارد کردن...
+
+Import from a Database...
+وارد کردن از پایگاه داده...
+
+Import from a Database
+وارد کردن از پایگاه داده
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM این نوع پایگاه داده را نمی‌شناسد. پایگاه داده برنامه زمان‌بندی خود را انتخاب کنید.
+
+There is no such file.
+چنین فایلی وجود ندارد.
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+محل پایگاه داده را انتخاب کنید و دکمه فهرست پروژه‌ها را بزنید. پروژه‌های دلخواه را علامت بزنید: فهرست تعداد فعالیت‌ها، تاریخ پایان و آخرین تغییر هر پروژه را نشان می‌دهد. خطوط مبنای آن‌ها هم همراهشان می‌آیند. «ارسال به SAM Cloud» آن‌ها را به صفحه وارد کردن شرکت شما می‌برد؛ آنجا انتخاب می‌کنید کدام‌ها وارد شوند و چه کسی بتواند بازشان کند، و پایان هر پروژه را کنار پایان SAM می‌بینید. یا آن‌ها را به‌صورت فایل ذخیره کنید و با فایل > وارد کردن باز کنید. SAM پایگاه داده را فقط می‌خواند و گذرواژه را نگه نمی‌دارد.
+
+SAM only reads the database. Nothing in it changes.
+SAM پایگاه داده را فقط می‌خواند. چیزی در آن تغییر نمی‌کند.
+
+Database file
+فایل پایگاه داده
+
+Find a project
+جستجوی پروژه
+
+Clear selection
+لغو انتخاب
+
+Last changed
+آخرین تغییر
+
+Projects selected: {}
+پروژه‌های انتخاب‌شده: {}
+
+Send to SAM Cloud
+ارسال به SAM Cloud
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+برای ارسال آن‌ها به SAM Cloud، برنامه SAM Cloud را باز کنید و وارد شوید.
+
+Save as files instead
+به‌جای آن ذخیره به‌صورت فایل
+
+Save the files
+ذخیره فایل‌ها
+
+Projects sent to {}: {}. Choose there which ones to import.
+پروژه‌های ارسال‌شده به {}: {}. آنجا انتخاب کنید کدام‌ها وارد شوند.
+
+Projects saved in {}: {}
+پروژه‌های ذخیره‌شده در {}: {}
+
+Could not be read: {}
+خوانده نشد: {}
+
+Back to the list
+بازگشت به فهرست
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+این سرور نسخه قدیمی‌تری از SAM دارد که نمی‌تواند چند پروژه را هم‌زمان بپذیرد. به‌جای آن آن‌ها را به‌صورت فایل ذخیره کنید.
 
 Undo Last Import...
 واگرد آخرین واردسازی...
@@ -48647,6 +48728,9 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 تقویم {} در فایل نیست: {}. آن‌ها از تقویم پروژه استفاده می‌کنند.
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM نتوانست از تقویم منبع {} استفاده کند. این منبع با تقویم پروژه کار می‌کند.
 
 {} left out with {} links: {}.{}
 {} همراه با {} پیوند کنار گذاشته شد: {}.{}

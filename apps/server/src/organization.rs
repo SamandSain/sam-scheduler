@@ -221,8 +221,9 @@ impl Store {
     pub(crate) async fn change_organization(&self, account: &Account, change: &Change) -> Result<Organization, Failure> {
         let mut client = self.pool().get().await?;
         let tx = client.transaction().await?;
-        // Accounts first, as everywhere that changes both.
-        for lock in [crate::accounts::ACCOUNT_LOCK, obs::LOCK, global_security::LOCK] { tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&lock]).await?; }
+        // Accounts first, and who may do what before the groups, as everywhere that changes several of them: in another order this and
+        // somebody's import wait for each other for ever.
+        for lock in [crate::accounts::ACCOUNT_LOCK, global_security::LOCK, obs::LOCK] { tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&lock]).await?; }
         authorize_active_for_write(&tx, account).await?;
         let mut standing = Standing::read(&tx, account, true).await?;
         match change {

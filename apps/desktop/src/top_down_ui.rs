@@ -385,7 +385,7 @@ impl App {
                                 ui.add_space(36.);
                                 number_box(ui, &shown_or_blank(&point_units), "Function Point Estimated Units");
                                 let function = d.method == Method::FunctionPoint;
-                                if ui.add_enabled(function, crate::kit::cmd("Function Points...").min_size(egui::vec2(125., 23.))).clicked() {
+                                if crate::dialogs::side_button(ui, function, crate::kit::cmd("Function Points...").min_size(egui::vec2(125., 23.))).clicked() {
                                     let mut points = d.points.clone().unwrap_or_default();
                                     points.hours_per_month_tenths = crate::rate_display::hours_per_month_tenths();
                                     d.sub = Some(Sub::FunctionPoints { points, calculator: None });
@@ -571,14 +571,14 @@ impl App {
                         ui.set_width(458.);
                         ui.horizontal(|ui| {
                             ui.add_sized([230., 22.], egui::Label::new(tr("Unadjusted Function Point Count (UFP)")));
-                            if ui.add(crate::kit::cmd("Calculate...").min_size(egui::vec2(92., 25.))).clicked() {
+                            if crate::dialogs::side_button(ui, true, crate::kit::cmd("Calculate...").min_size(egui::vec2(92., 25.))).clicked() {
                                 *calculator = Some(Calculator::Count(Default::default()));
                             }
                             number_edit(ui, &mut points.unadjusted_count, "Unadjusted Function Point Count (UFP)", NUMBER_WIDTH, true);
                         });
                         ui.horizontal(|ui| {
                             ui.add_sized([230., 22.], egui::Label::new(tr("Total Degree of Influence (TDI)")));
-                            if ui.add(crate::kit::cmd("Characteristics...").min_size(egui::vec2(92., 25.))).clicked() {
+                            if crate::dialogs::side_button(ui, true, crate::kit::cmd("Characteristics...").min_size(egui::vec2(92., 25.))).clicked() {
                                 *calculator = Some(Calculator::Influence { ratings: [top_down::DEFAULT_RATING; 14], chosen: 0 });
                             }
                             number_edit(ui, &mut points.total_degree_of_influence, "Total Degree of Influence (TDI)", NUMBER_WIDTH, true);
@@ -626,7 +626,7 @@ impl App {
                     }
                     crate::kit::rule(ui);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        close = ui.add(crate::kit::cmd("Close").min_size(BUTTON)).clicked();
+                        close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(BUTTON)).clicked();
                         crate::dialog_help::column_button(ui, "dlg-costs", BUTTON);
                     });
                     crate::dialog_help::topic_text(ui, "dlg-costs");
@@ -673,13 +673,13 @@ impl App {
                             }
                             crate::kit::rule(ui);
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui.add(crate::kit::cmd("Close").min_size(BUTTON)).clicked() {
+                                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(BUTTON)).clicked() {
                                     if let Ok(n) = count {
                                         points.unadjusted_count = n.to_string();
                                     }
                                     close_calculator = true;
                                 }
-                                if ui.add(crate::kit::cmd("Clear").min_size(BUTTON)).clicked() {
+                                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Clear").min_size(BUTTON)).clicked() {
                                     *typed = Default::default();
                                 }
                                 crate::dialog_help::column_button(ui, "dlg-costs", BUTTON);
@@ -734,7 +734,7 @@ impl App {
                             });
                             crate::kit::rule(ui);
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui.add(crate::kit::cmd("Close").min_size(BUTTON)).clicked() {
+                                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(BUTTON)).clicked() {
                                     if let Ok(n) = total {
                                         points.total_degree_of_influence = n.to_string();
                                     }
@@ -783,8 +783,8 @@ impl App {
                             });
                         });
                         ui.vertical(|ui| {
-                            save = ui.add_enabled(!name.trim().is_empty(), crate::kit::cmd("Save").min_size(BUTTON)).clicked();
-                            done |= ui.add(crate::kit::cmd("Cancel").min_size(BUTTON)).clicked();
+                            save = crate::dialogs::side_button(ui, !name.trim().is_empty(), crate::kit::cmd("Save").min_size(BUTTON)).clicked();
+                            done |= crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(BUTTON)).clicked();
                             crate::dialog_help::column_button(ui, "dlg-costs", BUTTON);
                         });
                     });
@@ -869,15 +869,15 @@ impl App {
                             }
                         });
                         ui.vertical(|ui| {
-                            done |= ui.add(crate::kit::cmd("Close").min_size(BUTTON)).clicked();
+                            done |= crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(BUTTON)).clicked();
                             ui.add_space(crate::layout::SP_MD);
                             let has = chosen.is_some();
-                            if ui.add_enabled(has, crate::kit::cmd("Apply").min_size(BUTTON)).clicked()
+                            if crate::dialogs::side_button(ui, has, crate::kit::cmd("Apply").min_size(BUTTON)).clicked()
                                 && let Some(id) = chosen.clone()
                             {
                                 act = Some(Act::Ask(Op::ApplyHistory { id, date: now() }));
                             }
-                            if ui.add_enabled(has, crate::kit::cmd("Delete").min_size(BUTTON)).clicked()
+                            if crate::dialogs::side_button(ui, has, crate::kit::cmd("Delete").min_size(BUTTON)).clicked()
                                 && let Some(id) = chosen.clone()
                             {
                                 act = Some(Act::Run(Op::RemoveHistory { id }));

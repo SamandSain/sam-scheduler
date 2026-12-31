@@ -3138,6 +3138,9 @@ No activities match this check.
 Not scheduled yet. Press F9 to schedule.
 まだスケジュール計算していません。F9でスケジュール計算します。
 
+Not scheduled yet. Tap here to schedule.
+まだスケジュール計算していません。ここをタップすると計算します。
+
 Apply Actuals
 実績を適用
 
@@ -9479,6 +9482,24 @@ Import Project
 
 Created {}.
 {} を作成しました。
+
+In the file
+ファイル
+
+All tasks with other dates: {}
+日付が異なるすべてのタスク: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: ファイルでは {} から {}、SAM では {} から {}
+
+Replaced {}. Revision History keeps the version before.
+{} を置換しました。前の版はリビジョン履歴に残ります。
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+このサーバーの SAM は古い版で、この種類のファイルではプロジェクトを置換できません。「コピーとして追加」を選ぶか、サーバーの更新を依頼してください。
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+ベースラインを含めると、プロジェクトが SAM の保存できる大きさを超えます。先にベースラインを 1 つ削除するか、ファイルをコピーとして追加してください。
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEFには現在のスケジュールのみが含まれます。ベースラインはSAMに残ります。
@@ -25625,6 +25646,66 @@ Print Setup...
 
 Import...
 インポート...
+
+Import from a Database...
+データベースからインポート...
+
+Import from a Database
+データベースからインポート
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+この種類のデータベースには対応していません。お使いの工程管理ソフトのデータベースを選んでください。
+
+There is no such file.
+そのファイルはありません。
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+データベースの場所を指定し、「プロジェクトを一覧表示」を押します。必要なプロジェクトにチェックを入れてください。一覧には、それぞれのアクティビティ数、終了日、最終変更日が表示されます。ベースラインも一緒に取り込まれます。「SAM Cloud に送信」を押すと会社のインポートページに送られ、そこでインポートするものと開ける人を選び、終了日を SAM の終了日と並べて確認できます。ファイルとして保存し、「ファイル > インポート」で開くこともできます。SAM はデータベースを読み取るだけで、パスワードは保存しません。
+
+SAM only reads the database. Nothing in it changes.
+SAM はデータベースを読み取るだけです。中身は何も変わりません。
+
+Database file
+データベースファイル
+
+Find a project
+プロジェクトを検索
+
+Clear selection
+選択を解除
+
+Last changed
+最終変更
+
+Projects selected: {}
+選択したプロジェクト: {}
+
+Send to SAM Cloud
+SAM Cloud に送信
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+SAM Cloud に送信するには、SAM Cloud プログラムを開いてサインインしてください。
+
+Save as files instead
+代わりにファイルとして保存
+
+Save the files
+ファイルを保存
+
+Projects sent to {}: {}. Choose there which ones to import.
+{} に送信したプロジェクト: {}。インポートするものはそこで選びます。
+
+Projects saved in {}: {}
+{} に保存したプロジェクト: {}
+
+Could not be read: {}
+読み取れなかったもの: {}
+
+Back to the list
+一覧に戻る
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+このサーバーの SAM は古い版で、複数のプロジェクトを一度に受け取れません。代わりにファイルとして保存してください。
 
 Undo Last Import...
 直前のインポートを元に戻す...
@@ -48650,6 +48731,9 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 ファイルに次の対象のカレンダーがありません {}: {}。プロジェクトのカレンダーを使います。
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+リソース {} のカレンダーは使用できませんでした。プロジェクトのカレンダーを使います。
 
 {} left out with {} links: {}.{}
 {}{}リンクとともに除外しました: {}。{}

@@ -210,6 +210,84 @@ async fn a_project_from_somebody_s_own_computer_becomes_a_new_one() {
     lab.finish().await;
 }
 
+/// File > Import of a newer Microsoft Project plan, Replace Project: the file is the next version of the project with its ID, for an
+/// administrator, and never over a version the person has not seen.
+#[tokio::test]
+async fn a_newer_file_becomes_the_next_version_of_its_project() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c8".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    store.set_profile("H1", "operator", "Editor").await.unwrap();
+    let mut newer = sam_commands::Session::new(sam_commands::new_document("H1", "Harbour Street in February", "2027-02-01 08:00").unwrap()).unwrap();
+    newer.execute(serde_json::from_value(json!({"command": "upsert_activity", "previous_id": null, "id": "B1", "name": "Pave", "wbs": "ROOT", "duration_hours": 16})).unwrap()).unwrap();
+    let file: Value = serde_json::from_slice(&newer.export_project_bytes().unwrap()).unwrap();
+    let head = || async { store.pool().get().await.unwrap().query_one("SELECT head_revision FROM sam_projects WHERE project_id = 'H1'", &[]).await.unwrap().get::<_, i64>(0) };
+    // Not over a version the person did not see, not by somebody who only edits, and only where there is such a project.
+    let (status, stale) = post(&app, "/api/v1/new-project-file?replace=7", &boss, file.clone()).await;
+    assert_eq!((status, stale["current_revision"].as_i64()), (StatusCode::CONFLICT, Some(1)), "{stale}");
+    let editor = member(&app, &boss, "edda", "editor").await;
+    store.set_profile("H1", "edda", "Editor").await.unwrap();
+    assert!(!post(&app, "/api/v1/new-project-file?replace=1", &editor, file.clone()).await.0.is_success());
+    let mut other = file.clone();
+    other["input"]["project"]["id"] = json!("H9");
+    assert!(!post(&app, "/api/v1/new-project-file?replace=1", &boss, other).await.0.is_success());
+    assert_eq!(head().await, 1, "nothing was saved");
+
+    let (status, done) = post(&app, "/api/v1/new-project-file?replace=1", &boss, file.clone()).await;
+    assert_eq!((status, &done), (StatusCode::OK, &json!({"project_id": "H1", "revision": 2, "name": "Harbour Street in February"})));
+    let project = call(&app, Method::GET, "/api/v1/projects/H1", Some(&boss), None).await.1;
+    assert!(project.to_string().contains("Pave") && !project.to_string().contains("\"Dig\""), "{project}");
+    // The version before is there, and the editor still has the project.
+    let list = call(&app, Method::GET, "/api/v1/projects/H1/revisions", Some(&boss), None).await.1;
+    assert_eq!(list["revisions"].as_array().map(Vec::len), Some(2), "{list}");
+    assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&editor), None).await.0, StatusCode::OK);
+    assert!(!post(&app, "/api/v1/new-project-file?replace=1", &boss, file).await.0.is_success(), "version 1 is not the newest any more");
+    lab.finish().await;
+}
+
+/// Bringing the files of a folder a second time: the list says which file each project came from and whether anybody has worked on it since.
+/// Whoever brought a project may bring its newer file, until somebody works on it; from then on only an administrator puts a file in its place.
+#[tokio::test]
+async fn whoever_brought_a_project_brings_its_newer_file_until_somebody_works_on_it() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c9".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    let edda = member(&app, &boss, "edda", "editor").await;
+    let state = |hours: u32| -> Value {
+        let mut session = sam_commands::Session::new(sam_commands::new_document("H1", "Harbour Street", "2027-01-04 08:00").unwrap()).unwrap();
+        session.execute(serde_json::from_value(json!({"command": "upsert_activity", "previous_id": null, "id": "A1000", "name": "Dig", "wbs": "ROOT", "duration_hours": hours})).unwrap()).unwrap();
+        serde_json::from_slice(&session.export_project_bytes().unwrap()).unwrap()
+    };
+    let (january, february, march) = ("1".repeat(64), "2".repeat(64), "3".repeat(64));
+    let line = |token: String| { let app = app.clone(); async move { let p = call(&app, Method::GET, "/api/v1/projects", Some(&token), None).await.1["projects"][0].clone(); (p["revision"].as_i64(), p["file"].as_str().map(str::to_owned), p["untouched"].as_bool().unwrap_or(false)) } };
+    // Where editors bring projects in, as in SAM Cloud.
+    crate::team_access::TEST_ADD.scope(true, async {
+        assert!(!post(&app, "/api/v1/new-project-file?file=january", &edda, state(8)).await.0.is_success(), "that is no SHA-256");
+        let (status, done) = post(&app, &format!("/api/v1/new-project-file?file={january}"), &edda, state(8)).await;
+        assert_eq!(status, StatusCode::OK, "{done}");
+        assert_eq!(line(edda.clone()).await, (Some(1), Some(january), true));
+        let (status, done) = post(&app, &format!("/api/v1/new-project-file?replace=1&file={february}"), &edda, state(16)).await;
+        assert_eq!((status, done["revision"].as_i64()), (StatusCode::OK, Some(2)), "{done}");
+        assert_eq!(line(edda.clone()).await, (Some(2), Some(february.clone()), true));
+        // Somebody works on it: the file stays known, and the project is no longer as it came.
+        assert_eq!(rename(&app, &edda, "Dig deeper").await.0, StatusCode::OK);
+        assert_eq!(line(edda.clone()).await, (Some(3), Some(february), false));
+        assert!(!post(&app, &format!("/api/v1/new-project-file?replace=3&file={march}"), &edda, state(24)).await.0.is_success());
+        assert_eq!(line(edda.clone()).await.0, Some(3), "nothing was saved");
+        store.set_profile("H1", "operator", "Editor").await.unwrap();
+        assert_eq!(post(&app, &format!("/api/v1/new-project-file?replace=3&file={march}"), &boss, state(24)).await.0, StatusCode::OK);
+        assert_eq!(line(boss.clone()).await, (Some(4), Some(march), true));
+    }).await;
+    lab.finish().await;
+}
+
 /// A project with a baseline of another one opens only for people who have both, and the Share window says so.
 #[tokio::test]
 async fn sharing_a_project_that_holds_data_of_another_one_says_so() {

@@ -719,25 +719,25 @@ impl App {
                     if ui.add(crate::theme::primary_button("OK").min_size(size)).clicked() {
                         done = Some(true);
                     }
-                    if ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked() {
                         done = Some(false);
                     }
                     ui.add_space(crate::layout::SP_SM);
-                    if ui.add(crate::kit::cmd("Add").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked() {
                         edit.add();
                     }
                     let picked = edit.picked.is_some();
-                    if ui.add_enabled(picked, crate::kit::cmd("Delete").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, picked, crate::kit::cmd("Delete").min_size(size)).clicked() {
                         edit.delete();
                     }
-                    if ui.add_enabled(picked, crate::kit::cmd("Cut").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, picked, crate::kit::cmd("Cut").min_size(size)).clicked() {
                         edit.clipboard = edit.delete();
                     }
-                    if ui.add_enabled(picked, crate::kit::cmd("Copy").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, picked, crate::kit::cmd("Copy").min_size(size)).clicked() {
                         edit.copy();
                     }
                     // The standard behaviour keeps Paste enabled with nothing copied; with nothing to paste it does nothing.
-                    if ui.add(crate::kit::cmd("Paste").min_size(size)).clicked() && !edit.clipboard.is_empty() {
+                    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Paste").min_size(size)).clicked() && !edit.clipboard.is_empty() {
                         edit.paste();
                     }
                     ui.add_space(crate::layout::SP_SM);

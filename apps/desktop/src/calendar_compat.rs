@@ -634,7 +634,7 @@ fn used_by(ui: &mut egui::Ui, calendar: &Calendar, doc: &ProjectDocument, compat
     ui.add_space(crate::layout::SP_SM);
     // dialog sweep: SAM had Close alone and the frame's Help in its column).
     ui.with_layout(egui::Layout::right_to_left(egui::Align::TOP), |ui| {
-        if ui.add(crate::kit::cmd("Close").min_size(egui::vec2(89., 25.))).clicked() {
+        if crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(egui::vec2(89., 25.))).clicked() {
             compat.view = View::List;
         }
         crate::dialog_help::column_button(ui, "dlg-calendars", egui::vec2(89., 25.));

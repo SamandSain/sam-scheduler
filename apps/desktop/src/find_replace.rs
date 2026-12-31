@@ -120,11 +120,11 @@ impl App {
                 // One width, 75, as the standard.
                 ui.spacing_mut().button_padding.x = 2.;
                 for (caption, p) in [("Find Next", Press::FindNext), ("Replace", Press::Replace), ("Replace All", Press::ReplaceAll)] {
-                    if ui.add_enabled(can_find, crate::kit::cmd(caption).min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, can_find, crate::kit::cmd(caption).min_size(size)).clicked() {
                         press = Some(p);
                     }
                 }
-                cancel = ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked();
+                cancel = crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked();
             });
         });
         let outcome = press.map(|p| self.replace_press(draft, p));

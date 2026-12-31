@@ -1,0 +1,8 @@
+<style>
+#sam_loading.op{width:min(340px,80vw);max-width:none;padding:0;text-align:left;font-size:15px;color:#526675}
+.op b{display:block;margin:0 0 14px;font-size:20px;font-weight:600;color:#154a62}
+.op .bar{height:6px;border-radius:3px;background:#dde6ec;overflow:hidden}.op .bar i{display:block;height:100%;width:2%;border-radius:3px;background:#237aa8;transition:width .25s}
+.op .say{display:flex;justify-content:space-between;gap:16px;margin-top:8px;min-height:22px}
+@media(prefers-reduced-motion:reduce){.op .bar i{transition:none}}
+</style>
+<div id="sam_loading" class="op"><b>SAM Scheduler</b><div class="bar" id="op_bar" role="progressbar" aria-label="Opening SAM Scheduler" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="say"><span id="op_say">Opening…</span><span id="op_left"></span></div></div>

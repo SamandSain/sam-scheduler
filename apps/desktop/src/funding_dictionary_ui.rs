@@ -576,13 +576,13 @@ impl AddPeriod {
             ui.horizontal(|ui| {
                 let size = egui::vec2(90., 25.);
                 crate::dialog_help::column_button(ui, "dlg-admin", size);
-                if ui.add(crate::kit::cmd("Add").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked() {
                     match add_period(periods, &self.start, &self.end) {
                         Ok(()) => *self = Self::new(periods),
                         Err(e) => self.error = Some(e),
                     }
                 }
-                close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
+                close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
             });
             crate::dialog_help::topic_text(ui, "dlg-admin");
         });
@@ -840,15 +840,15 @@ fn sources_page(
         // The standard buttons: Add, Del. / Merge, Cut, Copy, Paste, then the four arrows.
         ui.vertical(|ui| {
             let size = egui::vec2(108., 25.);
-            if ui.add(crate::kit::cmd("Close").min_size(size)).clicked() {
+            if crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked() {
                 *close = true;
             }
-            if ui.add_enabled(d.sources.len() < MAX_SOURCES, crate::kit::cmd("Add").min_size(size)).clicked() {
+            if crate::dialogs::side_button(ui, d.sources.len() < MAX_SOURCES, crate::kit::cmd("Add").min_size(size)).clicked() {
                 let id = unique(|c| d.sources.iter().any(|s| s.id.eq_ignore_ascii_case(c)));
                 d.sources.push(Source { id, name: "New Funding Source".into(), parent_id: None, default_share_percent: None, amount: None, description: None });
                 *selected = Some(d.sources.len() - 1);
             }
-            if ui.add_enabled(selected.is_some_and(|i| i < d.sources.len()), crate::kit::cmd("Del. / Merge").min_size(size)).clicked() {
+            if crate::dialogs::side_button(ui, selected.is_some_and(|i| i < d.sources.len()), crate::kit::cmd("Del. / Merge").min_size(size)).clicked() {
                 if let Some(i) = selected.take().filter(|&i| i < d.sources.len()) { delete(d, i); }
             }
             let current = selected.filter(|&i| i < d.sources.len());

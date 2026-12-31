@@ -120,7 +120,9 @@ impl Store {
                     CASE WHEN share.account_id IS NOT NULL THEN coalesce(nullif(btrim(sharer.display_name), ''), sharer.account_id,
                          CASE WHEN share.by_link THEN creation_revision.editor_account_id ELSE share.shared_by END, '') END,
                     kept.line, to_char(r.saved_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI'),
-                    coalesce(r.via_app, nullif(btrim(saver.display_name), ''), r.editor_account_id)
+                    coalesce(r.via_app, nullif(btrim(saver.display_name), ''), r.editor_account_id),
+                    (SELECT f.file_sha256 FROM sam_project_revisions f WHERE f.project_id = p.project_id AND f.file_sha256 IS NOT NULL ORDER BY f.revision DESC LIMIT 1),
+                    r.file_sha256 IS NOT NULL
              FROM sam_active_credentials a
              JOIN sam_project_memberships m USING (account_id)
              JOIN sam_security_profiles sp ON sp.profile_name = m.profile
@@ -182,6 +184,7 @@ impl Store {
                 id, name: listing.name, revision: row.get(1), editor_grant: row.get(2),
                 eps, dates: Some(listing.dates), creation, status: Some(listing.status), manager: listing.manager, shared_by: row.get(8),
                 saved: row.get::<_, Option<String>>(10).zip(row.get::<_, Option<String>>(11)), here: Vec::new(), created_utc,
+                file: row.get(12), untouched: row.get(13),
             });
         }
         let (namespaces, ids): (Vec<_>, Vec<_>) = projects.iter().filter_map(|p| p.eps.as_ref())

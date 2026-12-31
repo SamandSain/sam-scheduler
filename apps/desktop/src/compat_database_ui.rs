@@ -10,6 +10,9 @@ use sam_storage::{
 };
 use std::{fmt, path::Path, sync::mpsc};
 
+mod bring;
+pub(crate) use bring::BringDatabase;
+
 enum ReadResult {
     Catalog(Catalog),
     Project(Box<Preview>),
@@ -113,7 +116,8 @@ impl SqlServerDraft {
         }
     }
 
-    fn show(&mut self, ui: &mut egui::Ui) -> (bool, bool) {
+    /// `simple`: what hardly anybody needs is folded away.
+    fn show(&mut self, ui: &mut egui::Ui, simple: bool) -> (bool, bool) {
         let mut changed = text(ui, "Server", &mut self.server, "Host[:TCP port]");
         changed |= text(ui, "Database", &mut self.database, "");
         ui.horizontal(|ui| {
@@ -136,16 +140,18 @@ impl SqlServerDraft {
         } else {
             self.password.clear();
         }
-        changed |= text(
-            ui,
-            "Read timeout (seconds)",
-            &mut self.timeout,
-            &DEFAULT_READ_TIMEOUT_SECONDS.to_string(),
+        advanced(ui, simple, |ui| {
+            changed |= text(
+                ui,
+                "Read timeout (seconds)",
+                &mut self.timeout,
+                &DEFAULT_READ_TIMEOUT_SECONDS.to_string(),
 );
-        changed |= text(ui, "Certificate fingerprint (optional)", &mut self.pin, "64 hex digits; blank uses the system's trusted certificates");
-        if !self.pin.trim().is_empty() {
-            ui.colored_label(ui.visuals().warn_fg_color, sam_storage::connection_settings::CERTIFICATE_PIN_WARNING);
-        }
+            changed |= text(ui, "Certificate fingerprint (optional)", &mut self.pin, "64 hex digits; blank uses the system's trusted certificates");
+            if !self.pin.trim().is_empty() {
+                ui.colored_label(ui.visuals().warn_fg_color, sam_storage::connection_settings::CERTIFICATE_PIN_WARNING);
+            }
+        });
         let ready = !self.server.trim().is_empty()
             && !self.database.trim().is_empty()
             && (!self.sql_login || (!self.username.trim().is_empty() && !self.password.is_empty()));
@@ -154,6 +160,11 @@ impl SqlServerDraft {
 }
 
 
+
+/// Fields that hardly anybody needs: folded away where `simple`.
+fn advanced(ui: &mut egui::Ui, simple: bool, show: impl FnOnce(&mut egui::Ui)) {
+    if simple { ui.collapsing(tr("Advanced"), show); } else { show(ui); }
+}
 
 fn text(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) -> bool {
     let label = ui.label(told(label));
@@ -206,6 +217,44 @@ impl OpenCompatDatabase {
         draft
     }
 
+    /// Which database, and how to reach it. Answers whether it changed, which forgets what was read, and whether it can be read.
+    /// `kinds`: what it can be, each with its name.
+    fn connection(&mut self, ui: &mut egui::Ui, kinds: &[(SourceKind, &'static str)], simple: bool) -> (bool, bool) {
+        let previous_kind = self.kind;
+        ui.horizontal(|ui| {
+            for (kind, name) in kinds { ui.radio_value(&mut self.kind, *kind, tr(name)); }
+        });
+        let (changed, ready) = match self.kind {
+            SourceKind::SqlServer => self.sql.show(ui, simple),
+            SourceKind::Sqlite => {
+                let previous_path = self.path.clone();
+                crate::dialogs::path_text(ui, &mut self.path, crate::file_picker::Kind::Open);
+                let mut timeout_changed = false;
+                advanced(ui, simple, |ui| {
+                    timeout_changed = text(
+                        ui,
+                        "Read timeout for locks (seconds)",
+                        &mut self.sqlite_timeout,
+                        "5",
+);
+                });
+                (
+                    previous_path != self.path || timeout_changed,
+                    !self.path.trim().is_empty(),
+)
+            }
+        };
+        let changed = previous_kind != self.kind || changed;
+        if changed {
+            self.catalog = None;
+            self.preview = None;
+            self.admin = None;
+            self.project = None;
+            self.error = None;
+        }
+        (changed, ready)
+    }
+
     pub(crate) fn show(&mut self, ui: &mut egui::Ui) -> bool {
         self.receive();
         crate::theme::heading(ui, "Open Enterprise database");
@@ -213,35 +262,7 @@ impl OpenCompatDatabase {
             ui.colored_label(crate::theme::SECONDARY, trs(format!("Signed in to the enterprise database as {user} (checked by the enterprise Integration API).")));
         }
         ui.add_enabled_ui(self.pending.is_none(), |ui| {
-            let previous_kind = self.kind;
-            ui.horizontal(|ui| {
-                ui.radio_value(&mut self.kind, SourceKind::Sqlite, tr("Standalone SQLite"));
-                ui.radio_value(&mut self.kind, SourceKind::SqlServer, tr("SQL Server"));
-            });
-            let (changed, ready) = match self.kind {
-                SourceKind::SqlServer => self.sql.show(ui),
-                SourceKind::Sqlite => {
-                    let previous_path = self.path.clone();
-                    crate::dialogs::path_text(ui, &mut self.path, crate::file_picker::Kind::Open);
-                    let timeout_changed = text(
-                        ui,
-                        "Read timeout for locks (seconds)",
-                        &mut self.sqlite_timeout,
-                        "5",
-);
-                    (
-                        previous_path != self.path || timeout_changed,
-                        !self.path.trim().is_empty(),
-)
-                }
-            };
-            if previous_kind != self.kind || changed {
-                self.catalog = None;
-                self.preview = None;
-                self.admin = None;
-                self.project = None;
-                self.error = None;
-            }
+            let (_, ready) = self.connection(ui, &[(SourceKind::Sqlite, "Standalone SQLite"), (SourceKind::SqlServer, "SQL Server")], false);
             ui.horizontal(|ui| {
                 if ui
 .add_enabled(ready, crate::kit::cmd("List Projects"))
@@ -436,19 +457,50 @@ impl OpenCompatDatabase {
             Read::Admin => self.admin = None,
             Read::AdminRow { .. } | Read::AdminWrite { .. } | Read::Fingerprint | Read::PlanWrite { .. } => {}
         }
+        let (send, receive) = mpsc::channel();
+        let core_writes = self.core_writes.clone();
+        let ctx = ctx.clone();
+        let begun = self.with_provider("compat-database-read", move |provider| {
+            let result = match read {
+                Read::Project(id) => compat_database::open(provider, id)
+.map(|preview| ReadResult::Project(Box::new(preview))),
+                Read::Catalog => compat_database::list(provider).map(ReadResult::Catalog),
+                Read::Admin => compat_database::diagnostic_tables(provider)
+.map(|tables| ReadResult::Admin(Box::new(tables))),
+                Read::AdminRow { table, key } => Ok(ReadResult::AdminRow(compat_database::read_row(provider, &table, &key))),
+                Read::AdminWrite { plan, reviewed } => {
+                    let result = match &reviewed {
+                        None => compat_database::write_preview_gated(provider, &plan, &core_writes),
+                        Some(digest) => compat_database::write_commit_gated(provider, &plan, digest, &core_writes),
+                    };
+                    Ok(ReadResult::AdminWrite { committed: reviewed.is_some(), plan, result })
+                }
+                Read::Fingerprint => compat_database::database_fingerprint(provider).map(ReadResult::Fingerprint),
+                Read::PlanWrite { plan, reviewed } => {
+                    let result = match &reviewed {
+                        None => compat_database::write_preview_gated(provider, &plan, &core_writes),
+                        Some(digest) => compat_database::write_commit_gated(provider, &plan, digest, &core_writes),
+                    };
+                    Ok(ReadResult::PlanWrite { committed: reviewed.is_some(), plan, result })
+                }
+            };
+            let _ = send.send(result);
+            ctx.request_repaint();
+        });
+        match begun {
+            Ok(()) => self.pending = Some(receive),
+            Err(error) => self.error = Some(error),
+        }
+    }
+
+    /// Does `work` with the database this window names, on a thread of its own.
+    fn with_provider(&self, thread: &str, work: impl FnOnce(&dyn Provider) + Send + 'static) -> Result<(), String> {
         let timeout = match self.kind {
             SourceKind::SqlServer => &self.sql.timeout,
             SourceKind::Sqlite => &self.sqlite_timeout,
         };
         let pin = if self.kind == SourceKind::SqlServer { self.sql.pin.as_str() } else { "" };
-        let settings = match Settings::parse_read_timeout(timeout).and_then(|value| value.with_certificate_pin(pin)) {
-            Ok(value) => value,
-            Err(error) => {
-                self.error = Some(error);
-                return;
-            }
-        };
-        let (send, receive) = mpsc::channel();
+        let settings = Settings::parse_read_timeout(timeout).and_then(|value| value.with_certificate_pin(pin))?;
         let path = self.path.clone();
         let sql = (self.kind == SourceKind::SqlServer).then(|| SqlServerDraft {
             server: self.sql.server.clone(),
@@ -459,10 +511,8 @@ impl OpenCompatDatabase {
             timeout: String::new(),
             pin: String::new(),
         });
-        let core_writes = self.core_writes.clone();
-        let ctx = ctx.clone();
-        let task = std::thread::Builder::new()
-.name("compat-database-read".into())
+        std::thread::Builder::new()
+.name(thread.into())
 .spawn(move || {
                 let sqlite = Sqlite {
                     path: Path::new(&path),
@@ -473,36 +523,10 @@ impl OpenCompatDatabase {
                     Some(server) => server,
                     None => &sqlite,
                 };
-                let result = match read {
-                    Read::Project(id) => compat_database::open(provider, id)
-.map(|preview| ReadResult::Project(Box::new(preview))),
-                    Read::Catalog => compat_database::list(provider).map(ReadResult::Catalog),
-                    Read::Admin => compat_database::diagnostic_tables(provider)
-.map(|tables| ReadResult::Admin(Box::new(tables))),
-                    Read::AdminRow { table, key } => Ok(ReadResult::AdminRow(compat_database::read_row(provider, &table, &key))),
-                    Read::AdminWrite { plan, reviewed } => {
-                        let result = match &reviewed {
-                            None => compat_database::write_preview_gated(provider, &plan, &core_writes),
-                            Some(digest) => compat_database::write_commit_gated(provider, &plan, digest, &core_writes),
-                        };
-                        Ok(ReadResult::AdminWrite { committed: reviewed.is_some(), plan, result })
-                    }
-                    Read::Fingerprint => compat_database::database_fingerprint(provider).map(ReadResult::Fingerprint),
-                    Read::PlanWrite { plan, reviewed } => {
-                        let result = match &reviewed {
-                            None => compat_database::write_preview_gated(provider, &plan, &core_writes),
-                            Some(digest) => compat_database::write_commit_gated(provider, &plan, digest, &core_writes),
-                        };
-                        Ok(ReadResult::PlanWrite { committed: reviewed.is_some(), plan, result })
-                    }
-                };
-                let _ = send.send(result);
-                ctx.request_repaint();
-            });
-        match task {
-            Ok(_) => self.pending = Some(receive),
-            Err(error) => self.error = Some(error.to_string()),
-        }
+                work(provider);
+            })
+.map(|_| ())
+.map_err(|error| error.to_string())
     }
 
     fn receive(&mut self) {

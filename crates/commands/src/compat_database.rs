@@ -239,6 +239,43 @@ pub fn open(provider: &dyn Provider, project: i64) -> Result<Preview, String> {
     })
 }
 
+/// The projects with their baselines, which such a database keeps as projects of their own: a file with both gives the project its baselines.
+pub fn with_baselines(catalog: &compat_database::Catalog, projects: &[i64]) -> Vec<i64> {
+    let of = |p: &compat_database::Project| p.baseline_of.as_deref().and_then(|id| id.trim().parse::<i64>().ok());
+    projects.iter().copied().chain(catalog.projects.iter().filter(|p| of(p).is_some_and(|id| projects.contains(&id)) && !projects.contains(&p.source_id)).map(|p| p.source_id)).collect()
+}
+
+/// Projects taken out of the database as one exchange file, with what they use of the company's calendars, resources, codes and the rest; the
+/// database is only read. It goes through `bring::read` like a file from a disk. Projects tied to each other by relationships are best taken
+/// out together. Also said: how many cells held something that is no text and were left empty.
+pub fn take_out(provider: &dyn Provider, projects: &[i64]) -> Result<(Vec<u8>, usize), String> {
+    if projects.is_empty() { return Err("Choose a project first.".into()); }
+    let mut unread = 0;
+    let mut reads = Vec::with_capacity(projects.len());
+    for project in projects {
+        let mut snapshot = provider.read_snapshot(ReadScope::File(*project))?;
+        for table in &mut snapshot.tables {
+            for hex in std::mem::take(&mut table.hex_cells) {
+                let cell = &mut table.rows[hex.row][hex.column];
+                *cell = cell.as_deref().and_then(text_of_hex);
+                if cell.is_none() { unread += 1; }
+            }
+        }
+        reads.push(active_tables(&snapshot).0);
+    }
+    let release = release(provider).ok().and_then(|detection| detection.release).map(|release| release.to_string());
+    Ok((sam_exchange::compat_file::write(reads, projects, release.as_deref())?, unread))
+}
+
+/// Text that a database keeps as bytes: notes are UTF-8 in one release and UTF-16 in another.
+fn text_of_hex(hex: &str) -> Option<String> {
+    let bytes: Vec<u8> = (0..hex.len() / 2).map(|i| u8::from_str_radix(hex.get(i * 2..i * 2 + 2)?, 16).ok()).collect::<Option<_>>()?;
+    if bytes.len() >= 2 && bytes.len() % 2 == 0 && bytes.iter().skip(1).step_by(2).filter(|b| **b == 0).count() * 2 > bytes.len() / 2 {
+        return String::from_utf16(&bytes.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect::<Vec<_>>()).ok();
+    }
+    String::from_utf8(bytes).ok().filter(|text| !text.contains('\0'))
+}
+
 fn active_tables(snapshot: &Snapshot) -> (Vec<Table>, BTreeMap<String, usize>) {
     let mut deleted_rows = BTreeMap::new();
     let tables = snapshot

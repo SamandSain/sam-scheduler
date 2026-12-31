@@ -1237,13 +1237,13 @@ fn cost_accounts_pane(
         });
         ui.vertical(|ui| {
             let size = egui::vec2(108., 25.);
-            close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
-            add = ui.add(crate::kit::cmd("Add").min_size(size)).clicked();
-            delete = ui.add_enabled(chosen.is_some(), crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
+            close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
+            add = crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked();
+            delete = crate::dialogs::side_button(ui, chosen.is_some(), crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
             let kept = crate::dictionary_clipboard::kept::<(String, String)>(ui.ctx(), "ws-cost-accounts");
-            cut = ui.add_enabled(chosen.is_some(), crate::kit::cmd("Cut").min_size(size)).clicked();
-            copy = ui.add_enabled(chosen.is_some(), crate::kit::cmd("Copy").min_size(size)).clicked();
-            paste = ui.add_enabled(kept.is_some(), crate::kit::cmd("Paste").min_size(size)).clicked();
+            cut = crate::dialogs::side_button(ui, chosen.is_some(), crate::kit::cmd("Cut").min_size(size)).clicked();
+            copy = crate::dialogs::side_button(ui, chosen.is_some(), crate::kit::cmd("Copy").min_size(size)).clicked();
+            paste = crate::dialogs::side_button(ui, kept.is_some(), crate::kit::cmd("Paste").min_size(size)).clicked();
             ui.add_space(crate::layout::SP_XS);
             let (can_left, can_right, can_up, can_down) = match chosen {
                 Some(i) => {
@@ -1479,11 +1479,11 @@ pub(crate) fn templates_pane(
         });
         ui.vertical(|ui| {
             let chosen = lists.template_at;
-            close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
-            add = ui.add(crate::kit::cmd("Add").min_size(size)).clicked();
-            delete = ui.add_enabled(chosen.is_some(), crate::kit::cmd("Delete").min_size(size)).clicked();
-            up = ui.add_enabled(chosen.is_some_and(|i| i > 0), crate::kit::cmd("Shift up").min_size(size)).clicked();
-            down = ui.add_enabled(chosen.is_some_and(|i| i + 1 < lists.templates.len()), crate::kit::cmd("Shift down").min_size(size)).clicked();
+            close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
+            add = crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked();
+            delete = crate::dialogs::side_button(ui, chosen.is_some(), crate::kit::cmd("Delete").min_size(size)).clicked();
+            up = crate::dialogs::side_button(ui, chosen.is_some_and(|i| i > 0), crate::kit::cmd("Shift up").min_size(size)).clicked();
+            down = crate::dialogs::side_button(ui, chosen.is_some_and(|i| i + 1 < lists.templates.len()), crate::kit::cmd("Shift down").min_size(size)).clicked();
             crate::dialog_help::column_button(ui, "dlg-dictionaries", size);
         });
     });
@@ -1538,8 +1538,8 @@ pub(crate) fn templates_pane(
             let count = ti.map_or(0, |t| lists.templates[t].steps.len());
             ui.horizontal(|ui| {
                 let small = egui::vec2(84., 21.);
-                step_add = ui.add_enabled(ti.is_some(), crate::kit::cmd("Add").min_size(small)).clicked();
-                step_delete = ui.add_enabled(step.is_some(), crate::kit::cmd("Delete").min_size(small)).clicked();
+                step_add = crate::dialogs::side_button(ui, ti.is_some(), crate::kit::cmd("Add").min_size(small)).clicked();
+                step_delete = crate::dialogs::side_button(ui, step.is_some(), crate::kit::cmd("Delete").min_size(small)).clicked();
                 ui.add_space(crate::layout::SP_XS);
                 let arrow = egui::vec2(29., 21.);
                 let _ = arrow;
@@ -1858,13 +1858,13 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
         });
         ui.vertical(|ui| {
             let size = egui::vec2(108., 25.);
-            close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
-            add = ui.add(crate::kit::cmd("Add").min_size(size)).clicked();
-            delete = ui.add_enabled(chosen.is_some(), crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
+            close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
+            add = crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked();
+            delete = crate::dialogs::side_button(ui, chosen.is_some(), crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
             let kept = crate::dictionary_clipboard::kept::<(String, String)>(ui.ctx(), "ws-roles");
-            cut = ui.add_enabled(chosen.is_some(), crate::kit::cmd("Cut").min_size(size)).clicked();
-            copy = ui.add_enabled(chosen.is_some(), crate::kit::cmd("Copy").min_size(size)).clicked();
-            paste = ui.add_enabled(kept.is_some(), crate::kit::cmd("Paste").min_size(size)).clicked();
+            cut = crate::dialogs::side_button(ui, chosen.is_some(), crate::kit::cmd("Cut").min_size(size)).clicked();
+            copy = crate::dialogs::side_button(ui, chosen.is_some(), crate::kit::cmd("Copy").min_size(size)).clicked();
+            paste = crate::dialogs::side_button(ui, kept.is_some(), crate::kit::cmd("Paste").min_size(size)).clicked();
             ui.add_space(crate::layout::SP_XS);
             let (can_left, can_right, can_up, can_down) = match chosen {
                 Some(i) => {

@@ -162,6 +162,19 @@ pub(crate) fn opens_at_once(name: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, ending)| ["xer", "zip", "mpp", "mpx"].iter().any(|e| ending.eq_ignore_ascii_case(e)))
 }
 
+/// A schedule named by a link, `/try/?open=/assets/templates/road-job.xer`: only a schedule file under samandsain.com/assets/, so a link
+/// that somebody else wrote opens nothing but the company's own files. Gives the file's full address and its name.
+pub(crate) fn schedule_from_address(search: &str) -> Option<(String, String)> {
+    let mut named = search.trim_start_matches('?').split('&').filter_map(|part| part.strip_prefix("open="));
+    let path = named.next()?.replace("%2F", "/").replace("%2f", "/");
+    let plain = |part: &str| !part.is_empty() && !part.starts_with('.') && part.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'));
+    if named.next().is_some() || path.len() > 200 || !path.strip_prefix("/assets/")?.split('/').all(plain) {
+        return None;
+    }
+    let name = path.rsplit('/').next().filter(|name| opens_at_once(name))?.to_owned();
+    Some((format!("{VIEWER}{path}"), name))
+}
+
 pub(crate) const SHARED_PROJECT: &str = "Opening a shared project";
 pub(crate) const ACCOUNTS: &str = "Using SAM accounts";
 pub(crate) const ACCESS: &str = "Setting project access";
@@ -268,7 +281,7 @@ pub(crate) fn locked_command(cmd: crate::menus::Cmd) -> Option<&'static str> {
         Cmd::UndoLastImport => UNDO_IMPORT,
         Cmd::ImportObsXer | Cmd::ImportObsXml => IMPORT_OBS,
         Cmd::Website => WEBSITE,
-        Cmd::OpenCompatDatabase | Cmd::DatabaseConnectionSettings | Cmd::EppmConnections | Cmd::StatusUpdates => DATABASE,
+        Cmd::OpenCompatDatabase | Cmd::BringDatabase | Cmd::DatabaseConnectionSettings | Cmd::EppmConnections | Cmd::StatusUpdates => DATABASE,
         Cmd::WorkOffline => OFFLINE,
         Cmd::ConnectAiAgent => AGENT,
         Cmd::ProjectCopyDelete => COPY_DELETE,
@@ -324,6 +337,8 @@ mod web {
         kept: Result<Option<String>, String>,
         /// A file the check page left for SAM.
         left: Option<(String, Vec<u8>)>,
+        /// The schedule a link names (`?open=`), or why it did not come.
+        linked: Option<Result<(String, Vec<u8>), String>>,
         samples: Vec<Result<Vec<u8>, String>>,
     }
 
@@ -341,6 +356,9 @@ mod web {
         sample_open: bool,
         /// A file dropped on the page or handed over by the viewer, until the start is done.
         brought: Option<(String, Vec<u8>)>,
+        /// What was brought is the ready schedule a link names; then its project's ID until it is open. It is ours, so SAM schedules it as a sample.
+        from_link: bool,
+        ready_made: Option<String>,
         line: Option<String>,
         /// The open project and change stamp the analyses were last given (Window Analysis and Time Impact read it).
         held: Option<(String, u64)>,
@@ -464,6 +482,20 @@ mod web {
         Some((name, web_sys::js_sys::Uint8Array::new(&field("bytes")?).to_vec()))
     }
 
+    /// The schedule the page's address names, fetched once: the address is plain again before SAM shows it, so loading the page again
+    /// brings back the person's own work and not the file.
+    async fn take_linked() -> Option<Result<(String, Vec<u8>), String>> {
+        let window = web_sys::window()?;
+        let (address, name) = schedule_from_address(&window.location().search().ok()?)?;
+        if let (Ok(history), Ok(page)) = (window.history(), window.location().pathname()) {
+            let _ = history.replace_state_with_url(&JsValue::NULL, "", Some(&page));
+        }
+        Some(match fetch_bytes(&address).await {
+            Ok(bytes) if bytes.len() <= crate::files::MAX_UPLOAD_BYTES => Ok((name, bytes)),
+            _ => Err(format!("{name} could not be fetched from samandsain.com. Open the link again, or open a file of your own.")),
+        })
+    }
+
     /// The person pressed Commit / Save (F10) in the try-out.
     pub(crate) fn save_requested() {
         raise(Popup::Save, if in_window() { WINDOW_LINE } else { SAVE_LINE }.to_owned());
@@ -520,7 +552,10 @@ mod web {
 
     /// The person's word on `Popup::Replace`: open what waits, or (false) keep the project that is open.
     pub(crate) fn replace(app: &mut App, ctx: &egui::Context, yes: bool) {
-        let Some(waiting) = STATE.with(|state| state.borrow_mut().waiting.take()).filter(|_| yes) else { return };
+        let Some(waiting) = STATE.with(|state| state.borrow_mut().waiting.take()).filter(|_| yes) else {
+            STATE.with(|state| state.borrow_mut().ready_made = None);
+            return;
+        };
         STATE.with(|state| state.borrow_mut().replacing = true);
         match waiting {
             Waiting::Document(document) => app.request(Action::ImportDocument(document), ctx),
@@ -651,8 +686,15 @@ mod web {
     pub(crate) fn imported(app: &mut App) {
         let sample = OPENING_SAMPLE.with(Cell::get);
         STATE.with(|state| state.borrow_mut().sample_open = sample);
-        if !sample {
-            own_project_started();
+        if sample {
+            return;
+        }
+        own_project_started();
+        let ready = STATE.with(|state| state.borrow_mut().ready_made.take());
+        let opened = app.session.as_ref().map(|session| (session.document().input.project.id.clone(), session.document().name.clone()));
+        if let (Some(ready), Some((id, name))) = (ready, opened) && ready == id {
+            let line = schedule_opened(app, &name);
+            STATE.with(|state| state.borrow_mut().line = Some(line));
         }
     }
 
@@ -686,8 +728,12 @@ mod web {
                 (None, _) => Err("The file holds no project. Nothing was imported.".into()),
             }
         });
+        let from_link = STATE.with(|state| std::mem::take(&mut state.borrow_mut().from_link));
         match opened {
-            Ok(document) => app.request(Action::ImportDocument(Box::new(document)), ctx),
+            Ok(document) => {
+                STATE.with(|state| state.borrow_mut().ready_made = from_link.then(|| document.input.project.id.clone()));
+                app.request(Action::ImportDocument(Box::new(document)), ctx);
+            }
             Err(error) => app.report(Err(format!("{name} could not be opened: {error}"))),
         }
     }
@@ -803,13 +849,18 @@ mod web {
         if !opened {
             return;
         }
+        app.message = schedule_opened(app, name);
+        app.failure = false;
+    }
+
+    /// A sample, or the ready schedule of a link, is scheduled as it opens. Gives the line that says so.
+    fn schedule_opened(app: &mut App, name: &str) -> String {
         let scheduled = app.session.as_mut().map(Session::schedule);
         app.refresh_rows();
-        app.message = match scheduled {
+        match scheduled {
             Some(Ok(())) | None => format!("{name} is open and scheduled. Everything here works on your own copy, kept in this browser."),
             Some(Err(error)) => format!("{name} is open. It could not be scheduled yet: {error}"),
-        };
-        app.failure = false;
+        }
     }
 
     /// File > Samples: opens sample `index` (fetched from the page's examples folder when not held yet).
@@ -948,11 +999,12 @@ mod web {
             let window = in_window();
             let kept = if window { Ok(None) } else { db_get(KEY).await };
             let left = if window { None } else { take_left().await };
+            let linked = if window { None } else { take_linked().await };
             let mut samples = Vec::new();
             for sample in &SAMPLES {
                 samples.push(fetch_bytes(&sample_address(sample)).await);
             }
-            Started { kept, left, samples }
+            Started { kept, left, linked, samples }
         };
         match crate::jobs::spawn("tryout-start", ctx, job) {
             Ok(receiver) => STATE.with(|state| state.borrow_mut().loading = Some(receiver)),
@@ -1017,6 +1069,14 @@ mod web {
         });
         if let Some((name, bytes)) = started.left {
             bring(name, bytes);
+        }
+        match started.linked {
+            Some(Ok((name, bytes))) => {
+                STATE.with(|state| state.borrow_mut().from_link = true);
+                bring(name, bytes);
+            }
+            Some(Err(error)) => app.report(Err(error)),
+            None => {}
         }
         listen_to_the_viewer(ctx);
     }
@@ -1340,6 +1400,20 @@ mod tests {
             assert!(!opens_at_once(name), "{name}");
         }
         assert_eq!(VIEWER, "https://samandsain.com");
+    }
+
+    #[test]
+    fn a_link_opens_only_a_schedule_of_the_companys_own_site() {
+        let road = Some(("https://samandsain.com/assets/templates/road-job.xer".to_owned(), "road-job.xer".to_owned()));
+        for link in ["?open=/assets/templates/road-job.xer", "?a=b&open=%2Fassets%2Ftemplates%2froad-job.xer"] {
+            assert_eq!(schedule_from_address(link), road, "{link}");
+        }
+        for no in ["", "?open", "?open=", "?open=/assets/", "?open=road-job.xer", "?open=/other/road-job.xer", "?open=/assets/readme.txt",
+            "?open=https://example.com/assets/a.xer", "?open=//example.com/assets/a.xer", "?open=/assets//example.com/a.xer", "?open=/assets/../private/a.xer",
+            "?open=/assets/%2e%2e/a.xer", "?open=/assets/a%00.xer", "?open=/assets/a.xer#b", "?open=/assets/a.xer?b=c.xer", "?open=/assets\\a.xer",
+            "?open=/assets/@example.com/a.xer", "?open=/assets/a.xer&open=/assets/b.xer", "?reopen=/assets/a.xer"] {
+            assert_eq!(schedule_from_address(no), None, "{no}");
+        }
     }
 
     #[test]

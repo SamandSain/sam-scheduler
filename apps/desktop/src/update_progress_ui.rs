@@ -80,8 +80,8 @@ impl App {
             });
             ui.vertical(|ui| {
                 let size = egui::vec2(108., 25.);
-                apply = ui.add_enabled(editable, crate::theme::main_button("Apply", editable).min_size(size)).clicked();
-                cancel = ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked();
+                apply = crate::dialogs::side_button(ui, editable, crate::theme::main_button("Apply", editable).min_size(size)).clicked();
+                cancel = crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked();
                 crate::dialog_help::column_button(ui, "dlg-progress", size);
             });
         });

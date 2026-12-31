@@ -277,7 +277,9 @@ enum Layout {
 #[derive(Debug)]
 enum Preview {
     /// One project from SDEF, Microsoft Project XML or MPX: `lines` about this file, `more` about every such file.
-    Single { document: Box<ProjectDocument>, lines: Vec<String>, more: Vec<String> },
+    /// `sum` is the SHA-256 of the file.
+    /// `apart`: every task SAM dates differently from the file.
+    Single { document: Box<ProjectDocument>, sum: String, lines: Vec<String>, more: Vec<String>, apart: Vec<sam_exchange::msp_xml::Apart> },
     Xlsx {
         projects: Vec<(ProjectDocument, ImportReport)>,
         request: sam_commands::obs_import::FileRequest,
@@ -303,6 +305,8 @@ pub(crate) struct Page {
     template: String,
     context: ImportContext,
     preview: Option<Preview>,
+    /// Whether the previewed project is already where it goes; `None` until that is known.
+    held: Option<Option<Held>>,
     replace_shared: bool,
     cpp: crate::cpp_export_ui::Page,
     /// The Microsoft Project XML version an export writes (the standard Type list; XML 2002/3 by default as expected).
@@ -393,22 +397,78 @@ fn commit_wbs(
     Ok(format!("Committed {} WBS row changes.", review.changes.len()))
 }
 
-/// Puts a project read from a file on the server, as Copy to Cloud does. An ID the server has already is no reason to stop: the copy
-/// gets the next free one, as in a workspace. The browser sends it as a job and answers `BUSY` until the server has.
-fn put_on_server(origin: &str, document: &ProjectDocument) -> Result<sam_commands::lan::BroughtIn, String> {
+/// A project just read from a file as it is imported: with the baselines and the dates of the file. The preview said what comes with
+/// it; a baseline that cannot be kept was named there.
+pub(crate) fn imported_session(document: ProjectDocument) -> Result<sam_commands::Session, String> {
+    let mut session = sam_commands::Session::new(document)?;
+    sam_commands::msp_exchange::take_baselines(&mut session).ok();
+    sam_commands::msp_exchange::first_dates(&mut session);
+    Ok(session)
+}
+
+/// Where the project of the file goes there is one with its ID already, at `revision`: the file takes its place or is added as `copy`.
+/// Nothing stored is replaced unless it is chosen.
+#[derive(Clone, Debug)]
+struct Held { revision: i64, copy: String, as_copy: bool }
+
+impl Held {
+    fn find(id: &str, stored: &[(String, i64)]) -> Result<Option<Self>, String> {
+        let Some((_, revision)) = stored.iter().find(|(held, _)| held == id) else { return Ok(None) };
+        let taken = stored.iter().map(|(id, _)| id.to_lowercase()).collect();
+        Ok(Some(Self { revision: *revision, copy: sam_commands::xer_import_actions::free_copy_id(&taken, id)?, as_copy: true }))
+    }
+
+    fn choose(&mut self, ui: &mut egui::Ui, id: &str, server: bool) {
+        ui.horizontal(|ui| {
+            let label = ui.label(trs(if server { format!("{id} is already on the server") } else { format!("{id} is already in this workspace") }));
+            egui::ComboBox::from_id_salt("import-held").selected_text(if self.as_copy { tr("Add as copy") } else { tr("Replace Project") }).show_ui(ui, |ui| {
+                ui.selectable_value(&mut self.as_copy, false, tr("Replace Project"));
+                ui.selectable_value(&mut self.as_copy, true, tr("Add as copy"));
+            }).response.labelled_by(label.id);
+        });
+        let copy = &self.copy;
+        ui.label(trs(match (self.as_copy, server) {
+            (false, _) => format!("Replace {id} (version {}). Revision History keeps the current project.", self.revision),
+            (true, true) => format!("{id} is already on the server, so this copy is added as a new project {copy}."),
+            (true, false) => format!("{id} is already in this workspace, so this copy is added as a new project {copy}. The stored project is not changed."),
+        }));
+        ui.add_space(crate::layout::SP_SM);
+    }
+}
+
+/// The projects of the server with their versions. In the browser a job, as `put_on_server`.
+fn on_server(origin: &str) -> Result<Vec<(String, i64)>, String> {
     let client = sam_lan_client::Client::from_env(origin)?;
     let start = || {
-        let (client, document) = (client.clone(), document.clone());
+        let client = client.clone();
+        crate::jobs::job!(move {
+            crate::jobs::wait!(client.project_catalog()).map(|catalog| catalog.projects.into_iter().map(|p| (p.id, p.revision)).collect::<Vec<_>>()).map_err(|e| e.plain().to_owned())
+        })
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    { start()() }
+    #[cfg(target_arch = "wasm32")]
+    { crate::dialogs::browser_call::call("project-file-held", start) }
+}
+
+/// Puts a project read from a file on the server, as Copy to Cloud does, or in place of the one there when that was chosen. An ID the
+/// server has already is no reason to stop: the copy gets the next free one, as in a workspace. The browser sends it as a job and
+/// answers `BUSY` until the server has.
+fn put_on_server(origin: &str, document: &ProjectDocument, sum: &str, held: Option<&Held>) -> Result<sam_commands::lan::BroughtIn, String> {
+    let client = sam_lan_client::Client::from_env(origin)?;
+    let start = || {
+        let (client, document, sum, held) = (client.clone(), document.clone(), sum.to_owned(), held.cloned());
         crate::jobs::job!(move {
             let id = document.input.project.id.clone();
-            let mut session = sam_commands::Session::new(document)?;
-            sam_commands::msp_exchange::take_baselines(&mut session).ok();
-            sam_commands::msp_exchange::first_dates(&mut session);
+            let session = imported_session(document)?;
             // With its dates, where it has them already (a project from Microsoft Project).
             let file = if session.state().calculation.is_some() { session.whole_project_bytes()? } else { session.export_project_bytes()? };
-            let (mut taken, mut name) = (std::collections::BTreeSet::new(), None::<String>);
+            if let Some(there) = held.as_ref().filter(|there| !there.as_copy) {
+                return crate::jobs::wait!(client.replace_with_file(file, there.revision, Some(&sum))).map_err(|error| if error.id_taken() { OLDER_SERVER.to_owned() } else { error.plain().to_owned() });
+            }
+            let (mut taken, mut name) = (std::collections::BTreeSet::from([id.to_lowercase()]), held.map(|there| there.copy));
             loop {
-                match crate::jobs::wait!(client.bring_in(file.clone(), name.as_deref())) {
+                match crate::jobs::wait!(client.bring_in(file.clone(), name.as_deref(), Some(&sum))) {
                     Ok(there) => return Ok::<_, String>(there),
                     Err(error) if error.status == Some(409) && taken.len() < 50 => {
                         taken.insert(name.as_deref().unwrap_or(&id).to_lowercase());
@@ -426,6 +486,7 @@ fn put_on_server(origin: &str, document: &ProjectDocument) -> Result<sam_command
 }
 
 const NOT_IMPORTED: &str = "Not imported:";
+const OLDER_SERVER: &str = "This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.";
 /// The browser's job that puts a project on the server.
 const TO_SERVER: &str = "project-file-import";
 
@@ -452,6 +513,7 @@ impl Page {
             // Tools > Schedule have the choice). Nothing moves before the first change.
             context: ImportContext { automatic_scheduling: direction == Direction::Import && matches!(format, Format::MspXml | Format::Mpx | Format::Mpp), ..default_context() },
             preview: None,
+            held: None,
             replace_shared: false,
             msp_version: MspVersion::Xml2002_3,
             cpp: Default::default(),
@@ -597,6 +659,14 @@ impl Page {
     }
 
     /// The preview of the chosen file: nothing is written; refuses exactly what the import refuses.
+    /// Whether the project with this ID is already where the file's project goes. The browser try-out holds no stored projects.
+    fn look(&self, app: &App, id: &str) -> Result<Option<Held>, String> {
+        let stored = if crate::app::in_tryout() { Vec::new() }
+            else if let Some(origin) = app.import_server() { on_server(&origin)? }
+            else { app.store.as_ref().ok_or("No workspace")?.list()?.into_iter().map(|p| (p.id, p.revision)).collect() };
+        Held::find(id, &stored)
+    }
+
     fn check_import(&self, app: &App) -> Result<Preview, String> {
         let path = self.path.trim();
         if path.is_empty() {
@@ -612,6 +682,7 @@ impl Page {
         };
         let exists = "A project with that ID already exists. Import does not overwrite existing projects.";
         let bytes = read_bounded(Path::new(path), MAX_INPUT_BYTES)?;
+        let sum = sam_domain::sha256(&bytes);
         match self.format {
             Format::Sdef | Format::MspXml | Format::Mpx | Format::Mpp => {
                 use sam_exchange::msp_xml::Format as Msp;
@@ -620,19 +691,8 @@ impl Page {
                 let kind = Msp::of_file(&bytes, chosen);
                 let (imported, _) = if self.format == Format::Sdef { sam_commands::sdef_exchange::import_check(bytes, self.context.clone())? }
                     else { sam_commands::msp_exchange::import_check(kind, bytes, self.context.clone())? };
-                // A project ID the workspace already holds is added as a copy, ID-1, ID-2,... (App::stage_import).
-                let stored_ids = stored()?;
-                let copy_note = if stored_ids.contains(&imported.document.input.project.id) {
-                    let taken: std::collections::BTreeSet<String> = stored_ids.iter().map(|id| id.to_lowercase()).collect();
-                    let id = &imported.document.input.project.id;
-                    let copy = sam_commands::xer_import_actions::free_copy_id(&taken, id)?;
-                    Some(format!("{id} is already in this workspace, so this copy is added as a new project {copy}."))
-                } else {
-                    None
-                };
                 let r = &imported.report;
-                let mut lines = Vec::from_iter(copy_note);
-                lines.push(format!("{} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS", r.project_id, r.format, r.activities, r.relationships, r.calendars, r.summary_tasks_as_wbs));
+                let mut lines = vec![format!("{} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS", r.project_id, r.format, r.activities, r.relationships, r.calendars, r.summary_tasks_as_wbs)];
                 // How SAM reads every such file, and figures that say nothing about this one, fold away under the rest.
                 let (mut more, own): (Vec<String>, Vec<String>) = r.notes.iter().cloned().partition(|note| sam_exchange::msp_xml::general_note(note));
                 if self.format != Format::Sdef && kind != Msp::Mpx {
@@ -652,7 +712,7 @@ impl Page {
                     lines.extend(r.calculation_blockers.iter().map(|b| format!("Schedule blocked: {b}")));
                 }
                 lines.extend(own);
-                Ok(Preview::Single { document: Box::new(imported.document), lines, more })
+                Ok(Preview::Single { document: Box::new(imported.document), sum, lines, more, apart: imported.apart })
             }
             Format::Xlsx => {
                 let template = self.workbook_template(app)?;
@@ -672,7 +732,7 @@ impl Page {
                     sam_commands::Session::new(p.document.clone()).map_err(|e| format!("Workbook: {e}. The workbook was not imported."))?;
                     let mut lines = vec![format!("{} bytes, {} worksheets, 1 project", report.workbook_bytes, report.sheets.len())];
                     lines.extend(report.notes.iter().cloned());
-                    return Ok(Preview::Single { document: Box::new(p.document), lines, more: Vec::new() });
+                    return Ok(Preview::Single { document: Box::new(p.document), sum, lines, more: Vec::new(), apart: Vec::new() });
                 }
                 let stored = stored()?;
                 for p in &previews {
@@ -775,13 +835,51 @@ impl Page {
         if exporting && app.lan.active() {
             ui.small(tr("This project is shared: the file is written from its saved version, not from edits you have not committed."));
         }
+        // Once the file is read: is there a project with its ID where it goes? (A server is asked; the browser asks again each frame.)
+        if let (Some(Preview::Single { document, .. }), None) = (&self.preview, &self.held) {
+            match self.look(app, &document.input.project.id) {
+                Err(error) if crate::dialogs::browser_call::is_busy(&error) => {}
+                // What is wrong with the server is said when the project is put there.
+                found => self.held = Some(found.unwrap_or_default()),
+            }
+        }
         if let Some(preview) = &self.preview {
             let mut change = false;
+            if let (Preview::Single { document, .. }, Some(Some(held))) = (preview, &mut self.held) {
+                held.choose(ui, &document.input.project.id, app.import_server().is_some());
+            }
             match preview {
-                Preview::Single { lines, more, .. } => {
+                Preview::Single { lines, more, apart, .. } => {
                     // What SAM has no place for is a long list of the file's own names: one line, which opens.
                     let (left_out, said): (Vec<&String>, Vec<&String>) = lines.iter().partition(|line| line.starts_with(NOT_IMPORTED));
                     for line in said { ui.label(told(line)); }
+                    // The sentence above names a few; here is every one, with both dates.
+                    if !apart.is_empty() {
+                        ui.collapsing(trs(format!("All tasks with other dates: {}", apart.len())), |ui| {
+                            // The task, its dates in the file and SAM's; with their hours where only those differ, and all of it under the pointer.
+                            const WIDTHS: [f32; 3] = [150., 150., 150.];
+                            let range = |[start, finish]: &[String; 2], hours: bool| {
+                                let one = |text: &String| if hours { crate::gantt::display_date_time(text, false) } else { crate::gantt::display_date(text, false) };
+                                format!("{} – {}", one(start), one(finish))
+                            };
+                            let row = |ui: &mut egui::Ui, cells: [String; 3], strong: bool| ui.horizontal(|ui| for (cell, width) in cells.into_iter().zip(WIDTHS) {
+                                let text = egui::RichText::new(cell);
+                                ui.allocate_ui_with_layout(egui::vec2(width, ui.text_style_height(&egui::TextStyle::Body)), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                                    ui.set_min_width(width);
+                                    ui.add(egui::Label::new(if strong { text.strong() } else { text }).truncate());
+                                });
+                            }).response;
+                            row(ui, [tr("Task").into(), tr("In the file").into(), tr("In SAM").into()], true);
+                            let height = ui.text_style_height(&egui::TextStyle::Body);
+                            egui::ScrollArea::vertical().max_height(220.).auto_shrink([false, true]).show_rows(ui, height, apart.len(), |ui, rows| for one in &apart[rows] {
+                                let day = |text: &String| text.get(..10).map(str::to_owned);
+                                let hours = one.file.iter().zip(&one.sam).all(|(a, b)| day(a) == day(b));
+                                let time = |text: &String| crate::gantt::display_date_time(text, false);
+                                row(ui, [one.task.clone(), range(&one.file, hours), range(&one.sam, hours)], false).on_hover_text(
+                                    trs(format!("{}: {} to {} in the file, {} to {} in SAM", one.task, time(&one.file[0]), time(&one.file[1]), time(&one.sam[0]), time(&one.sam[1]))));
+                            });
+                        });
+                    }
                     if !left_out.is_empty() {
                         ui.collapsing(trs(format!("Fields of the file that SAM does not use: {}", left_out.len())), |ui| for line in left_out { ui.label(line[NOT_IMPORTED.len()..].trim()); });
                     }
@@ -815,17 +913,22 @@ impl Page {
             out.close = cancel;
             crate::dialogs::browser_call::show_working(ui);
             if ok || ["wbs-commit", TO_SERVER].iter().any(|job| crate::dialogs::browser_call::working(ui.ctx(), job)) {
+                let held = self.held.as_ref().and_then(Option::as_ref);
                 match preview {
-                    Preview::Single { document, .. } => match app.import_server() {
-                        Some(origin) => match put_on_server(&origin, document) {
+                    // The server has not said yet whether it has the project.
+                    Preview::Single { .. } if self.held.is_none() => {}
+                    Preview::Single { document, sum, .. } => match app.import_server() {
+                        Some(origin) => match put_on_server(&origin, document, sum, held) {
                             Ok(there) => {
                                 let id = &document.input.project.id;
-                                out.result = Some(Ok(if *id == there.project_id { format!("Created {id}.") } else { format!("{id} is already on the server, so this copy is added as a new project {}.", there.project_id) }));
+                                out.result = Some(Ok(if held.is_some_and(|held| !held.as_copy) { format!("Replaced {id}. Revision History keeps the version before.") }
+                                    else if *id == there.project_id { format!("Created {id}.") } else { format!("{id} is already on the server, so this copy is added as a new project {}.", there.project_id) }));
                                 out.action = Some(Action::OpenShared { origin, id: there.project_id });
                             }
                             Err(error) if crate::dialogs::browser_call::is_busy(&error) => {}
                             Err(error) => out.result = Some(Err(error)),
                         },
+                        None if held.is_some_and(|held| !held.as_copy) => out.action = Some(Action::ReplaceWithDocument(document.clone())),
                         None => out.action = Some(Action::ImportDocument(document.clone())),
                     },
                     Preview::Xlsx { request, approval, .. } => out.action = Some(Action::CommitLocalWorkbook(Box::new(request.clone()), approval.clone())),
@@ -839,6 +942,7 @@ impl Page {
             }
             if change {
                 self.preview = None;
+                self.held = None;
             }
             return out;
         }

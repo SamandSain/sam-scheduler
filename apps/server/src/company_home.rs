@@ -243,7 +243,7 @@ pub(crate) async fn from_the_site(site: Option<String>, request: Request, next: 
     let path = request.uri().path();
     // Of one project only how its finish moved, and what one of its versions changed.
     let of_a_project = |rest: &str| matches!(rest.split('/').collect::<Vec<_>>()[..], [_, "trend" | "owner-link" | "calendar-from"] | [_, "revisions", _]);
-    let ours = matches!(path, "/api/v1/home" | "/api/v1/now" | "/api/v1/pool" | "/api/v1/standards" | "/api/v1/table-link" | "/api/v1/updates" | "/api/v1/organization" | "/api/v1/session/cloud-login" | "/api/v1/session/logout") || path.strip_prefix("/api/v1/projects/").is_some_and(of_a_project);
+    let ours = matches!(path, "/api/v1/home" | "/api/v1/now" | "/api/v1/pool" | "/api/v1/standards" | "/api/v1/table-link" | "/api/v1/updates" | "/api/v1/organization" | "/api/v1/session/cloud-login" | "/api/v1/session/logout" | "/api/v1/bring") || path.starts_with("/api/v1/bring/") || path.strip_prefix("/api/v1/projects/").is_some_and(of_a_project);
     let from_it = ours && site.as_deref().is_some_and(|site| request.headers().get(header::ORIGIN).is_some_and(|origin| origin.as_bytes() == site.as_bytes()));
     if !from_it { return next.run(request).await; }
     let mut response = if request.method() == Method::OPTIONS { StatusCode::NO_CONTENT.into_response() } else { next.run(request).await };

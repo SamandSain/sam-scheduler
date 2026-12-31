@@ -86,6 +86,8 @@ pub enum ReadScope {
     Inspect,
     Catalog,
     Project(i64),
+    /// A project with everything an exchange file of it holds, every column of it, to be written as such a file (`commands` `take_out`).
+    File(i64),
     /// Users, security and settings tables for the D3 and D4 readers. Never part of a project read.
     Admin,
 }
@@ -119,7 +121,7 @@ pub(crate) const MAPPINGS: &[Mapping] = &[
         scope: Scope::Projects,
         order: "proj_id",
         required: "proj_id proj_short_name project_flag orig_proj_id clndr_id critical_path_type critical_drtn_hr_cnt plan_start_date last_recalc_date plan_end_date",
-        extra: "task_code_prefix task_code_base task_code_step fcst_start_date add_act_remain_flag",
+        extra: "task_code_prefix task_code_base task_code_step fcst_start_date add_act_remain_flag scd_end_date",
     },
     Mapping {
         name: "PROJWBS",
@@ -328,6 +330,79 @@ pub(crate) fn mappings() -> impl Iterator<Item = &'static Mapping> {
     MAPPINGS.iter().chain(PROFILES.iter().map(|profile| &profile.mapping))
 }
 
+const fn file(name: &'static str, scope: Scope, order: &'static str) -> Mapping {
+    Mapping { name, scope, order, required: "", extra: "" }
+}
+
+/// The tables an exchange file of a project holds beyond `mappings`. One the database does not have is left out.
+const FILE_MAPPINGS: &[Mapping] = &[
+    file("OBS", Scope::All, "obs_id"),
+    file("PHASE", Scope::All, "phase_id"),
+    file("FINTMPL", Scope::All, "fintmpl_id"),
+    file("FINDATES", Scope::All, "fin_dates_id"),
+    file("SCHEDOPTIONS", Scope::Project, "schedoptions_id"),
+    file("BUDGCHNG", Scope::Project, "budg_chng_id"),
+    file("WBSBUDG", Scope::Project, "wbs_budg_id"),
+    file("ACCOUNT", Scope::All, "acct_id"),
+    file("COSTTYPE", Scope::All, "cost_type_id"),
+    file("ASGNMNTCATTYPE", Scope::All, "asgnmnt_catg_type_id"),
+    file("ASGNMNTCATVAL", Scope::All, "asgnmnt_catg_id"),
+    file("MEMOTYPE", Scope::All, "memo_type_id"),
+    file("RSRCCURVDATA", Scope::All, "curv_id"),
+    file("PROJEST", Scope::Project, "proj_est_id"),
+    file("TASKFIN", Scope::Project, "fin_dates_id task_id"),
+    file("PROJCOST", Scope::Project, "cost_item_id"),
+    file("TASKPROC", Scope::Project, "proc_id"),
+    file("WBSMEMO", Scope::Project, "wbs_memo_id"),
+    file("TASKMEMO", Scope::Project, "memo_id"),
+    file("ASGNMNTACAT", Scope::Project, "taskrsrc_id asgnmnt_catg_type_id"),
+    file("TRSRCFIN", Scope::Project, "fin_dates_id taskrsrc_id"),
+    file("WBSRSRC", Scope::Project, "wbsrsrc_id"),
+    file("RISKTYPE", Scope::All, "risk_type_id"),
+    file("TASKRISK", Scope::Project, "task_id risk_id"),
+    file("THRSPARM", Scope::All, "thresh_parm_id"),
+    file("PROJTHRS", Scope::Project, "thresh_id"),
+    file("PROJISSU", Scope::Project, "issue_id"),
+    file("FUNDSRC", Scope::All, "fund_id"),
+    file("PROJFUND", Scope::Project, "proj_fund_id"),
+    file("DOCCATG", Scope::All, "doc_catg_id"),
+    file("DOCSTAT", Scope::All, "doc_status_id"),
+    file("DOCUMENT", Scope::Project, "doc_id"),
+    file("TASKDOC", Scope::Project, "taskdoc_id"),
+];
+
+/// The business tables an exchange file holds too.
+const FILE_PROFILES: &[&str] = &["PROJRISK", "UDFCODE"];
+
+/// Beside the list of projects: how many activities each has, and which projects relationships tie to each other. No tables of the database,
+/// so that nobody waits for a million rows; under these names in the snapshot. `(name, its columns, what is asked)`.
+pub(crate) const COUNTED: &[(&str, &[&str])] = &[("TASKCOUNT", &["proj_id", "activities"]), ("TASKTIES", &["proj_id", "pred_proj_id"])];
+
+/// The question for one of `COUNTED`. `table` names a table as the database wants it, `text` makes a column text, `live` says which rows of a
+/// table were not deleted.
+pub(crate) fn counted_sql(name: &str, table: impl Fn(&str) -> String, text: impl Fn(&str) -> String, live: impl Fn(&str) -> &'static str) -> String {
+    if name == "TASKCOUNT" {
+        format!("SELECT {}, {} FROM (SELECT proj_id, COUNT(*) AS n FROM {} WHERE {} GROUP BY proj_id) c", text("proj_id"), text("n"), table("TASK"), live("TASK"))
+    } else {
+        format!("SELECT {}, {} FROM (SELECT DISTINCT proj_id, pred_proj_id FROM {} WHERE proj_id <> pred_proj_id AND {}) c", text("proj_id"), text("pred_proj_id"), table("TASKPRED"), live("TASKPRED"))
+    }
+}
+
+/// The tables one read looks at.
+pub(crate) fn mappings_for(scope: ReadScope) -> impl Iterator<Item = &'static Mapping> {
+    mappings().chain(FILE_MAPPINGS.iter().filter(move |_| matches!(scope, ReadScope::File(_))))
+}
+
+/// The project a read takes out as a file: a column of a kind that is no text is left out there instead of refused.
+pub(crate) fn project_file(scope: ReadScope) -> Option<i64> {
+    match scope { ReadScope::File(id) => Some(id), _ => None }
+}
+
+/// The project a read is about.
+pub(crate) fn project_of(scope: ReadScope) -> Option<i64> {
+    match scope { ReadScope::Project(id) | ReadScope::File(id) => Some(id), _ => None }
+}
+
 /// The columns SAM's read-only D1 providers select from one table (upper-case name): the
 /// fixed mapping's required and optional columns, or a business profile's retained column list.
 /// sources to this list, so a source always names a column the providers actually read.
@@ -360,12 +435,13 @@ impl Mapping {
         }
     }
 
-    pub(crate) fn source_fields(&self, available: &BTreeSet<String>) -> Vec<String> {
-        if self.business().is_some() {
-            // Credentials are never read: they are no login route for SAM and are disclosed as unread.
+    pub(crate) fn source_fields(&self, available: &BTreeSet<String>, scope: ReadScope) -> Vec<String> {
+        if self.business().is_some() || matches!(scope, ReadScope::File(_)) {
+            // Credentials are never read: they are no login route for SAM and are disclosed as unread. Nor is a document itself that the
+            // database keeps: an exchange file names it and leaves it out.
             return available
 .iter()
-.filter(|field| !CREDENTIAL_COLUMNS.contains(&field.as_str()))
+.filter(|field| !CREDENTIAL_COLUMNS.contains(&field.as_str()) && !(self.name == "DOCUMENT" && *field == "doc_content"))
 .cloned()
 .collect();
         }
@@ -384,6 +460,7 @@ impl Mapping {
             ReadScope::Inspect => false,
             ReadScope::Catalog => matches!(self.scope, Scope::Projects | Scope::Wbs),
             ReadScope::Project(_) => !admin,
+            ReadScope::File(_) => self.business().is_none() || FILE_PROFILES.contains(&self.name),
             ReadScope::Admin => admin,
         }
     }

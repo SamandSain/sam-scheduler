@@ -30,7 +30,7 @@ pub fn buttons_cut(ui: &mut egui::Ui, has_selection: bool, can_cut: bool, can_pa
     // In a window's side column the three take the standard one column width; in a row, their text's.
     let size = if ui.layout().is_vertical() { crate::compat_dictionary::COLUMN_BUTTON } else { egui::Vec2::ZERO };
     for (label, on, what) in [("Cut", can_cut, Act::Cut), ("Copy", has_selection, Act::Copy), ("Paste", can_paste, Act::Paste)] {
-        if ui.add_enabled(on, crate::kit::cmd(label).min_size(size)).clicked() {
+        if crate::dialogs::side_button(ui, on, crate::kit::cmd(label).min_size(size)).clicked() {
             act = Some(what);
         }
     }

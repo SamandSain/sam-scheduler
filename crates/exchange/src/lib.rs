@@ -38,6 +38,7 @@ pub mod risk_xer;
 pub mod risk_xml;
 pub mod project_import;
 pub mod compat_database;
+pub mod compat_file;
 pub mod baseline_import;
 mod resource_export;
 pub mod resource_import;

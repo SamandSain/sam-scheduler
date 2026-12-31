@@ -8,6 +8,17 @@
 use crate::project_import::ImportContext;
 use sam_domain::{baselines::BaselineMeta, workspace::ProjectDocument};
 
+/// The name of the baseline the file gives the project as its own: `sum_base_proj_id` in an XER, `CurrentBaselineProjectObjectId` in XML.
+pub fn current(doc: &ProjectDocument, context: ImportContext) -> Result<Option<String>, String> {
+    let Some(working) = doc.source_xer.as_ref() else { return Ok(None) };
+    if let Some(xml) = crate::xml_import::retained_xml(working)? {
+        let packet = crate::xml_import::baseline_packet(xml, context)?;
+        let crate::xml_import::ProjectBaselineReference::ObjectId(id) = packet.project_baseline else { return Ok(None) };
+        return Ok(packet.baselines.into_iter().find(|baseline| baseline.object_id == id).map(|baseline| baseline.name));
+    }
+    match doc.original_source_xer.as_ref() { Some(packet) => crate::project_import::current_baseline(packet, working), None => Ok(None) }
+}
+
 /// Each baseline of the project the document was imported as: its name, its project document and the standard Baseline
 /// Type, Date Added and Last Update Date for it.
 pub fn from_document(doc: &ProjectDocument, context: ImportContext) -> Result<Vec<(String, ProjectDocument, BaselineMeta)>, String> {

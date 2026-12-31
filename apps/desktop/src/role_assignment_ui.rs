@@ -191,7 +191,7 @@ pub fn demands_section(
                                 ui.selectable_value(&mut f.resource_id, id.clone(), id);
                             }
                         }).response.accessible_name(tr("Resource to fill the demand with"));
-                    if ui.add_enabled(ok && !f.resource_id.is_empty(), crate::kit::cmd("Fill demand").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                    if crate::dialogs::side_button(ui, ok && !f.resource_id.is_empty(), crate::kit::cmd("Fill demand").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         *command = Some(fill_demand_command(&f.activity_id, &row.id, &f.resource_id));
                     }
                     if crate::layout::strip_button(ui, "Cancel fill").clicked() {

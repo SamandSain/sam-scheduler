@@ -435,13 +435,13 @@ impl App {
                 // The standard button column: Close, Add, Del. / Merge, Cut, Copy, Paste, the four arrows, Help.
                 ui.vertical(|ui| {
                     let size = egui::vec2(108., 25.);
-                    close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
-                    add = ui.add_enabled(support.is_ok(), crate::kit::cmd("Add").min_size(size)).clicked();
-                    delete_asked = ui.add_enabled(support.is_ok() && chosen.is_some(), crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
+                    close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
+                    add = crate::dialogs::side_button(ui, support.is_ok(), crate::kit::cmd("Add").min_size(size)).clicked();
+                    delete_asked = crate::dialogs::side_button(ui, support.is_ok() && chosen.is_some(), crate::kit::cmd("Del. / Merge").min_size(size)).clicked();
                     let kept = crate::dictionary_clipboard::kept::<(String, String, Option<String>)>(ui.ctx(), "cost-accounts");
-                    cut = ui.add_enabled(support.is_ok() && chosen.is_some() && !chosen_in_workspace, crate::kit::cmd("Cut").min_size(size)).clicked();
-                    copy = ui.add_enabled(support.is_ok() && chosen.is_some(), crate::kit::cmd("Copy").min_size(size)).clicked();
-                    paste = ui.add_enabled(support.is_ok() && kept.is_some(), crate::kit::cmd("Paste").min_size(size)).clicked();
+                    cut = crate::dialogs::side_button(ui, support.is_ok() && chosen.is_some() && !chosen_in_workspace, crate::kit::cmd("Cut").min_size(size)).clicked();
+                    copy = crate::dialogs::side_button(ui, support.is_ok() && chosen.is_some(), crate::kit::cmd("Copy").min_size(size)).clicked();
+                    paste = crate::dialogs::side_button(ui, support.is_ok() && kept.is_some(), crate::kit::cmd("Paste").min_size(size)).clicked();
                     ui.add_space(crate::layout::SP_SM);
                     let on = support.is_ok() && chosen.is_some() && !chosen_in_workspace;
                     // The standard tree rule (screens2): Left needs a parent, Right an account above at the same level (the

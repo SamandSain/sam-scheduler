@@ -2,6 +2,25 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.8]
+
+- **Import all your projects at once, on SAM Cloud.** Choose a folder, or drag it onto the page. SAM opens every schedule in it, subfolders and ZIP files too, and lists the projects. Tick the ones you want and choose who may open them. When they are in, each project's finish in the file stands beside SAM's.
+- **The same folder again, any time.** SAM knows which files it has. A newer file becomes the next version of its project, and what somebody changed in SAM is never written over.
+- **Import from a database.** File > Import from a Database lists every project of a scheduling database on SQL Server or in a database file. Send the ones you tick to SAM Cloud, or save them as files. SAM only reads the database.
+- **A newer .mpp replaces the project.** File > Import offers Replace Project beside Add as copy for .mpp and .mpx files, on a server too. Your layouts and SAM's baselines stay, and Revision History keeps the version before.
+- **Excel and CSV files too.** The import reads a spreadsheet by its headings: activity names and IDs, durations, predecessors, start and finish. Up to 2,000 rows a file.
+- **Let people in afterwards.** Give access to all the projects you imported in one step, then or on a later day.
+- **Open SAM from SAM Cloud and you are in.** Whoever is signed in on cloud.samandsain.com no longer signs in a second time in the browser version.
+- **A link can open a schedule.** The browser version opens the templates and lessons of samandsain.com straight from a link, on a phone too. They open calculated. On a phone, "Tap here to schedule" takes the place of F9.
+- **On a phone, a window's buttons stand at the foot of the screen.** They stood beside the window's fields before, out of sight: "Sign In" among them.
+- **The browser version opens faster the first time.** It fetches 10 MB instead of 20, and shows how far it is. After that it is there in about a second.
+- **Every task with other dates, by name.** The preview of an .mpp file named the first five tasks SAM dates differently. It lists all of them now, with the dates in the file and in SAM.
+- **Baselines come along** from schedule XML files and from a database, as they did from .mpp files, and the project's own baseline is in its place.
+- **A resource calendar SAM cannot use no longer stops a file.** The file opens, the resource works in the project's calendar, and SAM says so.
+- **More schedule XML files open.** Files that name their release only in the schema line were refused.
+- **Command line:** `sam-scheduler bring FOLDER` shows what SAM makes of a folder of schedules and changes nothing. `lan bring SERVER FOLDER --go` puts them on your own server.
+- **Two administrators at once no longer block each other** when one imports a file while the other changes the groups.
+
 ## [0.5.7]
 
 - **Projects planned in hours open in hours.** A shutdown whose jobs take 4 or 12 hours showed durations of "0" and "1" day, and a chart in weeks. It opens with "4h" and "12h" now, and the chart fills its width in days. Choose another format in Edit > User Preferences and it stays.

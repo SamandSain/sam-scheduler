@@ -22,7 +22,7 @@ use sam_domain::{sha256, work_time::format_minutes, workspace::ProjectDocument};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub use dates::FileDates;
+pub use dates::{Apart, FileDates};
 pub use write::{MspExport, MspExportReport, MspVersion, export, export_version};
 /// Assignment records shared by direct and calculated XML exports. Imported projects cannot use resource curves.
 pub fn assignment_records(input: &sam_domain::schedule::ProjectSnapshot) -> std::collections::HashMap<(String, String), String> {
@@ -396,6 +396,8 @@ pub struct MspPreview {
     pub report: MspImportReport,
     /// The file's own dates, to set SAM's beside them.
     pub dates: FileDates,
+    /// Every task SAM dates differently, once SAM has calculated the project.
+    pub apart: Vec<Apart>,
 }
 impl std::fmt::Debug for MspPreview {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -898,7 +900,7 @@ fn finish(mut project: Project, format: Format, bytes: &[u8], xml: Option<&[u8]>
         calculation_blockers: preview.report.calculation_blockers,
         notes,
     };
-    Ok(MspPreview { document, report, dates: FileDates::of(&project) })
+    Ok(MspPreview { document, report, dates: FileDates::of(&project), apart: Vec::new() })
 }
 
 /// A shift end as an XER calendar writes it: midnight is 00:00 (the XER calendar reader refuses a literal 24:00, which
@@ -973,13 +975,10 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
         if let Some(c) = r.calendar {
             if let Some(sam) = calendar_ids.get(&c.to_string()) {
                 value["calendar_id"] = serde_json::Value::String(sam.clone());
-            } else {
-                let rc = p.resource_calendars.iter().find(|x| x.uid == c).ok_or_else(|| format!("Resource {} ({base}): calendar {c} is not a calendar of the file", r.uid))?;
+            } else if let Some(rc) = p.resource_calendars.iter().find(|x| x.uid == c) {
                 let mut cal = match rc.base {
-                    Some(b) => {
-                        let sam = calendar_ids.get(&b.to_string()).ok_or_else(|| format!("Resource calendar {c}: its base calendar {b} is not a base calendar of the file"))?;
-                        doc.input.calendar_by_id(sam).cloned().ok_or_else(|| format!("Resource calendar {c}: base calendar {sam} is missing"))?
-                    }
+                    // Based on one that cannot be used, it is based on the project's.
+                    Some(b) => calendar_ids.get(&b.to_string()).and_then(|sam| doc.input.calendar_by_id(sam)).unwrap_or(&doc.input.calendar).clone(),
                     None => doc.input.calendar.clone(),
                 };
                 // but unused).
@@ -1027,6 +1026,9 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
                 cal.base_calendar_id = None;
                 doc.input.additional_calendars.push(cal);
                 value["calendar_id"] = serde_json::Value::String(new_id);
+            } else {
+                // One without a working hour, or one the file does not hold: no reason to refuse the project.
+                unit_notes.push(format!("SAM could not use the calendar of resource {base}. It works in the project's calendar."));
             }
         }
         // The resource's notes (MPX record 51, X11), kept exactly; checked like a notebook note.

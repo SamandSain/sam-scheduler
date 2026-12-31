@@ -4,7 +4,7 @@ resolver = "2"
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.5.7"
+version = "0.5.8"
 edition = "2024"
 rust-version = "1.99"
 license = "GPL-3.0-only"
@@ -71,7 +71,7 @@ mpxj-rs = { path = "vendor/mpxj-rs" }
 epaint = { path = "vendor/epaint" }
 egui = { path = "vendor/egui" }
 
-# The browser try-out (tools/package-tryout.sh): built for a small download, because half of its visitors left while 18 MB came in (28 Dec 2026).
+# The browser version (tools/package-web.sh) and the browser try-out: built for a small download, because everybody fetches it on their first visit.
 # The calculating parts stay built for speed: 5,000 activities take about a tenth of a second longer than in the release profile.
 [profile.tryout]
 inherits = "release"

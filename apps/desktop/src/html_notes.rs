@@ -79,13 +79,13 @@ pub(crate) fn buttons(ui: &mut egui::Ui, can_modify: bool, has_note: bool) -> Op
     let size = egui::vec2(85., 21.);
     let mut act = None;
     ui.horizontal(|ui| {
-        if ui.add_enabled(can_modify, crate::kit::cmd("Modify").min_size(size)).clicked() {
+        if crate::dialogs::side_button(ui, can_modify, crate::kit::cmd("Modify").min_size(size)).clicked() {
             act = Some(Act::Modify);
         }
-        if ui.add_enabled(has_note, crate::kit::cmd("Print").min_size(size)).clicked() {
+        if crate::dialogs::side_button(ui, has_note, crate::kit::cmd("Print").min_size(size)).clicked() {
             act = Some(Act::Print);
         }
-        if ui.add_enabled(has_note, crate::kit::cmd("Copy").min_size(size)).clicked() {
+        if crate::dialogs::side_button(ui, has_note, crate::kit::cmd("Copy").min_size(size)).clicked() {
             act = Some(Act::Copy);
         }
     });

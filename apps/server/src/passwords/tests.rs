@@ -347,13 +347,18 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         std::fs::write(path.join(format!("{table}.jsonl")), contents).unwrap();
     };
     let legacy_revisions: Vec<String> = snapshot.query(
-        "SELECT (to_jsonb(r) - ARRAY['via_app', 'restored_from'])::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
+        "SELECT (to_jsonb(r) - ARRAY['via_app', 'restored_from', 'file_sha256'])::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
     // Before 083 there are no exercises, no progress links, no updates and no other links. The backups of 0.5.0 are like this, and restore whole.
-    for table in ["sam_exercises", "sam_exercise_copies", "sam_progress_links", "sam_updates", "sam_owner_links", "sam_table_links", "sam_exercise_ways", "sam_exercise_members", "sam_group_copies", "sam_class_links", "sam_class_rules"] {
+    for table in ["sam_exercises", "sam_exercise_copies", "sam_progress_links", "sam_updates", "sam_owner_links", "sam_table_links", "sam_exercise_ways", "sam_exercise_members", "sam_group_copies", "sam_class_links", "sam_class_rules", "sam_projects_apart"] {
         std::fs::remove_file(path.join(format!("{table}.jsonl"))).unwrap();
         manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != table);
     }
+    // Before 088 a version does not name the file it came from.
+    let without_files: Vec<String> = snapshot.query(
+        "SELECT (to_jsonb(r) - 'file_sha256')::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
+).await.unwrap().iter().map(|row| row.get(0)).collect();
+    replace_rows(&mut manifest, "sam_project_revisions", &without_files);
     manifest["schema_version"] = json!(crate::store::schema_before_migration("083-exercises.sql"));
     std::fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
     crate::backup::verify_backup(&path).unwrap();
@@ -363,7 +368,7 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
     // Before 082 a version does not say which one it brought back; everything else of 0.5.0 is there. The backups of the servers
     // from 0.4.9 to 0.4.12 are like this.
     let without_restores: Vec<String> = snapshot.query(
-        "SELECT (to_jsonb(r) - 'restored_from')::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
+        "SELECT (to_jsonb(r) - ARRAY['restored_from', 'file_sha256'])::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
     replace_rows(&mut manifest, "sam_project_revisions", &without_restores);
     for migration in ["082-history-lines.sql", "081-revision-changes.sql"] {
@@ -1123,6 +1128,8 @@ async fn editors_add_projects_only_where_the_setting_says_so_and_change_nothing_
 mod live_http;
 #[path = "../sharing_http_tests.rs"]
 mod sharing_http;
+#[path = "../bring_http_tests.rs"]
+mod bring_http;
 #[path = "../standards_http_tests.rs"]
 mod standards_http_tests;
 #[path = "../outside_http_tests.rs"]

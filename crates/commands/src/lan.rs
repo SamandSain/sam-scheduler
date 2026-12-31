@@ -230,6 +230,11 @@ pub struct CatalogProject {
     /// `creation` is this server's own time, in UTC. A time from the file the project came from is as its planner wrote it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub created_utc: bool,
+    /// The SHA-256 of the file it last came from, and whether nobody has worked on it here since. Servers from 0.5.8 say so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub untouched: bool,
 }
 
 /// A project that came from somebody's own computer, as the server keeps it now.

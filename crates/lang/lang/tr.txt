@@ -3138,6 +3138,9 @@ Bu kontrole uyan aktivite yok.
 Not scheduled yet. Press F9 to schedule.
 Henüz programlanmadı. Programlamak için F9 tuşuna basın.
 
+Not scheduled yet. Tap here to schedule.
+Henüz programlanmadı. Programlamak için buraya dokunun.
+
 Apply Actuals
 Fiili Değerleri Uygula
 
@@ -9479,6 +9482,24 @@ Projeyi İçe Aktar
 
 Created {}.
 {} oluşturuldu.
+
+In the file
+Dosyada
+
+All tasks with other dates: {}
+Tarihleri farklı olan tüm görevler: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: dosyada {} - {}, SAM'de {} - {}
+
+Replaced {}. Revision History keeps the version before.
+{} değiştirildi. Revizyon Geçmişi önceki sürümü saklar.
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Bu sunucuda SAM'in daha eski bir sürümü var; bu tür bir dosyayla projeyi değiştiremez. Kopya olarak ekle'yi seçin veya sunucunun güncellenmesini isteyin.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Temel planlarıyla proje, SAM'in sakladığından daha büyük olurdu. Önce bir temel planı silin veya dosyayı kopya olarak ekleyin.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF yalnızca mevcut programı içerir. Temel planlarınız SAM'de kalır.
@@ -25625,6 +25646,66 @@ Yazdırma Ayarları...
 
 Import...
 İçe Aktar...
+
+Import from a Database...
+Veritabanından İçe Aktar...
+
+Import from a Database
+Veritabanından İçe Aktar
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM bu tür veritabanını tanımıyor. Planlama programınızın veritabanını seçin.
+
+There is no such file.
+Böyle bir dosya yok.
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Veritabanının yerini seçin, ardından Projeleri Listele'ye basın. İstediğiniz projeleri işaretleyin: listede her birinin faaliyet sayısı, bitişi ve son değişikliği görünür. Temel planları da birlikte gelir. SAM Cloud'a gönder, bunları şirketinizin içe aktarma sayfasına koyar. Orada hangilerinin içe aktarılacağını ve kimlerin açabileceğini seçer, her bitişi SAM'inkinin yanında görürsünüz. Ya da dosya olarak kaydedip Dosya > İçe Aktar ile açın. SAM veritabanını yalnızca okur ve parolayı saklamaz.
+
+SAM only reads the database. Nothing in it changes.
+SAM veritabanını yalnızca okur. İçindeki hiçbir şey değişmez.
+
+Database file
+Veritabanı dosyası
+
+Find a project
+Proje bul
+
+Clear selection
+Seçimi temizle
+
+Last changed
+Son değişiklik
+
+Projects selected: {}
+Seçilen projeler: {}
+
+Send to SAM Cloud
+SAM Cloud'a gönder
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Bunları SAM Cloud'a göndermek için SAM Cloud programını açıp oturum açın.
+
+Save as files instead
+Bunun yerine dosya olarak kaydet
+
+Save the files
+Dosyaları kaydet
+
+Projects sent to {}: {}. Choose there which ones to import.
+{} konumuna gönderilen projeler: {}. Hangilerinin içe aktarılacağını orada seçin.
+
+Projects saved in {}: {}
+{} içine kaydedilen projeler: {}
+
+Could not be read: {}
+Okunamayanlar: {}
+
+Back to the list
+Listeye dön
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Bu sunucuda SAM'in daha eski bir sürümü var; aynı anda birden fazla projeyi alamaz. Bunun yerine dosya olarak kaydedin.
 
 Undo Last Import...
 Son İçe Aktarmayı Geri Al...
@@ -48650,6 +48731,9 @@ Dosyada projenin belirttiği takvim yok; ilk ana takvimi kullanıldı.
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 Dosyada şunun takvimi yok {}: {}. Proje takvimini kullanıyorlar.
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM, {} kaynağının takvimini kullanamadı. Kaynak proje takvimine göre çalışır.
 
 {} left out with {} links: {}.{}
 {0} ({1} bağlantılarıyla birlikte) dışarıda bırakıldı: {2}.{3}

@@ -429,10 +429,10 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
     });
         ui.vertical(|ui| {
             let size = egui::vec2(108., 25.);
-            *close |= ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
+            *close |= crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
             ui.add_space(crate::layout::SP_SM);
-            add = ui.add_enabled(d.currencies.len() < MAX_CURRENCIES, crate::kit::cmd("Add").min_size(size)).clicked();
-            delete = ui.add_enabled(deletable.is_some(), crate::kit::cmd("Delete").min_size(size)).on_disabled_hover_text(tr("The base currency cannot be deleted.")).clicked();
+            add = crate::dialogs::side_button(ui, d.currencies.len() < MAX_CURRENCIES, crate::kit::cmd("Add").min_size(size)).clicked();
+            delete = crate::dialogs::side_button(ui, deletable.is_some(), crate::kit::cmd("Delete").min_size(size)).on_disabled_hover_text(tr("The base currency cannot be deleted.")).clicked();
             ui.add_space(crate::layout::SP_SM);
             crate::dialog_help::column_button(ui, "dlg-admin", size);
         });
@@ -566,11 +566,11 @@ fn units_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<usize
         ui.vertical(|ui| {
             let size = egui::vec2(108., 25.);
             // The same column as every list window: Close first, the commands, then Help.
-            if let Some(close) = close { *close |= ui.add(crate::kit::cmd("Close").min_size(size)).clicked(); }
-            add = ui.add_enabled(len < MAX_UNITS, crate::kit::cmd("Add").min_size(size)).clicked();
-            delete = ui.add_enabled(sel.is_some(), crate::kit::cmd("Delete").min_size(size)).clicked();
-            up = ui.add_enabled(sel.is_some_and(|i| i > 0), crate::kit::cmd("Shift up").min_size(size)).clicked();
-            down = ui.add_enabled(sel.is_some_and(|i| i + 1 < len), crate::kit::cmd("Shift down").min_size(size)).clicked();
+            if let Some(close) = close { *close |= crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked(); }
+            add = crate::dialogs::side_button(ui, len < MAX_UNITS, crate::kit::cmd("Add").min_size(size)).clicked();
+            delete = crate::dialogs::side_button(ui, sel.is_some(), crate::kit::cmd("Delete").min_size(size)).clicked();
+            up = crate::dialogs::side_button(ui, sel.is_some_and(|i| i > 0), crate::kit::cmd("Shift up").min_size(size)).clicked();
+            down = crate::dialogs::side_button(ui, sel.is_some_and(|i| i + 1 < len), crate::kit::cmd("Shift down").min_size(size)).clicked();
             crate::dialog_help::column_button(ui, "dlg-admin", size);
         });
     });

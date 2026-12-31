@@ -238,19 +238,19 @@ impl App {
             ui.push_id(resource_id, |ui| crate::layout::button_strip(ui, |ui| {
                 ui.label(trs(format!("{resource_id} | Planned {planned} | Actual {actual} | Remaining {remaining} {unit}")));
                 if activity.status == "not_started" {
-                    if ui.add_enabled(edit, crate::kit::cmd("Edit Material Assignment").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                    if crate::dialogs::side_button(ui, edit, crate::kit::cmd("Edit Material Assignment").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         self.open_material(Draft::Assignment {
                             activity: activity_id.clone(), resource: resource_id.clone(), choices: choices.clone(), unit: unit.clone(),
                             planned: planned.clone(), remaining: remaining.clone(), replace: true,
                         });
                     }
-                } else if ui.add_enabled(edit, crate::kit::cmd("Enter Material Progress").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                } else if crate::dialogs::side_button(ui, edit, crate::kit::cmd("Enter Material Progress").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                     self.open_material(Draft::Progress {
                         activity: activity_id.clone(), resource: resource_id.clone(), unit: unit.clone(),
                         actual: actual.clone(), remaining: remaining.clone(),
                     });
                 }
-                if ui.add_enabled(edit, crate::kit::cmd("Remove Material Assignment").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                if crate::dialogs::side_button(ui, edit, crate::kit::cmd("Remove Material Assignment").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                     let result = self.apply(remove(row.key())).map(|()| "Material assignment ready to review.".into());
                     self.report(result);
                 }

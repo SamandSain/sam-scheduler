@@ -11,6 +11,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 mod agent;
 mod mcp;
 mod batch;
+mod bring;
 mod convert;
 mod checkout;
 mod direct_review;
@@ -135,7 +136,7 @@ fn full_help() -> String {
 );
             println!("{}", xml::HELP);
             println!("{}", batch::HELP);
-            println!("{}", convert::HELP);
+            println!("{}{}", convert::HELP, bring::HELP);
             println!("{}", xml_exchange::HELP);
             println!("{}", msp_exchange::HELP);
             println!("{}", sdef_exchange::HELP);
@@ -430,6 +431,7 @@ fn run(args: &[String]) -> Result<u8, String> {
         ["lan", rest @ ..] => lan::run(rest),
         ["batch", rest @ ..] => batch::run(rest),
         ["convert", rest @ ..] => convert::run(rest),
+        ["bring", rest @ ..] => bring::look_only(rest),
         ["connection-settings", rest @ ..] => connection_settings::run(rest),
         ["access", rest @ ..] => checkout::run(rest),
         ["project-copy", rest @ ..] => project_copy::run(rest),

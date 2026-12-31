@@ -5,7 +5,7 @@ use rusqlite::{
     Connection, OpenFlags, Transaction, TransactionBehavior, config::DbConfig, types::ValueRef,
 };
 pub use crate::compat_source::{ReadScope, Snapshot, Table};
-use crate::compat_source::{CellEncoding, MAX_VALUE_BYTES, Mapping, SIGNATURE, count_cell, count_hex_cell, mappings};
+use crate::compat_source::{CellEncoding, MAX_VALUE_BYTES, Mapping, SIGNATURE, count_cell, count_hex_cell, COUNTED, counted_sql, mappings, mappings_for, project_of};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs::File,
@@ -170,7 +170,7 @@ fn read_snapshot(tx: &Transaction<'_>, scope: ReadScope) -> Result<Snapshot, Str
     for &(name, required) in SIGNATURE {
         validate_columns(tx, &inventory, name, required, &mut columns)?;
     }
-    for mapping in mappings() {
+    for mapping in mappings_for(scope) {
         validate_columns(tx, &inventory, mapping.name, mapping.required, &mut columns)?;
         if let Some(scope) = mapping.business() {
             for &(name, _) in scope.dependencies() {
@@ -195,7 +195,7 @@ fn read_snapshot(tx: &Transaction<'_>, scope: ReadScope) -> Result<Snapshot, Str
         unmapped_tables: inventory
 .keys()
 .filter(|name| {
-                !mappings().any(|mapping| {
+                !mappings_for(scope).any(|mapping| {
                     mapping.name == name.as_str() && supported(mapping)
                 })
             })
@@ -206,12 +206,12 @@ fn read_snapshot(tx: &Transaction<'_>, scope: ReadScope) -> Result<Snapshot, Str
         read_note: None,
     };
     let mut remaining = MAX_VALUE_BYTES;
-    for mapping in mappings() {
+    for mapping in mappings_for(scope) {
         if !supported(mapping) {
             continue;
         }
         let available = &columns[mapping.name];
-        let fields = mapping.source_fields(available);
+        let fields = mapping.source_fields(available, scope);
         let unread: Vec<_> = available
 .iter()
 .filter(|col| !fields.contains(col))
@@ -223,13 +223,18 @@ fn read_snapshot(tx: &Transaction<'_>, scope: ReadScope) -> Result<Snapshot, Str
         if !mapping.reads(scope) {
             continue;
         }
-        let project_id = match scope {
-            ReadScope::Project(id) => Some(id),
-            _ => None,
-        };
         let mut table = Table::new(mapping.name, fields);
-        read_rows(tx, mapping, project_id, &mut remaining, &mut table)?;
+        read_rows(tx, mapping, scope, &mut remaining, &mut table)?;
         snapshot.tables.push(table);
+    }
+    if matches!(scope, ReadScope::Catalog) {
+        for (name, fields) in COUNTED {
+            let sql = counted_sql(name, |table| format!("main.{table}"), |column| format!("CAST({column} AS TEXT)"), |table| if columns.get(table).is_some_and(|c| c.contains("delete_session_id")) { "delete_session_id IS NULL" } else { "1=1" });
+            let mut table = Table::new(name, fields.iter().map(|f| (*f).to_owned()).collect());
+            let mut statement = tx.prepare(&sql).map_err(db_error)?;
+            table.rows = statement.query_map([], |row| Ok(vec![row.get(0)?, row.get(1)?])).map_err(db_error)?.collect::<Result<_, _>>().map_err(db_error)?;
+            snapshot.tables.push(table);
+        }
     }
     Ok(snapshot)
 }
@@ -263,10 +268,13 @@ fn validate_columns(
 fn read_rows(
     tx: &Transaction<'_>,
     mapping: &Mapping,
-    project_id: Option<i64>,
+    scope: ReadScope,
     remaining: &mut usize,
     table: &mut Table,
 ) -> Result<(), String> {
+    let project_id = project_of(scope);
+    // A file is written of text: what is no text is kept as its bytes, and left out there.
+    let as_bytes = mapping.business().is_some() || matches!(scope, ReadScope::File(_));
     const CALENDAR_FILTER: &str = "clndr_id IN (
             WITH RECURSIVE wanted(id) AS (
                 SELECT clndr_id FROM main.CALENDAR WHERE proj_id IS NULL OR proj_id=?1
@@ -308,18 +316,17 @@ fn read_rows(
                 ValueRef::Integer(value) => Some(value.to_string()),
                 ValueRef::Real(value) if value.is_finite() => Some(value.to_string()),
                 ValueRef::Real(value) if business => Some(value.to_string()),
-                ValueRef::Blob(bytes) if business => {
+                // Notes and the like are text in a column of bytes.
+                ValueRef::Blob(bytes) if !business && std::str::from_utf8(bytes).is_ok() => Some(read_text(bytes, mapping.name, field, *remaining)?),
+                ValueRef::Blob(bytes) if as_bytes => {
                     let encoded = table.encode(i, bytes, CellEncoding::Binary, *remaining).ok_or(budget_error)?;
                     count_hex_cell(remaining);
                     Some(encoded)
                 }
-                ValueRef::Text(bytes) if business && std::str::from_utf8(bytes).is_err() => {
+                ValueRef::Text(bytes) if as_bytes && std::str::from_utf8(bytes).is_err() => {
                     let encoded = table.encode(i, bytes, CellEncoding::SqliteNonUtf8Text, *remaining).ok_or(budget_error)?;
                     count_hex_cell(remaining);
                     Some(encoded)
-                }
-                ValueRef::Blob(bytes) if *field == "clndr_data" => {
-                    Some(read_text(bytes, mapping.name, field, *remaining)?)
                 }
                 ValueRef::Text(bytes) => Some(read_text(bytes, mapping.name, field, *remaining)?),
                 _ => {
@@ -429,8 +436,17 @@ mod tests {
         let catalog = read(&path, &settings, ReadScope::Catalog).unwrap();
         assert_eq!(
             catalog.tables.iter().map(|t| t.name).collect::<Vec<_>>(),
-            ["PROJECT", "PROJWBS"]
+            ["PROJECT", "PROJWBS", "TASKCOUNT", "TASKTIES"]
 );
+        // The list says how many activities each project has, and which projects a relationship ties to each other.
+        let counted = |name: &str| {
+            let table = catalog.tables.iter().find(|table| table.name == name).unwrap();
+            let mut rows: Vec<Vec<String>> = table.rows.iter().map(|row| row.iter().map(|cell| cell.clone().unwrap_or_default()).collect()).collect();
+            rows.sort();
+            rows
+        };
+        assert_eq!(counted("TASKCOUNT"), [["1", "1"], ["2", "2"]]);
+        assert_eq!(counted("TASKTIES"), [["1", "2"]]);
         let snapshot = read(&path, &settings, ReadScope::Project(1)).unwrap();
         assert_eq!(snapshot.schema_sha256, inspection.schema_sha256);
         let tasks = snapshot

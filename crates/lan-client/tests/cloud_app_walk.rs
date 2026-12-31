@@ -26,10 +26,10 @@ fn sign_in_copy_there_and_back_and_sign_out() {
     let mut here = Session::new(new_document("RF", "Riverside Footbridge", "2027-01-04 08:00").unwrap()).unwrap();
     here.execute(serde_json::from_value(serde_json::json!({"command": "upsert_activity", "previous_id": null, "id": "A1", "name": "Deck", "wbs": "ROOT", "duration_hours": 16})).unwrap()).unwrap();
     let file = here.export_project_bytes().unwrap();
-    let there = cloud_app::with_server(&address, |client| client.bring_in(file.clone(), None)).unwrap();
+    let there = cloud_app::with_server(&address, |client| client.bring_in(file.clone(), None, None)).unwrap();
     assert_eq!((there.project_id.as_str(), there.revision), ("RF", 1));
     let status = Cell::new(None);
-    let again = cloud_app::with_server(&address, |client| client.bring_in(file.clone(), None).inspect_err(|e| status.set(e.status)));
+    let again = cloud_app::with_server(&address, |client| client.bring_in(file.clone(), None, None).inspect_err(|e| status.set(e.status)));
     assert!(status.get() == Some(409) && again.unwrap_err().contains("Choose another ID"));
     let list = cloud_app::catalog(&address).unwrap().projects;
     assert_eq!((list.len(), list[0].name.as_str(), list[0].saved.is_some()), (1, "Riverside Footbridge", true));

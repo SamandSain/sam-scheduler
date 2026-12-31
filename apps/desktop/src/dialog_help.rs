@@ -60,6 +60,7 @@ fn specific(dialog: &Dialog) -> Option<&'static str> {
         Dialog::DatabaseConnectionSettings { .. } | Dialog::OpenCompatDatabase { .. } | Dialog::EppmConnections { .. } => "dlg-connections",
         Dialog::ProjectCopyDelete { .. } => "dlg-copy-delete",
         Dialog::UndoImport { .. } => "dlg-import",
+        Dialog::BringDatabase { .. } => "dlg-import-database",
         Dialog::WorkOffline { .. } => "dlg-offline",
         Dialog::RecordMerge { .. } => "dlg-merge",
         Dialog::StatusUpdates { .. } => "dlg-status-updates",
@@ -131,6 +132,7 @@ fn base_topic_for(dialog: &Dialog) -> Option<&'static str> {
         | Dialog::ProjectAccess { .. }
         | Dialog::DatabaseConnectionSettings { .. }
         | Dialog::OpenCompatDatabase { .. }
+        | Dialog::BringDatabase { .. }
         | Dialog::EppmConnections { .. }
         | Dialog::StatusUpdates { .. }
         | Dialog::Timesheets { .. }
@@ -289,7 +291,7 @@ pub(crate) fn column_button(ui: &mut egui::Ui, id: &'static str, size: egui::Vec
     ui.ctx().data_mut(|d| d.insert_temp(own_help_key(ui), pass));
     let key = shown_id(id);
     let shown = ui.ctx().data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
-    if ui.add(crate::kit::cmd("Help").min_size(size)).on_hover_text(tr("SAM's help for this dialog")).clicked() {
+    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Help").min_size(size)).on_hover_text(tr("SAM's help for this dialog")).clicked() {
         ui.ctx().data_mut(|d| d.insert_temp(key, !shown));
     }
 }

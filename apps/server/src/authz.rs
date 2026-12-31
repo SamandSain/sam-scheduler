@@ -143,6 +143,8 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
     }
     match pattern {
         "/api/v1/project-checker" => Some(Need::Authenticated),
+        // Whoever may add projects brings theirs; everything there is the person's own (bring.rs).
+        "/api/v1/bring" | "/api/v1/bring/{id}" | "/api/v1/bring/{id}/file" | "/api/v1/bring/{id}/read" | "/api/v1/bring/{id}/go" | "/api/v1/bring/{id}/access" => Some(Need::AddProjects),
         "/api/v1/new-project" | "/api/v1/new-project-preview" | "/api/v1/new-project-file"
         | "/api/v1/planner-profiles" | "/api/v1/planner-profiles-preview" => Some(Need::Authenticated),
         // The company's home lists what the person may open; the handler reads the same catalog.

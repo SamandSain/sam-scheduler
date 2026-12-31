@@ -119,6 +119,10 @@ pub enum Dialog {
     #[cfg(target_arch = "wasm32")]
     OpenCompatDatabase(crate::browser_absent::Absent),
     #[cfg(not(target_arch = "wasm32"))]
+    BringDatabase(Box<crate::compat_database_ui::BringDatabase>),
+    #[cfg(target_arch = "wasm32")]
+    BringDatabase(crate::browser_absent::Absent),
+    #[cfg(not(target_arch = "wasm32"))]
     EppmConnections(Box<crate::eppm_ui::EppmConnections>),
     #[cfg(target_arch = "wasm32")]
     EppmConnections(crate::browser_absent::Absent),
@@ -821,6 +825,14 @@ pub(crate) fn wizard_footer(ui: &mut egui::Ui, back: (&str, bool), next_open: bo
     let size = egui::vec2(width, COLUMN_BUTTON.y);
     // Window rule 8: Cancel at the left, Prev, Next and Finish ending at the content's right edge, claiming no more width
     // than they need.
+    if crate::kit::small(ui.ctx()) {
+        // On a phone the row stands in the bar at the foot of the screen, in the same order.
+        let mut one = |enabled: bool, button: egui::Button<'static>| column_button_for(ui, width, |ui: &mut egui::Ui| ui.add_enabled(enabled, button)).clicked();
+        if let Some(label) = cancel { clicks.cancel = one(true, crate::kit::cmd(label)); }
+        clicks.back = one(back.1, crate::kit::cmd(back.0));
+        clicks.next = one(next_open, crate::kit::cmd("Next"));
+        if let Some((label, open)) = finish { clicks.finish = one(open, crate::theme::main_button(label, open)); }
+    } else {
     let n = 2 + usize::from(finish.is_some());
     let right_width = n as f32 * size.x + (n - 1) as f32 * ui.spacing().item_spacing.x;
     crate::kit::split_row(
@@ -839,6 +851,7 @@ pub(crate) fn wizard_footer(ui: &mut egui::Ui, back: (&str, bool), next_open: bo
             }
         },
 );
+    }
     // Enter presses the finishing button once it is open, and Next until then; a wizard whose last button is Close only
     // turns its pages with it.
     let finishes = finish.is_some_and(|(label, open)| open && label != "Close");
@@ -948,7 +961,7 @@ fn column_width(ui: &egui::Ui) -> f32 {
 }
 
 /// What the button column takes with its gap: nothing in a window that draws its own one beside its controls (kit::command_column).
-fn standard_column(ui: &egui::Ui) -> f32 { if crate::kit::commands_width(ui).is_some() { 0. } else { COLUMN_GAP + column_width(ui) } }
+fn standard_column(ui: &egui::Ui) -> f32 { if crate::kit::small(ui.ctx()) || crate::kit::commands_width(ui).is_some() { 0. } else { COLUMN_GAP + column_width(ui) } }
 
 /// The room a dialog's controls have in this window, in points (width, height): the window less the dialog frame's margins,
 /// and, across, the button column beside the controls. A dialog never extends beyond the window; its body scrolls in the
@@ -958,7 +971,7 @@ pub(crate) fn dialog_room(ui: &egui::Ui) -> egui::Vec2 {
     let margin = ui.spacing().window_margin.sum();
     egui::vec2(
         (screen.width() - margin.x - 24. - standard_column(ui)).max(200.),
-        screen.height() - margin.y - 56.,
+        screen.height() - margin.y - 56. - crate::kit::bar_height(ui.ctx(), ui.layer_id()),
 )
 }
 
@@ -967,6 +980,10 @@ pub(crate) fn dialog_room(ui: &egui::Ui) -> egui::Vec2 {
 pub(crate) fn column_reserve(ui: &mut egui::Ui) {
     let key = column_key(ui);
     let Some((top, n, x)) = ui.ctx().data(|d| d.get_temp::<(f32, usize, f32)>(key)) else { return };
+    if crate::kit::small(ui.ctx()) {
+        // The buttons are in the bar at the foot of the screen and take nothing of the window.
+        return;
+    }
     if n == 0 || x.is_nan() {
         return;
     }
@@ -977,6 +994,13 @@ pub(crate) fn column_reserve(ui: &mut egui::Ui) {
     }
     let rect = egui::Rect::from_min_size(egui::pos2(x, top), egui::vec2(width, n as f32 * (COLUMN_BUTTON.y + COLUMN_STEP) - COLUMN_STEP));
     ui.allocate_rect(rect, egui::Sense::hover());
+}
+
+/// One button of a side column that a window draws itself. On a phone it stands in the bar at the foot of the screen, among the
+/// window's others; a button in a row stays in its row.
+pub(crate) fn side_button(ui: &mut egui::Ui, enabled: bool, widget: impl egui::Widget) -> egui::Response {
+    if !crate::kit::in_bar(ui) || !ui.layout().is_vertical() { return ui.add_enabled(enabled, widget); }
+    crate::kit::bar_button(ui, |ui: &mut egui::Ui| ui.add_enabled(enabled, widget))
 }
 
 /// One button of the dialog's command column, where a planner expects it: The standard behaviour keeps a dialog's command buttons in a
@@ -997,7 +1021,8 @@ pub(crate) fn column_top(ui: &egui::Ui) -> Option<f32> {
 /// when the frame has no column. Text drawn under the dialog's controls starts below it, so it never lands on a button.
 pub(crate) fn column_bottom(ui: &egui::Ui) -> Option<f32> {
     let (top, n, _) = ui.ctx().data(|d| d.get_temp::<(f32, usize, f32)>(column_key(ui)))?;
-    (n > 0).then(|| top + n as f32 * (COLUMN_BUTTON.y + COLUMN_STEP))
+    // On a phone the buttons take nothing of the window (`bar_button`).
+    (n > 0).then(|| if crate::kit::small(ui.ctx()) { top } else { top + n as f32 * (COLUMN_BUTTON.y + COLUMN_STEP) })
 }
 
 /// The width a column button needs for `text` (13 pt, semibold in the main button) with its padding.
@@ -1015,6 +1040,10 @@ pub(crate) fn column_button_for(ui: &mut egui::Ui, need: f32, widget: impl egui:
     let Some((top, n, x)) = ui.ctx().data(|d| d.get_temp::<(f32, usize, f32)>(key)) else {
         return ui.add(widget);
     };
+    if crate::kit::small(ui.ctx()) {
+        ui.ctx().data_mut(|d| d.insert_temp(key, (top, n + 1, x)));
+        return crate::kit::bar_button(ui, widget);
+    }
     let x = if x.is_nan() { ui.max_rect().right() + COLUMN_GAP } else { x };
     let width = column_width(ui).max(need).min(COLUMN_MAX);
     let at = egui::pos2(x, top + n as f32 * (COLUMN_BUTTON.y + COLUMN_STEP));
@@ -1303,7 +1332,7 @@ impl App {
             "sam-dialog"
         };
         let which = std::mem::discriminant(&dialog);
-        let response=egui::Modal::new(egui::Id::unique(modal_id)).show(ctx,|ui| {
+        let response=egui::Modal::new(egui::Id::unique(modal_id)).area(crate::kit::window_place(ctx, egui::Id::unique(modal_id))).show(ctx,|ui| {
             // The standard command buttons stand in a column on the right of the dialog: the
             // frame is the dialog's controls (at most 690 points wide) and that column beside them, inside the frame's
             // frame resize every frame and Admin Preferences lost tabs from its accessibility tree).
@@ -1454,9 +1483,9 @@ impl App {
                                 }).response.labelled_by(label.id);
                         });
                         ui.vertical(|ui| {
-                            ok = ui.add(crate::theme::primary_button("OK").min_size(size)).clicked();
-                            if ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked() { close = true; }
-                            apply = ui.add_enabled(*level > 0, crate::kit::cmd("Apply").min_size(size)).on_disabled_hover_text(tr("Choose a level to collapse to first.")).clicked();
+                            ok = side_button(ui, true, crate::theme::primary_button("OK").min_size(size)).clicked();
+                            if side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked() { close = true; }
+                            apply = side_button(ui, *level > 0, crate::kit::cmd("Apply").min_size(size)).on_disabled_hover_text(tr("Choose a level to collapse to first.")).clicked();
                             crate::dialog_help::column_button(ui, "dlg-layouts", size);
                         });
                     });
@@ -2194,6 +2223,10 @@ impl App {
                     close = draft.show(ui);
                 },
                 #[cfg(not(target_arch = "wasm32"))]
+                Dialog::BringDatabase(draft) => {
+                    close = draft.show(ui);
+                },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::EppmConnections(draft) => {
                     close = draft.show(ui);
                 },
@@ -2234,7 +2267,7 @@ impl App {
                 },
                 // These windows work on a local workspace or database, which the browser does not have; they cannot be opened there.
                 #[cfg(target_arch = "wasm32")]
-                Dialog::WorkspaceAdmin(_) | Dialog::DatabaseConnectionSettings(_) | Dialog::OpenCompatDatabase(_) | Dialog::EppmConnections(_)
+                Dialog::WorkspaceAdmin(_) | Dialog::DatabaseConnectionSettings(_) | Dialog::OpenCompatDatabase(_) | Dialog::BringDatabase(_) | Dialog::EppmConnections(_)
                 | Dialog::StatusUpdates(_) | Dialog::ProjectAccess(_) | Dialog::ProjectCopyDelete(_) | Dialog::UndoImport(_)
                 | Dialog::Reflections(_) | Dialog::SendProject(_) | Dialog::WorkOffline(_) => close = true,
                 Dialog::OpenSchd(file) => match file.show(ui) {
@@ -3437,7 +3470,8 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             }
             });
             });
-            let in_sight = column_bottom(ui).is_some_and(|bottom| bottom <= ui.ctx().content_rect().bottom());
+            // On a phone the buttons are in the bar, always in sight.
+            let in_sight = column_bottom(ui).is_some_and(|bottom| crate::kit::small(ui.ctx()) || bottom <= ui.ctx().content_rect().bottom());
             ui.ctx().data_mut(|d| d.insert_temp(beside, in_sight));
             // Every dialog's Help button: one shared button in this frame.
             crate::dialog_help::footer(ui, &dialog);

@@ -67,9 +67,12 @@ pub struct Plan { pub rows: Vec<Row>, /** Rows that hold something but no name. 
 
 impl Pasted {
     /// The rows of a copied text. None when it is one cell, or no table at all.
-    pub fn read(text: &str) -> Option<Self> {
-        let mut lines: Vec<Line> = split(text).into_iter().enumerate()
-.map(|(at, cells)| Line { at, cells: cells.iter().take(MOST_COLUMNS).map(|cell| cell.split_whitespace().collect::<Vec<_>>().join(" ")).collect() })
+    pub fn read(text: &str) -> Option<Self> { Self::of(split(text), 0) }
+
+    /// The rows of a sheet, the first of which stands at `first` there.
+    pub(crate) fn of(rows: impl IntoIterator<Item = Vec<String>>, first: usize) -> Option<Self> {
+        let mut lines: Vec<Line> = rows.into_iter().enumerate()
+.map(|(at, cells)| Line { at: first + at, cells: cells.iter().take(MOST_COLUMNS).map(|cell| cell.split_whitespace().collect::<Vec<_>>().join(" ")).collect() })
 .filter(|line| line.cells.iter().any(|cell| !cell.is_empty())).collect();
         let columns = lines.iter().map(|line| line.cells.iter().rposition(|cell| !cell.is_empty()).map_or(0, |n| n + 1)).max()?;
         for line in &mut lines { line.cells.resize(columns, String::new()); }
@@ -140,6 +143,31 @@ impl Pasted {
         let unit = unit.unwrap_or(Unit::Days);
         let day_first = self.day_first(&kinds, headings).unwrap_or(day_first);
         Reading { kinds, headings, unit, day_first }
+    }
+
+    /// What the headings say each column is, all of them, the ones `guess` has no use for too.
+    fn headed(&self) -> Vec<Kind> {
+        let mut kinds: Vec<Kind> = Vec::with_capacity(self.columns);
+        for cell in &self.lines[0].cells { let kind = heading(cell).map_or(Kind::Unused, |(kind, _)| kind); kinds.push(if kinds.contains(&kind) { Kind::Unused } else { kind }); }
+        kinds
+    }
+
+    /// Whether the headings are those of a schedule: what is done, and when or for how long and after what. A price list has names and days
+    /// too, but nothing that comes before anything.
+    pub(crate) fn is_schedule(&self) -> bool {
+        let kinds = self.headed();
+        let has = |kind: Kind| kinds.contains(&kind);
+        has(Kind::Name) && (has(Kind::Start) && has(Kind::Finish) || has(Kind::Duration) && (has(Kind::Predecessors) || has(Kind::Start) || has(Kind::Finish)))
+    }
+
+    /// Whether dates here have the day first, as the dates say themselves.
+    pub(crate) fn days_first(&self) -> Option<bool> { self.day_first(&self.headed(), true) }
+
+    /// The dates each row has under headings for them, by its place, whether or not they were used.
+    pub(crate) fn dates(&self, reading: &Reading) -> Vec<(usize, Option<NaiveDate>, Option<NaiveDate>)> {
+        let kinds = self.headed();
+        let [start, finish] = [Kind::Start, Kind::Finish].map(|kind| kinds.iter().position(|k| *k == kind));
+        self.lines.iter().skip(1).map(|line| { let of = |column: Option<usize>| column.and_then(|n| day(&line.cells[n], reading.day_first)); (line.at, of(start), of(finish)) }).collect()
     }
 
     /// Whether the dates say themselves which number is the day: one of them is over twelve.

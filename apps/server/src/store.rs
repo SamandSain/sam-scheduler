@@ -12,7 +12,7 @@ mod project_rename;
 #[cfg(test)]
 mod project_rename_tests;
 mod new_project;
-mod bring_in;
+pub(crate) mod bring_in;
 mod project_import;
 mod reports;
 pub(crate) mod xer_sources;
@@ -125,6 +125,7 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "085-project-facts.sql",
     "086-updates.sql",
     "087-class-groups.sql",
+    "088-files-brought.sql",
 ];
 /// The EPS every server starts with when it has none: the namespace, and its one root node.
 pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";
@@ -190,6 +191,8 @@ pub(crate) struct Store {
     pub(crate) answers: std::sync::Arc<crate::open_answers::Answers>,
     /// What was lately saved to a live project, and whose save is worked out now (live_steps.rs).
     pub(crate) steps: std::sync::Arc<crate::live_steps::Kept>,
+    /// Rings when there is something to bring in (bring.rs).
+    pub(crate) bell: std::sync::Arc<tokio::sync::Notify>,
 }
 
 #[derive(Clone)]
@@ -322,7 +325,7 @@ impl Store {
 .wait_timeout(Some(Duration::from_secs(5)))
 .build()
 .map_err(Failure::internal)?;
-        Ok(Self { pool, passwords: Default::default(), secret_key: None, live: Default::default(), answers: Default::default(), steps: Default::default() })
+        Ok(Self { pool, passwords: Default::default(), secret_key: None, live: Default::default(), answers: Default::default(), steps: Default::default(), bell: Default::default() })
     }
 
     /// The same store holding `key` for sealing and opening stored secrets.
@@ -981,21 +984,24 @@ pub(crate) fn builtin_profile_for_role(role: &str) -> Option<&'static str> {
     }
 }
 
+/// What is made in a class says so wherever it goes.
+fn marked(mut state: ProjectState) -> Result<ProjectState, Failure> {
+    if let Some(mark) = crate::class::mark().filter(|mark| sam_commands::exercises::mark_of(&state.document).as_deref() != Some(mark.as_str())) {
+        sam_commands::exercises::put_mark(&mut state.document, &mark).map_err(Failure::Invalid)?;
+    }
+    Ok(state)
+}
+
 async fn insert_initial_project(
     tx: &tokio_postgres::Transaction<'_>,
     id: &str,
     bytes: &[u8],
 ) -> Result<bool, Failure> {
-    let mut incoming: ProjectState = serde_json::from_slice(bytes)?;
-    // What is made in a class says so wherever it goes.
-    let marked = match crate::class::mark() {
-        Some(mark) if sam_commands::exercises::mark_of(&incoming.document).as_deref() != Some(mark.as_str()) => {
-            sam_commands::exercises::put_mark(&mut incoming.document, &mark).map_err(Failure::Invalid)?;
-            Some(serde_json::to_vec(&incoming)?)
-        }
-        _ => None,
-    };
-    let bytes = marked.as_deref().unwrap_or(bytes);
+    let read: ProjectState = serde_json::from_slice(bytes)?;
+    let before = sam_commands::exercises::mark_of(&read.document);
+    let incoming = marked(read)?;
+    let changed = if sam_commands::exercises::mark_of(&incoming.document) != before { Some(serde_json::to_vec(&incoming)?) } else { None };
+    let bytes = changed.as_deref().unwrap_or(bytes);
     sam_domain::baselines::require_readable_admission(&incoming).map_err(Failure::Invalid)?;
     sam_commands::resource_distribution::require_unplanned_recovery(&incoming.document).map_err(Failure::Invalid)?;
     let inserted = tx.execute(

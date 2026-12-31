@@ -3138,6 +3138,9 @@ No activities match this check.
 Not scheduled yet. Press F9 to schedule.
 尚未进度计算。按 F9 进行进度计算。
 
+Not scheduled yet. Tap here to schedule.
+尚未进度计算。点按此处进行进度计算。
+
 Apply Actuals
 应用实际值
 
@@ -9479,6 +9482,24 @@ Import Project
 
 Created {}.
 已创建 {}。
+
+In the file
+文件中
+
+All tasks with other dates: {}
+日期不同的所有任务：{}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}：文件中为 {} 至 {}，SAM 中为 {} 至 {}
+
+Replaced {}. Revision History keeps the version before.
+已替换 {}。版本历史保留之前的版本。
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+此服务器上的 SAM 版本较旧，无法用这类文件替换项目。请选择“作为副本添加”，或要求更新服务器。
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+加上基线，项目会超过 SAM 可保存的大小。请先删除一个基线，或将文件作为副本添加。
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF 仅包含当前进度计划。您的基线保留在 SAM 中。
@@ -25625,6 +25646,66 @@ Print Setup...
 
 Import...
 导入...
+
+Import from a Database...
+从数据库导入...
+
+Import from a Database
+从数据库导入
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM 不认识这种数据库。请选择您的进度计划软件的数据库。
+
+There is no such file.
+没有这个文件。
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+选择数据库的位置，然后按“列出项目”。勾选所需的项目：列表会显示每个项目的作业数量、完成日期和上次更改时间。其基线会一并带来。“发送到 SAM Cloud”会把它们放到贵公司的导入页面，您可以在那里选择导入哪些项目、谁可以打开，并看到每个完成日期与 SAM 的完成日期并列。您也可以将其保存为文件，再用“文件 > 导入”打开。SAM 只读取数据库，不会保存密码。
+
+SAM only reads the database. Nothing in it changes.
+SAM 只读取数据库，不会更改其中任何内容。
+
+Database file
+数据库文件
+
+Find a project
+查找项目
+
+Clear selection
+清除选择
+
+Last changed
+上次更改
+
+Projects selected: {}
+已选项目：{}
+
+Send to SAM Cloud
+发送到 SAM Cloud
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+要发送到 SAM Cloud，请打开 SAM Cloud 程序并登录。
+
+Save as files instead
+改为保存为文件
+
+Save the files
+保存文件
+
+Projects sent to {}: {}. Choose there which ones to import.
+已发送到 {} 的项目：{}。请在那里选择要导入的项目。
+
+Projects saved in {}: {}
+已保存到 {} 的项目：{}
+
+Could not be read: {}
+无法读取：{}
+
+Back to the list
+返回列表
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+此服务器上的 SAM 版本较旧，无法一次接收多个项目。请改为保存为文件。
 
 Undo Last Import...
 撤消上次导入...
@@ -48650,6 +48731,9 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 文件中没有{}的日历：{}。它们使用项目日历。
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM 无法使用资源 {} 的日历，该资源使用项目日历。
 
 {} left out with {} links: {}.{}
 已略去{}及{}链接：{}。{}

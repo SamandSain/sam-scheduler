@@ -196,6 +196,17 @@ fn the_report_names_what_sam_dates_differently() {
 }
 
 #[test]
+fn every_task_with_other_dates_is_there_however_many_they_are() {
+    // The sentence names five of them; the window lists them all.
+    let tasks: String = (1..=9).map(|n| task(n, 40, "11-03T08", "11-12T17", "", None)).collect();
+    let (preview, _) = sam_commands::msp_exchange::import_check(Format::Xml, small("Tower", "", &tasks, ""), context()).unwrap();
+    has(&preview.report.notes, "for 0 of 9 tasks.");
+    has(&preview.report.notes, "and 4 more.");
+    assert_eq!(preview.apart.iter().map(|one| one.task.clone()).collect::<Vec<_>>(), (1..=9).map(|n| format!("{n} Work {n}")).collect::<Vec<_>>());
+    assert_eq!(preview.apart[8].file, ["2026-11-03 08:00".to_owned(), "2026-11-12 17:00".into()]);
+}
+
+#[test]
 fn a_crew_on_a_milestone_is_left_out_and_a_crews_week_counts_beside_the_tasks_calendar() {
     // Work 2 has a calendar of all seven days; its crew works Monday to Friday, so the weekend stays free unless the file says otherwise.
     let mut bytes = String::from_utf8(small("Tower", "", &(task(1, 0, "11-02T08", "11-02T08", "<Milestone>1</Milestone>", None)

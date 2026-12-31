@@ -260,11 +260,11 @@ fn text_editor(ui: &mut egui::Ui, html: &mut String, id: egui::Id) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = crate::layout::SP_SM;
         let size = egui::vec2(crate::kit::COLUMN_W, crate::kit::BUTTON_H);
-        if ui.add(crate::kit::cmd("Modify").min_size(size)).on_hover_text(tr("Alignment, size and weight of each line")).clicked() {
+        if crate::dialogs::side_button(ui, true, crate::kit::cmd("Modify").min_size(size)).on_hover_text(tr("Alignment, size and weight of each line")).clicked() {
             formatting = !formatting;
         }
         // Print: the fields the printout fills in, put at the end of the text as [field].
-        let print = ui.add(crate::kit::cmd("Print").min_size(size)).on_hover_text(tr("Add a field the printout fills in: project name, page number, date, ..."));
+        let print = crate::dialogs::side_button(ui, true, crate::kit::cmd("Print").min_size(size)).on_hover_text(tr("Add a field the printout fills in: project name, page number, date, ..."));
         egui::Popup::menu(&print).show(|ui| {
             for (field, name) in TEXT_FIELDS {
                 if ui.button(name.to_string()).clicked() {
@@ -279,7 +279,7 @@ fn text_editor(ui: &mut egui::Ui, html: &mut String, id: egui::Id) {
                 }
             }
         });
-        if ui.add(crate::kit::cmd("Copy").min_size(size)).on_hover_text(tr("Copy the text")).clicked() {
+        if crate::dialogs::side_button(ui, true, crate::kit::cmd("Copy").min_size(size)).on_hover_text(tr("Copy the text")).clicked() {
             let text = lines.iter().map(|p| p.text.as_str()).collect::<Vec<_>>().join("\n");
             ui.ctx().copy_text(text);
         }
@@ -606,10 +606,10 @@ impl App {
             // The standard button column: OK, Cancel, Apply (only after a change), Default, Help.
             ui.vertical(|ui| {
                 let size = egui::vec2(100., 25.);
-                ok = ui.add_enabled(valid.is_ok(), crate::theme::main_button("OK", valid.is_ok()).min_size(size)).clicked();
-                cancel = ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked();
-                apply_now = ui.add_enabled(changed && valid.is_ok(), crate::kit::cmd("Apply").min_size(size)).clicked();
-                default = ui.add(crate::kit::cmd("Default").min_size(size)).clicked();
+                ok = crate::dialogs::side_button(ui, valid.is_ok(), crate::theme::main_button("OK", valid.is_ok()).min_size(size)).clicked();
+                cancel = crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked();
+                apply_now = crate::dialogs::side_button(ui, changed && valid.is_ok(), crate::kit::cmd("Apply").min_size(size)).clicked();
+                default = crate::dialogs::side_button(ui, true, crate::kit::cmd("Default").min_size(size)).clicked();
                 crate::dialog_help::column_button(ui, "dlg-page-setup", size);
             });
         });

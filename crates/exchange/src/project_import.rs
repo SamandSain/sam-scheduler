@@ -34,7 +34,7 @@ pub fn known_version(stamp: &str) -> std::result::Result<(), String> {
     loading::version(stamp)
 }
 
-pub use packet::{PacketProjectMetadata, baseline_meta, baseline_previews, packet_metadata_for_document, packet_metadata_for_project, preview_workspace, retained_closed_peer_events};
+pub use packet::{PacketProjectMetadata, baseline_meta, baseline_previews, current_baseline, packet_metadata_for_document, packet_metadata_for_project, preview_workspace, retained_closed_peer_events};
 pub(crate) use packet::archive_project_code;
 pub(crate) use packet::exported_alone;
 pub(crate) use loading::PROJECT_ID_COLUMNS;

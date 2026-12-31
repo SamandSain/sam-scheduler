@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Builds SAM's browser app (the desktop program compiled for the browser) and packs it:
 #   sam-web-<version>.tar.zst  and  sam-web-<version>.tar.zst.sha256
-# Run it on a Linux x86_64 computer that has the Rust toolchain (the version in rust-toolchain.toml), tar and zstd.
+# Run it on a Linux x86_64 computer that has the Rust toolchain (the version in rust-toolchain.toml), tar, zstd, python3 and node.
 # The version is the workspace version in Cargo.toml.
 #
 #   tools/package-web.sh [OUTPUT-FOLDER]
 #
 # OUTPUT-FOLDER defaults to ./dist. An existing package of the same name is never replaced.
-# The package holds one folder, sam-web-<version>, with index.html, the loading script, the .wasm file and the stylesheet.
+# The package holds one folder, sam-web-<version>, with index.html, the loading script, the .wasm file (compressed beside it as .br) and the stylesheet.
 # tools/package-server-linux.sh adds this package to the server package as web/ when it finds it in the same folder.
 set -euo pipefail
 
@@ -18,7 +18,7 @@ if [ "$(uname -s)" != "Linux" ] || [ "$(uname -m)" != "x86_64" ]; then
     echo "This script builds the browser package on Linux x86_64; run it on a Linux x86_64 computer." >&2
     exit 1
 fi
-for tool in cargo rustup tar zstd sha256sum; do
+for tool in cargo rustup tar zstd sha256sum python3 node; do
     command -v "$tool" >/dev/null 2>&1 || { echo "Missing tool: $tool" >&2; exit 1; }
 done
 
@@ -54,7 +54,8 @@ if [ -e "$package" ]; then
 fi
 
 echo "Building the browser app $version (release)..."
-(cd "$root/apps/desktop" && trunk build --release)
+# Built to be small (the profile is described in Cargo.toml): the first visit fetches it over the network.
+(cd "$root/apps/desktop" && trunk build --release --cargo-profile tryout)
 dist="$root/apps/desktop/dist"
 [ -s "$dist/index.html" ] || { echo "The build did not make $dist/index.html." >&2; exit 1; }
 wasm_count="$(find "$dist" -maxdepth 1 -name '*.wasm' | wc -l)"
@@ -74,6 +75,8 @@ bash "$root/tools/web-fonts.sh" "$stage/$name"
 # A server gives out the page at / and everything else under /web/: the page is told so, or it looks for the words of a language beside itself.
 sed -i '0,/<meta charset="utf-8" \/>/s//&\n  <base href="\/web\/" \/>/' "$stage/$name/index.html"
 [ "$(grep -c '<base href="/web/" />' "$stage/$name/index.html")" = 1 ] || { echo "The page could not be told where its files are." >&2; exit 1; }
+# What a person sees while the program loads: how far it is. And the program compressed ahead of time.
+python3 -I "$root/tools/web-opening/apply.py" "$stage/$name"
 
 # A fixed order, owner and time, so the same inputs make the same archive.
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='2000-01-01 00:00:00 UTC' \

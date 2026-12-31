@@ -3138,6 +3138,9 @@ No activities match this check.
 Not scheduled yet. Press F9 to schedule.
 아직 일정을 계산하지 않았습니다. 일정을 계산하려면 F9를 누르십시오.
 
+Not scheduled yet. Tap here to schedule.
+아직 일정을 계산하지 않았습니다. 일정을 계산하려면 여기를 누르십시오.
+
 Apply Actuals
 실적 적용
 
@@ -9479,6 +9482,24 @@ Import Project
 
 Created {}.
 {}을(를) 만들었습니다.
+
+In the file
+파일
+
+All tasks with other dates: {}
+날짜가 다른 모든 작업: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: 파일에서는 {} ~ {}, SAM에서는 {} ~ {}
+
+Replaced {}. Revision History keeps the version before.
+{}을(를) 바꿨습니다. 리비전 이력에 이전 버전이 보관됩니다.
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+이 서버의 SAM은 이전 버전이라 이 종류의 파일로 프로젝트를 바꿀 수 없습니다. 사본으로 추가를 선택하거나 서버 업데이트를 요청하십시오.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+기준공정까지 포함하면 프로젝트가 SAM이 보관하는 크기보다 커집니다. 먼저 기준공정을 하나 삭제하거나 파일을 사본으로 추가하십시오.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF에는 현재 공정표만 포함됩니다. 기준공정은 SAM에 남습니다.
@@ -25625,6 +25646,66 @@ Print Setup...
 
 Import...
 가져오기...
+
+Import from a Database...
+데이터베이스에서 가져오기...
+
+Import from a Database
+데이터베이스에서 가져오기
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM이 알지 못하는 종류의 데이터베이스입니다. 사용 중인 일정 프로그램의 데이터베이스를 선택하세요.
+
+There is no such file.
+그런 파일이 없습니다.
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+데이터베이스 위치를 정하고 프로젝트 나열을 누르세요. 원하는 프로젝트에 표시하세요. 목록에는 각 프로젝트의 활동 수, 종료일, 마지막 변경일이 나옵니다. 베이스라인도 함께 옵니다. SAM Cloud로 보내기를 누르면 회사의 가져오기 페이지로 전달되며, 그곳에서 가져올 프로젝트와 열 수 있는 사람을 고르고 각 종료일을 SAM의 종료일과 나란히 볼 수 있습니다. 또는 파일로 저장한 뒤 파일 > 가져오기로 여세요. SAM은 데이터베이스를 읽기만 하며 암호를 저장하지 않습니다.
+
+SAM only reads the database. Nothing in it changes.
+SAM은 데이터베이스를 읽기만 합니다. 그 안의 내용은 바뀌지 않습니다.
+
+Database file
+데이터베이스 파일
+
+Find a project
+프로젝트 찾기
+
+Clear selection
+선택 해제
+
+Last changed
+마지막 변경
+
+Projects selected: {}
+선택한 프로젝트: {}
+
+Send to SAM Cloud
+SAM Cloud로 보내기
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+SAM Cloud로 보내려면 SAM Cloud 프로그램을 열고 로그인하세요.
+
+Save as files instead
+대신 파일로 저장
+
+Save the files
+파일 저장
+
+Projects sent to {}: {}. Choose there which ones to import.
+{}(으)로 보낸 프로젝트: {}. 가져올 프로젝트는 그곳에서 선택하세요.
+
+Projects saved in {}: {}
+{}에 저장한 프로젝트: {}
+
+Could not be read: {}
+읽을 수 없음: {}
+
+Back to the list
+목록으로 돌아가기
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+이 서버의 SAM은 이전 버전이라 여러 프로젝트를 한 번에 받을 수 없습니다. 대신 파일로 저장하세요.
 
 Undo Last Import...
 마지막 가져오기 실행 취소...
@@ -48650,6 +48731,9 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 파일에 {}의 달력이 없습니다: {}. 프로젝트 달력을 사용합니다.
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+리소스 {}의 캘린더를 사용할 수 없어 프로젝트 캘린더를 사용합니다.
 
 {} left out with {} links: {}.{}
 {} {} 연결과 함께 제외되었습니다: {}.{}

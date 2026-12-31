@@ -18,6 +18,7 @@ pub mod agent_login;
 pub mod connections;
 /// Who holds a project (every target; `checkout` re-exports its names).
 pub mod lock_state;
+mod bring;
 #[cfg(not(target_arch = "wasm32"))]
 pub use checkout::{CheckinStage, CheckoutStage};
 pub mod discussion;
@@ -153,6 +154,11 @@ impl RequestError {
     /// The person may still change this project, but not in this way (their role has no say over costs, for example).
     pub fn needs_another_role(&self) -> bool {
         self.status == Some(403) && self.message.starts_with("SAM LAN 403 privilege_required. ")
+    }
+
+    /// There is a project with this ID on the server, and the server did not take the request as one to replace it.
+    pub fn id_taken(&self) -> bool {
+        self.status == Some(409) && self.message.starts_with("SAM LAN 409 project_id_taken. ")
     }
 
     /// A refusal built by the caller, with the status and wording a server response would carry.
@@ -304,11 +310,22 @@ impl Client {
     }
 
     /// Adds a whole project from this computer (`Session::export_project_bytes`) as a new one of the server, under `id` when
-    /// it is to have another ID there. Answers 409 when the ID is taken.
-    pub async fn bring_in(&self, project_file: Vec<u8>, id: Option<&str>) -> Result<sam_commands::lan::BroughtIn, RequestError> {
+    /// it is to have another ID there. Answers 409 when the ID is taken. `file` is the SHA-256 of the file the project was read from.
+    pub async fn bring_in(&self, project_file: Vec<u8>, id: Option<&str>, file: Option<&str>) -> Result<sam_commands::lan::BroughtIn, RequestError> {
         let mut url = self.origin.clone();
         url.set_path("/api/v1/new-project-file");
         if let Some(id) = id { url.query_pairs_mut().append_pair("id", id); }
+        if let Some(file) = file { url.query_pairs_mut().append_pair("file", file); }
+        self.project_response(self.send(self.http.post(url).header("content-type", "application/json").body(project_file)).await?).await
+    }
+
+    /// The project in place of the one that has its ID on the server, which is at `revision` there. Answers 409 when somebody
+    /// saved in the meantime, and `id_taken` from a server too old to know of it.
+    pub async fn replace_with_file(&self, project_file: Vec<u8>, revision: i64, file: Option<&str>) -> Result<sam_commands::lan::BroughtIn, RequestError> {
+        let mut url = self.origin.clone();
+        url.set_path("/api/v1/new-project-file");
+        url.query_pairs_mut().append_pair("replace", &revision.to_string());
+        if let Some(file) = file { url.query_pairs_mut().append_pair("file", file); }
         self.project_response(self.send(self.http.post(url).header("content-type", "application/json").body(project_file)).await?).await
     }
 

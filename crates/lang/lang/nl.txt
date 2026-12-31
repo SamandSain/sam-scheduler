@@ -3138,6 +3138,9 @@ Geen activiteiten voldoen aan deze controle.
 Not scheduled yet. Press F9 to schedule.
 Nog niet doorgerekend. Druk op F9 om door te rekenen.
 
+Not scheduled yet. Tap here to schedule.
+Nog niet doorgerekend. Tik hier om door te rekenen.
+
 Apply Actuals
 Werkelijke waarden toepassen
 
@@ -9479,6 +9482,24 @@ Project importeren
 
 Created {}.
 {} gemaakt.
+
+In the file
+In het bestand
+
+All tasks with other dates: {}
+Alle taken met andere datums: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: {} tot {} in het bestand, {} tot {} in SAM
+
+Replaced {}. Revision History keeps the version before.
+{} vervangen. De Revisiegeschiedenis bewaart de vorige versie.
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Deze server heeft een oudere versie van SAM, die een project niet kan vervangen met dit soort bestand. Kies Als kopie toevoegen, of vraag om de server bij te werken.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Met zijn basisplanningen zou het project groter zijn dan SAM bewaart. Verwijder eerst een basisplanning, of voeg het bestand als kopie toe.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF bevat alleen de huidige planning. Uw basisplanningen blijven in SAM.
@@ -25625,6 +25646,66 @@ Printerinstelling...
 
 Import...
 Importeren...
+
+Import from a Database...
+Importeren uit een database...
+
+Import from a Database
+Importeren uit een database
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM kent dit soort database niet. Kies de database van uw planningsprogramma.
+
+There is no such file.
+Dit bestand bestaat niet.
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Kies waar de database staat en druk op Projecten tonen. Vink de gewenste projecten aan: de lijst toont van elk het aantal activiteiten, het einde en de laatste wijziging. Hun baselines komen mee. Naar SAM Cloud sturen zet ze op de importpagina van uw bedrijf. Daar kiest u welke u importeert en wie ze mag openen, en ziet u elk einde naast dat van SAM. Of sla ze op als bestanden en open die met Bestand > Importeren. SAM leest de database alleen en bewaart het wachtwoord niet.
+
+SAM only reads the database. Nothing in it changes.
+SAM leest de database alleen. Er verandert niets in.
+
+Database file
+Databasebestand
+
+Find a project
+Zoek een project
+
+Clear selection
+Selectie wissen
+
+Last changed
+Laatst gewijzigd
+
+Projects selected: {}
+Geselecteerde projecten: {}
+
+Send to SAM Cloud
+Naar SAM Cloud sturen
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Open het programma SAM Cloud en meld u aan om ze naar SAM Cloud te sturen.
+
+Save as files instead
+In plaats daarvan als bestanden opslaan
+
+Save the files
+De bestanden opslaan
+
+Projects sent to {}: {}. Choose there which ones to import.
+Naar {} gestuurde projecten: {}. Kies daar welke u importeert.
+
+Projects saved in {}: {}
+In {} opgeslagen projecten: {}
+
+Could not be read: {}
+Niet te lezen: {}
+
+Back to the list
+Terug naar de lijst
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Deze server heeft een oudere versie van SAM, die niet meerdere projecten tegelijk kan ontvangen. Sla ze in plaats daarvan als bestanden op.
 
 Undo Last Import...
 Laatste import ongedaan maken...
@@ -48650,6 +48731,9 @@ Het bestand bevat de kalender die het project noemt niet; de eerste basiskalende
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 Het bestand bevat de kalender van {} niet: {}. Ze gebruiken de projectkalender.
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM kon de kalender van resource {} niet gebruiken. Deze werkt volgens de projectkalender.
 
 {} left out with {} links: {}.{}
 {} weggelaten, samen met {} koppelingen: {}.{}

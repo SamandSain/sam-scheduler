@@ -26,6 +26,8 @@ pub struct Catalog {
     /// that holds the connection; shown in the connection's status.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub release: Option<String>,
+    /// Two projects, by their numbers, that relationships tie to each other.
+    pub ties: Vec<(i64, i64)>,
 }
 
 #[derive(Serialize)]
@@ -36,6 +38,10 @@ pub struct Project {
     pub root_wbs_id: Option<String>,
     pub parent_eps_wbs_id: Option<String>,
     pub baseline_of: Option<String>,
+    /// How many activities it has, its finish and when its row was last changed; none where the database does not say.
+    pub activities: Option<u64>,
+    pub finish: Option<String>,
+    pub changed: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -90,11 +96,15 @@ pub fn catalog(tables: &[Table]) -> Result<Catalog, String> {
     let code = projects.field("proj_short_name")?;
     let original = projects.field("orig_proj_id")?;
     let present = |value: &String| (!value.is_empty()).then(|| value.clone());
+    let pairs = |name: &str| -> Vec<(i64, i64)> { tables.iter().find(|t| t.name == name).map(|t| t.rows.iter().filter_map(|r| Some((r.first()?.parse().ok()?, r.get(1)?.parse().ok()?))).collect()).unwrap_or_default() };
+    let counts: BTreeMap<i64, i64> = pairs("TASKCOUNT").into_iter().collect();
+    let day = |row: &[String], field: &str| projects.field(field).ok().and_then(|at| present(&row[at])).map(|t| t.get(..16).unwrap_or(&t).to_owned());
     let mut catalog = Catalog {
         projects: vec![],
         eps: vec![],
         read_note: None,
         release: None,
+        ties: pairs("TASKTIES"),
     };
     let mut seen = BTreeSet::new();
     for row in &projects.rows {
@@ -121,6 +131,10 @@ pub fn catalog(tables: &[Table]) -> Result<Catalog, String> {
                     root_wbs_id: node.map(|node| node[wbs_id].clone()),
                     parent_eps_wbs_id: node.and_then(|node| present(&node[parent])),
                     baseline_of: present(&row[original]),
+                    // A database that was asked for the counts has a line for every project with work in it.
+                    activities: counts.get(&source_id).copied().or_else(|| tables.iter().any(|t| t.name == "TASKCOUNT").then_some(0)).and_then(|n| u64::try_from(n).ok()),
+                    finish: day(row, "scd_end_date").or_else(|| day(row, "plan_end_date")),
+                    changed: day(row, "update_date"),
                 });
             }
             "N" => catalog.eps.extend(nodes.iter().map(|node| EpsNode {

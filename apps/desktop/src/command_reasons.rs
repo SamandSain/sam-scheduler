@@ -72,6 +72,7 @@ pub(crate) fn browser_reason(cmd: Cmd, signed_in: bool, project_open: bool) -> O
         Cmd::PrintSetup => Some("Print Setup chooses a printer, and the browser prints to a PDF download instead. Use Print... for the PDF; Page Setup sets the paper and orientation."),
         Cmd::Website => Some("Publish Project Website writes a folder of web pages, which the browser cannot. Download Schedule Reports or the Submission Pack instead."),
         Cmd::OpenCompatDatabase => Some("Opening a database file is not available in the browser."),
+        Cmd::BringDatabase => Some("A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same."),
         Cmd::SendProject => Some("Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email."),
         Cmd::WorkOffline => Some("Work Offline keeps a copy of a project on this computer's disk. The browser always works on the server."),
         Cmd::ConnectAiAgent if !signed_in => Some("Sign in to your server first with File > Open Shared Project."),
@@ -232,7 +233,7 @@ mod browser_tests {
         assert!(browser_reason(Cmd::Import, false, false).is_some());
         // Truly local: off, with a reason that names what to use instead where there is one.
         for cmd in [Cmd::Open, Cmd::NewWorkspace, Cmd::OpenWorkspace, Cmd::BackupWorkspace, Cmd::WorkspaceAdmin, Cmd::UndoLastImport,
-            Cmd::ImportObsXer, Cmd::ImportObsXml, Cmd::ExportSource, Cmd::PrintSetup, Cmd::Website, Cmd::OpenCompatDatabase, Cmd::SendProject,
+            Cmd::ImportObsXer, Cmd::ImportObsXml, Cmd::ExportSource, Cmd::PrintSetup, Cmd::Website, Cmd::OpenCompatDatabase, Cmd::BringDatabase, Cmd::SendProject,
             Cmd::WorkOffline, Cmd::Exit] {
             let why = browser_reason(cmd, true, true).unwrap_or_else(|| panic!("{cmd:?} must stay off in the browser"));
             assert!(why.len() > 20 && !why.contains("Not available in the browser."), "{cmd:?}: {why}");

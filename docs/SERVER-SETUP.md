@@ -20,9 +20,9 @@ sudo apt-get update && sudo apt-get install -y postgresql curl zstd openssl
 2. Download SAM's server, check it and unpack it. The check must say `OK`:
 
 ```bash
-cd ~ && P=sam-server-0.5.7-linux-x86_64
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.7/$P.tar.zst
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.7/SHA256SUMS.txt
+cd ~ && P=sam-server-0.5.8-linux-x86_64
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.8/$P.tar.zst
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.8/SHA256SUMS.txt
 sha256sum -c --ignore-missing SHA256SUMS.txt && tar --zstd -xf $P.tar.zst && cd $P
 ```
 
@@ -226,9 +226,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.7-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.8-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.7-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.8-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -248,6 +248,7 @@ These are the settings every server needs or may use. The settings for editor se
 | --- | --- |
 | SAM_DATABASE_URL | How the server reaches PostgreSQL, for example `postgres://sam_server:PASSWORD@127.0.0.1:5432/sam`. Use the IP address 127.0.0.1, not the word localhost. A password with symbols such as @ or / is written with %40 or %2F. Required. |
 | SAM_LISTEN | The address and port to listen on, for example `0.0.0.0:8443` (every network card). The default `127.0.0.1:8080` is this computer only and without encryption, for a test. A listener beyond this computer requires the two certificate settings. |
+| SAM_DOOR | Only where something else starts the server for the first visitor and stops it when nobody is there, such as a systemd socket: the address visitors come to. While the server [brings projects in](BRING-PROJECTS.md), it opens a connection there once a minute, so that it is not stopped in the middle. |
 | SAM_TLS_CERT_PEM | The certificate file (PEM) for HTTPS. |
 | SAM_TLS_KEY_PEM | The private key file (PEM) of that certificate. |
 | SAM_SECRET_KEY_FILE | A file holding the key that encrypts the stored E-Mail password. `sam-server setup` makes it when the file does not exist. |
@@ -456,9 +457,9 @@ SAM can also run in a browser, from the server's own address. The browser app is
 
 The Linux server package (`sam-server-<version>-linux-x86_64.tar.zst`, section 3A) holds the browser app too, in its `web/` folder, when it was made together with the browser package. Copy `web/` to `/usr/local/share/sam-server/web` and add the unit add-on `sam-server-web.conf` from the package, which sets `SAM_WEB_DIR` to that folder; its first lines say how. A package without a `web/` folder serves the API only.
 
-To make the packages on a Linux computer, unpack the release's source code and run `tools/package-web.sh` (it checks for the wasm32 target of `rustup`, `trunk` and `wasm-bindgen-cli` at the version `Cargo.lock` names, prints the install command for any that is missing, builds the browser app and writes `dist/sam-web-<version>.tar.zst` and its `.sha256` file). Then run `tools/package-server-linux.sh`: when it finds that package in the same output folder it adds it to the server package as `web/`; `--no-web` leaves it out. The Linux computer needs the internet while it builds, for the Rust packages and for the open fonts that PDFs in Chinese, Japanese and Korean use.
+To make the packages on a Linux computer, unpack the release's source code and run `tools/package-web.sh` (it needs `node` and `python3`, checks for the wasm32 target of `rustup`, `trunk` and `wasm-bindgen-cli` at the version `Cargo.lock` names, prints the install command for any that is missing, builds the browser app and writes `dist/sam-web-<version>.tar.zst` and its `.sha256` file). Then run `tools/package-server-linux.sh`: when it finds that package in the same output folder it adds it to the server package as `web/`; `--no-web` leaves it out. The Linux computer needs the internet while it builds, for the Rust packages and for the open fonts that PDFs in Chinese, Japanese and Korean use.
 
-Details: files are sent with their right types (`application/wasm` for `.wasm`, `text/javascript` for `.js`, `text/css` for `.css`). A file whose name carries a content hash (for example `sam_web-3fa9c01b.wasm`) is cached by the browser for a year; `index.html` and every other file is sent with `no-cache`, so a new release shows at the next visit. The page and the API share one address, so the server adds no cross-origin (CORS) permission, and sign-in uses the same accounts and seats as the desktop. Without `SAM_WEB_DIR` the server serves the API only, as before. If a proxy runs in front (section 4.3), it passes `/` and `/web/` on like every other path.
+Details: files are sent with their right types (`application/wasm` for `.wasm`, `text/javascript` for `.js`, `text/css` for `.css`). A file whose name carries a content hash (for example `sam_web-3fa9c01b.wasm`) is cached by the browser for a year; `index.html` and every other file is sent with `no-cache`, so a new release shows at the next visit. The program lies there compressed too (`.wasm.br`): over https, a browser that takes Brotli gets that copy, less than a quarter of the size, on its first visit. The page and the API share one address, so the server adds no cross-origin (CORS) permission, and sign-in uses the same accounts and seats as the desktop. Without `SAM_WEB_DIR` the server serves the API only, as before. If a proxy runs in front (section 4.3), it passes `/` and `/web/` on like every other path.
 
 ### 4.5 Sign-in with Sam&Sain Cloud (servers run by the cloud service)
 

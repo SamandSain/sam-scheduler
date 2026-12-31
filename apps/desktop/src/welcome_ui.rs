@@ -124,7 +124,7 @@ impl crate::app::App {
         if let Some((fragment, kept, target)) = crate::browser_storage::back_from_sign_in() {
             window.target = target;
             window.finish_in_browser(ctx, fragment, kept);
-        }
+        } else { window.by_itself = true; }
         self.open_dialog(crate::dialogs::Dialog::SignIn(Box::new(window)));
     }
 

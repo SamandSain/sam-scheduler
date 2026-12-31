@@ -240,7 +240,7 @@ impl CompanyCalendars {
             crate::list_dialog::empty_note(ui, "Company calendars are kept on a SAM server. Connect to a server to list and change them; until then you can copy a calendar from the open project or see where a calendar is used.");
             crate::kit::rule(ui);
             let close = ui.horizontal(|ui| {
-                let close = ui.add(crate::kit::cmd("Close").min_size(crate::compat_dictionary::COLUMN_BUTTON)).clicked();
+                let close = crate::compat_dictionary::column_button(ui, true, crate::kit::cmd("Close")).clicked();
                 crate::dialog_help::column_button(ui, "dlg-calendars", crate::compat_dictionary::COLUMN_BUTTON);
                 close
             }).inner;

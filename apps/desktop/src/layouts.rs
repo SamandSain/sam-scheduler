@@ -728,7 +728,7 @@ impl App {
                     })
 .response
 .accessible_name(tr("Built-In Layout"));
-                if ui.add_enabled(!draft.compat_builtin.is_empty(), crate::kit::cmd("Add Built-In Layout").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).with_disabled_hint("Choose a built-in layout from the list first").with_hint("Add the chosen built-in layout to this project's saved layouts and show it").clicked() {
+                if crate::dialogs::side_button(ui, !draft.compat_builtin.is_empty(), crate::kit::cmd("Add Built-In Layout").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).with_disabled_hint("Choose a built-in layout from the list first").with_hint("Add the chosen built-in layout to this project's saved layouts and show it").clicked() {
                     let name = draft.compat_builtin.clone();
                     let replace = draft.file_replace;
                     result = Some((|| {

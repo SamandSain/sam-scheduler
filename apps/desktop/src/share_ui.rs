@@ -340,6 +340,8 @@ impl App {
 
     fn sign_in_for(&mut self, origin: String, target: Target, why: Option<String>) {
         let mut window = crate::sign_in_ui::SignIn::new(origin);
+        #[cfg(target_arch = "wasm32")]
+        { window.by_itself = why.is_none() && matches!(target, Target::Project(_)); }
         (window.target, window.error) = (Some(target), why);
         self.open_dialog(Dialog::SignIn(Box::new(window)));
     }

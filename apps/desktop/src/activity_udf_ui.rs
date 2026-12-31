@@ -727,9 +727,9 @@ impl App {
             });
             ui.vertical(|ui| {
                 let size = egui::vec2(108., 25.);
-                close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
-                add = ui.add(crate::kit::cmd("Add").min_size(size)).clicked();
-                delete = ui.add_enabled(manager.chosen.is_some(), crate::kit::cmd("Delete").min_size(size)).clicked();
+                close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
+                add = crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked();
+                delete = crate::dialogs::side_button(ui, manager.chosen.is_some(), crate::kit::cmd("Delete").min_size(size)).clicked();
                 crate::dialog_help::column_button(ui, "dlg-dictionaries", size);
             });
         });

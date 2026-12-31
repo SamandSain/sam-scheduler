@@ -537,6 +537,18 @@ pub fn baseline_meta(packet_source: &XerSource, working: &XerSource) -> Result<B
     Ok(out)
 }
 
+/// The short name of the baseline the packet's project names as its own.
+pub fn current_baseline(packet_source: &XerSource, working: &XerSource) -> Result<Option<String>> {
+    let (packet, _) = XerDocument::parse_as_compat_loads(packet_source.bytes.clone(), TextEncoding::parse(&packet_source.encoding)?)?;
+    let (own, _) = XerDocument::parse_as_compat_loads(working.bytes.clone(), TextEncoding::parse(&working.encoding)?)?;
+    let (Ok(projects), Ok(own)) = (packet.table("PROJECT"), own.table("PROJECT")) else { return Ok(None) };
+    let (Ok(current), Ok(origin), id, name) = (projects.field("sum_base_proj_id"), projects.field("orig_proj_id"), projects.field("proj_id")?, projects.field("proj_short_name")?) else { return Ok(None) };
+    let own_id = own.field("proj_id")?;
+    let Some(own_id) = own.rows.first().map(|row| row[own_id].as_str()) else { return Ok(None) };
+    let named = projects.rows.iter().find(|row| row[id] == own_id).map(|row| row[current].as_str()).unwrap_or_default();
+    Ok(projects.rows.iter().find(|row| !named.is_empty() && row[id] == named && row[origin] == own_id).map(|row| row[name].clone()))
+}
+
 fn baseline_picker(table: &Table) -> bool {
     table.name == "BASELINE_EXPORT"
         && ["proj_id", "proj_name", "baseline_type", "export_flag", "data_date", "last_update_date"]

@@ -4,7 +4,7 @@ use crate::{
     connection_settings::Settings,
     compat_source::{
         CellEncoding, MAX_VALUE_BYTES, Mapping, ReadScope, SIGNATURE, Scope, Snapshot, Table,
-        count_cell, count_hex_cell, mappings,
+        COUNTED, count_cell, count_hex_cell, counted_sql, mappings_for, project_file, project_of,
     },
 };
 use serde::Serialize;
@@ -306,7 +306,7 @@ async fn read_snapshot(
     };
     let mut mapped = BTreeSet::new();
     let mut remaining = MAX_VALUE_BYTES;
-    for mapping in mappings() {
+    for mapping in mappings_for(scope) {
         if mapping.required.is_empty() {
             if !mapping.scope_columns_available(|table, fields| {
                 validate_columns(tables, table, fields).is_ok()
@@ -322,12 +322,12 @@ async fn read_snapshot(
         let available = columns
 .iter()
 .filter(|(field, column)| {
-                !column.computed && (mapping.business().is_none()
+                !column.computed && (mapping.business().is_none() && project_file(scope).is_none()
                     || expression(mapping.name, field, column.type_id).is_ok())
             })
 .map(|(field, _)| field.clone())
 .collect();
-        let fields = mapping.source_fields(&available);
+        let fields = mapping.source_fields(&available, scope);
         let unread: Vec<_> = columns
 .keys()
 .filter(|field| !fields.contains(field))
@@ -337,10 +337,7 @@ async fn read_snapshot(
             snapshot.unread_columns.insert(mapping.name, unread);
         }
         if mapping.reads(scope) {
-            let project = match scope {
-                ReadScope::Project(id) => Some(id),
-                _ => None,
-            };
+            let project = project_of(scope);
             let sql = read_sql(schema, mapping, &fields, columns, project)?;
             let binary_columns: Vec<_> = fields
 .iter()
@@ -350,6 +347,14 @@ async fn read_snapshot(
             let bound_project = mapping.project_parameter(project);
             let param = bound_project.as_ref().map(|id| id as &dyn ToSql);
             read_rows(client, &sql, param.as_slice(), &binary_columns, &mut remaining, &mut source).await?;
+            snapshot.tables.push(source);
+        }
+    }
+    if matches!(scope, ReadScope::Catalog) {
+        for (name, fields) in COUNTED {
+            let sql = counted_sql(name, |table| format!("{}.{}", quote(schema), quote(table)), |column| format!("CONVERT(nvarchar(max), {column})"), |table| if tables.get(table).is_some_and(|c| c.contains_key("delete_session_id")) { "delete_session_id IS NULL" } else { "1=1" });
+            let mut source = Table::new(name, fields.iter().map(|f| (*f).to_owned()).collect());
+            read_rows(client, &sql, &[], &[false, false], &mut remaining, &mut source).await?;
             snapshot.tables.push(source);
         }
     }

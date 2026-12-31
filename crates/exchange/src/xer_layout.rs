@@ -111,6 +111,11 @@ pub(crate) fn release(profile: &sam_domain::compat_version::Profile) -> (Release
 }
 
 /// The standard columns for `table` in `release`, in the standard order.
+/// The column as an exchange file spells it. A database does not tell capitals from small letters, the readers of such a file do.
+pub(crate) fn spelled(table: &str, column: &str) -> Option<&'static str> {
+    columns(Release::P2512, table)?.into_iter().find(|known| known.eq_ignore_ascii_case(column))
+}
+
 pub(crate) fn columns(release: Release, table: &str) -> Option<Vec<&'static str>> {
     let list = match release {
         Release::P2212 => COMPAT_2212,

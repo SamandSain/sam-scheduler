@@ -3138,6 +3138,9 @@ Tidak ada aktivitas yang cocok dengan pemeriksaan ini.
 Not scheduled yet. Press F9 to schedule.
 Belum dijadwalkan. Tekan F9 untuk menjadwalkan.
 
+Not scheduled yet. Tap here to schedule.
+Belum dijadwalkan. Ketuk di sini untuk menjadwalkan.
+
 Apply Actuals
 Terapkan Aktual
 
@@ -9479,6 +9482,24 @@ Impor Proyek
 
 Created {}.
 {} dibuat.
+
+In the file
+Dalam berkas
+
+All tasks with other dates: {}
+Semua tugas dengan tanggal lain: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: {} sampai {} dalam berkas, {} sampai {} di SAM
+
+Replaced {}. Revision History keeps the version before.
+{} diganti. Riwayat Revisi menyimpan versi sebelumnya.
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Server ini memakai versi SAM yang lebih lama, yang tidak dapat mengganti proyek dengan jenis berkas ini. Pilih Tambah sebagai salinan, atau minta server diperbarui.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Dengan baseline-nya, proyek akan lebih besar daripada yang disimpan SAM. Hapus satu baseline dahulu, atau tambahkan berkas sebagai salinan.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF hanya menyertakan jadwal saat ini. Baseline Anda tetap di SAM.
@@ -25625,6 +25646,66 @@ Pengaturan Cetak...
 
 Import...
 Impor...
+
+Import from a Database...
+Impor dari Basis Data...
+
+Import from a Database
+Impor dari Basis Data
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM tidak mengenal jenis basis data ini. Pilih basis data program penjadwalan Anda.
+
+There is no such file.
+Berkas itu tidak ada.
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Pilih lokasi basis data, lalu tekan Daftar Proyek. Centang proyek yang Anda inginkan: daftar menunjukkan jumlah aktivitas, tanggal selesai, dan perubahan terakhir tiap proyek. Baseline-nya ikut terbawa. Kirim ke SAM Cloud menaruhnya di halaman impor perusahaan Anda; di sana Anda memilih mana yang diimpor dan siapa yang boleh membukanya, serta melihat tanggal selesai di samping milik SAM. Atau simpan sebagai berkas dan buka dengan File > Impor. SAM hanya membaca basis data dan tidak menyimpan kata sandi.
+
+SAM only reads the database. Nothing in it changes.
+SAM hanya membaca basis data. Tidak ada yang berubah di dalamnya.
+
+Database file
+Berkas basis data
+
+Find a project
+Cari proyek
+
+Clear selection
+Hapus pilihan
+
+Last changed
+Terakhir diubah
+
+Projects selected: {}
+Proyek dipilih: {}
+
+Send to SAM Cloud
+Kirim ke SAM Cloud
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Untuk mengirimnya ke SAM Cloud, buka program SAM Cloud dan masuk.
+
+Save as files instead
+Simpan sebagai berkas saja
+
+Save the files
+Simpan berkas
+
+Projects sent to {}: {}. Choose there which ones to import.
+Proyek dikirim ke {}: {}. Pilih di sana mana yang diimpor.
+
+Projects saved in {}: {}
+Proyek disimpan di {}: {}
+
+Could not be read: {}
+Tidak dapat dibaca: {}
+
+Back to the list
+Kembali ke daftar
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Server ini memakai versi SAM yang lebih lama, yang tidak dapat menerima beberapa proyek sekaligus. Simpan sebagai berkas saja.
 
 Undo Last Import...
 Urungkan Impor Terakhir...
@@ -48650,6 +48731,9 @@ File tidak berisi kalender yang disebut proyek; kalender dasar pertamanya yang d
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 File tidak berisi kalender untuk {}: {}. Semuanya memakai kalender proyek.
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM tidak dapat memakai kalender sumber daya {}. Sumber daya ini memakai kalender proyek.
 
 {} left out with {} links: {}.{}
 {} tidak disertakan beserta {} hubungan: {}.{}

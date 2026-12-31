@@ -698,19 +698,19 @@ impl App {
                     if crate::layout::strip_button(ui, "Add").on_hover_text(tr("Add a code value")).clicked() {
                         m.draft = Some(Draft::value(row.id.clone(), None));
                     }
-                    if ui.add_enabled(picked.is_some(), crate::kit::cmd("Copy").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                    if crate::dialogs::side_button(ui, picked.is_some(), crate::kit::cmd("Copy").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         if let Some(v) = picked {
                             crate::dictionary_clipboard::keep(ui.ctx(), "activity-code-value", (v.name.clone(), v.description.clone()));
                         }
                     }
-                    if ui.add_enabled(picked.is_some(), crate::kit::cmd("Cut").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                    if crate::dialogs::side_button(ui, picked.is_some(), crate::kit::cmd("Cut").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         if let Some(v) = picked {
                             crate::dictionary_clipboard::keep(ui.ctx(), "activity-code-value", (v.name.clone(), v.description.clone()));
                             m.remove = Some((row.id.clone(), Some(v.id.clone())));
                         }
                     }
                     // The standard Paste: a new value from the copied one (name and description), its ID still to be typed.
-                    if ui.add_enabled(kept.is_some(), crate::kit::cmd("Paste").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                    if crate::dialogs::side_button(ui, kept.is_some(), crate::kit::cmd("Paste").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         if let Some((name, description)) = kept {
                             let mut d = Draft::value(row.id.clone(), None);
                             d.fields.name = name;
@@ -718,7 +718,7 @@ impl App {
                             m.draft = Some(d);
                         }
                     }
-                    if ui.add_enabled(picked.is_some(), crate::kit::cmd("Delete").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                    if crate::dialogs::side_button(ui, picked.is_some(), crate::kit::cmd("Delete").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         if let Some(v) = picked {
                             m.remove = Some((row.id.clone(), Some(v.id.clone())));
                         }

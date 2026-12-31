@@ -85,8 +85,8 @@ impl App {
             ui.vertical(|ui| {
                 let size = egui::vec2(75., 23.);
                 ui.spacing_mut().button_padding.x = 2.;
-                find_next = ui.add_enabled(!draft.text.is_empty(), crate::kit::cmd("Find Next").min_size(size)).clicked();
-                cancel = ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked();
+                find_next = crate::dialogs::side_button(ui, !draft.text.is_empty(), crate::kit::cmd("Find Next").min_size(size)).clicked();
+                cancel = crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked();
             });
         });
         let mut outcome = None;

@@ -1022,8 +1022,8 @@ impl App {
                 });
             });
             ui.vertical(|ui| {
-                ok = ui.add_enabled(can_apply, crate::theme::main_button("OK", can_apply).min_size(size)).clicked();
-                cancel = ui.add_enabled(!self.lan.busy(), crate::kit::cmd("Cancel").min_size(size)).clicked();
+                ok = crate::dialogs::side_button(ui, can_apply, crate::theme::main_button("OK", can_apply).min_size(size)).clicked();
+                cancel = crate::dialogs::side_button(ui, !self.lan.busy(), crate::kit::cmd("Cancel").min_size(size)).clicked();
                 ui.add_space(crate::layout::SP_MD);
                 crate::dialog_help::column_button(ui, "dlg-baselines", size);
             });

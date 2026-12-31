@@ -26,6 +26,8 @@ macro_rules! xml_schema_file {
 }
 
 pub const PREFIX: &str = xml_ns_prefix!();
+/// The same address in the format's web edition.
+pub const WEB_PREFIX: &str = "http://xmlns.oracle.com/Primavera/P6/V";
 pub const SEGMENT: &str = xml_ns_segment!();
 pub const SCHEMA_FILE: &str = xml_schema_file!();
 

@@ -360,7 +360,7 @@ fn column_modal(ui: &mut egui::Ui, draft: &mut Draft) -> Option<bool> {
 /// it is drawn as a modal over the layout dialog; OK writes into `gantt`. Returns true when OK changed it.
 pub fn options_button(ui: &mut egui::Ui, gantt: &mut GanttSettings) -> bool {
     let ctx = ui.ctx().clone();
-    if ui.add(crate::kit::cmd("Options...").min_size(crate::compat_dictionary::COLUMN_BUTTON)).clicked() {
+    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Options...").min_size(crate::compat_dictionary::COLUMN_BUTTON)).clicked() {
         ctx.data_mut(|d| d.insert_temp(dialog_id(), Draft::new(gantt)));
     }
     let Some(mut draft) = ctx.data(|d| d.get_temp::<Draft>(dialog_id())) else { return false };
@@ -387,7 +387,7 @@ pub fn options_button(ui: &mut egui::Ui, gantt: &mut GanttSettings) -> bool {
 /// for that window, over the Projects chart's options. Returns true when OK changed them.
 pub fn projects_options_button(ui: &mut egui::Ui, options: &mut BarChartOptions) -> bool {
     let ctx = ui.ctx().clone();
-    if ui.add(crate::kit::cmd("Options...").min_size(crate::compat_dictionary::COLUMN_BUTTON)).clicked() {
+    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Options...").min_size(crate::compat_dictionary::COLUMN_BUTTON)).clicked() {
         ctx.data_mut(|d| d.insert_temp(dialog_id(), Draft::projects(options)));
     }
     let Some(mut draft) = ctx.data(|d| d.get_temp::<Draft>(dialog_id())) else { return false };

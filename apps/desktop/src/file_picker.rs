@@ -28,6 +28,8 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
         } else {
             (ui.available_width() - button_room).max(120.)
         };
+        // On a phone the button beside the box stays on the screen.
+        let width = if crate::kit::in_bar(ui) { width.min(crate::kit::beside_commands(ui, f32::INFINITY) - button_room - 16.) } else { width };
         // The picker title names the box for a screen reader.
         let hint = if kind == Kind::Open { "Choose a file with Browse..." } else { "" };
         #[cfg(target_arch = "wasm32")]

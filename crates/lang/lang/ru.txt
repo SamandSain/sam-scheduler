@@ -3138,6 +3138,9 @@ No activities match this check.
 Not scheduled yet. Press F9 to schedule.
 Ещё не рассчитан. Нажмите F9, чтобы рассчитать график.
 
+Not scheduled yet. Tap here to schedule.
+Ещё не рассчитан. Нажмите здесь, чтобы рассчитать график.
+
 Apply Actuals
 Применить фактические данные
 
@@ -9479,6 +9482,24 @@ Import Project
 
 Created {}.
 Создан проект {}.
+
+In the file
+В файле
+
+All tasks with other dates: {}
+Все задачи с другими датами: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: с {} по {} в файле, с {} по {} в SAM
+
+Replaced {}. Revision History keeps the version before.
+{}: проект заменён. История ревизий сохраняет предыдущую версию.
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+На этом сервере более старая версия SAM, которая не может заменить проект файлом такого вида. Выберите «Добавить как копию» или попросите обновить сервер.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+С базовыми планами проект был бы больше, чем хранит SAM. Сначала удалите базовый план или добавьте файл как копию.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF включает только текущий график. Ваши базовые планы остаются в SAM.
@@ -25625,6 +25646,66 @@ Print Setup...
 
 Import...
 Импорт...
+
+Import from a Database...
+Импорт из базы данных...
+
+Import from a Database
+Импорт из базы данных
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM не знает такой базы данных. Выберите базу данных вашей программы планирования.
+
+There is no such file.
+Такого файла нет.
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Укажите, где находится база данных, и нажмите «Показать проекты». Отметьте нужные проекты: в списке видно число работ, окончание и последнее изменение каждого. Их базовые планы придут вместе с ними. «Отправить в SAM Cloud» помещает их на страницу импорта вашей компании. Там вы выбираете, какие импортировать и кто может их открывать, и видите каждое окончание рядом с окончанием SAM. Либо сохраните их в файлы и откройте через Файл > Импорт. SAM только читает базу данных и не хранит пароль.
+
+SAM only reads the database. Nothing in it changes.
+SAM только читает базу данных. В ней ничего не меняется.
+
+Database file
+Файл базы данных
+
+Find a project
+Найти проект
+
+Clear selection
+Снять выделение
+
+Last changed
+Последнее изменение
+
+Projects selected: {}
+Выбрано проектов: {}
+
+Send to SAM Cloud
+Отправить в SAM Cloud
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Чтобы отправить их в SAM Cloud, откройте программу SAM Cloud и войдите.
+
+Save as files instead
+Сохранить вместо этого в файлы
+
+Save the files
+Сохранить файлы
+
+Projects sent to {}: {}. Choose there which ones to import.
+Проекты отправлены в {}: {}. Выберите там, какие импортировать.
+
+Projects saved in {}: {}
+Проекты сохранены в {}: {}
+
+Could not be read: {}
+Не удалось прочитать: {}
+
+Back to the list
+Назад к списку
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+На этом сервере более старая версия SAM, которая не может принять несколько проектов сразу. Сохраните их в файлы.
 
 Undo Last Import...
 Отменить последний импорт...
@@ -48650,6 +48731,9 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 В файле нет календаря {}: {}. Они используют календарь проекта.
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM не смог использовать календарь ресурса {}. Он работает по календарю проекта.
 
 {} left out with {} links: {}.{}
 {} вместе со связями ({}): {}.{}

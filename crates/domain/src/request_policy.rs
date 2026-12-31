@@ -2,8 +2,11 @@
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 /// Compact PreviewCommit adds request/preview_sha256 keys and a 64-byte hash.
 pub const COMMIT_ENVELOPE_BYTES: usize = 96;
+/// A file on its way to a server that reads and lists it first (apps/server/src/bring.rs). It travels as it is, not as text.
+pub const BRING_FILE_BYTES: usize = 64 * 1024 * 1024;
 pub fn limit_for_path(path: &str) -> usize {
-    if path.ends_with("-preview") { MAX_REQUEST_BYTES - COMMIT_ENVELOPE_BYTES }
+    if path.starts_with("/api/v1/bring/") { BRING_FILE_BYTES }
+    else if path.ends_with("-preview") { MAX_REQUEST_BYTES - COMMIT_ENVELOPE_BYTES }
     else { MAX_REQUEST_BYTES }
 }
 pub fn refusal(limit: usize) -> String {

@@ -5,11 +5,12 @@
 //! Types: `.wasm` is `application/wasm`, `.js` and `.mjs` are `text/javascript`, `.css` is `text/css`. A file whose name
 //! carries a content hash (a run of 8 or more hexadecimal digits between `-` or `.` marks, as `sam_web-3fa9c01b.wasm`) may
 //! be cached for a year; `index.html` and every other name is sent with `no-cache`, so a new release shows at the next visit.
+//! A file that has its compressed copy beside it (`<name>.br`) is sent as that copy to a browser that takes it.
 //! Only `GET` and `HEAD` are answered here; every other request keeps the answer it had before (404).
 use axum::{
     Router,
     body::Body,
-    http::{HeaderName, HeaderValue, Method, StatusCode, Uri, header},
+    http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, Uri, header},
     response::{IntoResponse, Response},
 };
 use std::path::{Component, Path, PathBuf};
@@ -41,13 +42,21 @@ pub(crate) fn serve_from_settings(router: Router) -> Router {
 
 /// `router` with the files of `dir` answering every GET or HEAD the API has no route for under `/` and `/web/`.
 pub(crate) fn with_dir(router: Router, dir: PathBuf) -> Router {
-    router.fallback(move |method: Method, uri: Uri| {
+    router.fallback(move |method: Method, uri: Uri, asked: HeaderMap| {
         let dir = dir.clone();
-        async move { answer(&dir, &method, uri.path()).await }
+        async move { answer(&dir, &method, uri.path(), takes_brotli(&asked)).await }
     })
 }
 
-async fn answer(dir: &Path, method: &Method, path: &str) -> Response {
+/// Whether the browser said it takes a file compressed with Brotli (`Accept-Encoding: gzip, br;q=0.9`).
+fn takes_brotli(asked: &HeaderMap) -> bool {
+    asked.get_all(header::ACCEPT_ENCODING).iter().filter_map(|value| value.to_str().ok()).flat_map(|value| value.split(',')).any(|one| {
+        let mut parts = one.split(';').map(str::trim);
+        parts.next() == Some("br") && !parts.any(|part| part.strip_prefix("q=").is_some_and(|q| q.parse::<f32>() == Ok(0.)))
+    })
+}
+
+async fn answer(dir: &Path, method: &Method, path: &str, brotli: bool) -> Response {
     let relative = match file_for(path) {
         Some(relative) => relative,
         None => return StatusCode::NOT_FOUND.into_response(),
@@ -58,9 +67,15 @@ async fn answer(dir: &Path, method: &Method, path: &str) -> Response {
     let full = dir.join(&relative);
     let root = dir.to_path_buf();
     let head = method == Method::HEAD;
-    let read = tokio::task::spawn_blocking(move || read_inside(&root, &full)).await;
+    let read = tokio::task::spawn_blocking(move || {
+        let copy = full.file_name().map(|name| { let mut name = name.to_owned(); name.push(".br"); full.with_file_name(name) }).filter(|copy| copy.is_file());
+        match &copy {
+            Some(copy) if brotli => read_inside(&root, copy).map(|bytes| (bytes, true, true)),
+            _ => read_inside(&root, &full).map(|bytes| (bytes, false, copy.is_some())),
+        }
+    }).await;
     match read {
-        Ok(Some(bytes)) => {
+        Ok(Some((bytes, compressed, two))) => {
             let name = relative.file_name().and_then(|n| n.to_str()).unwrap_or("");
             let length = bytes.len();
             let mut response = Response::new(if head { Body::empty() } else { Body::from(bytes) });
@@ -68,6 +83,8 @@ async fn answer(dir: &Path, method: &Method, path: &str) -> Response {
             headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type(name)));
             headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache_control(name)));
             headers.insert(header::CONTENT_LENGTH, HeaderValue::from(length));
+            if compressed { headers.insert(header::CONTENT_ENCODING, HeaderValue::from_static("br")); }
+            if two { headers.insert(header::VARY, HeaderValue::from_static("accept-encoding")); }
             headers.insert(HeaderName::from_static("x-content-type-options"), HeaderValue::from_static("nosniff"));
             // Nobody may show SAM inside a page of their own and lead a signed-in person's clicks.
             headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
@@ -151,6 +168,31 @@ mod tests {
         for refused in ["/web/", "/web/../x", "/web/a/../../x", "/web//etc/passwd", "/web/a\\b", "/web/%2e%2e/x", "/api/v1/projects", "/other"] {
             assert_eq!(file_for(refused), None, "{refused}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_compressed_copy_goes_to_whoever_takes_it() {
+        let dir = std::env::temp_dir().join(format!("sam-web-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (name, text) in [("a-3fa9c01b.wasm", "the whole program"), ("a-3fa9c01b.wasm.br", "small"), ("b.js", "one")] { std::fs::write(dir.join(name), text).unwrap(); }
+        let ask = |name: &'static str, takes: &'static str| {
+            let dir = dir.clone();
+            async move {
+                let mut asked = HeaderMap::new();
+                asked.insert(header::ACCEPT_ENCODING, HeaderValue::from_static(takes));
+                let answer = answer(&dir, &Method::GET, name, takes_brotli(&asked)).await;
+                let told = |name: header::HeaderName| answer.headers().get(name).map(|value| value.to_str().unwrap().to_owned());
+                let heads = (told(header::CONTENT_ENCODING), told(header::VARY), told(header::CONTENT_TYPE).unwrap(), told(header::CONTENT_LENGTH).unwrap());
+                (String::from_utf8(axum::body::to_bytes(answer.into_body(), 100).await.unwrap().to_vec()).unwrap(), heads)
+            }
+        };
+        let (br, vary, wasm) = (Some("br".to_owned()), Some("accept-encoding".to_owned()), "application/wasm".to_owned());
+        assert_eq!(ask("/web/a-3fa9c01b.wasm", "gzip, deflate, br, zstd").await, ("small".into(), (br, vary.clone(), wasm.clone(), "5".into())));
+        for takes in ["gzip, deflate", "br;q=0, gzip", "brotli"] {
+            assert_eq!(ask("/web/a-3fa9c01b.wasm", takes).await, ("the whole program".into(), (None, vary.clone(), wasm.clone(), "17".into())), "{takes}");
+        }
+        assert_eq!(ask("/web/b.js", "br").await, ("one".into(), (None, None, "text/javascript; charset=utf-8".into(), "3".into())));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

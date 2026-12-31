@@ -59,6 +59,12 @@ pub(crate) struct SignIn {
     cloud: Option<String>,
     /// On Sam&Sain Cloud the SAM password form stays behind a small link until it is asked for.
     use_password: bool,
+    /// The browser's page asks the cloud site by itself: whoever pressed "Open SAM" there is in SAM without another button.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) by_itself: bool,
+    /// When this page set out for the cloud site (egui's time). Somebody who comes back with the browser's Back button finds the form again.
+    #[cfg(target_arch = "wasm32")]
+    leaving: Option<f64>,
     #[cfg(not(target_arch = "wasm32"))]
     in_browser: Option<InBrowser>,
 }
@@ -281,6 +287,10 @@ impl SignIn {
             asked: false,
             cloud: None,
             use_password: false,
+            #[cfg(target_arch = "wasm32")]
+            by_itself: false,
+            #[cfg(target_arch = "wasm32")]
+            leaving: None,
             #[cfg(not(target_arch = "wasm32"))]
             in_browser: None,
         }
@@ -385,6 +395,24 @@ impl SignIn {
         let mut back = false;
         let mut outcome = None;
         self.ask_for_cloud(ctx);
+        #[cfg(target_arch = "wasm32")]
+        {
+            let now = ctx.input(|input| input.time);
+            if self.by_itself && self.asked && self.offer.is_none() {
+                self.by_itself = false;
+                if self.waiting.is_none() && let Some(site) = self.cloud.clone() && crate::browser_storage::first_sign_in_of_this_tab() {
+                    self.start_in_browser(ctx, &site);
+                    self.leaving = self.error.is_none().then_some(now);
+                }
+            }
+            // Until the server has said how people sign in, and while the page is on its way, no form stands here to be filled in for nothing.
+            if self.offer.is_some() || self.leaving.is_some_and(|since| now - since < 8.) {
+                theme::heading(ui, "Sign In");
+                ui.label(tr("Signing in…"));
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                return (false, None);
+            }
+        }
         if let Some(receiver) = &self.waiting {
             match receiver.try_recv() {
                 Ok(Ok(account)) => {
@@ -426,7 +454,7 @@ impl SignIn {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(380.);
+                ui.set_width(kit::beside_commands(ui, 380.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.label(egui::RichText::new(trs(format!("Server: {}", self.origin.trim()))).color(theme::SECONDARY));
                 if offered {
@@ -446,7 +474,7 @@ impl SignIn {
                 if !simple {
                 crate::layout::form_grid("sign-in").show(ui, |ui| {
                     let caption = ui.label(tr("Account"));
-                    let account = ui.add_enabled_ui(!busy, |ui| ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.account))).inner.labelled_by(caption.id);
+                    let account = ui.add_enabled_ui(!busy, |ui| ui.add_sized([field_width(ui), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.account))).inner.labelled_by(caption.id);
                     if !self.focused {
                         account.request_focus();
                         self.focused = true;
@@ -502,10 +530,13 @@ impl SignIn {
     }
 }
 
+/// As wide as a name needs, or what a phone has beside the captions.
+fn field_width(ui: &egui::Ui) -> f32 { (kit::beside_commands(ui, 380.) - 130.).min(crate::layout::W_LONG - 60.) }
+
 /// A password field in a form grid row: its caption, then the text drawn as dots. Returns the field's response.
 pub(crate) fn password_field(ui: &mut egui::Ui, caption: &str, value: &mut String) -> egui::Response {
     let label = ui.label(told(caption));
-    ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(value).password(true)).labelled_by(label.id)
+    ui.add_sized([field_width(ui), ui.spacing().interact_size.y], egui::TextEdit::singleline(value).password(true)).labelled_by(label.id)
 }
 
 #[cfg(test)]

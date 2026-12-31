@@ -573,10 +573,10 @@ impl Editor {
             });
             ui.vertical(|ui| {
                 let size = egui::vec2(100., 24.);
-                if ui.add_enabled(idle, crate::kit::cmd("OK").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, idle, crate::kit::cmd("OK").min_size(size)).clicked() {
                     outcome = Outcome::Ok;
                 }
-                if ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked() {
                     outcome = Outcome::Cancel;
                 }
                 ui.add_space(crate::layout::SP_MD);
@@ -585,24 +585,24 @@ impl Editor {
                     Grid::If => self.chosen_path.as_ref().is_some_and(|p| !p.is_empty()),
                     _ => self.chosen_row.is_some(),
                 };
-                if ui.add_enabled(on_group, crate::kit::cmd("Change").min_size(size)).on_hover_text(tr("All of the following / Any of the following")).clicked() {
+                if crate::dialogs::side_button(ui, on_group, crate::kit::cmd("Change").min_size(size)).on_hover_text(tr("All of the following / Any of the following")).clicked() {
                     self.change();
                 }
-                if ui.add(crate::kit::cmd("Add").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked() {
                     self.add();
                 }
                 // The 25.12 release enables Delete and Copy with the top "All of the following" row picked, and Cut only on a row of
                 // its own; on the top row they change nothing.
-                if ui.add_enabled(chosen || on_group, crate::kit::cmd("Delete").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, chosen || on_group, crate::kit::cmd("Delete").min_size(size)).clicked() {
                     self.delete();
                 }
-                if ui.add_enabled(chosen, crate::kit::cmd("Cut").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, chosen, crate::kit::cmd("Cut").min_size(size)).clicked() {
                     self.cut();
                 }
-                if ui.add_enabled(chosen || on_group, crate::kit::cmd("Copy").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, chosen || on_group, crate::kit::cmd("Copy").min_size(size)).clicked() {
                     self.copy();
                 }
-                if ui.add_enabled(self.can_paste(), crate::kit::cmd("Paste").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, self.can_paste(), crate::kit::cmd("Paste").min_size(size)).clicked() {
                     self.paste();
                 }
                 ui.horizontal(|ui| {

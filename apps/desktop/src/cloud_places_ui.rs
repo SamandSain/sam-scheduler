@@ -363,7 +363,7 @@ impl CloudPlaces {
         let work = project_file(&sending.id).and_then(|file| spawn("sam-cloud-send", ctx, move || {
             // An ID that is taken is a question to the person, not a mistake.
             let taken = Cell::new(false);
-            let answer = cloud_app::with_server(&server, |client| client.bring_in(file.clone(), Some(&id)).inspect_err(|error| taken.set(error.status == Some(409))));
+            let answer = cloud_app::with_server(&server, |client| client.bring_in(file.clone(), Some(&id), None).inspect_err(|error| taken.set(error.status == Some(409))));
             match answer { Ok(project) => Ok(Sent::There(project)), Err(why) if taken.get() => Ok(Sent::Taken(why)), Err(why) => Err(why) }
         }).map_err(|error| format!("Could not start the request: {error}")));
         match work { Ok(answer) => self.sent = Some((address, Some(answer))), Err(error) => self.error = Some(error) }

@@ -234,11 +234,11 @@ impl<'a> Btn<'a> {
 
 /// One command button at the column's width: the icon at the left, the caption centred in the rest.
 pub fn button(ui: &mut egui::Ui, b: Btn) -> egui::Response {
-    button_at(ui, b, COLUMN_W)
+    button_at(ui, b, egui::vec2(COLUMN_W, BUTTON_H))
 }
 
 /// As [`button`], at least `width` wide (a command column's one width).
-fn button_at(ui: &mut egui::Ui, b: Btn, width: f32) -> egui::Response {
+fn button_at(ui: &mut egui::Ui, b: Btn, size: egui::Vec2) -> egui::Response {
     let mn = Mn::parse(tr(b.caption));
     let color = if !b.enabled {
         theme::DISABLED_TEXT
@@ -253,7 +253,7 @@ fn button_at(ui: &mut egui::Ui, b: Btn, width: f32) -> egui::Response {
         None => icons::blank(ICON),
     };
     // A caption never wraps inside its button ("Modify..." broke onto two lines at the column's width).
-    let mut button = egui::Button::new((icon, egui::Atom::grow(), text, egui::Atom::grow())).wrap_mode(egui::TextWrapMode::Extend).min_size(egui::vec2(width, BUTTON_H));
+    let mut button = egui::Button::new((icon, egui::Atom::grow(), text, egui::Atom::grow())).wrap_mode(egui::TextWrapMode::Extend).min_size(size);
     // The default button is SAM blue while it can be pressed; disabled it is drawn plain, as every disabled button.
     if b.default && b.enabled {
         button = button.fill(theme::BLUE);
@@ -317,9 +317,118 @@ pub fn dismissed<T>(window: &egui::ModalResponse<T>) -> bool {
     if window.backdrop_response.clicked() { window.response.should_close() } else { window.should_close() }
 }
 
-/// The right-hand column of commands.
+/// On a phone a window's commands stand in a bar at the foot of the screen, under the thumb. Beside the controls there is no room for them:
+/// the window scrolled sideways, and "Sign In" was out of sight (30 Dec 2026). Which windows are on a phone is said once, by the app.
+pub fn set_small(ctx: &egui::Context, on: bool) { ctx.data_mut(|d| d.insert_temp(egui::Id::new("kit-small-screen"), on)); }
+pub fn small(ctx: &egui::Context) -> bool { ctx.data(|d| d.get_temp::<bool>(egui::Id::new("kit-small-screen"))).unwrap_or(false) }
+
+/// Whether the commands of this ui go into the bar: it belongs to a window, and the screen is a phone's. A pane of the main screen keeps its own.
+pub fn in_bar(ui: &egui::Ui) -> bool { ui.layer_id().order == egui::Order::Foreground && small(ui.ctx()) }
+
+/// A button of the bar is as high as a finger needs; the space around it.
+const BAR_BUTTON_H: f32 = 40.;
+const BAR_GAP: f32 = 8.;
+
+fn bar_key(window: egui::LayerId) -> egui::Id { egui::Id::new("kit-command-bar-height").with(window) }
+
+/// How high the bar of a window is drawn: `window_place` and the window's room leave it free.
+fn set_bar_height(ui: &egui::Ui, height: f32) {
+    let (key, pass) = (bar_key(ui.layer_id()), ui.ctx().cumulative_pass_nr());
+    let known = ui.ctx().data(|d| d.get_temp::<(u64, f32)>(key));
+    ui.ctx().data_mut(|d| d.insert_temp(key, (pass, height)));
+    if known.is_none_or(|(_, known)| (known - height).abs() > 0.5) { ui.ctx().request_discard("the command bar of a phone"); }
+}
+
+/// How high the bar of this window was a moment ago; nothing in a window without one.
+pub fn bar_height(ctx: &egui::Context, window: egui::LayerId) -> f32 {
+    if !small(ctx) { return 0.; }
+    ctx.data(|d| d.get_temp::<(u64, f32)>(bar_key(window))).filter(|(pass, _)| ctx.cumulative_pass_nr() <= pass + 2).map_or(0., |(_, height)| height)
+}
+
+/// Where a window stands: in the middle of the screen, on a phone in the middle of what its bar leaves.
+pub fn window_place(ctx: &egui::Context, id: egui::Id) -> egui::Area {
+    let up = bar_height(ctx, egui::LayerId::new(egui::Order::Foreground, id)) / 2.;
+    egui::Modal::default_area(id).anchor(egui::Align2::CENTER_CENTER, egui::vec2(0., -up))
+}
+
+/// A part of a window that is drawn over the screen's foot. It stays above its window, whatever is pressed last.
+fn bar_part<R>(ui: &egui::Ui, salt: impl std::hash::Hash + std::fmt::Debug, at: egui::Pos2, add: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<R> {
+    let (ctx, window, enabled, visible) = (ui.ctx().clone(), ui.layer_id(), ui.is_enabled(), ui.is_visible());
+    let area = egui::Area::new(window.id.with("kit-command-bar").with(salt)).order(egui::Order::Foreground).fade_in(false).constrain(false).fixed_pos(at);
+    ctx.set_sublayer(window, area.layer());
+    area.show(&ctx, |ui| {
+        if !enabled { ui.disable(); }
+        if !visible { ui.set_invisible(); }
+        add(ui)
+    })
+}
+
+/// What the bar of a window knows: the pass it counts in, how wide each button wants to be that came so far, and the same of the pass before.
+#[derive(Clone, Default)]
+struct Bar { pass: u64, wants: Vec<f32>, known: Vec<f32> }
+
+/// Where the buttons of these widths stand in a bar `across` points wide: each with its row, its left edge and its width, and how many rows
+/// there are. A row is filled to its end. Four alike stand two and two, not three and one.
+fn bar_rows(across: f32, wants: &[f32]) -> (Vec<(usize, f32, f32)>, usize) {
+    let fill = |most: usize| {
+        let mut rows: Vec<Vec<f32>> = vec![vec![]];
+        for want in wants {
+            let want = want.clamp(COLUMN_W - 24., across);
+            let row = rows.last().expect("a row");
+            if !row.is_empty() && (row.len() == most || row.iter().sum::<f32>() + row.len() as f32 * BAR_GAP + want > across) { rows.push(vec![]); }
+            rows.last_mut().expect("a row").push(want);
+        }
+        rows
+    };
+    let first = fill(usize::MAX);
+    let even = fill(wants.len().div_ceil(first.len()).max(1));
+    let rows = if even.len() == first.len() { even } else { first };
+    let places = rows.iter().enumerate().flat_map(|(n, row)| {
+        let more = (across - row.iter().sum::<f32>() - (row.len().max(1) - 1) as f32 * BAR_GAP).max(0.) / row.len().max(1) as f32;
+        let mut left = 0.;
+        row.iter().map(move |want| { let place = (n, left, want + more); left += want + more + BAR_GAP; place }).collect::<Vec<_>>()
+    }).collect();
+    (places, rows.len())
+}
+
+/// The next button of this window's bar. Every kind of command column comes here (`command_column`, the dialog frame's column, a window's own
+/// one), so a window that has two of them has one bar.
+pub fn bar_button(ui: &egui::Ui, widget: impl egui::Widget) -> egui::Response {
+    let (ctx, key, pass) = (ui.ctx(), egui::Id::new("kit-bar").with(ui.layer_id()), ui.ctx().cumulative_pass_nr());
+    let mut bar = ctx.data(|d| d.get_temp::<Bar>(key)).unwrap_or_default();
+    if bar.pass != pass {
+        // What the last pass had is what this one is laid out for; a window that was closed for a while begins anew.
+        let known = if pass > bar.pass + 2 { vec![] } else { std::mem::take(&mut bar.wants) };
+        bar = Bar { pass, wants: vec![], known };
+    }
+    let (n, screen) = (bar.wants.len(), ctx.content_rect());
+    let new = n >= bar.known.len();
+    if new { bar.known.push(0.); }
+    let (places, rows) = bar_rows(screen.width() - 2. * BAR_GAP, &bar.known);
+    let height = BAR_GAP + rows as f32 * (BAR_BUTTON_H + BAR_GAP);
+    if n == 0 {
+        let rect = egui::Rect::from_min_max(egui::pos2(screen.left(), screen.bottom() - height), screen.max);
+        bar_part(ui, "ground", rect.min, |ui| {
+            let (_, space) = ui.allocate_space(rect.size());
+            ui.painter().rect_filled(space, 0., theme::CANVAS);
+            ui.painter().hline(space.x_range(), space.top(), Stroke::new(1., theme::BORDER));
+        });
+        set_bar_height(ui, height);
+    }
+    let (row, left, width) = places[n];
+    let at = egui::pos2(screen.left() + BAR_GAP + left, screen.bottom() - height + BAR_GAP + row as f32 * (BAR_BUTTON_H + BAR_GAP));
+    let response = bar_part(ui, n, at, |ui| ui.add_sized(egui::vec2(width, BAR_BUTTON_H), widget)).inner;
+    let want = response.intrinsic_size().map_or(0., |size| size.x.ceil());
+    if new || (want - bar.known[n]).abs() > 0.5 { ctx.request_discard("the buttons of a phone's bar"); }
+    bar.wants.push(want);
+    ctx.data_mut(|d| d.insert_temp(key, bar));
+    response
+}
+
+/// The right-hand column of commands; on a phone the bar at the foot of the screen.
 pub struct Column<'a> {
     ui: &'a mut egui::Ui,
+    bar: bool,
     /// The column's one width: the reference's 120 points, or its widest caption's button when that is wider.
     width: f32,
     /// The widest button drawn this frame.
@@ -331,13 +440,14 @@ pub struct Column<'a> {
 /// buttons stay one width (end test pass, 4 Dec 2026: "Remove Administrator" and "Take Exclusive Access" stood out of
 /// their columns).
 pub fn command_column<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut Column) -> R) -> R {
+    if in_bar(ui) { return ui.vertical(|ui| add(&mut Column { ui, bar: true, width: COLUMN_W, widest: COLUMN_W })).inner; }
     ui.vertical(|ui| {
         let key = ui.id().with("kit-command-column-width");
         let width = ui.ctx().data(|d| d.get_temp::<f32>(key)).unwrap_or(COLUMN_W).max(COLUMN_W);
         ui.set_width(width);
         ui.spacing_mut().item_spacing.y = SP_XS;
         let (inner, widest) = {
-            let mut column = Column { ui, width, widest: COLUMN_W };
+            let mut column = Column { ui, bar: false, width, widest: COLUMN_W };
             let inner = add(&mut column);
             (inner, column.widest)
         };
@@ -365,15 +475,15 @@ pub fn commands_width(ui: &egui::Ui) -> Option<f32> {
 /// How wide the controls beside a command column are: `wanted`, or less where the column would be pushed off the screen. A caption is
 /// longer in some languages, and the screen of a browser is small (25 Dec 2026: seven windows cut their buttons in German at 1000 points).
 pub fn beside_commands(ui: &egui::Ui, wanted: f32) -> f32 {
-    let column = commands_width(ui).unwrap_or(COLUMN_W);
+    let column = if in_bar(ui) { 0. } else { COLUMN_GAP + commands_width(ui).unwrap_or(COLUMN_W) };
     let around = ui.spacing().window_margin.sum().x + 24. + ui.spacing().scroll.allocated_width() + 10.;
-    wanted.min((ui.ctx().content_rect().width() - around - COLUMN_GAP - column).max(200.))
+    wanted.min((ui.ctx().content_rect().width() - around - column).max(200.))
 }
 
 /// The columns of a list as they are drawn: as given, or in a window with a command column narrowed to the room beside it, the widest
 /// first. The headings and every row ask here with the same columns, so they stay in line.
 fn held<'a, 'c>(ui: &egui::Ui, cols: &'c [Col<'a>]) -> std::borrow::Cow<'c, [Col<'a>]> {
-    if commands_width(ui).is_none() { return cols.into(); }
+    if commands_width(ui).is_none() && bar_height(ui.ctx(), ui.layer_id()) == 0. { return cols.into(); }
     let most = beside_commands(ui, f32::INFINITY) - (panel_width(ui, cols) - cols_width(cols));
     if cols_width(cols) <= most { return cols.into(); }
     let mut cols = cols.to_vec();
@@ -395,12 +505,12 @@ impl Column<'_> {
         // A button's parts (icon, space, caption, space) sit one icon spacing apart, inside the button's padding.
         let needs = (text + ICON + 2. * spacing.button_padding.x + 3. * spacing.icon_spacing).ceil();
         self.widest = self.widest.max(needs);
-        let response = button_at(self.ui, b, self.width);
+        let response = if self.bar { bar_button(self.ui, |ui: &mut egui::Ui| button_at(ui, b, egui::Vec2::ZERO)) } else { button_at(self.ui, b, egui::vec2(self.width, BUTTON_H)) };
         b.enabled && pressed(self.ui, &response)
     }
     /// The gap between two groups of buttons.
     pub fn gap(&mut self) {
-        self.ui.add_space(SP_SM);
+        if !self.bar { self.ui.add_space(SP_SM); }
     }
     /// The ui, for what the column holds besides buttons.
     pub fn ui(&mut self) -> &mut egui::Ui {
@@ -1610,6 +1720,17 @@ pub fn table_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, mut cell: impl
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_phone_s_bar_fills_its_rows() {
+        let rows = |across: f32, wants: &[f32]| { let (places, rows) = bar_rows(across, wants); let mut count = vec![0; rows]; for (row, left, width) in &places { count[*row] += 1; assert!(*left >= 0. && left + width <= across + 0.1, "{left} {width}"); } count };
+        assert_eq!(rows(374., &[80., 90., 85.]), [3]);
+        assert_eq!(rows(374., &[80., 90., 85., 70.]), [2, 2]);
+        assert_eq!(rows(374., &[110., 90., 150., 100., 210., 90., 90.]), [3, 2, 2]);
+        assert_eq!(rows(374., &[900., 90.]), [1, 1]);
+        assert_eq!(rows(828., &[110.; 6]), [6]);
+        assert_eq!(rows(374., &[80.]), [1]);
+    }
 
     #[test]
     fn a_command_keeps_its_icon_in_every_language() {

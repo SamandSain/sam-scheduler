@@ -256,6 +256,37 @@ impl Session {
         self.replace(next);
         Ok(ids)
     }
+    /// For a project just read from a file: every baseline the file holds with it, and the one the file calls the project's own in that
+    /// place. Not a step to undo. Returns how many there are; a project that has baselines already stays as it is.
+    pub fn take_file_baselines(&mut self) -> Result<usize> {
+        if !self.state.baselines.is_empty() || self.document().source_xer.is_none() { return Ok(0) }
+        let context = sam_exchange::project_import::ImportContext::from_settings(&self.document().settings);
+        let found = sam_exchange::baseline_import::from_document(self.document(), context.clone())?;
+        if found.is_empty() { return Ok(0) }
+        let current = sam_exchange::baseline_import::current(self.document(), context)?;
+        let mut next = self.state.clone();
+        for (label, document, meta) in found {
+            name(&label)?;
+            validate(&document)?;
+            let own = current.as_deref() == Some(label.as_str());
+            let mut label = label.trim().to_owned();
+            // Two of one name in a file are two baselines all the same.
+            let first = label.clone();
+            for n in 2.. {
+                if !next.baselines.values().any(|b| b.raw_name().is_some_and(|name| name.trim() == label)) { break; }
+                label = format!("{first} ({n})");
+            }
+            let baseline = Baseline::capture(&BaselineContent { kind: BaselineKind::Snapshot, name: label, source_revision: 1, document, calculation: None, leveled: None })?.with_meta(meta);
+            let id = baseline.id();
+            if own { next.baseline_assignments.insert(BaselineSlot::Project, id.clone()); }
+            next.baselines.insert(id, baseline);
+        }
+        validate_saved(&next)?;
+        if json(&next)?.len() as u64 > crate::MAX_FILE_BYTES { return Err("with them the project would be larger than SAM keeps".into()); }
+        let count = next.baselines.len();
+        self.state = next;
+        Ok(count)
+    }
     /// Stage an independent copy of a readable snapshot in this project. The copy
     /// repeats the source's frozen document, calculation and revision byte for
     /// byte; only its name, and so its identity, differs. `None` uses the default name.

@@ -553,9 +553,9 @@ impl Editor {
                     // The standard buttons: Close, Add, Delete, Cut, Copy, Paste, then the four arrows.
                     ui.vertical(|ui| {
                         let size = egui::vec2(108., 25.);
-                        close = ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
+                        close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(size)).clicked();
                         for (label, enabled, what) in [("Add", true, EpsAct::Add), ("Delete", on, EpsAct::Delete), ("Cut", on, EpsAct::Cut), ("Copy", on, EpsAct::Copy), ("Paste", can_paste, EpsAct::Paste)] {
-                            if ui.add_enabled(enabled, crate::kit::cmd(label).min_size(size)).clicked() {
+                            if crate::dialogs::side_button(ui, enabled, crate::kit::cmd(label).min_size(size)).clicked() {
                                 act = Some(what);
                             }
                         }

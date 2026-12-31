@@ -226,6 +226,7 @@ impl Store {
             if token != preview.preview_sha256 {
                 return Err(Failure::PreviewMismatch);
             }
+            let file = match &request.source { FileSource::Xer { bytes, .. } | FileSource::Xml { bytes } => Some(sam_domain::sha256(bytes)), FileSource::Xlsx { .. } => None };
             for (project, state) in preview.import.projects.iter().zip(&staged.states) {
                 let id = &project.project;
                 // A project set to schedule automatically is calculated when it is saved, as every later save is
@@ -258,6 +259,7 @@ impl Store {
                     // Stored like every other revision: the XER once in sam_xer_sources, its roles recorded.
                     super::xer_sources::insert_revision(&tx, id, next, &bytes, state, Some(&actor.id)).await?;
                 }
+                super::bring_in::came_from(&tx, id, project.expected_revision + 1, file.as_deref()).await?;
             }
             if obs_changed {
                 obs::write_directory(&tx, actor, &after_obs).await?;

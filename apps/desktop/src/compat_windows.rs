@@ -161,29 +161,29 @@ pub(crate) fn group_sort_window(ctx: &egui::Context, gs: &mut GroupSort) -> Opti
                     if ui.add(crate::theme::primary_button("OK").min_size(size)).clicked() {
                         close = Some(true);
                     }
-                    if ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked() {
                         close = Some(false);
                     }
                     ui.add_space(crate::layout::SP_MD);
-                    if ui.add(crate::kit::cmd("Add").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked() {
                         gs.draft.sort.push((0, true));
                         gs.picked = Some(gs.draft.sort.len() - 1);
                     }
                     // The standard behaviour keeps Delete on with its blank row selected; SAM's takes the picked row, else the last one.
                     let picked = gs.picked.filter(|&i| i < gs.draft.sort.len());
-                    if ui.add(crate::kit::cmd("Delete").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, true, crate::kit::cmd("Delete").min_size(size)).clicked() {
                         if let Some(i) = picked.or(gs.draft.sort.len().checked_sub(1)) {
                             gs.draft.sort.remove(i);
                         }
                         gs.picked = None;
                     }
-                    if ui.add_enabled(picked.is_some_and(|i| i > 0), crate::kit::cmd("Move Up").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, picked.is_some_and(|i| i > 0), crate::kit::cmd("Move Up").min_size(size)).clicked() {
                         if let Some(i) = picked {
                             gs.draft.sort.swap(i, i - 1);
                             gs.picked = Some(i - 1);
                         }
                     }
-                    if ui.add_enabled(picked.is_some_and(|i| i + 1 < gs.draft.sort.len()), crate::kit::cmd("Move Down").min_size(size)).clicked() {
+                    if crate::dialogs::side_button(ui, picked.is_some_and(|i| i + 1 < gs.draft.sort.len()), crate::kit::cmd("Move Down").min_size(size)).clicked() {
                         if let Some(i) = picked {
                             gs.draft.sort.swap(i, i + 1);
                             gs.picked = Some(i + 1);
@@ -252,19 +252,19 @@ pub(crate) fn group_sort_window(ctx: &egui::Context, gs: &mut GroupSort) -> Opti
                 if ui.add(crate::theme::primary_button("OK").min_size(size)).clicked() {
                     act = Some(GroupSortAct::Ok);
                 }
-                if ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Cancel").min_size(size)).clicked() {
                     act = Some(GroupSortAct::Cancel);
                 }
                 ui.add_space(crate::layout::SP_MD);
-                if ui.add(crate::kit::cmd("Apply").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Apply").min_size(size)).clicked() {
                     act = Some(GroupSortAct::Apply);
                 }
                 // The standard behaviour keeps Delete on with its blank Group By row selected; it takes the band away.
-                if ui.add(crate::kit::cmd("Delete").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Delete").min_size(size)).clicked() {
                     gs.draft.group = None;
                 }
                 ui.add_space(crate::layout::SP_MD);
-                if ui.add(crate::kit::cmd("Sort...").min_size(size)).clicked() {
+                if crate::dialogs::side_button(ui, true, crate::kit::cmd("Sort...").min_size(size)).clicked() {
                     gs.before = gs.draft.sort.clone();
                     gs.sorting = true;
                 }

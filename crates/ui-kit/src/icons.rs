@@ -618,7 +618,7 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::ProjectAccess => I::ProjectAccess,
         // EPPM Connections holds the EPPM server and database connection settings, beside Database Connection Settings.
         Cmd::DatabaseConnectionSettings | Cmd::EppmConnections => I::DbSettings,
-        Cmd::OpenCompatDatabase => I::DbOpen,
+        Cmd::OpenCompatDatabase | Cmd::BringDatabase => I::DbOpen,
         Cmd::ProjectCopyDelete => I::ProjectCopy,
         Cmd::WorkOffline => I::Offline,
         Cmd::RevisionHistory => I::History,

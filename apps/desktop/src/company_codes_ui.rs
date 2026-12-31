@@ -366,7 +366,7 @@ impl Shared {
         let color = self.fields.value_color.trim().to_ascii_uppercase();
         let color = (!color.is_empty()).then_some(color);
         crate::layout::button_strip(ui, |ui| {
-            if ui.add_enabled(existing.is_none() && !id.is_empty(), crate::kit::cmd("Add Value").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+            if crate::dialogs::side_button(ui, existing.is_none() && !id.is_empty(), crate::kit::cmd("Add Value").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                 let mut definition = entry.definition.clone();
                 let parent = self.fields.value_parent.trim();
                 definition.values.push(CodeValue {
@@ -376,7 +376,7 @@ impl Shared {
                 });
                 change = Some(Change::SaveType { scope: entry.scope.clone(), expected_revision: entry.revision, definition });
             }
-            if ui.add_enabled(existing.is_some(), crate::kit::cmd("Save Value").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+            if crate::dialogs::side_button(ui, existing.is_some(), crate::kit::cmd("Save Value").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                 let mut definition = entry.definition.clone();
                 if let Some(value) = definition.values.iter_mut().find(|value| value.id == id) {
                     let parent = self.fields.value_parent.trim();
@@ -396,7 +396,7 @@ impl Shared {
                     }
                 }
             }
-            if ui.add_enabled(existing.is_some(), crate::kit::cmd("Remove Value").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+            if crate::dialogs::side_button(ui, existing.is_some(), crate::kit::cmd("Remove Value").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                 let mut definition = entry.definition.clone();
                 definition.values.retain(|value| value.id != id);
                 change = Some(Change::SaveType { scope: entry.scope.clone(), expected_revision: entry.revision, definition });

@@ -162,7 +162,7 @@ impl FromRequestParts<Store> for Account {
 pub(crate) fn router(store: Store) -> Router {
     let api = application_api(store.clone());
     let site = crate::cloud_sign_in::config().ok().flatten().map(|config| config.site);
-    api.clone().merge(crate::agents::router(store.clone(), api)).merge(crate::progress_links::router(store.clone())).merge(crate::outside::router(store.clone())).merge(crate::live::router(store))
+    api.clone().merge(crate::agents::router(store.clone(), api)).merge(crate::progress_links::router(store.clone())).merge(crate::bring::router(store.clone())).merge(crate::outside::router(store.clone())).merge(crate::live::router(store))
 .layer(axum::middleware::from_fn(move |request, next| crate::company_home::from_the_site(site.clone(), request, next)))
 }
 
@@ -551,11 +551,16 @@ async fn project_catalog(State(store): State<Store>, account: Account) -> Result
     Ok(project_response(catalog))
 }
 
-/// SAM's own project file as the body; `id` when it is to be added under another ID than its own.
+/// SAM's own project file as the body; `id` when it is to be added under another ID than its own, `replace` (the version here now)
+/// when it is to take the place of the project with its ID; `file` is the SHA-256 of the file it was read from.
 #[derive(serde::Deserialize)]
-struct NewId { id: Option<String> }
-async fn new_project_file(State(store): State<Store>, account: Account, Query(NewId { id }): Query<NewId>, body: Bytes) -> Result<Response, Failure> {
-    Ok(project_response(store.bring_in(&account, body.to_vec(), id).await?))
+struct NewId { id: Option<String>, replace: Option<i64>, file: Option<String> }
+async fn new_project_file(State(store): State<Store>, account: Account, Query(NewId { id, replace, file }): Query<NewId>, body: Bytes) -> Result<Response, Failure> {
+    if file.as_ref().is_some_and(|sum| sum.len() != 64 || !sum.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))) { return Err(Failure::Invalid("file is not a SHA-256.".into())); }
+    Ok(project_response(match replace {
+        Some(revision) => store.replace_with_file(&account, body.to_vec(), revision, file).await?,
+        None => store.bring_in(&account, body.to_vec(), id, file).await?,
+    }))
 }
 
 async fn project_checker(

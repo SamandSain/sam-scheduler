@@ -324,10 +324,12 @@ impl App {
         });
         ui.add_space(crate::layout::SP_SM);
         ui.horizontal(|ui| {
-            ui.set_width(WIDTH + 12.);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                close = ui.add_enabled(!busy, crate::kit::cmd("Close").min_size(egui::vec2(97., 30.))).clicked();
-                run = ui.add_enabled(!busy && !draft.selected.is_empty(), crate::theme::main_button("Run Report", !busy && !draft.selected.is_empty()).min_size(egui::vec2(97., 30.)))
+            if !crate::kit::in_bar(ui) { ui.set_width(WIDTH + 12.); }
+            // On a phone the two stand in the bar, which takes what stands in a column.
+            let layout = if crate::kit::in_bar(ui) { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::right_to_left(egui::Align::Center) };
+            ui.with_layout(layout, |ui| {
+                close = crate::dialogs::side_button(ui, !busy, crate::kit::cmd("Close").min_size(egui::vec2(97., 30.))).clicked();
+                run = crate::dialogs::side_button(ui, !busy && !draft.selected.is_empty(), crate::theme::main_button("Run Report", !busy && !draft.selected.is_empty()).min_size(egui::vec2(97., 30.)))
 .on_disabled_hover_text(if busy { tr("The report is running.") } else { tr("Choose a project on the left, then press the right arrow (or double-click it) to add it to Selected Projects.") })
 .clicked();
                 if busy {

@@ -74,6 +74,14 @@ pub(crate) fn leave_to_sign_in(origin: &str, site: &str, target: Option<&sam_dom
     window.location().assign(&url).map_err(|_| CANNOT.to_owned())
 }
 
+/// Whether this tab has not asked for a sign-in by itself yet; from now on it has. After Sign Out, or back from the cloud site without an
+/// answer, the person decides.
+pub(crate) fn first_sign_in_of_this_tab() -> bool {
+    const ASKED: &str = "sam.asked-by-itself";
+    let Some(store) = this_tab() else { return false };
+    matches!(store.get_item(ASKED), Ok(None)) && store.set_item(ASKED, "1").is_ok()
+}
+
 /// What the cloud site sent back and what this tab kept, once: both are cleared here, and the code leaves the address bar.
 /// None when this page was opened in any other way.
 pub(crate) fn back_from_sign_in() -> Option<(String, String, Option<sam_domain::sharing::Target>)> {

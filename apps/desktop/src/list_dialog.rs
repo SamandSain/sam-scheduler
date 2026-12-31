@@ -59,9 +59,9 @@ pub(crate) fn caption(ui: &mut egui::Ui, text: &str) {
 pub(crate) fn move_buttons(ui: &mut egui::Ui, can: TreeArrows) -> ArrowPress {
     use crate::icons::{atom, IconId};
     let mut press = ArrowPress::default();
-    caption(ui, "Move the row");
+    if !crate::kit::small(ui.ctx()) { caption(ui, "Move the row"); }
     let mut one = |ui: &mut egui::Ui, icon: IconId, label: &str, tip: &str, on: bool| -> bool {
-        ui.add_enabled(on, egui::Button::new((atom(icon, 14.), label)).min_size(COLUMN_BUTTON)).on_hover_text(told(tip)).on_disabled_hover_text(told(tip)).clicked()
+        crate::compat_dictionary::column_button(ui, on, egui::Button::new((atom(icon, 14.), label))).on_hover_text(told(tip)).on_disabled_hover_text(told(tip)).clicked()
     };
     press.up = one(ui, IconId::MoveUp, "Move Up", "Move the row up, before the row above it", can.up);
     press.down = one(ui, IconId::MoveDown, "Move Down", "Move the row down, after the row below it", can.down);

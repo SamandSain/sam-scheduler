@@ -205,7 +205,7 @@ impl Draft {
                         }).response.labelled_by(label.id);
                         self.source_edited |= before != self.source;
                         changed |= before != self.source;
-                        if ui.add_enabled(!source_saved || changed, crate::kit::cmd("Save Settings").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+                        if crate::dialogs::side_button(ui, !source_saved || changed, crate::kit::cmd("Save Settings").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                             action = Some(Action::Save { close: false });
                         }
                     });
@@ -288,16 +288,16 @@ impl Draft {
             });
         let ready = source_saved && !changed;
         let close = crate::layout::button_strip(ui, |ui| {
-            if ui.add_enabled(!busy && !dirty, crate::kit::cmd("Refresh group").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+            if crate::dialogs::side_button(ui, !busy && !dirty, crate::kit::cmd("Refresh group").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                 action = Some(Action::Refresh);
             }
-            if ui.add_enabled(writable && ready, crate::kit::cmd("Preview Level").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+            if crate::dialogs::side_button(ui, writable && ready, crate::kit::cmd("Preview Level").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                 action = Some(Action::Preview);
             }
-            if ui.add_enabled(writable && self.preview.is_some(), crate::kit::cmd("Accept and Commit").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
+            if crate::dialogs::side_button(ui, writable && self.preview.is_some(), crate::kit::cmd("Accept and Commit").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                 action = Some(Action::Accept);
             }
-            ui.add_enabled(!busy, crate::kit::cmd("Close").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked()
+            crate::dialogs::side_button(ui, !busy, crate::kit::cmd("Close").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked()
         }).inner;
         if close && writable && self.source_edited && !ready {
             action = Some(Action::Save { close: true });

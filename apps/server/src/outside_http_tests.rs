@@ -37,6 +37,8 @@ async fn an_owner_and_a_spreadsheet_see_dates_and_nothing_else_until_the_link_is
         let (status, html, headers) = open(&app, &format!("/o/{token}")).await;
         assert_eq!(status, StatusCode::OK);
         assert!(headers[header::CONTENT_SECURITY_POLICY].to_str().unwrap().starts_with("default-src 'none'") && !html.contains("SAM_NONCE") && !html.contains("Harbour"));
+        // Its last line leads to SAM, and tells nobody which page the reader came from.
+        assert!(html.contains("rel=\"noopener noreferrer\"") && html.contains("Made in SAM</a>"));
         let show = async || open(&app, &format!("/o/{token}/show")).await;
         let (status, text, _) = show().await;
         let seen: Value = serde_json::from_str(&text).unwrap();

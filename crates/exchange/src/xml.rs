@@ -186,6 +186,18 @@ pub fn schema_release(namespace: &str) -> Option<sam_domain::compat_version::Rel
     sam_domain::compat_version::Release::parse(release).filter(|r| r.label() == release)
 }
 
+/// Many programs write the schema only where it is to be found (`xsi:schemaLocation`), and leave its name off the elements. The release that
+/// stands there, of the program's own schema or of its API's (`.../the standard/the standard behaviour/V18.1/API/BusinessObjects`).
+fn release_in_location(raw: &[u8]) -> Option<sam_domain::compat_version::Release> {
+    let head = String::from_utf8_lossy(&raw[..raw.len().min(8192)]);
+    let root = &head[head.find("<APIBusinessObjects")?..];
+    let root = &root[..root.find('>')?];
+    let at = root.find("schemaLocation")?;
+    let named = &root[at + root[at..].find("/V")? + 2..];
+    let release = named.split('/').next()?;
+    (named[release.len()..].starts_with("/API/BusinessObjects")).then(|| sam_domain::compat_version::Release::parse(release)).flatten().filter(|r| r.label() == release)
+}
+
 /// The release an XML's schema namespace names, read from the start of the file without parsing it.
 pub fn release_in_bytes(bytes: &[u8]) -> Option<sam_domain::compat_version::Release> {
     let head = String::from_utf8_lossy(&bytes[..bytes.len().min(8192)]);
@@ -200,6 +212,13 @@ impl CompatXmlDocument {
         let root = &doc.nodes[0];
         // Any release's V<major>.<minor> schema namespace (V22.12, V25.12, V8.2,...): the elements are the same names.
         let release = schema_release(&root.namespace);
+        if release.is_none() && root.name == "APIBusinessObjects" && (root.namespace.is_empty() || root.namespace.ends_with("/API/BusinessObjects"))
+            && let Some(release) = release_in_location(&doc.raw).or_else(|| root.namespace.strip_prefix(crate::xml_namespace::WEB_PREFIX).and_then(|r| sam_domain::compat_version::Release::parse(r.strip_suffix("/API/BusinessObjects")?))) {
+            let own = root.namespace.clone();
+            for n in &mut doc.nodes { if n.namespace == own { n.namespace = COMPAT_NAMESPACE.into(); } }
+            doc.source_namespace = Some(crate::xml_namespace::namespace(&release.label()));
+            return Ok(doc);
+        }
         if root.name == "Project" {
             return Err("This is a Microsoft Project XML file, not the XML SAM's XML commands read (the file SAM's own XML export writes). Use workspace preview-msp or import-msp xml for a Microsoft Project file.".into());
         }

@@ -16,6 +16,13 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan preview-availability SERVER_ORIGIN PROJECT_ID REQUEST.json
   lan commit-availability SERVER_ORIGIN PROJECT_ID REQUEST.json PREVIEW_SHA256
   lan projects SERVER_ORIGIN
+  lan bring SERVER_ORIGIN FILE_OR_FOLDER [MORE ...] [--go] [--same newest|versions|copies] [--again newer|skip|replace|copy] [--encoding utf8|windows1252] [--log NEW_LOG.json]
+    (every project of a folder and the folders inside it onto the server: .mpp, .mpx, .xml, .xer and .schd files. Without --go it only
+     reads them and shows each project's finish in its old program beside SAM's. --same says what happens to files that hold the same
+     project: only the newest by its data date, all of them as versions one after the other, or each older one as a project of its own.
+     --again says it for a project the server has already. newer, the ordinary way: a file that has not changed is left out, a newer one
+     takes the place of a project nobody has worked on in SAM since it came, and any other is left as it is and named. replace puts the
+     file in its place all the same and needs an administrator. The version before always stays in Revision History.)
   lan import-file SERVER_ORIGIN FILE CONTEXT.json [encoding=windows1252|utf8] [policy=POLICY] [replace=IDS] [copy=IDS] [PREVIEW_SHA256]
     (the easy way to put a project file on the server: it reads an XER file, or a SAM XML file whose name ends .xml, and builds
      the request itself. Administrator only. CONTEXT.json holds the four local calculation choices, for example
@@ -280,6 +287,7 @@ fn check_approval_word(args: &[&str]) -> Result<(), String> {
 fn run_inner(args: &[&str]) -> Result<u8, String> {
     if let Some(result) = super::lan_passwords::run(args) { return result; }
     if let Some(result) = super::lan_import_file::run(args) { return result; }
+    if let Some(result) = super::bring::run(args) { return result; }
     if let Some(result) = super::sharing::lan(args) { return result; }
     if let ["project-checker", origin, request, output @ ..] = args && output.len() <= 1 {
         let request = sam_compare::read_json(std::path::Path::new(request))?;

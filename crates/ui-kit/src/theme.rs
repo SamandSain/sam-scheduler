@@ -247,8 +247,13 @@ impl Modal {
     }
     pub fn show<T>(self, ctx: &egui::Context, content: impl FnOnce(&mut egui::Ui) -> T) -> egui::ModalResponse<T> {
         let id = self.id;
-        egui::Modal::new(id).show(ctx, |ui| {
-            let room = ctx.content_rect().height() - ui.spacing().window_margin.sum().y - 56.;
+        egui::Modal::new(id).area(crate::kit::window_place(ctx, id)).show(ctx, |ui| {
+            let room = ctx.content_rect().height() - ui.spacing().window_margin.sum().y - 56. - crate::kit::bar_height(ctx, ui.layer_id());
+            if crate::kit::small(ctx) {
+                // On a phone a wide window scrolls inside the screen.
+                let across = ctx.content_rect().width() - ui.spacing().window_margin.sum().x - 24.;
+                return fit_scroll_both(ui, ("sam-modal-body", id), egui::vec2(across, room.max(120.)), content);
+            }
             fit_scroll(ui, ("sam-modal-body", id), room.max(120.), content)
         })
     }

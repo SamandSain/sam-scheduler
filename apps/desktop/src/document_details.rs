@@ -173,7 +173,7 @@ impl App {
                             if ui.small_button(tr("Edit")).clicked() {
                                 draft = Some(Draft { record: row.clone(), replace: true, ..self.document_name_lists() });
                             }
-                            if ui.add_enabled(used_by.is_empty(), crate::kit::cmd("Remove").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)).small())
+                            if crate::dialogs::side_button(ui, used_by.is_empty(), crate::kit::cmd("Remove").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)).small())
 .on_disabled_hover_text(tr("Unlink the document from its activities first"))
 .clicked()
                             {

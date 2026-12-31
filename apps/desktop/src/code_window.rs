@@ -351,7 +351,7 @@ impl State {
 }
 
 fn sized(ui: &mut egui::Ui, enabled: bool, text: &str) -> bool {
-    ui.add_enabled(enabled, crate::kit::cmd(text).min_size(BUTTON)).clicked()
+    crate::dialogs::side_button(ui, enabled, crate::kit::cmd(text).min_size(BUTTON)).clicked()
 }
 
 /// The options menu over a grid: Expand All and Collapse All, then the caller's own items after a separator; the caption alone when

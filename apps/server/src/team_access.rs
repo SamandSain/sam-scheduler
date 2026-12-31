@@ -44,7 +44,8 @@ pub(crate) fn covers(administrator: bool) -> bool { on() || (administrator && ad
 fn setting(name: &str) -> bool { settings::var(name).and_then(|text| parse(name, &text).ok()).unwrap_or(false) }
 
 /// `SAM_EDITORS_ADD_PROJECTS`: whether every editor seat may make a project or bring one in from a file, not only an
-/// administrator. Replacing or deleting a project, and the company's own lists, stay with the administrators.
+/// administrator. Replacing or deleting a project, and the company's own lists, stay with the administrators; only a project that nobody has
+/// worked on since they brought it do they bring again from a newer file (store/bring_in.rs).
 pub(crate) fn editors_add_projects() -> bool {
     #[cfg(test)]
     if let Ok(on) = TEST_ADD.try_with(|on| *on) { return on; }
@@ -66,6 +67,9 @@ pub(crate) fn settings_problem() -> Option<String> {
 /// Whether account `a` is one the rule covers; the first parameter is whether that is everyone, and not only administrators.
 const COVERED: &str = "($1 OR EXISTS (SELECT 1 FROM sam_admins d WHERE d.account_id = a.account_id))";
 
+/// The projects that are kept apart (bring.rs) are only for the administrators the rule covers ($5: whether it covers them by themselves).
+const APART: &str = "(NOT EXISTS (SELECT 1 FROM sam_projects_apart x WHERE x.project_id = p.project_id) OR ($5 AND EXISTS (SELECT 1 FROM sam_admins d WHERE d.account_id = a.account_id)))";
+
 const PROFILE: &str = "CASE WHEN EXISTS (SELECT 1 FROM sam_account_seats s WHERE s.account_id = a.account_id AND s.seat = 'viewer') THEN 'Viewer' ELSE 'Editor' END";
 
 /// Gives the team's role where an account has none: on `project` or every project, for `account` or every account. Rows
@@ -74,12 +78,29 @@ async fn fill(tx: &Transaction<'_>, account: Option<&str>, project: Option<&str>
     tx.execute(&format!(
         "INSERT INTO sam_project_memberships (project_id, account_id, profile, granted_by_obs)
          SELECT p.project_id, a.account_id, {PROFILE}, '' FROM sam_projects p CROSS JOIN sam_accounts a
-         WHERE a.deleted_at IS NULL AND {COVERED} AND NOT (lower(a.account_id) = ANY($4))
+         WHERE a.deleted_at IS NULL AND {COVERED} AND {APART} AND NOT (lower(a.account_id) = ANY($4))
            AND ($2::text IS NULL OR a.account_id = $2) AND ($3::text IS NULL OR p.project_id = $3)
            AND NOT EXISTS (SELECT 1 FROM sam_guests g WHERE g.account_id = a.account_id)
            AND NOT EXISTS (SELECT 1 FROM sam_project_memberships m WHERE m.project_id = p.project_id AND m.account_id = a.account_id)
-         ON CONFLICT (project_id, account_id) DO NOTHING"), &[&on(), &account, &project, &seats::exempt()]).await?;
+         ON CONFLICT (project_id, account_id) DO NOTHING"), &[&on(), &account, &project, &seats::exempt(), &administrators()]).await?;
     Ok(())
+}
+
+/// Lets some people into a project, each by their seat; whoever is in already stays as they are, and guests are not on the team.
+pub(crate) async fn open_for(tx: &Transaction<'_>, project: &str, people: &[String]) -> Result<(), Failure> {
+    tx.execute(&format!(
+        "INSERT INTO sam_project_memberships (project_id, account_id, profile) SELECT $1, a.account_id, {PROFILE} FROM sam_accounts a
+         WHERE a.account_id = ANY($2) AND a.deleted_at IS NULL AND NOT a.disabled AND NOT EXISTS (SELECT 1 FROM sam_guests g WHERE g.account_id = a.account_id)
+         ON CONFLICT (project_id, account_id) DO NOTHING"), &[&project, &people]).await?;
+    Ok(())
+}
+
+/// Lets everybody on the team into a project that is no longer kept apart, by the rule or, where a team keeps its projects apart, one by one.
+pub(crate) async fn open_for_all(tx: &Transaction<'_>, id: &str) -> Result<(), Failure> {
+    tx.execute("DELETE FROM sam_projects_apart WHERE project_id = $1", &[&id]).await?;
+    if on() { return project(tx, Some(id)).await; }
+    let people: Vec<String> = tx.query("SELECT account_id FROM sam_accounts WHERE NOT (lower(account_id) = ANY($1))", &[&seats::exempt()]).await?.iter().map(|row| row.get(0)).collect();
+    open_for(tx, id, &people).await
 }
 
 /// After a project was made or saved, or (with `None`) after OBS assignments were written again.

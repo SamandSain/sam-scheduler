@@ -16,6 +16,7 @@ mod exercises;
 mod class;
 mod week;
 mod progress_links;
+mod bring;
 mod live;
 mod live_steps;
 mod open_answers;
@@ -430,6 +431,7 @@ async fn serve(store: Store, listen: Listen, shutdown: impl std::future::Future<
 .map_err(|error| Failure::Invalid(format!("The server could not listen on {}: {error}. Check that no other program uses that port and that SAM_LISTEN is an address of this computer.", listen.address)))?;
     let address = listener.local_addr().map_err(Failure::internal)?;
     tokio::spawn(live::watch(store.clone()));
+    tokio::spawn(bring::work(store.clone()));
     let open_projects = store.live.clone();
     let shutdown = async move {
         shutdown.await;

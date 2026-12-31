@@ -669,7 +669,7 @@ fn existing_ids(store: &sam_storage::Workspace) -> Result<Vec<String>, AgentErro
 /// A saved identity for the formats whose command line import has no approval hash of its own: it binds the format,
 /// the file's bytes, the import context, the options and the projects the workspace holds now.
 fn own_identity(format: &str, imported: &Imported, existing: &[String]) -> Result<String, AgentError> {
-    let bound = json!([format, imported.file_sha256, imported.request.context, imported.request.format, existing, imported.request.copy]);
+    let bound = json!([format, imported.file_sha256, imported.request.context, imported.request.format, existing, imported.request.copy, imported.request.replace]);
     Ok(sam_domain::sha256(&serde_json::to_vec(&bound).map_err(|e| AgentError::new(Code::Internal, e.to_string()))?))
 }
 
@@ -894,8 +894,9 @@ pub(crate) static IMPORT_MSP: ReviewedTarget = ReviewedTarget {
     area: Area::Exchange,
     targets: Targets::Local,
     effect: Effect::Project,
-    summary: "Import a Microsoft Project file, .mpp, XML or MPX (one project with its resources and assignments) as a new project, reviewed.",
-    schema: || import_schema(json!({"format": one_of(&["xml", "mpp", "mpx"], "The file's format (default xml; an .mpp file is seen by itself).")})),
+    summary: "Import a Microsoft Project file, .mpp, XML or MPX (one project with its resources and assignments) as a new project, or in place of the one with its ID, reviewed.",
+    schema: || import_schema(json!({"format": one_of(&["xml", "mpp", "mpx"], "The file's format (default xml; an .mpp file is seen by itself)."),
+        "replace": replace_property()})),
     example: || json!({"file": "D:\\Plans\\incoming\\plan.xml", "context": context_example(), "format": "xml"}),
     stage: stage_msp_import,
 };
@@ -926,19 +927,41 @@ fn single_check(imported: &Imported, msp: bool) -> Result<(Value, sam_commands::
     }
 }
 
+/// The project as it is saved: a new one, or with `replace` the next version of the one the workspace has.
+fn single_target(imported: &Imported, store: &sam_storage::Workspace, session: sam_commands::Session, existing: &[String], msp: bool) -> Result<sam_commands::Session, AgentError> {
+    let id = session.document().input.project.id.clone();
+    let replace = imported.request.replace.as_ref();
+    if let Some(other) = replace.and_then(|asked| asked.keys().find(|asked| **asked != id)) {
+        return Err(AgentError::invalid(format!("replace names {other}, and the file holds project {id}.")));
+    }
+    if !existing.contains(&id) {
+        return if replace.is_some_and(|asked| !asked.is_empty()) { Err(AgentError::invalid(format!("Project {id} is not in the workspace, so there is nothing to replace."))) } else { Ok(session) };
+    }
+    let Some(revision) = replace.and_then(|asked| asked.get(&id)) else {
+        let how = if msp { "; name it in replace to save the file as its next version" } else { "; this import creates a new project" };
+        return Err(AgentError::new(Code::InvalidEdit, format!("Project {id} is already in the workspace{how}.")));
+    };
+    let mut stored = sam_commands::Session::open(store, &id).map_err(AgentError::from_storage)?;
+    if stored.revision() != *revision {
+        return Err(AgentError::new(Code::RevisionConflict, format!("Project {id} is at revision {} now, not {revision}. Read it again.", stored.revision())));
+    }
+    stored.take_newer_file(session.state()).map_err(AgentError::from_command)?;
+    Ok(stored)
+}
+
 fn stage_single(ask: &TargetAsk<'_>, msp: bool, label: &'static str, run: TargetRunFn) -> Result<Staged, AgentError> {
     let imported = read_import(ask)?;
     let store = local_store(ask, label)?;
     let (report, session, approval) = single_check(&imported, msp)?;
-    let id = session.document().input.project.id.clone();
     let existing = existing_ids(store)?;
-    if existing.contains(&id) {
-        return Err(AgentError::new(Code::InvalidEdit, format!("Project {id} is already in the workspace; this import creates a new project.")));
-    }
+    let target = single_target(&imported, store, session, &existing, msp)?;
     let mut lines = file_lines(label, &imported);
     report_lines(label, &report, &mut lines);
+    if target.revision() > 0 {
+        lines.push(import_line(label, "Replaces", format!("revision {}, which stays in Revision History", target.revision())));
+    }
     let identity = match approval {
-        Some(approval) => sam_domain::sha256(&serde_json::to_vec(&json!([approval, imported.file_sha256, existing])).map_err(|e| AgentError::new(Code::Internal, e.to_string()))?),
+        Some(approval) => sam_domain::sha256(&serde_json::to_vec(&json!([approval, imported.file_sha256, existing, imported.request.replace])).map_err(|e| AgentError::new(Code::Internal, e.to_string()))?),
         None => own_identity(label, &imported, &existing)?,
     };
     Ok(Staged::target(identity, lines, vec![], json!({"import": report}), run))
@@ -946,13 +969,11 @@ fn stage_single(ask: &TargetAsk<'_>, msp: bool, label: &'static str, run: Target
 
 fn commit_single(ask: &TargetAsk<'_>, msp: bool, label: &'static str) -> Result<Value, AgentError> {
     let imported = read_import(ask)?;
-    let (report, mut session, approval) = single_check(&imported, msp)?;
+    let (report, session, approval) = single_check(&imported, msp)?;
     let mut store = ask.opened.writable_store()?;
     let id = session.document().input.project.id.clone();
     let existing = existing_ids(&store)?;
-    if existing.contains(&id) {
-        return Err(AgentError::new(Code::InvalidEdit, format!("Project {id} is already in the workspace; this import creates a new project.")));
-    }
+    let mut session = single_target(&imported, &store, session, &existing, msp)?;
     let _ = (label, approval);
     let revision = session.save(&mut store).map_err(AgentError::from_storage)?;
     Ok(json!({"project": id, "saved_revision": revision, "import": report}))

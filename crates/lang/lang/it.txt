@@ -3138,6 +3138,9 @@ Nessuna attività corrisponde a questa verifica.
 Not scheduled yet. Press F9 to schedule.
 Non ancora schedulato. Premere F9 per schedulare.
 
+Not scheduled yet. Tap here to schedule.
+Non ancora schedulato. Tocchi qui per schedulare.
+
 Apply Actuals
 Applica consuntivi
 
@@ -9479,6 +9482,24 @@ Importa progetto
 
 Created {}.
 Creato {}.
+
+In the file
+Nel file
+
+All tasks with other dates: {}
+Tutte le attività con altre date: {}
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: dal {} al {} nel file, dal {} al {} in SAM
+
+Replaced {}. Revision History keeps the version before.
+{} sostituito. La Cronologia revisioni conserva la versione precedente.
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Questo server ha una versione meno recente di SAM, che non può sostituire un progetto con questo tipo di file. Scegliere Aggiungi come copia, oppure chiedere l'aggiornamento del server.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Con le sue baseline il progetto sarebbe più grande di quanto SAM conservi. Eliminare prima una baseline, oppure aggiungere il file come copia.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF include solo il programma corrente. Le baseline restano in SAM.
@@ -25625,6 +25646,66 @@ Imposta stampante...
 
 Import...
 Importa...
+
+Import from a Database...
+Importa da un database...
+
+Import from a Database
+Importa da un database
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM non conosce questo tipo di database. Scegliere il database del proprio programma di pianificazione.
+
+There is no such file.
+Questo file non esiste.
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Indicare dove si trova il database, poi premere Elenca progetti. Spuntare i progetti desiderati: l'elenco mostra per ciascuno il numero di attività, la fine e l'ultima modifica. Le loro baseline li accompagnano. Invia a SAM Cloud li mette nella pagina di importazione della propria azienda, dove si sceglie quali importare e chi può aprirli, e si vede ogni fine accanto a quella di SAM. Oppure salvarli come file e aprirli con File > Importa. SAM legge soltanto il database e non conserva la password.
+
+SAM only reads the database. Nothing in it changes.
+SAM legge soltanto il database. Nulla vi cambia.
+
+Database file
+File di database
+
+Find a project
+Trova un progetto
+
+Clear selection
+Annulla selezione
+
+Last changed
+Ultima modifica
+
+Projects selected: {}
+Progetti selezionati: {}
+
+Send to SAM Cloud
+Invia a SAM Cloud
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Per inviarli a SAM Cloud, aprire il programma SAM Cloud e accedere.
+
+Save as files instead
+Salva invece come file
+
+Save the files
+Salva i file
+
+Projects sent to {}: {}. Choose there which ones to import.
+Progetti inviati a {}: {}. Scegliere lì quali importare.
+
+Projects saved in {}: {}
+Progetti salvati in {}: {}
+
+Could not be read: {}
+Non leggibili: {}
+
+Back to the list
+Torna all'elenco
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Questo server ha una versione meno recente di SAM, che non può ricevere più progetti insieme. Salvarli invece come file.
 
 Undo Last Import...
 Annulla ultima importazione...
@@ -48650,6 +48731,9 @@ Il file non contiene il calendario indicato dal progetto; viene usato il suo pri
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 Il file non contiene il calendario di {}: {}. Usano il calendario del progetto.
+
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM non ha potuto usare il calendario della risorsa {}. Lavora con il calendario del progetto.
 
 {} left out with {} links: {}.{}
 {} esclusa con {} collegamenti: {}.{}

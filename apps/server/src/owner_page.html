@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Schedule</title>
-<!-- The page for an owner (outside.rs): dates, milestones and progress of one project. It loads nothing else, talks only to this server and changes nothing. -->
+<!-- The page for an owner (outside.rs): dates, milestones and progress of one project. It loads nothing else, talks only to this server and changes nothing; the line at its end is a link somebody has to press. -->
 <style nonce="SAM_NONCE">
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#f4f5f7;color:#1c2736;font:17px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
@@ -15,6 +15,7 @@ h1,h2,.big{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#12
 ol{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #dce0e6;border-radius:10px}li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:13px 18px;border-bottom:1px solid #dce0e6}li:last-child{border-bottom:0}
 li b{font-weight:500;overflow-wrap:anywhere}li time{color:#4b5667;white-space:nowrap}li i{font-style:normal;color:#1e7a5e;font-weight:700}li.done b{color:#4b5667}li.next{background:#eef4f8}li.next b,li.next time{font-weight:600;color:#12233b}
 footer{margin-top:30px;color:#4b5667;font-size:15px}#whole{margin-top:18vh;text-align:center;font-size:19px}
+#made{margin-top:44px;padding-top:14px;border-top:1px solid #dce0e6;font-size:14px}#made a{color:#4b5667;text-decoration:none;display:inline-flex;gap:8px;align-items:center}#made a:hover{color:#12233b;text-decoration:underline}
 </style>
 <main>
 <div id="whole" role="status"></div>
@@ -25,6 +26,8 @@ footer{margin-top:30px;color:#4b5667;font-size:15px}#whole{margin-top:18vh;text-
 <div class="bar" id="bar" role="img"><i></i></div><p id="done"></p>
 <section id="stones"><h2></h2><ol id="list"></ol></section>
 <footer id="asof"></footer>
+<!-- noreferrer: the website is not told which page the reader came from. -->
+<p id="made"><a href="https://samandsain.com/sam-scheduler" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#1b6390"/><g fill="#fff"><rect x="5" y="6" width="9" height="3" rx="1"/><rect x="8" y="10.6" width="10" height="3" rx="1" fill="#f0a04b"/><rect x="11" y="15.2" width="8" height="3" rx="1"/></g></svg>Made in SAM</a></p>
 </div>
 </main>
 <noscript><p>This page needs JavaScript.</p></noscript>

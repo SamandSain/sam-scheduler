@@ -10,7 +10,7 @@ pub(crate) const COLUMN_BUTTON: egui::Vec2 = egui::vec2(108., 25.);
 /// One button of the standard side column in a list window that draws its own column (the dialog frame's column is
 /// found drawing their commands in rows or at their text's width.
 pub(crate) fn column_button(ui: &mut egui::Ui, enabled: bool, button: egui::Button<'_>) -> egui::Response {
-    ui.add_enabled(enabled, button.min_size(COLUMN_BUTTON))
+    crate::dialogs::side_button(ui, enabled, button.min_size(COLUMN_BUTTON))
 }
 
 /// What a "Display:..." menu item does when it is not a greyed caption.

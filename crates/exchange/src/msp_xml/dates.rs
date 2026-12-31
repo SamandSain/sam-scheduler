@@ -114,6 +114,8 @@ fn data_date(p: &mut Project) {
 #[derive(Clone, Debug, Default)]
 pub struct FileDates {
     rows: Vec<Row>,
+    /// SAM wrote the file: its dates are SAM's own, and there is nothing to compare.
+    sams: bool,
 }
 #[derive(Clone, Debug)]
 struct Row {
@@ -123,36 +125,52 @@ struct Row {
     finish: String,
     calendar: Option<std::sync::Arc<Calendar>>,
 }
+impl Row {
+    /// The end of one shift and the start of the next are the same moment of work.
+    fn same(&self, a: &str, b: &str) -> bool {
+        a.get(..16) == b.get(..16) || at(a).zip(at(b)).zip(self.calendar.as_deref()).is_some_and(|((a, b), c)| (a - b).num_days().abs() < 400 && work_between(c, a, b) == Some(0))
+    }
+}
+/// A task with other dates in SAM than in the file: its start and its finish there and here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Apart {
+    pub task: String,
+    pub file: [String; 2],
+    pub sam: [String; 2],
+}
 impl FileDates {
     pub(crate) fn of(p: &Project) -> Self {
-        if sams(p) {
-            return Self::default();
-        }
         let calendars: BTreeMap<i64, std::sync::Arc<Calendar>> = p.calendars.iter().map(|c| (c.uid, std::sync::Arc::new(c.clone()))).collect();
-        Self { rows: p.tasks.iter().filter(|t| leaf(t)).filter_map(|t| Some(Row {
+        Self { sams: sams(p), rows: p.tasks.iter().filter(|t| leaf(t)).filter_map(|t| Some(Row {
             id: t.id.trim().to_owned(), label: label(t), start: t.file_start.clone()?, finish: t.file_finish.clone()?,
             calendar: calendar_of(p, t).and_then(|c| calendars.get(&c.uid)).cloned(),
         })).collect() }
     }
+    /// Each activity with its start and finish in the file.
+    pub fn rows(&self) -> impl Iterator<Item = (&str, &str, &str)> { self.rows.iter().map(|row| (row.id.as_str(), row.start.as_str(), row.finish.as_str())) }
+    fn compared(&self) -> &[Row] { if self.sams { &[] } else { &self.rows } }
     /// The activities whose start in SAM is another than the file's, with the file's start.
     pub fn other_starts(&self, sam: impl Fn(&str) -> Option<(String, String)>) -> Vec<(String, String)> {
-        self.rows.iter().filter_map(|row| {
+        self.compared().iter().filter_map(|row| {
             let (start, _) = sam(&row.id)?;
-            let same = start.get(..16) == row.start.get(..16) || at(&start).zip(at(&row.start)).zip(row.calendar.as_deref())
-.is_some_and(|((a, b), c)| (a - b).num_days().abs() < 400 && work_between(c, a, b) == Some(0));
-            (!same).then(|| (row.id.clone(), row.start.clone()))
+            (!row.same(&start, &row.start)).then(|| (row.id.clone(), row.start.clone()))
+        }).collect()
+    }
+    /// Every activity with other dates in SAM than in the file.
+    pub fn apart(&self, sam: impl Fn(&str) -> Option<(String, String)>) -> Vec<Apart> {
+        self.compared().iter().filter_map(|row| {
+            let (start, finish) = sam(&row.id)?;
+            let differ = !(row.same(&start, &row.start) && row.same(&finish, &row.finish));
+            differ.then(|| Apart { task: row.label.clone(), file: [row.start.clone(), row.finish.clone()], sam: [start, finish] })
         }).collect()
     }
     /// One sentence for the import report from SAM's start and finish of each activity; None when the file has no dates to compare.
     pub fn compare(&self, sam: impl Fn(&str) -> Option<(String, String)>) -> Option<String> {
         let (mut all, mut different, mut last, mut sams_last) = (0, Vec::new(), String::new(), String::new());
-        for row in &self.rows {
+        for row in self.compared() {
             let Some((start, finish)) = sam(&row.id) else { continue };
-            // The end of one shift and the start of the next are the same moment of work.
-            let same = |a: &str, b: &str| a.get(..16) == b.get(..16) || at(a).zip(at(b)).zip(row.calendar.as_deref())
-.is_some_and(|((a, b), c)| (a - b).num_days().abs() < 400 && work_between(c, a, b) == Some(0));
             all += 1;
-            if !(same(&start, &row.start) && same(&finish, &row.finish)) { different.push(row.label.clone()); }
+            if !(row.same(&start, &row.start) && row.same(&finish, &row.finish)) { different.push(row.label.clone()); }
             if row.finish > last { last.clone_from(&row.finish); }
             if finish > sams_last { sams_last = finish; }
         }
