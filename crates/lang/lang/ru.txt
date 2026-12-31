@@ -666,6 +666,9 @@ SAM Scheduler {}\nОперационная система: веб-браузер
 Version {}
 Версия {}
 
+Made for {}
+Сделано для: {}
+
 Plan, schedule and track projects.
 Планируйте, составляйте графики и контролируйте проекты.
 
@@ -3135,11 +3138,11 @@ A Check Schedule view is on: only the activities the check flags are listed. Cho
 No activities match this check.
 Нет работ, соответствующих этой проверке.
 
-Not scheduled yet. Press F9 to schedule.
-Ещё не рассчитан. Нажмите F9, чтобы рассчитать график.
-
 Not scheduled yet. Tap here to schedule.
 Ещё не рассчитан. Нажмите здесь, чтобы рассчитать график.
+
+Not scheduled yet. Press F9 to schedule.
+Ещё не рассчитан. Нажмите F9, чтобы рассчитать график.
 
 Apply Actuals
 Применить фактические данные
@@ -5708,6 +5711,9 @@ Publish Project Website writes a folder of web pages, which the browser cannot. 
 
 Opening a database file is not available in the browser.
 Открытие файла базы данных в браузере недоступно.
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+База данных находится внутри вашей сети, где браузер не может до неё добраться. Используйте SAM на компьютере в этой сети; проекты всё равно попадут в SAM Cloud.
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 «Отправить проект» открывает почтовую программу этого компьютера, чего браузер не может. Используйте Файл > Экспорт... и вложите скачанный файл в письмо.
@@ -9342,6 +9348,12 @@ Committed WBS changes. Refresh the project to see them ({}).
 Committed {} WBS row changes.
 Зафиксировано изменений строк ИСР: {}.
 
+Not imported:
+Не импортировано:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+На этом сервере более старая версия SAM, которая не может заменить проект файлом такого вида. Выберите «Добавить как копию» или попросите обновить сервер.
+
 Choose a file name for the export.
 Выберите имя файла для экспорта.
 
@@ -9399,9 +9411,6 @@ Choose the file to import.
 A project with that ID already exists. Import does not overwrite existing projects.
 Проект с таким ID уже существует. Импорт не перезаписывает существующие проекты.
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} уже есть в этом рабочем пространстве, поэтому эта копия добавляется как новый проект {}.
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): работ: {}, связей: {}, календарей: {}, сводных задач как ИСР: {}
 
@@ -9453,6 +9462,21 @@ SAM project, schedule table and source files...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Этот проект общий: файл записывается из сохранённой версии, а не из незафиксированных правок.
 
+All tasks with other dates: {}
+Все задачи с другими датами: {}
+
+Task
+Задача
+
+In the file
+В файле
+
+In SAM
+В SAM
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: с {} по {} в файле, с {} по {} в SAM
+
 Fields of the file that SAM does not use: {}
 Поля файла, которые SAM не использует: {}
 
@@ -9480,26 +9504,11 @@ Change the file or settings
 Import Project
 Импортировать проект
 
-Created {}.
-Создан проект {}.
-
-In the file
-В файле
-
-All tasks with other dates: {}
-Все задачи с другими датами: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: с {} по {} в файле, с {} по {} в SAM
-
 Replaced {}. Revision History keeps the version before.
 {}: проект заменён. История ревизий сохраняет предыдущую версию.
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-На этом сервере более старая версия SAM, которая не может заменить проект файлом такого вида. Выберите «Добавить как копию» или попросите обновить сервер.
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-С базовыми планами проект был бы больше, чем хранит SAM. Сначала удалите базовый план или добавьте файл как копию.
+Created {}.
+Создан проект {}.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF включает только текущий график. Ваши базовые планы остаются в SAM.
@@ -12123,6 +12132,12 @@ Getting started
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 Сочетания клавиш: Ctrl+N Создать, Ctrl+O Открыть, F9 Рассчитать график, F10 Зафиксировать, Ctrl+W Закрыть, Insert Добавить, Delete Удалить, Ctrl+Z Отменить, Ctrl+Y Повторить.\n\nРабочее пространство — это папка с вашими проектами. Команда Файл > Создать создаёт проект, а Файл > Открыть снова открывает его. «Проекты», «Работы», «ИСР» и «Ресурсы» — четыре основных вида; вкладки вверху переключают между ними. Всё работает на этом компьютере.
 
+Coming from Microsoft Project
+Если вы переходите с Microsoft Project
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+Откройте файл командой Файл > Импорт > Microsoft Project или перетащите его на окно. Файл > Экспорт снова записывает .mpp, поэтому другие могут продолжать работу в Microsoft Project.\n\nТе же вещи здесь называются иначе. Задача — это работа. Суммарная задача — это элемент WBS, и её полоса охватывает всё, что под ней. Дата отчёта о состоянии — это дата данных. Лист ресурсов — это представление «Ресурсы», а то, что видно после двойного щелчка по задаче, находится под таблицей.\n\nВводите в таблицу, как привыкли: Enter переходит вниз, Tab вправо, F2 изменяет, Insert добавляет, Delete удаляет. Длительность 0 создаёт веху. Ctrl+D заполняет вниз, а строки, скопированные в Excel, можно вставить. Задачи, скопированные через Ctrl+C, вставляются в группу выбранной задачи.\n\nСвязи: введите 3FS+2d в столбец «Предшественники», где 3 — это ID работы или номер строки, а несколько связей разделяйте запятой. В файле из Microsoft Project каждая задача сохраняет свой прежний номер как ID работы. Вид > Столбцы > Настроить показывает этот столбец, Вид > Номера строк — номера. Ctrl+F2 связывает выбранные задачи одну за другой, Ctrl+Shift+F2 убирает связи, а на диаграмме связь проводят от одной полосы к другой.\n\nРесурсы: введите имена в столбец «Ресурсы», несколько — через запятую. Crew[50%] работает половину времени, Concrete[20] — это количество материала, а имя, которого ещё ни у кого нет, — это новый ресурс, и SAM покажет его перед сохранением.\n\nСуммарные задачи: выберите задачи и нажмите Alt+Shift+Вправо. Задача над ними становится суммарной, а её связи переходят к задачам под ней. Alt+Shift+Влево выводит их обратно. Alt+Shift+Минус сворачивает суммарную задачу, Alt+Shift+Плюс разворачивает.\n\nКрайние сроки: крайний срок — это «Окончание не позже» в столбце «Основное ограничение», а его дата — в столбце «Дата основного ограничения». Опаздывающая работа тогда показывает отрицательный резерв.\n\nДаты: проект из Microsoft Project сам сдвигает даты после каждого изменения. В проекте, созданном в SAM, нажмите F9 или выберите «Рассчитывать график автоматически, когда изменение влияет на даты» в окне «Параметры расчёта графика». Ctrl+/ показывает более мелкие единицы на шкале времени, Ctrl+* — более крупные.\n\nСохранение: Ctrl+S или F10 сохраняет проект в SAM. Ваш файл .mpp остаётся прежним, пока вы не выполните экспорт.
+
 Reporting a problem
 Сообщение о проблеме
 
@@ -12320,6 +12335,12 @@ Importing a project
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 Выберите тип файла, затем что загружать (проекты, только ресурсы или только роли), затем сам файл. SAM показывает содержимое файла до добавления, а всё, что не может перенести, перечисляет, а не отбрасывает. Пока вы не подтвердите импорт, ничего не меняется. Перед каждым импортом SAM сохраняет проверенную копию всего рабочего пространства в папку backups\automatic рядом с ним, называя её временем и тем, что было до этого, и хранит десять последних. Файл > Отменить последний импорт отменяет самый последний импорт: добавленный им проект удаляется, а заменённый возвращается в прежнее состояние как новая ревизия, которую можно восстановить позже. Сначала программа спрашивает подтверждение, называя файл и время, и отказывает с указанием причины, если после импорта кто-то изменил один из этих проектов, чтобы более поздняя работа не пропала. Файл в UTF-8 читается как UTF-8, даже если выбрана Windows-1252, о чём сообщают примечания импорта; перенос строки внутри заметки читается как часть заметки и учитывается в примечаниях.
+
+Import from a Database
+Импорт из базы данных
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Укажите, где находится база данных, и нажмите «Показать проекты». Отметьте нужные проекты: в списке видно число работ, окончание и последнее изменение каждого. Их базовые планы придут вместе с ними. «Отправить в SAM Cloud» помещает их на страницу импорта вашей компании. Там вы выбираете, какие импортировать и кто может их открывать, и видите каждое окончание рядом с окончанием SAM. Либо сохраните их в файлы и откройте через Файл > Импорт. SAM только читает базу данных и не хранит пароль.
 
 Exporting a project
 Экспорт проекта
@@ -14928,6 +14949,27 @@ Reset Gantt settings
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 Полоса базового плана использует базовый план проекта. Настройки сохраняются с макетом и не меняют данных проекта.
 
+The list holds every bar SAM can add
+В списке все полосы, которые может добавить SAM
+
+Delete the chosen bar from this layout
+Удалить выбранную полосу из этого макета
+
+Copy From...
+Копировать из...
+
+Copy the bars of another layout into this list
+Скопировать в этот список полосы другого макета
+
+Draw the chosen bar earlier (under the bars after it)
+Рисовать выбранную полосу раньше (под следующими за ней)
+
+Draw the chosen bar later (over the bars before it)
+Рисовать выбранную полосу позже (поверх предыдущих)
+
+Back to SAM's default bars
+Вернуть полосы SAM по умолчанию
+
 User Start Date
 Пользовательская дата начала
 
@@ -15032,27 +15074,6 @@ Activity nonwork intervals
 
 Draw the {} bar thin across the activity's suspended time
 Рисовать полосу {} тонкой в период приостановки работы
-
-The list holds every bar SAM can add
-В списке все полосы, которые может добавить SAM
-
-Delete the chosen bar from this layout
-Удалить выбранную полосу из этого макета
-
-Copy From...
-Копировать из...
-
-Copy the bars of another layout into this list
-Скопировать в этот список полосы другого макета
-
-Draw the chosen bar earlier (under the bars after it)
-Рисовать выбранную полосу раньше (под следующими за ней)
-
-Draw the chosen bar later (over the bars before it)
-Рисовать выбранную полосу позже (поверх предыдущих)
-
-Back to SAM's default bars
-Вернуть полосы SAM по умолчанию
 
 Position
 Положение
@@ -15936,6 +15957,15 @@ Hide the {} Toolbar
 No activities to show in the network.
 Нет работ для показа в сетевом графике.
 
+Zoom out
+Уменьшить
+
+Zoom in
+Увеличить
+
+Show All
+Показать все
+
 The wizard choice applies to this session only; it was not saved: {}
 Выбор мастера действует только в этом сеансе; он не сохранён: {}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 Узел[:порт]/имя службы
 
+Read timeout for locks (seconds)
+Тайм-аут чтения для блокировок (секунды)
+
 Open Enterprise database
 Открыть базу данных предприятия
 
@@ -16613,9 +16646,6 @@ Standalone SQLite
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-Тайм-аут чтения для блокировок (секунды)
 
 List Projects
 Показать проекты
@@ -16691,6 +16721,63 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 
 Enterprise database read ended before returning a result
 Чтение базы данных предприятия завершилось без результата
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+На этом сервере более старая версия SAM, которая не может принять несколько проектов сразу. Сохраните их в файлы.
+
+Projects sent to {}: {}. Choose there which ones to import.
+Проекты отправлены в {}: {}. Выберите там, какие импортировать.
+
+Projects saved in {}: {}
+Проекты сохранены в {}: {}
+
+Could not be read: {}
+Не удалось прочитать: {}
+
+Back to the list
+Назад к списку
+
+SAM only reads the database. Nothing in it changes.
+SAM только читает базу данных. В ней ничего не меняется.
+
+Database file
+Файл базы данных
+
+{} of {}
+{} из {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM не знает такой базы данных. Выберите базу данных вашей программы планирования.
+
+There is no such file.
+Такого файла нет.
+
+Find a project
+Найти проект
+
+Clear selection
+Снять выделение
+
+Select All
+Выделить все
+
+Last changed
+Последнее изменение
+
+Projects selected: {}
+Выбрано проектов: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Чтобы отправить их в SAM Cloud, откройте программу SAM Cloud и войдите.
+
+Send to SAM Cloud
+Отправить в SAM Cloud
+
+Save as files instead
+Сохранить вместо этого в файлы
+
+Save the files
+Сохранить файлы
 
 Chart View
 Вид диаграммы
@@ -17973,9 +18060,6 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 Поля и колонтитулы оставляют для печати меньше одного дюйма бумаги.
 
-Task
-Задача
-
 Milestone
 Веха
 
@@ -18242,12 +18326,6 @@ Next page
 
 Last page
 Последняя страница
-
-Zoom in
-Увеличить
-
-Zoom out
-Уменьшить
 
 Page {} of {}
 Страница {} из {}
@@ -18665,9 +18743,6 @@ From the site
 
 From the sheet
 Из ведомости
-
-In SAM
-В SAM
 
 {} {} ({}, row {}): {}
 {} {} ({}, строка {}): {}
@@ -21525,8 +21600,14 @@ Baseline, submission
 Add to Submission &Pack
 Добавить в &пакет подачи
 
+The Submission Pack holds SAM's own reports.
+Пакет подачи содержит собственные отчёты SAM.
+
 {} goes into this project's next Submission Pack.
 {} войдёт в следующий пакет подачи этого проекта.
+
+Run asks where to save the .{} file.
+Кнопка «Запустить» спрашивает, куда сохранить файл .{}.
 
 Since the last submission
 С последней подачи
@@ -21611,6 +21692,9 @@ This is the last page.
 
 Save as &PDF...
 Сохранить как &PDF...
+
+Choose a report first.
+Сначала выберите отчёт.
 
 Project(s) to schedule
 Рассчитываемые проекты
@@ -21873,6 +21957,9 @@ Not signed in
 Signed out of {}.
 Выполнен выход из {}.
 
+Signing in…
+Выполняется вход…
+
 Signed in to {} as {}.
 Выполнен вход в {} как {}.
 
@@ -21911,9 +21998,6 @@ Only when your server is set up for directory sign-in; ask IT if you are not sur
 
 Finish signing in in your browser, then come back here.
 Завершите вход в браузере, затем вернитесь сюда.
-
-Signing in…
-Выполняется вход…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 Пароль передаётся серверу по зашифрованному соединению и не сохраняется на этом компьютере.
@@ -23541,99 +23625,6 @@ Copying and deleting projects
 Using reflection projects
 Использование отражений проектов
 
-Review Status, then F10 commits the results.
-Проверьте «Состояние», затем F10 зафиксирует результаты.
-
-Review Status; the results are kept in this browser.
-Проверьте «Состояние»; результаты хранятся в этом браузере.
-
-F9 recalculates; F10 commits.
-F9 пересчитывает; F10 фиксирует.
-
-F9 recalculates; your work is kept in this browser.
-F9 пересчитывает; ваша работа хранится в этом браузере.
-
-F9 recalculates and F10 commits
-F9 пересчитывает, а F10 фиксирует
-
-F9 recalculates and your work is kept in this browser
-F9 пересчитывает, и ваша работа хранится в этом браузере
-
-F10 commits them together.
-F10 фиксирует их вместе.
-
-They are kept in this browser.
-Они хранятся в этом браузере.
-
-Review it, then Commit saves it;
-Проверьте, затем фиксация сохранит это;
-
-Review it; it is kept in this browser;
-Проверьте; это хранится в этом браузере;
-
-Review it, then Commit saves.
-Проверьте, затем фиксация сохранит.
-
-Review it; the change is kept in this browser.
-Проверьте; изменение хранится в этом браузере.
-
-Commit (F10) saves it;
-Фиксация (F10) сохраняет это;
-
-It is kept in this browser;
-Это хранится в этом браузере;
-
-Commit (F10) saves them;
-Фиксация (F10) сохраняет их;
-
-They are kept in this browser;
-Они хранятся в этом браузере;
-
-Commit (F10) saves it.
-Фиксация (F10) сохраняет это.
-
-It is kept in this browser.
-Это хранится в этом браузере.
-
-Commit saves it;
-Фиксация сохраняет это;
-
-Commit saves them;
-Фиксация сохраняет их;
-
-Commit saves it.
-Фиксация сохраняет это.
-
-Commit saves them.
-Фиксация сохраняет их.
-
-Commit saves the project.
-Фиксация сохраняет проект.
-
-The project is kept in this browser.
-Проект хранится в этом браузере.
-
-Commit saves changes
-Фиксация сохраняет изменения
-
-The change is kept in this browser
-Изменение хранится в этом браузере
-
-Commit saves.
-Фиксация сохраняет.
-
-Commit to keep it.
-Зафиксируйте, чтобы сохранить это.
-
-Commit to keep them.
-Зафиксируйте, чтобы сохранить их.
-
-Commit keeps it.
-Фиксация сохраняет это.
-
-Commit keeps them.
-Фиксация сохраняет их.
-
 F10 commits
 F10 фиксирует
 
@@ -23642,6 +23633,9 @@ Commit saves
 
 Commit keeps
 Фиксация сохраняет
+
+Your work is kept in this browser.
+Ваша работа хранится в этом браузере.
 
 Managing projects and backups
 Управление проектами и резервными копиями
@@ -23667,6 +23661,9 @@ Using revision history
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 Этот браузер не смог сохранить вашу работу для SAM (так бывает в приватном режиме). SAM работает, но после ухода ничего не останется.
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+Не удалось получить {} с samandsain.com. Откройте ссылку ещё раз или откройте свой файл.
+
 Nothing to refresh: the project is held in this browser.
 Обновлять нечего: проект хранится в этом браузере.
 
@@ -23675,6 +23672,12 @@ Close this browser tab to leave SAM. Your work is kept in this browser.
 
 {} could not be opened: {}
 Не удалось открыть {}: {}
+
+The page you came from is closed. Open the exercise there again.
+Страница, с которой вы пришли, закрыта. Откройте упражнение там ещё раз.
+
+Handed in. The page you came from has your schedule.
+Сдано. Ваш график получен страницей, с которой вы пришли.
 
 Created {}. It is kept in this browser as you work.
 Создан проект {}. Во время работы он хранится в этом браузере.
@@ -24927,8 +24930,11 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 Шаг 3 из 3 · Как рассчитывается каждая актуализация и как разделяется каждое окно
 
-{}: the analysis is ready and {}.
-{}: анализ готов и {}.
+{}: the analysis is ready and kept in this browser.
+{}: анализ готов и хранится в этом браузере.
+
+{}: the analysis is ready and saved with the workspace.
+{}: анализ готов и сохранён в рабочей области.
 
 {} is shown but could not be saved: {}
 {} показан, но сохранить его не удалось: {}
@@ -25650,63 +25656,6 @@ Import...
 Import from a Database...
 Импорт из базы данных...
 
-Import from a Database
-Импорт из базы данных
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM не знает такой базы данных. Выберите базу данных вашей программы планирования.
-
-There is no such file.
-Такого файла нет.
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-Укажите, где находится база данных, и нажмите «Показать проекты». Отметьте нужные проекты: в списке видно число работ, окончание и последнее изменение каждого. Их базовые планы придут вместе с ними. «Отправить в SAM Cloud» помещает их на страницу импорта вашей компании. Там вы выбираете, какие импортировать и кто может их открывать, и видите каждое окончание рядом с окончанием SAM. Либо сохраните их в файлы и откройте через Файл > Импорт. SAM только читает базу данных и не хранит пароль.
-
-SAM only reads the database. Nothing in it changes.
-SAM только читает базу данных. В ней ничего не меняется.
-
-Database file
-Файл базы данных
-
-Find a project
-Найти проект
-
-Clear selection
-Снять выделение
-
-Last changed
-Последнее изменение
-
-Projects selected: {}
-Выбрано проектов: {}
-
-Send to SAM Cloud
-Отправить в SAM Cloud
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-Чтобы отправить их в SAM Cloud, откройте программу SAM Cloud и войдите.
-
-Save as files instead
-Сохранить вместо этого в файлы
-
-Save the files
-Сохранить файлы
-
-Projects sent to {}: {}. Choose there which ones to import.
-Проекты отправлены в {}: {}. Выберите там, какие импортировать.
-
-Projects saved in {}: {}
-Проекты сохранены в {}: {}
-
-Could not be read: {}
-Не удалось прочитать: {}
-
-Back to the list
-Назад к списку
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-На этом сервере более старая версия SAM, которая не может принять несколько проектов сразу. Сохраните их в файлы.
-
 Undo Last Import...
 Отменить последний импорт...
 
@@ -25823,9 +25772,6 @@ Indent Activities
 
 Outdent Activities
 Повысить уровень работ
-
-Select All
-Выделить все
 
 Replace...
 Заменить...
@@ -25988,9 +25934,6 @@ Project code 24
 
 Add Curtain
 Добавить шторку
-
-Show All
-Показать все
 
 Hide All
 Скрыть все
@@ -26684,6 +26627,9 @@ This is neither an XER nor an XML schedule. Export one from your planning progra
 
 The file holds no project.
 В файле нет ни одного проекта.
+
+Check a file first.
+Сначала проверьте файл.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Изменение типа работы или типа длительности требует «Просмотр» и «Зафиксировать»: используйте workspace preview-resources / commit-resources (или lan preview-resources / commit-resources)
@@ -29067,6 +29013,39 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 Неизвестный ID снимка базового плана {}: в этом проекте нет базового плана с таким ID. Их список: workspace baselines DB PROJECT_ID.
 
+{}: the archive cannot be opened ({}).
+{}: не удаётся открыть архив ({}).
+
+{}: the archive cannot be read ({}).
+{}: не удаётся прочитать архив ({}).
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: не удаётся прочитать имя файла в архиве ({}).
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: файлы в архиве вместе слишком велики. Распакуйте его и выберите папку.
+
+{} more cells could not be read.
+Не удалось прочитать ещё ячеек: {}.
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+Здесь SAM читает файлы .mpp, .mpx, .xml, .xer, .schd, .xlsx и .csv.
+
+Its baselines were left out: {}
+Его базовые планы пропущены: {}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+Это не график, который может прочитать SAM.
+
+Sheet
+Лист
+
+SAM could not calculate the dates yet.
+SAM пока не смог рассчитать даты.
+
 To {}
 Кому: {}
 
@@ -29474,6 +29453,9 @@ Activity {} is not in project {}
 
 Select a not started or in progress activity to show its critical paths.
 Выберите неначатую или выполняемую работу, чтобы показать её критические пути.
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+Этот проект определяет критические работы по полному резерву. Самый длинный путь рассчитан для этого отчёта по тому же графику; в проекте ничего не изменено.
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Для самого длинного пути сначала нужен расчёт графика: рассчитайте проект, затем посмотрите самый длинный путь.
@@ -30014,9 +29996,6 @@ Name at least one field to read
 
 OrderBy takes a field and an optional asc or desc
 OrderBy принимает поле и необязательно asc или desc
-
-Id
-Id
 
 Timesheet
 Табель
@@ -31758,6 +31737,12 @@ The E-Mail settings changed since this Preview. Review the change again. Nothing
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}. Файл не импортирован.
 
+Baselines read from the file: {}. The first one is the project's baseline.
+Базовые планы, прочитанные из файла: {}. Первый из них — базовый план проекта.
+
+The file's baselines were left out: {}.
+Базовые планы файла пропущены: {}.
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 Работы типов «Уровень усилий» и «Сводка ИСР» берут длительность из расчёта графика: сначала рассчитайте график проекта (сохранённый расчёт отсутствует или устарел); если расчёт отклоняет проект, сначала нужно исправить то, что он сообщает. Ничего не записано.
 
@@ -31901,6 +31886,12 @@ Choose an existing activity for every {} row, or remove the row.
 
 Confirm the displayed Planned Start before reviewing the project.
 Подтвердите показанное плановое начало перед проверкой проекта.
+
+The file is project {}, not {}.
+В файле проект {}, а не {}.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+С базовыми планами проект был бы больше, чем хранит SAM. Сначала удалите базовый план или добавьте файл как копию.
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} не является проектом в этом файле, поэтому его нельзя добавить как копию.
@@ -32120,6 +32111,9 @@ Conversion Preview mismatch. Preview the conversion again.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 Значения SAM по умолчанию для параметров расчёта графика вне профиля просмотра корпоративной базы данных
+
+Choose a project first.
+Сначала выберите проект.
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 У этого типа корпоративной базы данных нет тестового отпечатка, поэтому её нельзя пометить как тестовую.
@@ -32399,9 +32393,6 @@ Remaining (days)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 В календаре проекта по умолчанию нет часов в рабочем дне, поэтому оставшиеся дни посчитать нельзя. Сначала исправьте календарь.
-
-Sheet
-Лист
 
 The workbook could not be written: {}
 Не удалось записать книгу: {}
@@ -35139,9 +35130,6 @@ Finish variance
 Milestones late
 Вехи с опозданием
 
-{} of {}
-{} из {}
-
 Finish at this pace
 Окончание при нынешнем темпе
 
@@ -37436,6 +37424,9 @@ Import action chosen for {}, which is not a project in the file.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 Проект {} уже существует в этом рабочем пространстве. Выберите для него «Создать новый проект» (добавит копию {}-1), «Заменить проект» или «Исключить из импорта»; ничего не импортировано. В командной строке используйте workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, где CHOICES.json содержит по одному выбору на ID проекта, например {"{}": "replace"} (create_new, replace или exclude).
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} уже есть в этом рабочем пространстве, поэтому эта копия добавляется как новый проект {}.
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 Проекта {} нет в этом рабочем пространстве, поэтому заменять нечего. Выберите «Создать новый проект» или «Исключить из импорта».
@@ -44931,6 +44922,9 @@ This computer has no folder for SAM's settings.
 SAM could not write {}: {}
 SAM не удалось записать {}: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+Связка ключей Mac не ответила. Разблокируйте её и повторите попытку.
+
 The answer from Sam&Sain Cloud was not valid.
 Ответ облака Sam&Sain был недопустимым.
 
@@ -45038,6 +45032,9 @@ Use shared:NAME or personal:NAME.
 
 Excel catalog template {} was not found.
 Шаблон каталога Excel {} не найден.
+
+The server's address cannot be used.
+Адрес сервера нельзя использовать.
 
 Read the layout file from the server: {}
 Прочитайте файл макета с сервера: {}
@@ -45734,6 +45731,42 @@ This server has no project {}. Restore the whole backup into a new database to b
 
 Project revisions exhausted.
 Ревизии проекта исчерпаны.
+
+Your projects are still on their way. Wait until they are here, then bring more.
+Ваши проекты ещё в пути. Дождитесь их, а затем переносите другие.
+
+A file has a name SAM cannot keep. Rename it and try again.
+У файла имя, которое SAM не может сохранить. Переименуйте его и повторите попытку.
+
+At most {} files can be brought at once. Bring the rest afterwards.
+За один раз можно перенести не более {} файлов. Остальные перенесите потом.
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+Вместе эти файлы больше, чем SAM принимает за один раз. Остальные перенесите потом.
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+На сервере есть другой проект с ID одного из этих. Перенесите его как копию или пропустите.
+
+Projects that are tied to each other cannot be brought as copies.
+Связанные друг с другом проекты нельзя перенести как копии.
+
+Tick at least one project.
+Отметьте хотя бы один проект.
+
+There is no table in this file.
+В этом файле нет таблицы.
+
+SAM could not read this file to its end.
+SAM не смог прочитать этот файл до конца.
+
+There is no project in it.
+В нём нет проекта.
+
+The same project is in {}, with the same data date.
+Тот же проект есть в {}, с той же датой данных.
+
+Dig
+Земляные работы
 
 The saved Admin Categories failed their integrity check.
 Сохранённые категории администратора не прошли проверку целостности.
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 Harbour Street
 
-Dig
-Земляные работы
-
 A project write came in on a route that needs no write privilege.
 Запись в проект поступила по пути, не требующему права записи.
 
@@ -48246,14 +48276,8 @@ MaxUnits ресурса {}
 Resource {} StandardRate
 StandardRate ресурса {}
 
-Resource {} ({}): calendar {} is not a calendar of the file
-Ресурс {} ({}): календарь {} не является календарём файла
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-Календарь ресурса {}: его базовый календарь {} не является базовым календарём файла
-
-Resource calendar {}: base calendar {} is missing
-Календарь ресурса {}: базовый календарь {} отсутствует
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM не смог использовать календарь ресурса {}. Он работает по календарю проекта.
 
 Resource {} ({}): {}
 Ресурс {} ({}): {}
@@ -48731,9 +48755,6 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 В файле нет календаря {}: {}. Они используют календарь проекта.
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-SAM не смог использовать календарь ресурса {}. Он работает по календарю проекта.
 
 {} left out with {} links: {}.{}
 {} вместе со связями ({}): {}.{}
@@ -51846,6 +51867,48 @@ Built-in: Classic schedule
 Choose an external application first; the project's name or identifier is typed in the box.
 Сначала выберите внешнее приложение; название или идентификатор проекта вводится в поле.
 
+Commit (F10) saves it.
+Фиксация (F10) сохраняет это.
+
+Commit (F10) saves it;
+Фиксация (F10) сохраняет это;
+
+Commit (F10) saves them;
+Фиксация (F10) сохраняет их;
+
+Commit keeps it.
+Фиксация сохраняет это.
+
+Commit keeps them.
+Фиксация сохраняет их.
+
+Commit saves changes
+Фиксация сохраняет изменения
+
+Commit saves it.
+Фиксация сохраняет это.
+
+Commit saves it;
+Фиксация сохраняет это;
+
+Commit saves the project.
+Фиксация сохраняет проект.
+
+Commit saves them.
+Фиксация сохраняет их.
+
+Commit saves them;
+Фиксация сохраняет их;
+
+Commit saves.
+Фиксация сохраняет.
+
+Commit to keep it.
+Зафиксируйте, чтобы сохранить это.
+
+Commit to keep them.
+Зафиксируйте, чтобы сохранить их.
+
 Compared with: nothing (the first submission)\n
 Сравнивается с: ничем (первая подача)\n
 
@@ -51909,6 +51972,21 @@ Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships
 External Project Name/Identifier Browse
 Обзор названия или идентификатора внешнего проекта
 
+F10 commits them together.
+F10 фиксирует их вместе.
+
+F9 recalculates and F10 commits
+F9 пересчитывает, а F10 фиксирует
+
+F9 recalculates and your work is kept in this browser
+F9 пересчитывает, и ваша работа хранится в этом браузере
+
+F9 recalculates; F10 commits.
+F9 пересчитывает; F10 фиксирует.
+
+F9 recalculates; your work is kept in this browser.
+F9 пересчитывает; ваша работа хранится в этом браузере.
+
 Finishing later than the baseline finish
 Окончание позже окончания базового плана
 
@@ -51926,6 +52004,12 @@ Help > Online Help opens the help location your administrator keeps in Administr
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 В пробной версии в браузере ваша работа сохраняется в этом браузере по ходу. Чтобы сохранить её в файл, установите SAM бесплатно или оформите подписку.
+
+It is kept in this browser.
+Это хранится в этом браузере.
+
+It is kept in this browser;
+Это хранится в этом браузере;
 
 Keep this project on your computer, or share it with your team.
 Сохраните этот проект на своём компьютере или поделитесь им с командой.
@@ -52014,8 +52098,35 @@ Relationships: set them in Activity Details > Relationships.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Замените каждое логикой. Если дата договорная, используйте ограничение «Окончание не позже» (или «Начало не раньше»), чтобы опоздание показывалось отрицательным резервом, или отметьте его как намеренное с причиной.
 
+Resource calendar {}: base calendar {} is missing
+Календарь ресурса {}: базовый календарь {} отсутствует
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+Календарь ресурса {}: его базовый календарь {} не является базовым календарём файла
+
+Resource {} ({}): calendar {} is not a calendar of the file
+Ресурс {} ({}): календарь {} не является календарём файла
+
 Resources: assign them in Activity Details > Resources.
 Ресурсы назначаются в Сведения о работе > Ресурсы.
+
+Review Status, then F10 commits the results.
+Проверьте «Состояние», затем F10 зафиксирует результаты.
+
+Review Status; the results are kept in this browser.
+Проверьте «Состояние»; результаты хранятся в этом браузере.
+
+Review it, then Commit saves it;
+Проверьте, затем фиксация сохранит это;
+
+Review it, then Commit saves.
+Проверьте, затем фиксация сохранит.
+
+Review it; it is kept in this browser;
+Проверьте; это хранится в этом браузере;
+
+Review it; the change is kept in this browser.
+Проверьте; изменение хранится в этом браузере.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nПробная версия в браузере
@@ -52137,6 +52248,9 @@ The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Ac
 The XER file for project {} is attached.\n\n
 Файл XER проекта {} приложен.\n\n
 
+The change is kept in this browser
+Изменение хранится в этом браузере
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Самый длинный путь недоступен: в этом проекте критические работы определяются по полному резерву. Задайте для параметра расчёта графика critical_method значение longest_path, рассчитайте график снова, затем посмотрите самый длинный путь.
 
@@ -52146,6 +52260,9 @@ The online help location is not known yet. An administrator sets it in Admin Pre
 The project has no Project Forecast Start Date.
 У проекта нет прогнозной даты начала.
 
+The project is kept in this browser.
+Проект хранится в этом браузере.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Проект рассчитывается от даты окончания, что SAM не импортирует. Ничего не импортировано.
 
@@ -52154,6 +52271,12 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 
 The request stopped before the server answered. Close this window and open it again.
 Запрос прерван до ответа сервера. Закройте это окно и откройте его снова.
+
+They are kept in this browser.
+Они хранятся в этом браузере.
+
+They are kept in this browser;
+Они хранятся в этом браузере;
 
 This report's definition is not available yet
 Определение этого отчёта пока недоступно
@@ -52260,17 +52383,5 @@ the published 14-point standard
 {} was downloaded.
 {}: файл загружен.
 
-The Submission Pack holds SAM's own reports.
-Пакет подачи содержит собственные отчёты SAM.
-
-Made for {}
-Сделано для: {}
-
-Run asks where to save the .{} file.
-Кнопка «Запустить» спрашивает, куда сохранить файл .{}.
-
-Handed in. The page you came from has your schedule.
-Сдано. Ваш график получен страницей, с которой вы пришли.
-
-The page you came from is closed. Open the exercise there again.
-Страница, с которой вы пришли, закрыта. Откройте упражнение там ещё раз.
+{}: the analysis is ready and {}.
+{}: анализ готов и {}.

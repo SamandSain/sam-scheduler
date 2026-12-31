@@ -161,7 +161,7 @@ impl CloudPlaces {
 
     fn window(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, shown: &mut Shown) {
         let wide = crate::kit::beside_commands(ui, SIDE_W + SP_MD + LIST_W) - SIDE_W - SP_MD;
-        let (panel, pressed) = ui.horizontal_top(|ui| {
+        let (panel, pressed) = crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = SP_MD;
             self.side(ui);
             let opened = self.list(ui, wide);
@@ -222,7 +222,7 @@ impl CloudPlaces {
     fn side(&mut self, ui: &mut egui::Ui) {
         let mut pick = None;
         egui::Frame::new().stroke(Stroke::new(1., theme::BORDER)).fill(theme::PANEL).show(ui, |ui| {
-            ui.set_width(SIDE_W);
+            crate::kit::set_width(ui, SIDE_W);
             ui.set_height(LIST_H);
             ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
                 ui.spacing_mut().item_spacing.y = 0.;
@@ -327,25 +327,25 @@ impl CloudPlaces {
         let Some(sending) = &mut self.sending else { return };
         let mut back = false;
         let mut go = false;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(430.);
+                crate::kit::set_width(ui, 430.);
                 ui.spacing_mut().item_spacing.y = SP_SM;
                 theme::strong(ui, trs(format!("Copy {} to the cloud", sending.name)));
                 ui.add(egui::Label::new(tr("The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.")).wrap());
                 crate::layout::form_grid("cloud-send").show(ui, |ui| {
                     let caption = ui.label(tr("Company"));
                     let named = |n: usize| self.places.companies.get(n).map_or("", |company| company.name.as_str());
-                    egui::ComboBox::from_id_salt("cloud-send-to").selected_text(named(sending.to)).width(crate::layout::W_LONG).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("cloud-send-to").selected_text(named(sending.to)).width(crate::kit::within(ui, crate::layout::W_LONG)).show_ui(ui, |ui| {
                         for (n, company) in self.places.companies.iter().enumerate().filter(|(_, company)| company.closed.is_none()) { ui.selectable_value(&mut sending.to, n, &company.name); }
                     }).response.labelled_by(caption.id);
                     ui.end_row();
                     let caption = ui.label(tr("Project ID there"));
-                    ui.add_enabled(!waiting, egui::TextEdit::singleline(&mut sending.new_id).desired_width(crate::layout::W_LONG)).labelled_by(caption.id);
+                    ui.add_enabled(!waiting, egui::TextEdit::singleline(&mut sending.new_id).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(caption.id);
                     ui.end_row();
                 });
-                if waiting { ui.horizontal(|ui| { ui.spinner(); ui.label(tr("Copying the project…")); }); }
+                if waiting { crate::kit::row(ui, |ui| { ui.spinner(); ui.label(tr("Copying the project…")); }); }
             });
             kit::command_column(ui, |col| {
                 let ready = !waiting && !sending.new_id.trim().is_empty();
@@ -372,7 +372,7 @@ impl CloudPlaces {
 
 fn caption(ui: &mut egui::Ui, text: &str) {
     ui.add_space(SP_SM);
-    ui.horizontal(|ui| { ui.add_space(SP_MD); ui.label(egui::RichText::new(text).size(theme::SMALL).color(theme::SECONDARY)); });
+    crate::kit::row(ui, |ui| { ui.add_space(SP_MD); ui.label(egui::RichText::new(text).size(theme::SMALL).color(theme::SECONDARY)); });
     ui.add_space(SP_XS);
 }
 

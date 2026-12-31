@@ -239,10 +239,10 @@ impl Draft {
                     egui::CollapsingHeader::new(tr("Shared resource IDs")).show(ui, |ui| {
                         for s in &members {
                             for resource in &sam_commands::resource_copy::view_directory(s.document()) {
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     let label = ui.label(trs(format!("{} / {} shared ID", project(s), resource.id)));
                                     let value = self.mappings.entry((project(s).to_owned(), resource.id.clone())).or_default();
-                                    changed |= ui.add(egui::TextEdit::singleline(value).desired_width(crate::layout::W_MEDIUM))
+                                    changed |= ui.add(egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)))
 .labelled_by(label.id).changed();
                                 });
                             }
@@ -260,7 +260,7 @@ impl Draft {
                         }
                         for s in &members {
                             for activity in &s.document().input.activities {
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     let label = ui.label(trs(format!("{} / {} priority", project(s), activity.id)));
                                     let value = self.priorities.entry((project(s).to_owned(), activity.id.clone()))
 .or_insert_with(|| "0".into());

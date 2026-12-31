@@ -56,6 +56,7 @@ pub(crate) fn editor_titled(note: &str, title: impl Into<String>) -> Editor {
 
 /// The note as the standard behaviour shows it under the list: read only, in a box of `size`, with its formatting.
 pub(crate) fn show_note(ui: &mut egui::Ui, id_salt: &str, note: &str, size: egui::Vec2) {
+    let size = egui::vec2(crate::kit::within(ui, size.x), size.y);
     crate::layout::group_frame(ui).show(ui, |ui| {
         ui.set_min_size(size - egui::vec2(12., 12.));
         ui.set_max_width(size.x - 12.);
@@ -78,7 +79,7 @@ pub(crate) fn show_note(ui: &mut egui::Ui, id_salt: &str, note: &str, size: egui
 pub(crate) fn buttons(ui: &mut egui::Ui, can_modify: bool, has_note: bool) -> Option<Act> {
     let size = egui::vec2(85., 21.);
     let mut act = None;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if crate::dialogs::side_button(ui, can_modify, crate::kit::cmd("Modify").min_size(size)).clicked() {
             act = Some(Act::Modify);
         }
@@ -110,7 +111,7 @@ pub(crate) fn copy(ctx: &egui::Context, note: &str) {
 pub(crate) fn show_editor(ctx: &egui::Context, id: &str, editor: &mut Editor) -> Option<Done> {
     let mut done = None;
     let window = crate::theme::Modal::new(egui::Id::new(("html-note-editor", id))).show(ctx, |ui| {
-        ui.set_min_width(680.);
+        crate::kit::set_min_width(ui, 680.);
         match editor.title.as_deref() {
             None => {
                 crate::theme::heading(ui, "Modify");
@@ -124,7 +125,7 @@ pub(crate) fn show_editor(ctx: &egui::Context, id: &str, editor: &mut Editor) ->
         if let Some(e) = &editor.error {
             ui.colored_label(crate::theme::CRITICAL, told(e));
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add_space(400.);
             if crate::dialogs::column_button(ui, crate::theme::primary_button("OK")).clicked() {
                 match sam_domain::rich_text::sanitize(&editor.text) {

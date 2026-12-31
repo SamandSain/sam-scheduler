@@ -135,13 +135,13 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         // The browser's server is the page's own address: shown, not editable.
         #[cfg(target_arch = "wasm32")]
         {
-            ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::Label::new(origin.as_str()))
+            ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG + 60.), ui.spacing().interact_size.y], egui::Label::new(origin.as_str()))
 .labelled_by(caption.id);
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
             // A fixed size: a box that only asks for "up to" a width never widens its grid column (end test pass).
-            ui.add_enabled_ui(!open_here, |ui| ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(origin).hint_text(tr("https://sam.example:8443"))))
+            ui.add_enabled_ui(!open_here, |ui| ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG + 60.), ui.spacing().interact_size.y], egui::TextEdit::singleline(origin).hint_text(tr("https://sam.example:8443"))))
 .inner
 .labelled_by(caption.id)
 .on_disabled_hover_text(tr("Close the open shared projects to use another server."));

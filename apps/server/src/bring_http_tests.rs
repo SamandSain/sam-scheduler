@@ -18,6 +18,60 @@ async fn send(app: &Router, token: &str, bring: &Value, name: &str, changed: &st
     (status, serde_json::from_slice(&to_bytes(response.into_body(), 8 << 20).await.unwrap()).unwrap_or(Value::Null))
 }
 
+/// A spreadsheet with headings SAM does not know: the person says what they hold, and nobody in the company is asked again.
+#[tokio::test]
+async fn a_spreadsheet_waits_until_somebody_says_its_columns() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "d2".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    crate::team_access::TEST_ON.scope(true, crate::team_access::TEST_ADD.scope(true, async {
+        let (edda, ann) = (member(&app, &boss, "edda", "editor").await, member(&app, &boss, "ann", "editor").await);
+        let yard = b"Box,What,Hours for it,Waits for\n7,Clear the site,16,\n8,Lay the base,24,7\n".to_vec();
+        let (_, bring) = post(&app, "/api/v1/bring", &edda, json!({})).await;
+        let path = |rest: &str| format!("/api/v1/bring/{}{rest}", bring["id"]);
+        for (name, bytes) in [("yard.csv", yard.clone()), ("yard again.csv", yard.clone()), ("bridge.schd", state("BRIDGE", "Bridge", "2027-03-01", 40))] { assert_eq!(send(&app, &edda, &bring, name, "2027-02-01", bytes).await.0, StatusCode::OK); }
+        assert_eq!(post(&app, &path("/read"), &edda, json!({})).await.0, StatusCode::OK);
+        all_done(&store).await;
+        let look = |token: String| { let app = app.clone(); async move { call(&app, Method::GET, "/api/v1/bring", Some(&token), None).await.1 } };
+        let list = look(edda.clone()).await;
+        assert_eq!((list["state"].as_str(), list["projects"].as_array().unwrap().len()), (Some("choosing"), 1), "{list}");
+        assert_eq!(list["left_out"], json!([{"file": "yard.csv", "why": "SAM does not know what its columns hold.", "sheet": 1}, {"file": "yard again.csv", "why": "SAM does not know what its columns hold.", "sheet": 2}]));
+        let ask = format!("{}?file=1&name=yard.csv", path("/columns"));
+        assert_eq!(call(&app, Method::GET, &ask, Some(&ann), None).await.0, StatusCode::NOT_FOUND, "it is edda's");
+        let (status, shown) = call(&app, Method::GET, &ask, Some(&edda), None).await;
+        assert_eq!((status, shown["sheets"][0]["rows"].as_i64(), &shown["sheets"][0]["first"][1][1], &shown["said"]), (StatusCode::OK, Some(3), &json!("Clear the site"), &Value::Null), "{shown}");
+        let mut columns = shown["sheets"][0]["columns"].clone();
+        columns["kinds"] = json!(["number", "unused", "duration", "predecessors"]);
+        assert!(!post(&app, &path("/columns"), &edda, json!({"file": 1, "name": "yard.csv", "columns": columns})).await.0.is_success(), "no names");
+        columns["kinds"] = json!(["number", "name", "duration", "predecessors"]);
+        columns["unit"] = json!("hours");
+        let (status, said) = post(&app, &path("/columns"), &edda, json!({"file": 1, "name": "yard.csv", "columns": columns})).await;
+        assert_eq!(status, StatusCode::OK, "{said}");
+        all_done(&store).await;
+        // Both sheets are projects now, the bridge is listed once, and the page can show what was said.
+        let list = look(edda.clone()).await;
+        assert_eq!((list["state"].as_str(), list["projects"].as_array().unwrap().len(), &list["left_out"]), (Some("choosing"), 3, &json!([])), "{list}");
+        let row = |file: &str| list["projects"].as_array().unwrap().iter().find(|p| p["file"] == file).unwrap().clone();
+        let one = row("yard.csv");
+        assert_eq!((one["activities"].as_i64(), one["relationships"].as_i64(), one["sheet"].as_bool(), one["file_no"].as_i64()), (Some(2), Some(1), Some(true), Some(1)), "{one}");
+        assert_eq!(call(&app, Method::GET, &ask, Some(&edda), None).await.1["said"]["unit"], json!("hours"));
+        assert_eq!(post(&app, &path("/go"), &edda, json!({"projects": [one["place"]], "who": "me"})).await.0, StatusCode::OK);
+        all_done(&store).await;
+        assert_eq!(look(edda.clone()).await["projects"].as_array().unwrap().iter().filter(|p| p["state"] == "there").count(), 1);
+        // Ann brings the next one, and is not asked.
+        let (_, hers) = post(&app, "/api/v1/bring", &ann, json!({})).await;
+        assert_eq!(send(&app, &ann, &hers, "yard may.csv", "2027-05-01", yard).await.0, StatusCode::OK);
+        assert_eq!(post(&app, &format!("/api/v1/bring/{}/read", hers["id"]), &ann, json!({})).await.0, StatusCode::OK);
+        all_done(&store).await;
+        let list = look(ann.clone()).await;
+        assert_eq!((list["projects"].as_array().unwrap().len(), &list["left_out"]), (1, &json!([])), "{list}");
+    })).await;
+    lab.finish().await;
+}
+
 async fn all_done(store: &Store) { while crate::bring::step(store).await.unwrap() {} }
 
 fn state(id: &str, name: &str, day: &str, hours: u32) -> Vec<u8> {

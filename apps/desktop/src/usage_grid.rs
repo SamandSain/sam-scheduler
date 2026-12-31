@@ -181,7 +181,7 @@ impl App {
                 | ui.checkbox(&mut state.activities, tr("Activities")).changed();
             if changed { state.range = RangeState::default(); }
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let l = ui.label(tr("From (YYYY-MM-DD)"));
             ui.add(crate::date_picker::DateEdit::new(&mut state.from, crate::date_picker::Kind::Date).name("From (YYYY-MM-DD)")).labelled_by(l.id);
             let l = ui.label(tr("To"));
@@ -224,7 +224,7 @@ impl App {
             if !financial {
                 ui.label(tr("Click the first and last cells of the range. Click the same cell twice to select it alone."));
                 let selection = state.range.selection(&displayed);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(selection.is_some(), crate::kit::cmd("Range Copy")).clicked() {
                         if let Some(rectangle) = selection.clone() {
                             match spreadsheet_range::copy(&state.grid, rectangle, false) {
@@ -296,7 +296,7 @@ impl App {
     fn usage_paste_panel(&mut self, ui: &mut egui::Ui, state: &mut State, displayed: &[Line]) {
         crate::kit::rule(ui);
         ui.label(tr("Paste Excel values here. Blanks keep the current value. Each assignment must keep its planned and remaining totals."));
-        if ui.add(egui::TextEdit::multiline(&mut state.range.paste).desired_rows(3).desired_width(410.)).changed() {
+        if ui.add(egui::TextEdit::multiline(&mut state.range.paste).desired_rows(3).desired_width(crate::kit::within(ui, 410.))).changed() {
             state.range.review = None;
         }
         if let Some(review) = &state.range.review {

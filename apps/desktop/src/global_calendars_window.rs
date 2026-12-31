@@ -147,7 +147,7 @@ impl App {
             }
             ui.small(trs(format!("Preview {}", &review.approval[..review.approval.len().min(12)])));
             let (mut confirm, mut back) = (false, false);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 confirm = ui.add(crate::kit::cmd("Confirm")).clicked();
                 back = ui.add(crate::kit::cmd("Back")).clicked();
             });

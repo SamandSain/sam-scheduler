@@ -5,6 +5,16 @@ use eframe::egui;
 use sam_domain::check_schedule::{DANGLING_NAMES, NAMES, Settings};
 use std::path::{Path, PathBuf};
 
+/// The target of one check: what is still good, with its sign before it where the table has no column for that.
+fn target_box(ui: &mut egui::Ui, sign: &str, value: &mut String, name: &str, unit: &str) {
+    ui.horizontal(|ui| {
+        if !sign.is_empty() { ui.label(sign); }
+        ui.add(egui::TextEdit::singleline(value).cell_width(52.).horizontal_align(egui::Align::RIGHT))
+.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, trs(format!("{name} target"))));
+        ui.label(unit);
+    });
+}
+
 const LABELS: [&str; 14] = [
     "Logic - Activities missing predecessors or successors.",
     "Negative lags - Relationships with a lag duration of less than 0",
@@ -113,7 +123,7 @@ impl App {
         if crate::dialogs::column_button(ui, crate::kit::cmd("Help")).clicked() {
             action = 5;
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(egui::RichText::new(tr("Use Check Schedule Parameters from")).family(crate::theme::semibold_family()));
             ui.add_space(crate::layout::SP_MD);
             crate::compat_fields::shown_field(ui, &project, "Use Check Schedule Parameters from", 300.);
@@ -123,56 +133,65 @@ impl App {
 .max_height(380.)
 .show(ui, |ui| {
                 ui.spacing_mut().interact_size.y = 20.;
-                crate::layout::table_grid("check-schedule-grid").num_columns(4).striped(true).min_row_height(26.)
+                // On a phone held upright a check and its target stand in one line, and how long is long under them (31 Dec 2026: the
+                // targets were out of sight).
+                let upright = crate::kit::upright(ui);
+                crate::layout::table_grid("check-schedule-grid").num_columns(if upright { 2 } else { 4 }).striped(true).min_row_height(26.)
 .show(ui, |ui| {
-                        ui.label("");
-                        ui.label("");
+                        if !upright {
+                            ui.label("");
+                            ui.label("");
+                        }
                         ui.label("");
                         crate::theme::strong(ui, tr("Target"));
                         ui.end_row();
                         for i in 0..LABELS.len() {
-                            ui.checkbox(&mut settings.enabled[i], word(LABELS[i]));
+                            // On a phone the check's name; what it looks for is under the finger.
+                            let whole = word(LABELS[i]);
+                            let (name, looks_for) = whole.split_once(" - ").unwrap_or((&*whole, ""));
+                            let short = if crate::kit::in_bar(ui) { name.to_owned() } else { whole.to_string() };
+                            // A long name goes on in the next line there, so that the target beside it stays whole.
+                            if upright { ui.vertical(|ui| { ui.set_max_width(190.); ui.checkbox(&mut settings.enabled[i], short) }).inner } else { ui.checkbox(&mut settings.enabled[i], short) }.on_hover_text(&*whole);
+                            let sign = match i { 4 | 13 => ">", _ => "<" };
+                            if upright { target_box(ui, sign, &mut settings.targets[i], NAMES[i], if i == 13 { "" } else { "%" }); ui.end_row(); }
                             let threshold = match i {
                                 3 => Some(&mut settings.long_lag),
                                 7 => Some(&mut settings.large_float),
                                 9 => Some(&mut settings.large_duration),
                                 _ => None,
                             };
+                            if upright && threshold.is_some() {
+                                ui.scope(|ui| { ui.set_max_width(165.); ui.add(egui::Label::new(egui::RichText::new(looks_for).color(crate::theme::SECONDARY)).wrap()); });
+                            }
                             match threshold {
                                 Some(threshold) => {
                                     ui.add(egui::TextEdit::singleline(threshold).cell_width(80.).horizontal_align(egui::Align::RIGHT))
 .widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, trs(format!("{} threshold", NAMES[i]))));
+                                    if upright { ui.end_row(); }
                                 }
+                                None if upright => {}
                                 None => {
                                     ui.label("");
                                 }
                             }
-                            ui.label(match i {
-                                4 | 13 => ">",
-                                _ => "<",
-                            });
-                            ui.horizontal(|ui| {
-                                ui.add(egui::TextEdit::singleline(&mut settings.targets[i]).cell_width(52.).horizontal_align(egui::Align::RIGHT))
-.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, trs(format!("{} target", NAMES[i]))));
-                                ui.label(if i == 13 { "" } else { "%" });
-                            });
+                            if upright { continue; }
+                            ui.label(sign);
+                            target_box(ui, "", &mut settings.targets[i], NAMES[i], if i == 13 { "" } else { "%" });
                             ui.end_row();
                         }
                         for (index, name) in DANGLING_NAMES.into_iter().enumerate() {
-                            ui.checkbox(&mut settings.dangling.enabled[index], word(name));
-                            ui.label("");
-                            ui.label("<");
-                            ui.horizontal(|ui| {
-                                ui.add(egui::TextEdit::singleline(&mut settings.dangling.targets[index]).cell_width(52.).horizontal_align(egui::Align::RIGHT))
-.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, trs(format!("{name} target"))));
-                                ui.label("%");
-                            });
+                            if upright { ui.vertical(|ui| { ui.set_max_width(190.); ui.checkbox(&mut settings.dangling.enabled[index], word(name)) }); } else { ui.checkbox(&mut settings.dangling.enabled[index], word(name)); }
+                            if !upright {
+                                ui.label("");
+                                ui.label("<");
+                            }
+                            target_box(ui, if upright { "<" } else { "" }, &mut settings.dangling.targets[index], name, "%");
                             ui.end_row();
                         }
                     });
             });
         ui.add_space(crate::layout::SP_SM);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Save Report To"));
             crate::file_picker::path_box(ui, &mut settings.report_path, crate::file_picker::Kind::Save, "Save Report To", 420.).labelled_by(label.id);
         });

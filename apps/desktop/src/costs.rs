@@ -84,7 +84,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 ui.add_enabled_ui(d.enabled, |ui| {
                     egui::ComboBox::from_id_salt("cost-currency")
 .selected_text(word(value.clone()))
-.width(240.)
+.width(crate::kit::within(ui, 240.))
 .show_ui(ui, |ui| {
                             for c in &dictionary.currencies {
                                 ui.selectable_value(value, c.id.clone(), format!("{} ({})", c.id, c.name));
@@ -97,7 +97,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 continue;
             }
             ui.add_enabled_ui(d.enabled, |ui| {
-                ui.add_sized([240., 24.], egui::TextEdit::singleline(value))
+                ui.add_sized([crate::kit::within(ui, 240.), 24.], egui::TextEdit::singleline(value))
             })
 .inner
 .labelled_by(l.id);
@@ -125,7 +125,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         tr("Apply makes the changes and clears calculated results; Schedule recalculates. Commit saves.")
     });
     let (mut command, mut close) = (None, false);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui
 .add_enabled(
                 valid.is_ok() && (actual || !d.dated_present || !d.enabled),

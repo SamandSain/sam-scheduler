@@ -666,6 +666,9 @@ SAM Scheduler {}\nSistem operasi: Browser web
 Version {}
 Versi {}
 
+Made for {}
+Dibuat untuk {}
+
 Plan, schedule and track projects.
 Rencanakan, jadwalkan, dan pantau proyek.
 
@@ -3135,11 +3138,11 @@ Tampilan Periksa Jadwal aktif: hanya aktivitas yang ditandai pemeriksaan yang di
 No activities match this check.
 Tidak ada aktivitas yang cocok dengan pemeriksaan ini.
 
-Not scheduled yet. Press F9 to schedule.
-Belum dijadwalkan. Tekan F9 untuk menjadwalkan.
-
 Not scheduled yet. Tap here to schedule.
 Belum dijadwalkan. Ketuk di sini untuk menjadwalkan.
+
+Not scheduled yet. Press F9 to schedule.
+Belum dijadwalkan. Tekan F9 untuk menjadwalkan.
 
 Apply Actuals
 Terapkan Aktual
@@ -5708,6 +5711,9 @@ Terbitkan Situs Web Proyek menulis folder berisi halaman web, yang tidak bisa di
 
 Opening a database file is not available in the browser.
 Membuka file database tidak tersedia di browser.
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+Database berada di dalam jaringan Anda, tempat yang tidak dapat dijangkau browser. Gunakan SAM di komputer di sana; proyek tetap sampai di SAM Cloud.
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 Kirim Proyek membuka program email komputer ini, yang tidak bisa dilakukan browser. Gunakan File > Ekspor... dan lampirkan unduhannya ke email.
@@ -9342,6 +9348,12 @@ Perubahan WBS di-commit. Segarkan proyek untuk melihatnya ({}).
 Committed {} WBS row changes.
 {} perubahan baris WBS di-commit.
 
+Not imported:
+Tidak diimpor:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Server ini memakai versi SAM yang lebih lama, yang tidak dapat mengganti proyek dengan jenis berkas ini. Pilih Tambah sebagai salinan, atau minta server diperbarui.
+
 Choose a file name for the export.
 Pilih nama file untuk ekspor.
 
@@ -9399,9 +9411,6 @@ Pilih file yang akan diimpor.
 A project with that ID already exists. Import does not overwrite existing projects.
 Proyek dengan ID itu sudah ada. Impor tidak menimpa proyek yang sudah ada.
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} sudah ada di ruang kerja ini, jadi salinan ini ditambahkan sebagai proyek baru {}.
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} aktivitas, {} hubungan, {} kalender, {} tugas ringkasan sebagai WBS
 
@@ -9453,6 +9462,21 @@ Proyek SAM, tabel jadwal, dan file sumber...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Proyek ini dibagikan: file ditulis dari versi tersimpannya, bukan dari edit yang belum Anda commit.
 
+All tasks with other dates: {}
+Semua tugas dengan tanggal lain: {}
+
+Task
+Tugas
+
+In the file
+Dalam berkas
+
+In SAM
+Di SAM
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: {} sampai {} dalam berkas, {} sampai {} di SAM
+
 Fields of the file that SAM does not use: {}
 Bidang file yang tidak dipakai SAM: {}
 
@@ -9480,26 +9504,11 @@ Ubah file atau pengaturan
 Import Project
 Impor Proyek
 
-Created {}.
-{} dibuat.
-
-In the file
-Dalam berkas
-
-All tasks with other dates: {}
-Semua tugas dengan tanggal lain: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: {} sampai {} dalam berkas, {} sampai {} di SAM
-
 Replaced {}. Revision History keeps the version before.
 {} diganti. Riwayat Revisi menyimpan versi sebelumnya.
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-Server ini memakai versi SAM yang lebih lama, yang tidak dapat mengganti proyek dengan jenis berkas ini. Pilih Tambah sebagai salinan, atau minta server diperbarui.
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-Dengan baseline-nya, proyek akan lebih besar daripada yang disimpan SAM. Hapus satu baseline dahulu, atau tambahkan berkas sebagai salinan.
+Created {}.
+{} dibuat.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF hanya menyertakan jadwal saat ini. Baseline Anda tetap di SAM.
@@ -12123,6 +12132,12 @@ Memulai
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 Pintasan: Ctrl+N Baru, Ctrl+O Buka, F9 Jadwalkan, F10 Commit, Ctrl+W Tutup, Insert Tambah, Delete Hapus, Ctrl+Z Urungkan, Ctrl+Y Ulangi.\n\nRuang kerja adalah folder yang menampung proyek Anda. Gunakan File > Baru untuk membuat proyek dan File > Buka untuk membukanya lagi. Proyek, Aktivitas, WBS, dan Sumber Daya adalah empat tampilan utama; tab di bagian atas berpindah di antaranya. Semuanya berjalan di komputer ini.
 
+Coming from Microsoft Project
+Beralih dari Microsoft Project
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+Buka file Anda dengan File > Impor > Microsoft Project, atau jatuhkan ke jendela. File > Ekspor menulis .mpp lagi, sehingga orang lain dapat melanjutkan di Microsoft Project.\n\nHal yang sama memiliki nama lain di sini. Task adalah aktivitas. Summary task adalah elemen WBS, dan batangnya mencakup yang ada di bawahnya. Slack adalah float. Status date adalah data date. Resource sheet adalah tampilan Sumber Daya, dan yang Anda lihat setelah klik dua kali pada task ada di bawah tabel.\n\nKetik di tabel seperti biasa: Enter ke bawah, Tab ke kanan, F2 mengedit, Insert menambah, dan Delete menghapus. Durasi 0 membuat milestone. Ctrl+D mengisi ke bawah, dan baris yang disalin di Excel dapat ditempel. Task yang disalin dengan Ctrl+C ditempel ke grup task yang Anda pilih.\n\nTautan: ketik 3FS+2d di kolom Predecessor, dengan 3 sebagai ID Aktivitas atau nomor baris, dan beri koma di antara beberapa tautan. Dalam file dari Microsoft Project, setiap task mempertahankan ID dari sana sebagai ID Aktivitas. Tampilan > Kolom > Sesuaikan menampilkan kolom itu, Tampilan > Nomor Baris menampilkan nomornya. Ctrl+F2 menautkan task yang dipilih satu demi satu, Ctrl+Shift+F2 menghapus tautan, dan di diagram Anda menggambar tautan dari satu batang ke batang lain.\n\nSumber daya: ketik nama di kolom Sumber Daya, dengan koma di antara beberapa nama. Crew[50%] bekerja separuh waktu, Concrete[20] adalah jumlah material, dan nama yang belum ada adalah sumber daya baru, yang ditunjukkan SAM sebelum menyimpan.\n\nRingkasan: pilih task lalu tekan Alt+Shift+Kanan. Task di atasnya menjadi ringkasannya, dan tautannya berpindah ke task di bawahnya. Alt+Shift+Kiri mengeluarkannya lagi. Alt+Shift+Minus melipat ringkasan, Alt+Shift+Plus membukanya.\n\nTenggat: tenggat adalah Finish On or Before di kolom Constraint Utama, dengan tanggalnya di Tanggal Constraint Utama. Pekerjaan yang terlambat lalu menunjukkan float negatif.\n\nTanggal: proyek dari Microsoft Project menggeser tanggalnya sendiri setelah setiap perubahan. Dalam proyek yang dibuat di SAM, tekan F9, atau pilih Jadwalkan otomatis saat perubahan memengaruhi tanggal di Opsi Jadwal. Ctrl+/ menampilkan satuan yang lebih kecil pada skala waktu, Ctrl+* yang lebih besar.\n\nMenyimpan: Ctrl+S atau F10 menyimpan proyek di SAM. File .mpp Anda tetap seperti semula sampai Anda mengekspor.
+
 Reporting a problem
 Melaporkan masalah
 
@@ -12320,6 +12335,12 @@ Mengimpor proyek
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 Pilih jenis file, lalu apa yang akan dimasukkan (proyek, sumber daya saja, atau peran saja), lalu file itu sendiri. SAM menampilkan isi file sebelum ada yang ditambahkan, dan apa pun yang tidak dapat dibawanya dicantumkan, bukan dibuang. Tidak ada yang berubah sampai Anda mengonfirmasi impor. Sebelum setiap impor SAM menyimpan salinan seluruh ruang kerja yang sudah diperiksa di folder backups\automatic di sampingnya, dinamai dengan waktu dan keadaan sebelumnya, dan menyimpan sepuluh yang terbaru. File > Urungkan Impor Terakhir membatalkan impor terbaru: proyek yang ditambahkannya dihapus dan proyek yang digantinya kembali seperti semula, sebagai revisi baru yang dapat Anda pulihkan nanti. Ia bertanya dahulu, menyebut file dan waktunya, dan menolak beserta alasannya jika ada yang mengubah salah satu proyek itu sejak impor, sehingga tidak ada pekerjaan lebih baru yang hilang. File berformat UTF-8 dibaca sebagai UTF-8 meskipun Windows-1252 yang dipilih, dan catatan impor menyatakannya; baris baru di dalam catatan dibaca sebagai bagian catatan dan dihitung dalam catatan.
+
+Import from a Database
+Impor dari Basis Data
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Pilih lokasi basis data, lalu tekan Daftar Proyek. Centang proyek yang Anda inginkan: daftar menunjukkan jumlah aktivitas, tanggal selesai, dan perubahan terakhir tiap proyek. Baseline-nya ikut terbawa. Kirim ke SAM Cloud menaruhnya di halaman impor perusahaan Anda; di sana Anda memilih mana yang diimpor dan siapa yang boleh membukanya, serta melihat tanggal selesai di samping milik SAM. Atau simpan sebagai berkas dan buka dengan File > Impor. SAM hanya membaca basis data dan tidak menyimpan kata sandi.
 
 Exporting a project
 Mengekspor proyek
@@ -14928,6 +14949,27 @@ Atur ulang pengaturan Gantt
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 Bar baseline memakai baseline proyek. Pengaturan disimpan bersama layout dan tidak mengubah data proyek.
 
+The list holds every bar SAM can add
+Daftar sudah memuat setiap bar yang dapat ditambahkan SAM
+
+Delete the chosen bar from this layout
+Hapus bar terpilih dari layout ini
+
+Copy From...
+Salin Dari...
+
+Copy the bars of another layout into this list
+Salin bar layout lain ke daftar ini
+
+Draw the chosen bar earlier (under the bars after it)
+Gambar bar terpilih lebih awal (di bawah bar sesudahnya)
+
+Draw the chosen bar later (over the bars before it)
+Gambar bar terpilih lebih akhir (di atas bar sebelumnya)
+
+Back to SAM's default bars
+Kembali ke bar default SAM
+
 User Start Date
 Tanggal Mulai Pengguna
 
@@ -15032,27 +15074,6 @@ Interval nonkerja aktivitas
 
 Draw the {} bar thin across the activity's suspended time
 Gambar bar {} tipis melintasi waktu aktivitas yang ditangguhkan
-
-The list holds every bar SAM can add
-Daftar sudah memuat setiap bar yang dapat ditambahkan SAM
-
-Delete the chosen bar from this layout
-Hapus bar terpilih dari layout ini
-
-Copy From...
-Salin Dari...
-
-Copy the bars of another layout into this list
-Salin bar layout lain ke daftar ini
-
-Draw the chosen bar earlier (under the bars after it)
-Gambar bar terpilih lebih awal (di bawah bar sesudahnya)
-
-Draw the chosen bar later (over the bars before it)
-Gambar bar terpilih lebih akhir (di atas bar sebelumnya)
-
-Back to SAM's default bars
-Kembali ke bar default SAM
 
 Position
 Posisi
@@ -15936,6 +15957,15 @@ Sembunyikan Toolbar {}
 No activities to show in the network.
 Tidak ada aktivitas untuk ditampilkan di jaringan.
 
+Zoom out
+Perkecil
+
+Zoom in
+Perbesar
+
+Show All
+Tampilkan Semua
+
 The wizard choice applies to this session only; it was not saved: {}
 Pilihan wizard hanya berlaku untuk sesi ini; tidak disimpan: {}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 Host[:port]/nama layanan
 
+Read timeout for locks (seconds)
+Batas waktu baca untuk kunci (detik)
+
 Open Enterprise database
 Buka database Enterprise
 
@@ -16613,9 +16646,6 @@ SQLite Mandiri
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-Batas waktu baca untuk kunci (detik)
 
 List Projects
 Daftar Proyek
@@ -16691,6 +16721,63 @@ Pratinjau: {} baris akan ditulis ({}). Belum ada yang ditulis.
 
 Enterprise database read ended before returning a result
 Pembacaan database enterprise berakhir sebelum memberi hasil
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Server ini memakai versi SAM yang lebih lama, yang tidak dapat menerima beberapa proyek sekaligus. Simpan sebagai berkas saja.
+
+Projects sent to {}: {}. Choose there which ones to import.
+Proyek dikirim ke {}: {}. Pilih di sana mana yang diimpor.
+
+Projects saved in {}: {}
+Proyek disimpan di {}: {}
+
+Could not be read: {}
+Tidak dapat dibaca: {}
+
+Back to the list
+Kembali ke daftar
+
+SAM only reads the database. Nothing in it changes.
+SAM hanya membaca basis data. Tidak ada yang berubah di dalamnya.
+
+Database file
+Berkas basis data
+
+{} of {}
+{} dari {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM tidak mengenal jenis basis data ini. Pilih basis data program penjadwalan Anda.
+
+There is no such file.
+Berkas itu tidak ada.
+
+Find a project
+Cari proyek
+
+Clear selection
+Hapus pilihan
+
+Select All
+Pilih Semua
+
+Last changed
+Terakhir diubah
+
+Projects selected: {}
+Proyek dipilih: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Untuk mengirimnya ke SAM Cloud, buka program SAM Cloud dan masuk.
+
+Send to SAM Cloud
+Kirim ke SAM Cloud
+
+Save as files instead
+Simpan sebagai berkas saja
+
+Save the files
+Simpan berkas
 
 Chart View
 Tampilan Bagan
@@ -17973,9 +18060,6 @@ Halaman terlalu pendek untuk satu baris pada skala ini; perkecil skala atau marg
 The margins, header and footer leave less than one inch of paper to print on.
 Margin, header, dan footer menyisakan kurang dari satu inci kertas untuk dicetak.
 
-Task
-Tugas
-
 Milestone
 Milestone
 
@@ -18242,12 +18326,6 @@ Halaman berikutnya
 
 Last page
 Halaman terakhir
-
-Zoom in
-Perbesar
-
-Zoom out
-Perkecil
 
 Page {} of {}
 Halaman {} dari {}
@@ -18665,9 +18743,6 @@ Dari lapangan
 
 From the sheet
 Dari lembar
-
-In SAM
-Di SAM
 
 {} {} ({}, row {}): {}
 {} {} ({}, baris {}): {}
@@ -21525,8 +21600,14 @@ Baseline, pengajuan
 Add to Submission &Pack
 Tambahkan ke &Paket Pengajuan
 
+The Submission Pack holds SAM's own reports.
+Paket Pengajuan berisi laporan milik SAM sendiri.
+
 {} goes into this project's next Submission Pack.
 {} masuk ke Paket Pengajuan berikutnya proyek ini.
+
+Run asks where to save the .{} file.
+Jalankan menanyakan tempat menyimpan file .{}.
 
 Since the last submission
 Sejak pengajuan terakhir
@@ -21611,6 +21692,9 @@ Ukuran &Asli
 
 Save as &PDF...
 Simpan sebagai &PDF...
+
+Choose a report first.
+Pilih laporan terlebih dahulu.
 
 Project(s) to schedule
 Proyek yang akan dijadwalkan
@@ -21873,6 +21957,9 @@ Belum masuk
 Signed out of {}.
 Keluar dari {}.
 
+Signing in…
+Sedang masuk…
+
 Signed in to {} as {}.
 Masuk ke {} sebagai {}.
 
@@ -21911,9 +21998,6 @@ Hanya jika server Anda disiapkan untuk masuk via direktori; tanyakan ke bagian T
 
 Finish signing in in your browser, then come back here.
 Selesaikan proses masuk di browser Anda, lalu kembali ke sini.
-
-Signing in…
-Sedang masuk…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 Kata sandi dikirim ke server lewat koneksi terenkripsinya dan tidak disimpan di komputer ini.
@@ -23541,99 +23625,6 @@ Menyalin dan menghapus proyek
 Using reflection projects
 Menggunakan proyek refleksi
 
-Review Status, then F10 commits the results.
-Tinjau Status, lalu F10 melakukan commit hasilnya.
-
-Review Status; the results are kept in this browser.
-Tinjau Status; hasilnya disimpan di browser ini.
-
-F9 recalculates; F10 commits.
-F9 menghitung ulang; F10 melakukan commit.
-
-F9 recalculates; your work is kept in this browser.
-F9 menghitung ulang; pekerjaan Anda disimpan di browser ini.
-
-F9 recalculates and F10 commits
-F9 menghitung ulang dan F10 melakukan commit
-
-F9 recalculates and your work is kept in this browser
-F9 menghitung ulang dan pekerjaan Anda disimpan di browser ini
-
-F10 commits them together.
-F10 melakukan commit semuanya.
-
-They are kept in this browser.
-Disimpan di browser ini.
-
-Review it, then Commit saves it;
-Tinjau, lalu Commit menyimpannya;
-
-Review it; it is kept in this browser;
-Tinjau; disimpan di browser ini;
-
-Review it, then Commit saves.
-Tinjau, lalu Commit menyimpan.
-
-Review it; the change is kept in this browser.
-Tinjau; perubahan disimpan di browser ini.
-
-Commit (F10) saves it;
-Commit (F10) menyimpannya;
-
-It is kept in this browser;
-Disimpan di browser ini;
-
-Commit (F10) saves them;
-Commit (F10) menyimpan semuanya;
-
-They are kept in this browser;
-Semuanya disimpan di browser ini;
-
-Commit (F10) saves it.
-Commit (F10) menyimpannya.
-
-It is kept in this browser.
-Disimpan di browser ini.
-
-Commit saves it;
-Commit menyimpannya;
-
-Commit saves them;
-Commit menyimpan semuanya;
-
-Commit saves it.
-Commit menyimpannya.
-
-Commit saves them.
-Commit menyimpan semuanya.
-
-Commit saves the project.
-Commit menyimpan proyek.
-
-The project is kept in this browser.
-Proyek disimpan di browser ini.
-
-Commit saves changes
-Commit menyimpan perubahan
-
-The change is kept in this browser
-Perubahan disimpan di browser ini
-
-Commit saves.
-Commit menyimpan.
-
-Commit to keep it.
-Commit untuk mempertahankannya.
-
-Commit to keep them.
-Commit untuk mempertahankan semuanya.
-
-Commit keeps it.
-Commit mempertahankannya.
-
-Commit keeps them.
-Commit mempertahankan semuanya.
-
 F10 commits
 F10 melakukan commit
 
@@ -23642,6 +23633,9 @@ Commit menyimpan
 
 Commit keeps
 Commit mempertahankan
+
+Your work is kept in this browser.
+Pekerjaan Anda disimpan di browser ini.
 
 Managing projects and backups
 Mengelola proyek dan cadangan
@@ -23667,6 +23661,9 @@ Menggunakan riwayat revisi
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 Browser ini tidak mau menyimpan pekerjaan Anda untuk SAM (penjelajahan pribadi dapat menyebabkan ini). SAM berfungsi, tetapi tidak ada yang disimpan saat Anda keluar.
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+{} tidak dapat diambil dari samandsain.com. Buka tautan itu lagi, atau buka file Anda sendiri.
+
 Nothing to refresh: the project is held in this browser.
 Tidak ada yang disegarkan: proyek dipegang di browser ini.
 
@@ -23675,6 +23672,12 @@ Tutup tab browser ini untuk keluar dari SAM. Pekerjaan Anda disimpan di browser 
 
 {} could not be opened: {}
 {} tidak dapat dibuka: {}
+
+The page you came from is closed. Open the exercise there again.
+Halaman asal Anda sudah ditutup. Buka kembali latihannya di sana.
+
+Handed in. The page you came from has your schedule.
+Sudah diserahkan. Halaman asal Anda sudah menerima jadwal Anda.
 
 Created {}. It is kept in this browser as you work.
 {} dibuat. Disimpan di browser ini selama Anda bekerja.
@@ -24927,8 +24930,11 @@ Perhitungan
 Step 3 of 3 · How each update is calculated and how each window is split
 Langkah 3 dari 3 · Cara setiap pembaruan dihitung dan cara setiap window dipisahkan
 
-{}: the analysis is ready and {}.
-{}: analisis siap dan {}.
+{}: the analysis is ready and kept in this browser.
+{}: analisis siap dan disimpan di browser ini.
+
+{}: the analysis is ready and saved with the workspace.
+{}: analisis siap dan disimpan bersama ruang kerja.
 
 {} is shown but could not be saved: {}
 {} ditampilkan tetapi tidak dapat disimpan: {}
@@ -25650,63 +25656,6 @@ Impor...
 Import from a Database...
 Impor dari Basis Data...
 
-Import from a Database
-Impor dari Basis Data
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM tidak mengenal jenis basis data ini. Pilih basis data program penjadwalan Anda.
-
-There is no such file.
-Berkas itu tidak ada.
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-Pilih lokasi basis data, lalu tekan Daftar Proyek. Centang proyek yang Anda inginkan: daftar menunjukkan jumlah aktivitas, tanggal selesai, dan perubahan terakhir tiap proyek. Baseline-nya ikut terbawa. Kirim ke SAM Cloud menaruhnya di halaman impor perusahaan Anda; di sana Anda memilih mana yang diimpor dan siapa yang boleh membukanya, serta melihat tanggal selesai di samping milik SAM. Atau simpan sebagai berkas dan buka dengan File > Impor. SAM hanya membaca basis data dan tidak menyimpan kata sandi.
-
-SAM only reads the database. Nothing in it changes.
-SAM hanya membaca basis data. Tidak ada yang berubah di dalamnya.
-
-Database file
-Berkas basis data
-
-Find a project
-Cari proyek
-
-Clear selection
-Hapus pilihan
-
-Last changed
-Terakhir diubah
-
-Projects selected: {}
-Proyek dipilih: {}
-
-Send to SAM Cloud
-Kirim ke SAM Cloud
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-Untuk mengirimnya ke SAM Cloud, buka program SAM Cloud dan masuk.
-
-Save as files instead
-Simpan sebagai berkas saja
-
-Save the files
-Simpan berkas
-
-Projects sent to {}: {}. Choose there which ones to import.
-Proyek dikirim ke {}: {}. Pilih di sana mana yang diimpor.
-
-Projects saved in {}: {}
-Proyek disimpan di {}: {}
-
-Could not be read: {}
-Tidak dapat dibaca: {}
-
-Back to the list
-Kembali ke daftar
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-Server ini memakai versi SAM yang lebih lama, yang tidak dapat menerima beberapa proyek sekaligus. Simpan sebagai berkas saja.
-
 Undo Last Import...
 Urungkan Impor Terakhir...
 
@@ -25823,9 +25772,6 @@ Masukkan Indentasi Aktivitas
 
 Outdent Activities
 Keluarkan Indentasi Aktivitas
-
-Select All
-Pilih Semua
 
 Replace...
 Ganti...
@@ -25988,9 +25934,6 @@ Kode proyek 24
 
 Add Curtain
 Tambah Tirai
-
-Show All
-Tampilkan Semua
 
 Hide All
 Sembunyikan Semua
@@ -26684,6 +26627,9 @@ Ini bukan jadwal XER maupun XML. Ekspor dari program perencanaan Anda, lalu coba
 
 The file holds no project.
 File ini tidak berisi proyek.
+
+Check a file first.
+Periksa sebuah file terlebih dahulu.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Perubahan tipe aktivitas/durasi memerlukan Pratinjau dan Commit: gunakan workspace preview-resources / commit-resources (atau lan preview-resources / commit-resources)
@@ -29067,6 +29013,39 @@ Referensi baseline proyek historis tidak ada
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 ID snapshot baseline {} tidak dikenal: proyek ini tidak memiliki baseline dengan ID itu. workspace baselines DB PROJECT_ID mencantumkannya.
 
+{}: the archive cannot be opened ({}).
+{}: arsip tidak dapat dibuka ({}).
+
+{}: the archive cannot be read ({}).
+{}: arsip tidak dapat dibaca ({}).
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: nama sebuah file dalam arsip tidak dapat dibaca ({}).
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: file dalam arsip terlalu besar secara keseluruhan. Ekstrak arsipnya lalu pilih foldernya.
+
+{} more cells could not be read.
+{} sel lagi tidak dapat dibaca.
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+Di sini SAM membaca file .mpp, .mpx, .xml, .xer, .schd, .xlsx, dan .csv.
+
+Its baselines were left out: {}
+Baseline-nya tidak disertakan: {}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+Ini bukan jadwal yang dapat dibaca SAM.
+
+Sheet
+Lembar
+
+SAM could not calculate the dates yet.
+SAM belum dapat menghitung tanggalnya.
+
 To {}
 Kepada {}
 
@@ -29474,6 +29453,9 @@ Aktivitas {} tidak ada di proyek {}
 
 Select a not started or in progress activity to show its critical paths.
 Pilih aktivitas yang belum dimulai atau sedang berjalan untuk menampilkan jalur kritisnya.
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+Proyek ini menentukan aktivitas kritis berdasarkan total float. Jalur terpanjangnya dihitung untuk laporan ini dari jadwal yang sama; tidak ada yang diubah dalam proyek.
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Jalur terpanjang memerlukan Jadwalkan terlebih dahulu: jadwalkan proyek, lalu baca jalur terpanjang.
@@ -30014,9 +29996,6 @@ Sebutkan setidaknya satu field untuk dibaca
 
 OrderBy takes a field and an optional asc or desc
 OrderBy menerima sebuah field dan asc atau desc opsional
-
-Id
-Id
 
 Timesheet
 Timesheet
@@ -31758,6 +31737,12 @@ Pengaturan Email telah berubah sejak Pratinjau ini. Tinjau lagi perubahannya. Ti
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}. File tidak diimpor.
 
+Baselines read from the file: {}. The first one is the project's baseline.
+Baseline yang dibaca dari file: {}. Yang pertama adalah baseline proyek.
+
+The file's baselines were left out: {}.
+Baseline dalam file tidak disertakan: {}.
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 Aktivitas Level of Effort dan Ringkasan WBS mengambil durasinya dari Jadwalkan: jadwalkan proyek terlebih dahulu (perhitungan tersimpannya tidak ada atau usang); jika Jadwalkan menolak proyek, apa yang disebutnya harus diperbaiki dulu. Tidak ada yang ditulis.
 
@@ -31901,6 +31886,12 @@ Pilih aktivitas yang ada untuk setiap baris {}, atau hapus barisnya.
 
 Confirm the displayed Planned Start before reviewing the project.
 Konfirmasi Mulai Rencana yang ditampilkan sebelum meninjau proyek.
+
+The file is project {}, not {}.
+File ini berisi proyek {}, bukan {}.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Dengan baseline-nya, proyek akan lebih besar daripada yang disimpan SAM. Hapus satu baseline dahulu, atau tambahkan berkas sebagai salinan.
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} bukan proyek di file, sehingga tidak dapat ditambahkan sebagai salinan.
@@ -32120,6 +32111,9 @@ Pratinjau konversi tidak cocok. Pratinjau lagi konversinya.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 Default SAM untuk opsi jadwal di luar profil Pratinjau database enterprise
+
+Choose a project first.
+Pilih proyek terlebih dahulu.
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 Jenis database enterprise ini tidak memiliki sidik jari tes, sehingga tidak dapat ditandai sebagai database tes.
@@ -32399,9 +32393,6 @@ Sisa (hari)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 Kalender default proyek tidak memiliki jam dalam hari kerja, sehingga sisa hari tidak dapat dihitung. Perbaiki kalender terlebih dahulu.
-
-Sheet
-Lembar
 
 The workbook could not be written: {}
 Workbook tidak dapat ditulis: {}
@@ -35139,9 +35130,6 @@ Varians selesai
 Milestones late
 Milestone terlambat
 
-{} of {}
-{} dari {}
-
 Finish at this pace
 Selesai pada laju ini
 
@@ -37436,6 +37424,9 @@ Tindakan impor dipilih untuk {}, yang bukan proyek di file.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 Proyek {} sudah ada di ruang kerja ini. Pilih Buat Proyek Baru (menambah salinan sebagai {}-1), Ganti Proyek, atau Jangan sertakan dalam impor untuknya; tidak ada yang diimpor. Di baris perintah gunakan workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, dengan CHOICES.json memuat satu pilihan per ID proyek, misalnya {"{}": "replace"} (create_new, replace, atau exclude).
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} sudah ada di ruang kerja ini, jadi salinan ini ditambahkan sebagai proyek baru {}.
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 Proyek {} tidak ada di ruang kerja ini, sehingga tidak ada yang diganti. Pilih Buat Proyek Baru atau Jangan sertakan dalam impor.
@@ -44931,6 +44922,9 @@ Komputer ini tidak memiliki folder untuk pengaturan SAM.
 SAM could not write {}: {}
 SAM tidak dapat menulis {}: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+Keychain Mac tidak menjawab. Buka kuncinya lalu coba lagi.
+
 The answer from Sam&Sain Cloud was not valid.
 Jawaban dari Sam&Sain Cloud tidak valid.
 
@@ -45038,6 +45032,9 @@ Gunakan shared:NAME atau personal:NAME.
 
 Excel catalog template {} was not found.
 Templat katalog Excel {} tidak ditemukan.
+
+The server's address cannot be used.
+Alamat server tidak dapat digunakan.
 
 Read the layout file from the server: {}
 Baca file layout dari server: {}
@@ -45734,6 +45731,42 @@ Server ini tidak memiliki proyek {}. Pulihkan seluruh cadangan ke database baru 
 
 Project revisions exhausted.
 Revisi proyek sudah habis.
+
+Your projects are still on their way. Wait until they are here, then bring more.
+Proyek Anda masih dalam perjalanan. Tunggu sampai tiba, lalu bawa yang lain.
+
+A file has a name SAM cannot keep. Rename it and try again.
+Sebuah file memiliki nama yang tidak dapat disimpan SAM. Ganti namanya lalu coba lagi.
+
+At most {} files can be brought at once. Bring the rest afterwards.
+Paling banyak {} file dapat dibawa sekaligus. Bawa sisanya setelah itu.
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+Gabungan file ini lebih besar daripada yang diterima SAM sekaligus. Bawa sisanya setelah itu.
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+Server memiliki proyek lain dengan ID salah satu proyek ini. Bawa sebagai salinan, atau jangan disertakan.
+
+Projects that are tied to each other cannot be brought as copies.
+Proyek yang saling terkait tidak dapat dibawa sebagai salinan.
+
+Tick at least one project.
+Centang setidaknya satu proyek.
+
+There is no table in this file.
+Tidak ada tabel dalam file ini.
+
+SAM could not read this file to its end.
+SAM tidak dapat membaca file ini sampai akhir.
+
+There is no project in it.
+Tidak ada proyek di dalamnya.
+
+The same project is in {}, with the same data date.
+Proyek yang sama ada di {}, dengan data date yang sama.
+
+Dig
+Galian
 
 The saved Admin Categories failed their integrity check.
 Kategori Admin tersimpan gagal pada pemeriksaan integritasnya.
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 Harbour Street
 
-Dig
-Galian
-
 A project write came in on a route that needs no write privilege.
 Penulisan proyek masuk lewat rute yang tidak memerlukan hak akses tulis.
 
@@ -48246,14 +48276,8 @@ MaxUnits Sumber Daya {}
 Resource {} StandardRate
 StandardRate Sumber Daya {}
 
-Resource {} ({}): calendar {} is not a calendar of the file
-Sumber Daya {} ({}): kalender {} bukan kalender di file
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-Kalender sumber daya {}: kalender dasarnya {} bukan kalender dasar di file
-
-Resource calendar {}: base calendar {} is missing
-Kalender sumber daya {}: kalender dasar {} tidak ada
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM tidak dapat memakai kalender sumber daya {}. Sumber daya ini memakai kalender proyek.
 
 Resource {} ({}): {}
 Sumber Daya {} ({}): {}
@@ -48731,9 +48755,6 @@ File tidak berisi kalender yang disebut proyek; kalender dasar pertamanya yang d
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 File tidak berisi kalender untuk {}: {}. Semuanya memakai kalender proyek.
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-SAM tidak dapat memakai kalender sumber daya {}. Sumber daya ini memakai kalender proyek.
 
 {} left out with {} links: {}.{}
 {} tidak disertakan beserta {} hubungan: {}.{}
@@ -51846,6 +51867,48 @@ Bawaan: Jadwal klasik
 Choose an external application first; the project's name or identifier is typed in the box.
 Pilih aplikasi eksternal terlebih dahulu; nama atau pengenal proyek diketik di kotak.
 
+Commit (F10) saves it.
+Commit (F10) menyimpannya.
+
+Commit (F10) saves it;
+Commit (F10) menyimpannya;
+
+Commit (F10) saves them;
+Commit (F10) menyimpan semuanya;
+
+Commit keeps it.
+Commit mempertahankannya.
+
+Commit keeps them.
+Commit mempertahankan semuanya.
+
+Commit saves changes
+Commit menyimpan perubahan
+
+Commit saves it.
+Commit menyimpannya.
+
+Commit saves it;
+Commit menyimpannya;
+
+Commit saves the project.
+Commit menyimpan proyek.
+
+Commit saves them.
+Commit menyimpan semuanya.
+
+Commit saves them;
+Commit menyimpan semuanya;
+
+Commit saves.
+Commit menyimpan.
+
+Commit to keep it.
+Commit untuk mempertahankannya.
+
+Commit to keep them.
+Commit untuk mempertahankan semuanya.
+
 Compared with: nothing (the first submission)\n
 Dibandingkan dengan: tidak ada (pengajuan pertama)\n
 
@@ -51909,6 +51972,21 @@ Microsoft Project {} diekspor ({} aktivitas, {} tugas ringkasan, {} hubungan, {}
 External Project Name/Identifier Browse
 Telusuri Nama/Pengenal Proyek Eksternal
 
+F10 commits them together.
+F10 melakukan commit semuanya.
+
+F9 recalculates and F10 commits
+F9 menghitung ulang dan F10 melakukan commit
+
+F9 recalculates and your work is kept in this browser
+F9 menghitung ulang dan pekerjaan Anda disimpan di browser ini
+
+F9 recalculates; F10 commits.
+F9 menghitung ulang; F10 melakukan commit.
+
+F9 recalculates; your work is kept in this browser.
+F9 menghitung ulang; pekerjaan Anda disimpan di browser ini.
+
 Finishing later than the baseline finish
 Selesai lebih lambat dari selesai baseline
 
@@ -51926,6 +52004,12 @@ Bantuan > Bantuan Online membuka lokasi bantuan yang disimpan administrator Anda
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 Pada uji coba di browser, pekerjaan Anda disimpan di browser ini selama berjalan. Untuk menyimpannya sebagai file, pasang SAM gratis atau berlangganan.
+
+It is kept in this browser.
+Disimpan di browser ini.
+
+It is kept in this browser;
+Disimpan di browser ini;
 
 Keep this project on your computer, or share it with your team.
 Simpan proyek ini di komputer Anda, atau bagikan dengan tim Anda.
@@ -52014,8 +52098,35 @@ Hubungan: atur di Detail Aktivitas > Hubungan.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Ganti masing-masing dengan logika. Jika tanggalnya tanggal kontrak, gunakan constraint Finish On or Before (atau Start On or After) agar keterlambatan tampil sebagai float negatif, atau tandai disengaja beserta alasannya.
 
+Resource calendar {}: base calendar {} is missing
+Kalender sumber daya {}: kalender dasar {} tidak ada
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+Kalender sumber daya {}: kalender dasarnya {} bukan kalender dasar di file
+
+Resource {} ({}): calendar {} is not a calendar of the file
+Sumber Daya {} ({}): kalender {} bukan kalender di file
+
 Resources: assign them in Activity Details > Resources.
 Sumber daya: tugaskan di Detail Aktivitas > Sumber Daya.
+
+Review Status, then F10 commits the results.
+Tinjau Status, lalu F10 melakukan commit hasilnya.
+
+Review Status; the results are kept in this browser.
+Tinjau Status; hasilnya disimpan di browser ini.
+
+Review it, then Commit saves it;
+Tinjau, lalu Commit menyimpannya;
+
+Review it, then Commit saves.
+Tinjau, lalu Commit menyimpan.
+
+Review it; it is kept in this browser;
+Tinjau; disimpan di browser ini;
+
+Review it; the change is kept in this browser.
+Tinjau; perubahan disimpan di browser ini.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nVersi coba di browser
@@ -52137,6 +52248,9 @@ Mulai Aktual di lembar {}, sehingga selesai ini belum dapat diambil: lihat baris
 The XER file for project {} is attached.\n\n
 File XER untuk proyek {} terlampir.\n\n
 
+The change is kept in this browser
+Perubahan disimpan di browser ini
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Jalur terpanjang tidak tersedia: proyek ini menentukan aktivitas kritis menurut total float. Atur opsi jadwal critical_method ke longest_path dan jadwalkan lagi, lalu baca jalur terpanjang.
 
@@ -52146,6 +52260,9 @@ Lokasi bantuan online belum diketahui. Administrator mengaturnya di Preferensi A
 The project has no Project Forecast Start Date.
 Proyek tidak memiliki Tanggal Mulai Prakiraan Proyek.
 
+The project is kept in this browser.
+Proyek disimpan di browser ini.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Proyek dijadwalkan dari tanggal selesainya, yang tidak diimpor SAM. Tidak ada yang diimpor.
 
@@ -52154,6 +52271,12 @@ Proyek dijadwalkan dari tanggal selesainya; SAM hanya mengimpor proyek yang dija
 
 The request stopped before the server answered. Close this window and open it again.
 Permintaan terhenti sebelum server menjawab. Tutup jendela ini dan buka lagi.
+
+They are kept in this browser.
+Disimpan di browser ini.
+
+They are kept in this browser;
+Semuanya disimpan di browser ini;
 
 This report's definition is not available yet
 Definisi laporan ini belum tersedia
@@ -52260,17 +52383,5 @@ standar 14 poin yang dipublikasikan
 {} was downloaded.
 {} telah diunduh.
 
-The Submission Pack holds SAM's own reports.
-Paket Pengajuan berisi laporan milik SAM sendiri.
-
-Made for {}
-Dibuat untuk {}
-
-Run asks where to save the .{} file.
-Jalankan menanyakan tempat menyimpan file .{}.
-
-Handed in. The page you came from has your schedule.
-Sudah diserahkan. Halaman asal Anda sudah menerima jadwal Anda.
-
-The page you came from is closed. Open the exercise there again.
-Halaman asal Anda sudah ditutup. Buka kembali latihannya di sana.
+{}: the analysis is ready and {}.
+{}: analisis siap dan {}.

@@ -666,6 +666,9 @@ SAM Scheduler {}\nオペレーティングシステム: Webブラウザー
 Version {}
 バージョン {}
 
+Made for {}
+{} 専用版
+
 Plan, schedule and track projects.
 プロジェクトの計画、スケジュール作成、進捗管理。
 
@@ -3135,11 +3138,11 @@ A Check Schedule view is on: only the activities the check flags are listed. Cho
 No activities match this check.
 このチェックに該当するアクティビティはありません。
 
-Not scheduled yet. Press F9 to schedule.
-まだスケジュール計算していません。F9でスケジュール計算します。
-
 Not scheduled yet. Tap here to schedule.
 まだスケジュール計算していません。ここをタップすると計算します。
+
+Not scheduled yet. Press F9 to schedule.
+まだスケジュール計算していません。F9でスケジュール計算します。
 
 Apply Actuals
 実績を適用
@@ -5708,6 +5711,9 @@ Publish Project Website writes a folder of web pages, which the browser cannot. 
 
 Opening a database file is not available in the browser.
 ブラウザーではデータベースファイルを開けません。
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+データベースはお使いのネットワーク内にあり、ブラウザーからは接続できません。そのネットワーク内のコンピューターでSAMをお使いください。プロジェクトは同じようにSAM Cloudに届きます。
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 「プロジェクトを送信」はこのコンピューターのメールソフトを開きますが、ブラウザーではできません。ファイル > エクスポート... を使い、ダウンロードしたファイルをメールに添付してください。
@@ -9342,6 +9348,12 @@ WBSの変更をコミットしました。確認するにはプロジェクト�
 Committed {} WBS row changes.
 WBS行の変更 {} 件をコミットしました。
 
+Not imported:
+インポートされなかったもの:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+このサーバーの SAM は古い版で、この種類のファイルではプロジェクトを置換できません。「コピーとして追加」を選ぶか、サーバーの更新を依頼してください。
+
 Choose a file name for the export.
 エクスポートのファイル名を指定してください。
 
@@ -9399,9 +9411,6 @@ Choose the file to import.
 A project with that ID already exists. Import does not overwrite existing projects.
 そのIDのプロジェクトはすでに存在します。インポートは既存のプロジェクトを上書きしません。
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} はすでにこのワークスペースにあるため、このコピーは新しいプロジェクト {} として追加されます。
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}({}): アクティビティ {} 件、リレーションシップ {} 件、カレンダー {} 件、サマリータスク(WBS) {} 件
 
@@ -9453,6 +9462,21 @@ SAMプロジェクト、スケジュール表、元ファイル...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 このプロジェクトは共有されています。ファイルは保存済みの版から書き出され、未コミットの編集は含まれません。
 
+All tasks with other dates: {}
+日付が異なるすべてのタスク: {}
+
+Task
+タスク
+
+In the file
+ファイル
+
+In SAM
+SAM内
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: ファイルでは {} から {}、SAM では {} から {}
+
 Fields of the file that SAM does not use: {}
 SAM が使わないファイルの項目: {}
 
@@ -9480,26 +9504,11 @@ Change the file or settings
 Import Project
 プロジェクトをインポート
 
-Created {}.
-{} を作成しました。
-
-In the file
-ファイル
-
-All tasks with other dates: {}
-日付が異なるすべてのタスク: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: ファイルでは {} から {}、SAM では {} から {}
-
 Replaced {}. Revision History keeps the version before.
 {} を置換しました。前の版はリビジョン履歴に残ります。
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-このサーバーの SAM は古い版で、この種類のファイルではプロジェクトを置換できません。「コピーとして追加」を選ぶか、サーバーの更新を依頼してください。
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-ベースラインを含めると、プロジェクトが SAM の保存できる大きさを超えます。先にベースラインを 1 つ削除するか、ファイルをコピーとして追加してください。
+Created {}.
+{} を作成しました。
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEFには現在のスケジュールのみが含まれます。ベースラインはSAMに残ります。
@@ -12123,6 +12132,12 @@ Getting started
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 ショートカット: Ctrl+N 新規、Ctrl+O 開く、F9 スケジュール計算、F10 コミット、Ctrl+W 閉じる、Insert 追加、Delete 削除、Ctrl+Z 元に戻す、Ctrl+Y やり直し。\n\nワークスペースは、プロジェクトを保持するフォルダーです。ファイル > 新規 でプロジェクトを作成し、ファイル > 開く で開き直します。主なビューは「プロジェクト」「アクティビティ」「WBS」「リソース」の4つで、上部のタブで切り替えます。すべてこのコンピューター上で動作します。
 
+Coming from Microsoft Project
+Microsoft Projectから移行する方へ
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+「ファイル > インポート > Microsoft Project」でファイルを開くか、ウィンドウにドロップします。「ファイル > エクスポート」で再び .mpp を書き出せるので、ほかの人は Microsoft Project で作業を続けられます。\n\n同じものがここでは別の名前です。タスクはアクティビティです。サマリータスクはWBS要素で、そのバーは下にあるものの全期間を表します。余裕期間はフロートです。状況報告日はデータ日付です。リソースシートは「リソース」ビューで、タスクをダブルクリックして見る内容は表の下にあります。\n\n表にはいつもどおり入力します。Enterで下へ、Tabで右へ、F2で編集、Insertで追加、Deleteで削除します。期間を0にするとマイルストーンになります。Ctrl+Dで下方向にコピーし、Excelでコピーした行を貼り付けられます。Ctrl+Cでコピーしたタスクは、選択したタスクのグループに貼り付けられます。\n\nリンク: 「先行」列に 3FS+2d と入力します。3はアクティビティIDまたは行番号で、複数ある場合はコンマで区切ります。Microsoft Projectのファイルでは、各タスクが元のIDをアクティビティIDとして保持します。「表示 > 列 > カスタマイズ」でその列を、「表示 > 行番号」で番号を表示します。Ctrl+F2で選択したタスクを順にリンクし、Ctrl+Shift+F2でリンクを解除します。チャートでは、バーから別のバーへリンクを引けます。\n\nリソース: 「リソース」列に名前を入力し、複数ある場合はコンマで区切ります。Crew[50%] は半分の時間だけ作業し、Concrete[20] は資材の数量です。まだ存在しない名前は新しいリソースになり、SAMが保存前に表示します。\n\nサマリー: タスクを選択してAlt+Shift+右矢印を押します。その上のタスクがサマリーになり、そのリンクは下のタスクに移ります。Alt+Shift+左矢印で元に戻します。Alt+Shift+マイナスでサマリーを折りたたみ、Alt+Shift+プラスで開きます。\n\n期限: 期限は「第1制約」列の「終了日以前」で、その日付は「第1制約日」に入ります。遅れている作業にはマイナスのフロートが表示されます。\n\n日付: Microsoft Projectのプロジェクトは、変更のたびに日付が自動で動きます。SAMで作成したプロジェクトでは、F9を押すか、「スケジュール計算オプション」で「変更が日付に影響するときは自動でスケジュール計算する」を選択します。Ctrl+/ でタイムスケールの単位が小さくなり、Ctrl+* で大きくなります。\n\n保存: Ctrl+SまたはF10でプロジェクトをSAMに保存します。.mppファイルは、エクスポートするまで元のままです。
+
 Reporting a problem
 問題の報告
 
@@ -12320,6 +12335,12 @@ Importing a project
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 ファイルの種類、取り込む内容(プロジェクト、リソースのみ、ロールのみ)、ファイルの順に選んでください。SAMは何かを追加する前にファイルの内容を表示し、引き継げないものは省かずに一覧に示します。インポートを確定するまで何も変わりません。インポートの前に毎回、SAMはワークスペース全体の検証済みコピーを隣の backups\automatic フォルダーに保存し、日時と直前の状態を名前にして、最新の10件を保持します。ファイル > 直前のインポートを元に戻す は最新のインポートを取り消します。追加されたプロジェクトは削除され、置換されたプロジェクトは以前の状態に戻り、後で復元できる新しいリビジョンになります。最初にファイル名と日時を示して確認し、インポート後にそれらのプロジェクトが変更されていた場合は、後の作業が失われないように理由を示して拒否します。UTF-8のファイルは、Windows-1252を選んでいてもUTF-8として読み込み、インポートのメモにその旨を記録します。メモ内の改行はメモの一部として読み込み、件数をメモに記録します。
+
+Import from a Database
+データベースからインポート
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+データベースの場所を指定し、「プロジェクトを一覧表示」を押します。必要なプロジェクトにチェックを入れてください。一覧には、それぞれのアクティビティ数、終了日、最終変更日が表示されます。ベースラインも一緒に取り込まれます。「SAM Cloud に送信」を押すと会社のインポートページに送られ、そこでインポートするものと開ける人を選び、終了日を SAM の終了日と並べて確認できます。ファイルとして保存し、「ファイル > インポート」で開くこともできます。SAM はデータベースを読み取るだけで、パスワードは保存しません。
 
 Exporting a project
 プロジェクトのエクスポート
@@ -14928,6 +14949,27 @@ Reset Gantt settings
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 ベースラインバーはプロジェクトのベースラインを使います。設定はレイアウトと一緒に保存され、プロジェクトのデータは変わりません。
 
+The list holds every bar SAM can add
+一覧には、SAMが追加できるすべてのバーがあります
+
+Delete the chosen bar from this layout
+選択したバーをこのレイアウトから削除
+
+Copy From...
+コピー元...
+
+Copy the bars of another layout into this list
+別のレイアウトのバーをこの一覧にコピー
+
+Draw the chosen bar earlier (under the bars after it)
+選択したバーを先に描きます(後のバーの下)
+
+Draw the chosen bar later (over the bars before it)
+選択したバーを後に描きます(前のバーの上)
+
+Back to SAM's default bars
+SAMの既定のバーに戻す
+
 User Start Date
 ユーザー指定の開始日
 
@@ -15032,27 +15074,6 @@ Activity nonwork intervals
 
 Draw the {} bar thin across the activity's suspended time
 {} バーを、アクティビティの中断期間の部分で細く描きます
-
-The list holds every bar SAM can add
-一覧には、SAMが追加できるすべてのバーがあります
-
-Delete the chosen bar from this layout
-選択したバーをこのレイアウトから削除
-
-Copy From...
-コピー元...
-
-Copy the bars of another layout into this list
-別のレイアウトのバーをこの一覧にコピー
-
-Draw the chosen bar earlier (under the bars after it)
-選択したバーを先に描きます(後のバーの下)
-
-Draw the chosen bar later (over the bars before it)
-選択したバーを後に描きます(前のバーの上)
-
-Back to SAM's default bars
-SAMの既定のバーに戻す
 
 Position
 位置
@@ -15936,6 +15957,15 @@ Hide the {} Toolbar
 No activities to show in the network.
 ネットワークに表示するアクティビティはありません。
 
+Zoom out
+縮小
+
+Zoom in
+拡大
+
+Show All
+すべて表示
+
 The wizard choice applies to this session only; it was not saved: {}
 ウィザードの選択はこのセッションのみに適用されます。保存できませんでした: {}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 ホスト[:ポート]/サービス名
 
+Read timeout for locks (seconds)
+ロックの読み取りタイムアウト(秒)
+
 Open Enterprise database
 エンタープライズデータベースを開く
 
@@ -16613,9 +16646,6 @@ Standalone SQLite
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-ロックの読み取りタイムアウト(秒)
 
 List Projects
 プロジェクトを一覧表示
@@ -16691,6 +16721,63 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 
 Enterprise database read ended before returning a result
 エンタープライズデータベースの読み取りが、結果を返す前に終了しました
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+このサーバーの SAM は古い版で、複数のプロジェクトを一度に受け取れません。代わりにファイルとして保存してください。
+
+Projects sent to {}: {}. Choose there which ones to import.
+{} に送信したプロジェクト: {}。インポートするものはそこで選びます。
+
+Projects saved in {}: {}
+{} に保存したプロジェクト: {}
+
+Could not be read: {}
+読み取れなかったもの: {}
+
+Back to the list
+一覧に戻る
+
+SAM only reads the database. Nothing in it changes.
+SAM はデータベースを読み取るだけです。中身は何も変わりません。
+
+Database file
+データベースファイル
+
+{} of {}
+{} / {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+この種類のデータベースには対応していません。お使いの工程管理ソフトのデータベースを選んでください。
+
+There is no such file.
+そのファイルはありません。
+
+Find a project
+プロジェクトを検索
+
+Clear selection
+選択を解除
+
+Select All
+すべて選択
+
+Last changed
+最終変更
+
+Projects selected: {}
+選択したプロジェクト: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+SAM Cloud に送信するには、SAM Cloud プログラムを開いてサインインしてください。
+
+Send to SAM Cloud
+SAM Cloud に送信
+
+Save as files instead
+代わりにファイルとして保存
+
+Save the files
+ファイルを保存
 
 Chart View
 チャート表示
@@ -17973,9 +18060,6 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 余白、ヘッダー、フッターで、印刷できる用紙の範囲が1インチ未満になっています。
 
-Task
-タスク
-
 Milestone
 マイルストーン
 
@@ -18242,12 +18326,6 @@ Next page
 
 Last page
 最後のページ
-
-Zoom in
-拡大
-
-Zoom out
-縮小
 
 Page {} of {}
 {} / {} ページ
@@ -18665,9 +18743,6 @@ From the site
 
 From the sheet
 シートから
-
-In SAM
-SAM内
 
 {} {} ({}, row {}): {}
 {} {}({}、行 {}): {}
@@ -21525,8 +21600,14 @@ Baseline, submission
 Add to Submission &Pack
 提出パックに追加
 
+The Submission Pack holds SAM's own reports.
+提出パックには SAM 標準のレポートが入ります。
+
 {} goes into this project's next Submission Pack.
 {} はこのプロジェクトの次の提出パックに含まれます。
+
+Run asks where to save the .{} file.
+実行すると、.{} ファイルの保存先を選べます。
 
 Since the last submission
 前回の提出以降
@@ -21611,6 +21692,9 @@ This is the last page.
 
 Save as &PDF...
 PDFとして保存...
+
+Choose a report first.
+先にレポートを選択してください。
 
 Project(s) to schedule
 スケジュール計算するプロジェクト
@@ -21873,6 +21957,9 @@ Not signed in
 Signed out of {}.
 {} からサインアウトしました。
 
+Signing in…
+サインインしています…
+
 Signed in to {} as {}.
 {} に {} としてサインインしました。
 
@@ -21911,9 +21998,6 @@ Only when your server is set up for directory sign-in; ask IT if you are not sur
 
 Finish signing in in your browser, then come back here.
 ブラウザーでサインインを完了してから、ここに戻ってください。
-
-Signing in…
-サインインしています…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 パスワードは暗号化された接続でサーバーに送られ、このコンピューターには保持しません。
@@ -23541,99 +23625,6 @@ Copying and deleting projects
 Using reflection projects
 リフレクションプロジェクトの利用
 
-Review Status, then F10 commits the results.
-「ステータス」を確認してから、F10で結果をコミットします。
-
-Review Status; the results are kept in this browser.
-「ステータス」を確認してください。結果はこのブラウザーに保持されます。
-
-F9 recalculates; F10 commits.
-F9で再計算し、F10でコミットします。
-
-F9 recalculates; your work is kept in this browser.
-F9で再計算します。作業はこのブラウザーに保持されます。
-
-F9 recalculates and F10 commits
-F9で再計算し、F10でコミットします
-
-F9 recalculates and your work is kept in this browser
-F9で再計算し、作業はこのブラウザーに保持されます
-
-F10 commits them together.
-F10でまとめてコミットします。
-
-They are kept in this browser.
-このブラウザーに保持されます。
-
-Review it, then Commit saves it;
-確認後、コミットで保存されます;
-
-Review it; it is kept in this browser;
-確認してください。このブラウザーに保持されます;
-
-Review it, then Commit saves.
-確認後、コミットで保存されます。
-
-Review it; the change is kept in this browser.
-確認してください。変更はこのブラウザーに保持されます。
-
-Commit (F10) saves it;
-コミット(F10)で保存されます;
-
-It is kept in this browser;
-このブラウザーに保持されます;
-
-Commit (F10) saves them;
-コミット(F10)でまとめて保存されます;
-
-They are kept in this browser;
-このブラウザーにまとめて保持されます;
-
-Commit (F10) saves it.
-コミット(F10)で保存されます。
-
-It is kept in this browser.
-このブラウザーに保持されます。
-
-Commit saves it;
-コミットで保存されます;
-
-Commit saves them;
-コミットでまとめて保存されます;
-
-Commit saves it.
-コミットで保存されます。
-
-Commit saves them.
-コミットでまとめて保存されます。
-
-Commit saves the project.
-コミットでプロジェクトが保存されます。
-
-The project is kept in this browser.
-プロジェクトはこのブラウザーに保持されます。
-
-Commit saves changes
-コミットで変更が保存されます
-
-The change is kept in this browser
-変更はこのブラウザーに保持されます
-
-Commit saves.
-コミットで保存されます。
-
-Commit to keep it.
-保持するにはコミットしてください。
-
-Commit to keep them.
-まとめて保持するにはコミットしてください。
-
-Commit keeps it.
-コミットで保持されます。
-
-Commit keeps them.
-コミットでまとめて保持されます。
-
 F10 commits
 F10でコミット
 
@@ -23642,6 +23633,9 @@ Commit saves
 
 Commit keeps
 コミットで保持
+
+Your work is kept in this browser.
+作業はこのブラウザーに保持されます。
 
 Managing projects and backups
 プロジェクトとバックアップの管理
@@ -23667,6 +23661,9 @@ Using revision history
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 このブラウザーは、SAM用の作業を保持できません(プライベートブラウジングが原因の場合があります)。SAMは動作しますが、離れると何も保持されません。
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+{} を samandsain.com から取得できませんでした。リンクをもう一度開くか、ご自分のファイルを開いてください。
+
 Nothing to refresh: the project is held in this browser.
 更新するものはありません。プロジェクトはこのブラウザーに保持されています。
 
@@ -23675,6 +23672,12 @@ SAMを終了するには、このブラウザーのタブを閉じてくださ�
 
 {} could not be opened: {}
 {} を開けませんでした: {}
+
+The page you came from is closed. Open the exercise there again.
+元のページが閉じています。そのページで演習をもう一度開いてください。
+
+Handed in. The page you came from has your schedule.
+提出しました。元のページにスケジュールが届いています。
 
 Created {}. It is kept in this browser as you work.
 {} を作成しました。作業中はこのブラウザーに保持されます。
@@ -24927,8 +24930,11 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 ステップ 3/3 · 各更新の計算方法と各ウィンドウの分割方法
 
-{}: the analysis is ready and {}.
-{}: 分析の準備ができ、{}。
+{}: the analysis is ready and kept in this browser.
+{}: 分析の準備ができ、このブラウザーに保持されています。
+
+{}: the analysis is ready and saved with the workspace.
+{}: 分析の準備ができ、ワークスペースと一緒に保存されました。
 
 {} is shown but could not be saved: {}
 {} は表示していますが、保存できませんでした: {}
@@ -25650,63 +25656,6 @@ Import...
 Import from a Database...
 データベースからインポート...
 
-Import from a Database
-データベースからインポート
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-この種類のデータベースには対応していません。お使いの工程管理ソフトのデータベースを選んでください。
-
-There is no such file.
-そのファイルはありません。
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-データベースの場所を指定し、「プロジェクトを一覧表示」を押します。必要なプロジェクトにチェックを入れてください。一覧には、それぞれのアクティビティ数、終了日、最終変更日が表示されます。ベースラインも一緒に取り込まれます。「SAM Cloud に送信」を押すと会社のインポートページに送られ、そこでインポートするものと開ける人を選び、終了日を SAM の終了日と並べて確認できます。ファイルとして保存し、「ファイル > インポート」で開くこともできます。SAM はデータベースを読み取るだけで、パスワードは保存しません。
-
-SAM only reads the database. Nothing in it changes.
-SAM はデータベースを読み取るだけです。中身は何も変わりません。
-
-Database file
-データベースファイル
-
-Find a project
-プロジェクトを検索
-
-Clear selection
-選択を解除
-
-Last changed
-最終変更
-
-Projects selected: {}
-選択したプロジェクト: {}
-
-Send to SAM Cloud
-SAM Cloud に送信
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-SAM Cloud に送信するには、SAM Cloud プログラムを開いてサインインしてください。
-
-Save as files instead
-代わりにファイルとして保存
-
-Save the files
-ファイルを保存
-
-Projects sent to {}: {}. Choose there which ones to import.
-{} に送信したプロジェクト: {}。インポートするものはそこで選びます。
-
-Projects saved in {}: {}
-{} に保存したプロジェクト: {}
-
-Could not be read: {}
-読み取れなかったもの: {}
-
-Back to the list
-一覧に戻る
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-このサーバーの SAM は古い版で、複数のプロジェクトを一度に受け取れません。代わりにファイルとして保存してください。
-
 Undo Last Import...
 直前のインポートを元に戻す...
 
@@ -25823,9 +25772,6 @@ Indent Activities
 
 Outdent Activities
 アクティビティのインデントを解除
-
-Select All
-すべて選択
 
 Replace...
 置換...
@@ -25988,9 +25934,6 @@ Project code 24
 
 Add Curtain
 カーテンを追加
-
-Show All
-すべて表示
 
 Hide All
 すべて非表示
@@ -26684,6 +26627,9 @@ This is neither an XER nor an XML schedule. Export one from your planning progra
 
 The file holds no project.
 このファイルにはプロジェクトがありません。
+
+Check a file first.
+先にファイルを確認してください。
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 アクティビティタイプや所要期間タイプの変更には「プレビュー」と「コミット」が必要です。workspace preview-resources / commit-resources(または lan preview-resources / commit-resources)を使ってください
@@ -29067,6 +29013,39 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 不明なベースラインスナップショットID {}: このプロジェクトにはそのIDのベースラインがありません。workspace baselines DB PROJECT_ID で一覧を表示できます。
 
+{}: the archive cannot be opened ({}).
+{}: アーカイブを開けません({})。
+
+{}: the archive cannot be read ({}).
+{}: アーカイブを読み取れません({})。
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: アーカイブ内のファイル名を読み取れません({})。
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: アーカイブ内のファイルの合計が大きすぎます。展開してからフォルダーを選択してください。
+
+{} more cells could not be read.
+ほかに{}個のセルを読み取れませんでした。
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+ここでSAMが読み取るのは、.mpp、.mpx、.xml、.xer、.schd、.xlsx、.csvファイルです。
+
+Its baselines were left out: {}
+ベースラインは除外されました: {}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+SAMが読み取れるスケジュールではありません。
+
+Sheet
+シート
+
+SAM could not calculate the dates yet.
+SAMはまだ日付を計算できていません。
+
 To {}
 {} 宛て
 
@@ -29474,6 +29453,9 @@ Activity {} is not in project {}
 
 Select a not started or in progress activity to show its critical paths.
 クリティカルパスを表示するには、未開始か進行中のアクティビティを選んでください。
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+このプロジェクトは、合計フロートでクリティカルアクティビティを判定します。最長パスは、このレポートのために同じスケジュールから計算しました。プロジェクトは何も変更されていません。
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 最長パスには先にスケジュール計算が必要です。プロジェクトをスケジュール計算してから、最長パスを参照してください。
@@ -30014,9 +29996,6 @@ Name at least one field to read
 
 OrderBy takes a field and an optional asc or desc
 OrderBy にはフィールドと、省略可能な asc または desc を指定します
-
-Id
-Id
 
 Timesheet
 タイムシート
@@ -31758,6 +31737,12 @@ The E-Mail settings changed since this Preview. Review the change again. Nothing
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}。ファイルはインポートされていません。
 
+Baselines read from the file: {}. The first one is the project's baseline.
+ファイルから読み取ったベースライン: {}。最初のものがプロジェクトのベースラインです。
+
+The file's baselines were left out: {}.
+ファイルのベースラインは除外されました: {}。
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 レベルオブエフォートとWBSサマリーのアクティビティは、所要期間をスケジュール計算から取ります。先にプロジェクトをスケジュール計算してください(保存された計算結果がないか、古くなっています)。スケジュール計算がプロジェクトを拒否する場合は、表示された内容を先に直してください。何も書き込まれていません。
 
@@ -31901,6 +31886,12 @@ Choose an existing activity for every {} row, or remove the row.
 
 Confirm the displayed Planned Start before reviewing the project.
 プロジェクトを確認する前に、表示された予定開始を確認してください。
+
+The file is project {}, not {}.
+ファイルはプロジェクト {} で、{} ではありません。
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+ベースラインを含めると、プロジェクトが SAM の保存できる大きさを超えます。先にベースラインを 1 つ削除するか、ファイルをコピーとして追加してください。
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} はファイル内のプロジェクトではないため、コピーとして追加できません。
@@ -32120,6 +32111,9 @@ Conversion Preview mismatch. Preview the conversion again.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 エンタープライズデータベースのプレビュープロファイルにないスケジュールオプションの、SAMの既定値
+
+Choose a project first.
+先にプロジェクトを選択してください。
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 この種類のエンタープライズデータベースにはテスト用の指紋がないため、テストデータベースとしてマークできません。
@@ -32399,9 +32393,6 @@ Remaining (days)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 プロジェクトの既定カレンダーには稼働日の時間がないため、残り日数を数えられません。先にカレンダーを直してください。
-
-Sheet
-シート
 
 The workbook could not be written: {}
 ブックを書き込めませんでした: {}
@@ -35139,9 +35130,6 @@ Finish variance
 Milestones late
 遅れているマイルストーン
 
-{} of {}
-{} / {}
-
 Finish at this pace
 このペースでの終了
 
@@ -37436,6 +37424,9 @@ Import action chosen for {}, which is not a project in the file.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 プロジェクト {} はこのワークスペースにすでに存在します。「新規プロジェクトを作成」({}-1 としてコピーを追加)、「プロジェクトを置換」、「インポートから除外」のいずれかを選んでください。何もインポートされていません。コマンドラインでは workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json を使います。CHOICES.json にはプロジェクトIDごとに1つの選択を指定します(例: {"{}": "replace"}。create_new、replace、exclude)。
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} はすでにこのワークスペースにあるため、このコピーは新しいプロジェクト {} として追加されます。
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 プロジェクト {} はこのワークスペースにないため、置き換えるものがありません。「新規プロジェクトを作成」か「インポートから除外」を選んでください。
@@ -44931,6 +44922,9 @@ This computer has no folder for SAM's settings.
 SAM could not write {}: {}
 SAM は {} に書き込めませんでした: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+Macのキーチェーンが応答しませんでした。ロックを解除してもう一度お試しください。
+
 The answer from Sam&Sain Cloud was not valid.
 Sam&Sain Cloud の応答が無効でした。
 
@@ -45038,6 +45032,9 @@ shared:NAME か personal:NAME を使ってください。
 
 Excel catalog template {} was not found.
 Excelカタログテンプレート {} が見つかりません。
+
+The server's address cannot be used.
+サーバーのアドレスを使用できません。
 
 Read the layout file from the server: {}
 サーバーからレイアウトファイルを読み込めません: {}
@@ -45734,6 +45731,42 @@ This server has no project {}. Restore the whole backup into a new database to b
 
 Project revisions exhausted.
 プロジェクトのリビジョンを使い切りました。
+
+Your projects are still on their way. Wait until they are here, then bring more.
+プロジェクトはまだ転送中です。届くまで待ってから、続きを取り込んでください。
+
+A file has a name SAM cannot keep. Rename it and try again.
+SAMが保持できない名前のファイルがあります。名前を変更してもう一度お試しください。
+
+At most {} files can be brought at once. Bring the rest afterwards.
+一度に取り込めるファイルは最大{}個です。残りは後で取り込んでください。
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+これらのファイルの合計は、SAMが一度に受け取れる大きさを超えています。残りは後で取り込んでください。
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+サーバーに、これらのいずれかと同じIDの別のプロジェクトがあります。コピーとして取り込むか、除外してください。
+
+Projects that are tied to each other cannot be brought as copies.
+互いに関連付けられたプロジェクトは、コピーとして取り込めません。
+
+Tick at least one project.
+プロジェクトを1つ以上選択してください。
+
+There is no table in this file.
+このファイルには表がありません。
+
+SAM could not read this file to its end.
+SAMはこのファイルを最後まで読み取れませんでした。
+
+There is no project in it.
+その中にプロジェクトはありません。
+
+The same project is in {}, with the same data date.
+同じプロジェクトが {} にあり、データ日付も同じです。
+
+Dig
+掘削
 
 The saved Admin Categories failed their integrity check.
 保存された管理者カテゴリが整合性チェックに失敗しました。
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 Harbour Street
 
-Dig
-掘削
-
 A project write came in on a route that needs no write privilege.
 書き込み権限の不要な経路で、プロジェクトの書き込みが届きました。
 
@@ -48246,14 +48276,8 @@ Resource {} MaxUnits
 Resource {} StandardRate
 リソース {} の StandardRate
 
-Resource {} ({}): calendar {} is not a calendar of the file
-リソース {} ({}): カレンダー {} はファイルのカレンダーではありません
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-リソースカレンダー {}: 基本カレンダー {} はファイルの基本カレンダーではありません
-
-Resource calendar {}: base calendar {} is missing
-リソースカレンダー {}: 基本カレンダー {} がありません
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+リソース {} のカレンダーは使用できませんでした。プロジェクトのカレンダーを使います。
 
 Resource {} ({}): {}
 リソース {} ({}): {}
@@ -48731,9 +48755,6 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 ファイルに次の対象のカレンダーがありません {}: {}。プロジェクトのカレンダーを使います。
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-リソース {} のカレンダーは使用できませんでした。プロジェクトのカレンダーを使います。
 
 {} left out with {} links: {}.{}
 {}{}リンクとともに除外しました: {}。{}
@@ -51846,6 +51867,48 @@ Built-in: Classic schedule
 Choose an external application first; the project's name or identifier is typed in the box.
 先に外部アプリケーションを選んでください。プロジェクトの名称または識別子は入力欄に入力します。
 
+Commit (F10) saves it.
+コミット(F10)で保存されます。
+
+Commit (F10) saves it;
+コミット(F10)で保存されます;
+
+Commit (F10) saves them;
+コミット(F10)でまとめて保存されます;
+
+Commit keeps it.
+コミットで保持されます。
+
+Commit keeps them.
+コミットでまとめて保持されます。
+
+Commit saves changes
+コミットで変更が保存されます
+
+Commit saves it.
+コミットで保存されます。
+
+Commit saves it;
+コミットで保存されます;
+
+Commit saves the project.
+コミットでプロジェクトが保存されます。
+
+Commit saves them.
+コミットでまとめて保存されます。
+
+Commit saves them;
+コミットでまとめて保存されます;
+
+Commit saves.
+コミットで保存されます。
+
+Commit to keep it.
+保持するにはコミットしてください。
+
+Commit to keep them.
+まとめて保持するにはコミットしてください。
+
 Compared with: nothing (the first submission)\n
 比較対象: なし(最初の提出)\n
 
@@ -51909,6 +51972,21 @@ Microsoft Project {}(アクティビティ {} 件、サマリータスク {} 件
 External Project Name/Identifier Browse
 外部プロジェクト名/識別子の参照
 
+F10 commits them together.
+F10でまとめてコミットします。
+
+F9 recalculates and F10 commits
+F9で再計算し、F10でコミットします
+
+F9 recalculates and your work is kept in this browser
+F9で再計算し、作業はこのブラウザーに保持されます
+
+F9 recalculates; F10 commits.
+F9で再計算し、F10でコミットします。
+
+F9 recalculates; your work is kept in this browser.
+F9で再計算します。作業はこのブラウザーに保持されます。
+
 Finishing later than the baseline finish
 ベースライン終了より遅い終了
 
@@ -51926,6 +52004,12 @@ Help > Online Help opens the help location your administrator keeps in Administr
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 ブラウザー体験版では、作業は進めるごとにこのブラウザーに保持されます。ファイルとして保存するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
+
+It is kept in this browser.
+このブラウザーに保持されます。
+
+It is kept in this browser;
+このブラウザーに保持されます;
 
 Keep this project on your computer, or share it with your team.
 このプロジェクトをコンピューターに保持するか、チームと共有してください。
@@ -52014,8 +52098,35 @@ Relationships: set them in Activity Details > Relationships.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 それぞれをロジックに置き換えてください。日付が契約上の日付の場合は、「終了日以前」(または「開始日以降」)の制約を使って遅れが負のフロートで表れるようにするか、理由を付けて意図的と印を付けてください。
 
+Resource calendar {}: base calendar {} is missing
+リソースカレンダー {}: 基本カレンダー {} がありません
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+リソースカレンダー {}: 基本カレンダー {} はファイルの基本カレンダーではありません
+
+Resource {} ({}): calendar {} is not a calendar of the file
+リソース {} ({}): カレンダー {} はファイルのカレンダーではありません
+
 Resources: assign them in Activity Details > Resources.
 リソースは「アクティビティの詳細」>「リソース」で割り当ててください。
+
+Review Status, then F10 commits the results.
+「ステータス」を確認してから、F10で結果をコミットします。
+
+Review Status; the results are kept in this browser.
+「ステータス」を確認してください。結果はこのブラウザーに保持されます。
+
+Review it, then Commit saves it;
+確認後、コミットで保存されます;
+
+Review it, then Commit saves.
+確認後、コミットで保存されます。
+
+Review it; it is kept in this browser;
+確認してください。このブラウザーに保持されます;
+
+Review it; the change is kept in this browser.
+確認してください。変更はこのブラウザーに保持されます。
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nブラウザー体験版
@@ -52137,6 +52248,9 @@ The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Ac
 The XER file for project {} is attached.\n\n
 プロジェクト {} のXERファイルを添付します。\n\n
 
+The change is kept in this browser
+変更はこのブラウザーに保持されます
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 最長パスは利用できません。このプロジェクトはトータルフロートでクリティカルアクティビティを判定します。スケジュール計算オプション critical_method を longest_path にしてもう一度スケジュール計算してから、最長パスを参照してください。
 
@@ -52146,6 +52260,9 @@ The online help location is not known yet. An administrator sets it in Admin Pre
 The project has no Project Forecast Start Date.
 プロジェクトにプロジェクト予測開始日がありません。
 
+The project is kept in this browser.
+プロジェクトはこのブラウザーに保持されます。
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 このプロジェクトは終了日からスケジュールされており、SAMはインポートしません。何もインポートされませんでした。
 
@@ -52154,6 +52271,12 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 
 The request stopped before the server answered. Close this window and open it again.
 サーバーが応答する前に要求が中断しました。このウィンドウを閉じて開き直してください。
+
+They are kept in this browser.
+このブラウザーに保持されます。
+
+They are kept in this browser;
+このブラウザーにまとめて保持されます;
 
 This report's definition is not available yet
 このレポートの定義はまだ利用できません
@@ -52260,17 +52383,5 @@ the published 14-point standard
 {} was downloaded.
 {}をダウンロードしました。
 
-The Submission Pack holds SAM's own reports.
-提出パックには SAM 標準のレポートが入ります。
-
-Made for {}
-{} 専用版
-
-Run asks where to save the .{} file.
-実行すると、.{} ファイルの保存先を選べます。
-
-Handed in. The page you came from has your schedule.
-提出しました。元のページにスケジュールが届いています。
-
-The page you came from is closed. Open the exercise there again.
-元のページが閉じています。そのページで演習をもう一度開いてください。
+{}: the analysis is ready and {}.
+{}: 分析の準備ができ、{}。

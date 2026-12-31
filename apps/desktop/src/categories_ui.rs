@@ -289,9 +289,9 @@ impl AdminCategories {
                         }
                     }
                     Tab::Wbs => {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             crate::theme::strong(ui, tr("WBS Category:"));
-                            ui.add(egui::TextEdit::singleline(&mut draft.wbs_category).desired_width(crate::layout::W_LONG)).accessible_name(tr("WBS Category"));
+                            ui.add(egui::TextEdit::singleline(&mut draft.wbs_category).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).accessible_name(tr("WBS Category"));
                         });
                         list_page(ui, "", "Category Value", &mut draft.wbs_values, sel);
                     }
@@ -362,7 +362,7 @@ fn list_page(ui: &mut egui::Ui, heading: &str, column: &str, list: &mut Vec<Stri
     let mut pick = None;
     // The standard behaviour opens each list with its first row selected, so Delete and Shift down are enabled.
     if selected.is_none() && !list.is_empty() { *selected = Some(0); }
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
     // Window rules 3 and 10 (r18 walk): the list framed with its headings band, as wide as its cells (it was sized from the
     // room the window had, and the window grew by a button column every frame: Admin Categories never settled).
     crate::kit::list_frame(ui, ("cat-scroll", column), egui::vec2(340., 300.), |ui| {
@@ -370,7 +370,7 @@ fn list_page(ui: &mut egui::Ui, heading: &str, column: &str, list: &mut Vec<Stri
             crate::theme::strong(ui, column);
             ui.end_row();
             for (i, name) in list.iter_mut().enumerate() {
-                let response = ui.add(egui::TextEdit::singleline(name).cell_width(320.)).accessible_name(format!("{column} {}", i + 1));
+                let response = ui.add(egui::TextEdit::singleline(name).cell_width(crate::kit::within(ui, 320.))).accessible_name(format!("{column} {}", i + 1));
                 if response.has_focus() || response.clicked() { pick = Some(i); }
                 ui.end_row();
             }
@@ -385,13 +385,13 @@ fn notebook_page(ui: &mut egui::Ui, topics: &mut Vec<NotebookTopic>, selected: &
     crate::display_menu::display_menu(ui, "Notebook Topics");
     let mut pick = None;
     if selected.is_none() && !topics.is_empty() { *selected = Some(0); }
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
     egui::ScrollArea::vertical().max_height(300.).id_salt("cat-notebook-scroll").show(ui, |ui| {
         crate::layout::table_grid("cat-notebook-grid").num_columns(5).striped(true).show(ui, |ui| {
             for title in ["Notebook Topic", "EPS", "Proj", "WBS", "Act"] { crate::theme::strong(ui, told(title)); }
             ui.end_row();
             for (i, t) in topics.iter_mut().enumerate() {
-                let name = ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(260.)).accessible_name(trs(format!("Notebook Topic {}", i + 1)));
+                let name = ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(crate::kit::within(ui, 260.))).accessible_name(trs(format!("Notebook Topic {}", i + 1)));
                 let mut touched = name.has_focus() || name.clicked();
                 for (value, hint) in [(&mut t.eps, "EPS"), (&mut t.project, "Project"), (&mut t.wbs, "WBS"), (&mut t.activity, "Activity")] {
                     touched |= ui.checkbox(value, "").on_hover_text(told(hint)).accessible_name(trs(format!("{hint} for topic {}", i + 1))).clicked();

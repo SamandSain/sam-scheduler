@@ -66,7 +66,7 @@ impl App {
         let replace_why = if replace_why.is_empty() && !can_replace { "This role cannot be asked for on this activity: only an unstarted Task Dependent activity takes a role request.".to_owned() } else { replace_why };
         let mut pressed = assign_picker::Pressed::default();
         let modal = crate::theme::Modal::new(egui::Id::new("compat-assign-roles")).show(ctx, |ui| {
-            ui.set_min_width(420.);
+            crate::kit::set_min_width(ui, 420.);
             crate::theme::heading(ui, "Assign Roles");
             pressed = assign_picker::show(ui, &mut w.picker, "Roles", "Role", &rows, [can_assign, can_remove, can_replace], &replace_why, ROLES_HELP);
             if let Some(m) = &w.message {

@@ -100,19 +100,19 @@ pub(crate) fn show_buttons(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &
         "Nothing matches the search. Clear the Search box to see them all.".to_owned()
     };
     let mut pick: Option<String> = None;
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.spacing_mut().item_spacing.x = crate::kit::COLUMN_GAP;
         egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
             ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                ui.set_width(width);
+                crate::kit::set_width(ui, width);
                 ui.spacing_mut().item_spacing.y = 0.;
                 let bar = crate::kit::display_bar(ui, &display_caption(p, noun), width);
                 egui::Popup::menu(&bar).show(|ui| display_items(ui, p, noun));
                 ui.add_space(crate::layout::SP_XS);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_space(crate::layout::SP_SM);
                     let caption = ui.label(tr("Search"));
-                    let first = ui.add(egui::TextEdit::singleline(&mut p.search).desired_width(width - 80.)).labelled_by(caption.id);
+                    let first = ui.add(egui::TextEdit::singleline(&mut p.search).desired_width(crate::kit::within(ui, width - 80.))).labelled_by(caption.id);
                     crate::kit::first_field(ui, &first);
                 });
                 ui.add_space(crate::layout::SP_XS);
@@ -249,7 +249,7 @@ impl App {
                 use sam_domain::user_preferences::ReplaceBasis;
                 ui.add_space(crate::layout::SP_SM);
                 ui.label(trs(format!("Replace {old} with {new}: which Units/Time and overtime factor does the assignment take?")));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add(crate::kit::cmd("Keep the assignment's")).clicked() { answer = Some(Some(ReplaceBasis::Current)); }
                     if ui.add(crate::kit::cmd("Take the new resource's")).clicked() { answer = Some(Some(ReplaceBasis::NewResource)); }
                     if ui.add(crate::kit::cmd("Cancel")).clicked() { answer = Some(None); }

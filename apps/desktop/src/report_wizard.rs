@@ -405,7 +405,7 @@ impl App {
                     let shown = draft.def.layout.columns.clone();
                     let mut moves: Option<(usize, bool)> = None;
                     for (i, column) in shown.iter().enumerate() {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(told(column.label()));
                             if ui.small_button(tr("Up")).clicked() {
                                 moves = Some((i, true));
@@ -434,7 +434,7 @@ impl App {
                     ui.label(trs(format!("Group by (up to {MAX_GROUP_LEVELS} levels):")));
                     let mut remove: Option<usize> = None;
                     for (i, level) in draft.def.layout.group_by.iter_mut().enumerate() {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             egui::ComboBox::from_id_salt(("report-group", i)).selected_text(told(level.by.label())).show_ui(ui, |ui| {
                                 for by in GroupBy::ALL {
                                     ui.selectable_value(&mut level.by, by, told(by.label()));
@@ -473,7 +473,7 @@ impl App {
                     let text = current.as_ref().map_or("Activity ID (default)".to_string(), |s| {
                         s.custom.as_ref().map_or_else(|| s.field.label().to_string(), |f| f.describe())
                     });
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         egui::ComboBox::from_id_salt("report-sort").selected_text(told(text)).show_ui(ui, |ui| {
                             if ui.selectable_label(current.is_none(), tr("Activity ID (default)")).clicked() {
                                 draft.def.layout.sort = None;
@@ -538,7 +538,7 @@ impl App {
                     crate::dialogs::text_field(ui, "Page footer", &mut draft.def.footer);
                     insert_page_variable(ui, "footer_variables", &mut draft.def.footer);
                     ui.checkbox(&mut draft.def.show_data_date, tr("Show the Data Date under the title"));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.selectable_value(&mut draft.def.landscape, true, tr("Landscape"));
                         ui.selectable_value(&mut draft.def.landscape, false, tr("Portrait"));
                     });
@@ -603,7 +603,7 @@ impl App {
                     // company project a report is run, printed and exported but not saved.
                     let company = self.lan.active();
                     let why = "A saved report is kept inside the project, and the company's server does not take that change yet. Run it, then save the PDF or CSV.";
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add_enabled(valid_name && !exists && ready && !company, crate::kit::cmd("Save new")).on_disabled_hover_text(if company { why } else { tr("Name the report and run it first.") }).clicked() {
                             action = Some(Action::Save { replace: false });
                         }
@@ -616,7 +616,7 @@ impl App {
                     });
                     if draft.confirm_delete {
                         ui.colored_label(crate::theme::COPPER_TEXT, trs(format!("Delete the saved report \"{}\"?", draft.editing.as_deref().unwrap_or(draft.name.as_str()))));
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             if ui.add(crate::kit::cmd("Yes, delete it")).clicked() {
                                 action = Some(Action::Delete);
                             }
@@ -629,7 +629,7 @@ impl App {
                     crate::dialogs::text_field(ui, "PDF path", &mut draft.pdf_path);
                     crate::dialogs::text_field(ui, "CSV path", &mut draft.csv_path);
                     ui.small(tr("Pick new file names. An existing file is never overwritten. CSV holds values only."));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add_enabled(ready, crate::kit::cmd("Save PDF")).clicked() {
                             action = Some(Action::Pdf);
                         }

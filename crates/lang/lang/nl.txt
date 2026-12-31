@@ -666,6 +666,9 @@ SAM Scheduler {}\nBesturingssysteem: webbrowser
 Version {}
 Versie {}
 
+Made for {}
+Gemaakt voor {}
+
 Plan, schedule and track projects.
 Projecten plannen, doorrekenen en bewaken.
 
@@ -3135,11 +3138,11 @@ Er staat een weergave Planning controleren aan: alleen de door de controle gemar
 No activities match this check.
 Geen activiteiten voldoen aan deze controle.
 
-Not scheduled yet. Press F9 to schedule.
-Nog niet doorgerekend. Druk op F9 om door te rekenen.
-
 Not scheduled yet. Tap here to schedule.
 Nog niet doorgerekend. Tik hier om door te rekenen.
+
+Not scheduled yet. Press F9 to schedule.
+Nog niet doorgerekend. Druk op F9 om door te rekenen.
 
 Apply Actuals
 Werkelijke waarden toepassen
@@ -5708,6 +5711,9 @@ Projectwebsite publiceren schrijft een map met webpagina's, wat de browser niet 
 
 Opening a database file is not available in the browser.
 Een databasebestand openen is niet beschikbaar in de browser.
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+Een database staat binnen uw netwerk, waar de browser er niet bij kan. Gebruik SAM op een computer daar; de projecten komen evengoed in SAM Cloud aan.
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 Project verzenden opent het e-mailprogramma van deze computer, wat de browser niet kan. Gebruik Bestand > Exporteren... en voeg de download bij een e-mail.
@@ -9342,6 +9348,12 @@ WBS-wijzigingen vastgelegd. Vernieuw het project om ze te zien ({}).
 Committed {} WBS row changes.
 {} WBS-rijwijzigingen vastgelegd.
 
+Not imported:
+Niet geïmporteerd:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Deze server heeft een oudere versie van SAM, die een project niet kan vervangen met dit soort bestand. Kies Als kopie toevoegen, of vraag om de server bij te werken.
+
 Choose a file name for the export.
 Kies een bestandsnaam voor de export.
 
@@ -9399,9 +9411,6 @@ Kies het te importeren bestand.
 A project with that ID already exists. Import does not overwrite existing projects.
 Er bestaat al een project met dat ID. Import overschrijft geen bestaande projecten.
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} staat al in deze werkruimte, dus deze kopie wordt als nieuw project {} toegevoegd.
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} activiteiten, {} relaties, {} kalenders, {} verzameltaken als WBS
 
@@ -9453,6 +9462,21 @@ SAM-project, planningstabel en bronbestanden...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Dit project is gedeeld: het bestand wordt geschreven uit de opgeslagen versie, niet uit niet-vastgelegde bewerkingen.
 
+All tasks with other dates: {}
+Alle taken met andere datums: {}
+
+Task
+Taak
+
+In the file
+In het bestand
+
+In SAM
+In SAM
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: {} tot {} in het bestand, {} tot {} in SAM
+
 Fields of the file that SAM does not use: {}
 Velden van het bestand die SAM niet gebruikt: {}
 
@@ -9480,26 +9504,11 @@ Bestand of instellingen wijzigen
 Import Project
 Project importeren
 
-Created {}.
-{} gemaakt.
-
-In the file
-In het bestand
-
-All tasks with other dates: {}
-Alle taken met andere datums: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: {} tot {} in het bestand, {} tot {} in SAM
-
 Replaced {}. Revision History keeps the version before.
 {} vervangen. De Revisiegeschiedenis bewaart de vorige versie.
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-Deze server heeft een oudere versie van SAM, die een project niet kan vervangen met dit soort bestand. Kies Als kopie toevoegen, of vraag om de server bij te werken.
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-Met zijn basisplanningen zou het project groter zijn dan SAM bewaart. Verwijder eerst een basisplanning, of voeg het bestand als kopie toe.
+Created {}.
+{} gemaakt.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF bevat alleen de huidige planning. Uw basisplanningen blijven in SAM.
@@ -12123,6 +12132,12 @@ Aan de slag
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 Sneltoetsen: Ctrl+N Nieuw, Ctrl+O Openen, F9 Doorrekenen, F10 Vastleggen, Ctrl+W Sluiten, Insert Toevoegen, Delete Verwijderen, Ctrl+Z Ongedaan maken, Ctrl+Y Opnieuw.\n\nEen werkruimte is een map die uw projecten bevat. Gebruik Bestand > Nieuw om een project te maken en Bestand > Openen om er een te heropenen. Projecten, Activiteiten, WBS en Resources zijn de vier hoofdweergaven; met de tabbladen bovenaan wisselt u ertussen. Alles werkt op deze computer.
 
+Coming from Microsoft Project
+Als u van Microsoft Project komt
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+Open uw bestand met Bestand > Importeren > Microsoft Project, of sleep het op het venster. Bestand > Exporteren schrijft weer een .mpp, zodat anderen in Microsoft Project verder kunnen.\n\nDezelfde dingen heten hier anders. Een taak is een activiteit. Een samenvattingstaak is een WBS-element, en de balk ervan omspant wat eronder valt. De statusdatum is de peildatum. De resourcelijst is de weergave Resources, en wat u na een dubbelklik op een taak ziet, staat onder de tabel.\n\nTyp in de tabel zoals u gewend bent: Enter gaat omlaag, Tab gaat naar rechts, F2 bewerkt, Insert voegt toe en Delete verwijdert. Een duur van 0 maakt een mijlpaal. Ctrl+D vult omlaag door, en rijen die in Excel zijn gekopieerd kunnen worden geplakt. Taken die met Ctrl+C zijn gekopieerd, worden in de groep van de geselecteerde taak geplakt.\n\nKoppelingen: typ 3FS+2d in de kolom Voorgangers, waarbij de 3 een Activiteit-ID of een regelnummer is, en zet een komma tussen meerdere. In een bestand uit Microsoft Project houdt elke taak de ID van daar als Activiteit-ID. Beeld > Kolommen > Aanpassen toont die kolom, Beeld > Regelnummers de nummers. Ctrl+F2 koppelt de geselecteerde taken na elkaar, Ctrl+Shift+F2 haalt de koppelingen weg, en in het diagram tekent u een koppeling van de ene balk naar de andere.\n\nResources: typ namen in de kolom Resources, met een komma tussen meerdere. Crew[50%] werkt de helft van de tijd, Concrete[20] is een hoeveelheid materiaal, en een naam die nog niemand heeft is een nieuwe resource, die SAM u laat zien voordat er wordt opgeslagen.\n\nSamenvattingen: selecteer de taken en druk op Alt+Shift+Rechts. De taak erboven wordt hun samenvatting, en de koppelingen ervan gaan naar de taken eronder. Alt+Shift+Links haalt ze er weer uit. Alt+Shift+Min klapt een samenvatting dicht, Alt+Shift+Plus opent deze.\n\nDeadlines: een deadline is Einde op of vóór in de kolom Primaire beperking, met de datum in Datum primaire beperking. Werk dat te laat is, toont dan een negatieve speling.\n\nDatums: een project uit Microsoft Project verschuift zijn datums na elke wijziging vanzelf. Druk in een project dat in SAM is gemaakt op F9, of kies Automatisch doorrekenen wanneer een wijziging datums beïnvloedt in Doorrekenopties. Ctrl+/ toont kleinere eenheden op de tijdschaal, Ctrl+* grotere.\n\nOpslaan: Ctrl+S of F10 bewaart het project in SAM. Uw .mpp-bestand blijft zoals het was totdat u exporteert.
+
 Reporting a problem
 Een probleem melden
 
@@ -12320,6 +12335,12 @@ Een project importeren
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 Kies het bestandstype, dan wat u wilt binnenhalen (projecten, alleen resources of alleen rollen) en dan het bestand zelf. SAM toont wat het bestand bevat voordat er iets wordt toegevoegd, en alles wat niet kan worden overgenomen, wordt vermeld in plaats van weggelaten. Er verandert niets tot u de import bevestigt. Vóór elke import slaat SAM een gecontroleerde kopie van de hele werkruimte op in de map backups\automatic ernaast, met in de naam het tijdstip en wat ze daarvoor was, en bewaart de tien nieuwste. Bestand > Laatste import ongedaan maken draait de meest recente import terug: een toegevoegd project wordt verwijderd en een vervangen project wordt weer zoals het was, als nieuwe revisie die u later kunt herstellen. Het vraagt eerst, met vermelding van bestand en tijdstip, en weigert, met de reden, als iemand sinds de import een van die projecten heeft gewijzigd, zodat geen later werk verloren gaat. Een bestand in UTF-8 wordt als UTF-8 gelezen, ook als Windows-1252 is gekozen, en de importnotities vermelden dat; een regeleinde in een notitie wordt als deel van de notitie gelezen en in de notities geteld.
+
+Import from a Database
+Importeren uit een database
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Kies waar de database staat en druk op Projecten tonen. Vink de gewenste projecten aan: de lijst toont van elk het aantal activiteiten, het einde en de laatste wijziging. Hun baselines komen mee. Naar SAM Cloud sturen zet ze op de importpagina van uw bedrijf. Daar kiest u welke u importeert en wie ze mag openen, en ziet u elk einde naast dat van SAM. Of sla ze op als bestanden en open die met Bestand > Importeren. SAM leest de database alleen en bewaart het wachtwoord niet.
 
 Exporting a project
 Een project exporteren
@@ -14928,6 +14949,27 @@ Gantt-instellingen herstellen
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 De balk van de basisplanning gebruikt de basisplanning van het project. De instellingen worden bij de lay-out opgeslagen en wijzigen geen projectgegevens.
 
+The list holds every bar SAM can add
+De lijst bevat elke balk die SAM kan toevoegen
+
+Delete the chosen bar from this layout
+De gekozen balk uit deze lay-out verwijderen
+
+Copy From...
+Kopiëren uit...
+
+Copy the bars of another layout into this list
+De balken van een andere lay-out naar deze lijst kopiëren
+
+Draw the chosen bar earlier (under the bars after it)
+De gekozen balk eerder tekenen (onder de balken erna)
+
+Draw the chosen bar later (over the bars before it)
+De gekozen balk later tekenen (over de balken ervoor)
+
+Back to SAM's default bars
+Terug naar de standaardbalken van SAM
+
 User Start Date
 Startdatum van gebruiker
 
@@ -15032,27 +15074,6 @@ Niet-werkintervallen van activiteit
 
 Draw the {} bar thin across the activity's suspended time
 De balk {} dun tekenen over de onderbroken tijd van de activiteit
-
-The list holds every bar SAM can add
-De lijst bevat elke balk die SAM kan toevoegen
-
-Delete the chosen bar from this layout
-De gekozen balk uit deze lay-out verwijderen
-
-Copy From...
-Kopiëren uit...
-
-Copy the bars of another layout into this list
-De balken van een andere lay-out naar deze lijst kopiëren
-
-Draw the chosen bar earlier (under the bars after it)
-De gekozen balk eerder tekenen (onder de balken erna)
-
-Draw the chosen bar later (over the bars before it)
-De gekozen balk later tekenen (over de balken ervoor)
-
-Back to SAM's default bars
-Terug naar de standaardbalken van SAM
 
 Position
 Positie
@@ -15936,6 +15957,15 @@ Werkbalk {} verbergen
 No activities to show in the network.
 Geen activiteiten om in het netwerk te tonen.
 
+Zoom out
+Uitzoomen
+
+Zoom in
+Inzoomen
+
+Show All
+Alles tonen
+
 The wizard choice applies to this session only; it was not saved: {}
 De wizardkeuze geldt alleen voor deze sessie; ze is niet opgeslagen: {}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 Host[:poort]/servicenaam
 
+Read timeout for locks (seconds)
+Time-out bij lezen voor vergrendelingen (seconden)
+
 Open Enterprise database
 Organisatiedatabase openen
 
@@ -16613,9 +16646,6 @@ Zelfstandige SQLite
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-Time-out bij lezen voor vergrendelingen (seconden)
 
 List Projects
 Projecten tonen
@@ -16691,6 +16721,63 @@ Voorbeeld: {} rijen zouden worden geschreven ({}). Er is nog niets geschreven.
 
 Enterprise database read ended before returning a result
 Het lezen uit de organisatiedatabase is beëindigd voordat er een resultaat was
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Deze server heeft een oudere versie van SAM, die niet meerdere projecten tegelijk kan ontvangen. Sla ze in plaats daarvan als bestanden op.
+
+Projects sent to {}: {}. Choose there which ones to import.
+Naar {} gestuurde projecten: {}. Kies daar welke u importeert.
+
+Projects saved in {}: {}
+In {} opgeslagen projecten: {}
+
+Could not be read: {}
+Niet te lezen: {}
+
+Back to the list
+Terug naar de lijst
+
+SAM only reads the database. Nothing in it changes.
+SAM leest de database alleen. Er verandert niets in.
+
+Database file
+Databasebestand
+
+{} of {}
+{} van {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM kent dit soort database niet. Kies de database van uw planningsprogramma.
+
+There is no such file.
+Dit bestand bestaat niet.
+
+Find a project
+Zoek een project
+
+Clear selection
+Selectie wissen
+
+Select All
+Alles selecteren
+
+Last changed
+Laatst gewijzigd
+
+Projects selected: {}
+Geselecteerde projecten: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Open het programma SAM Cloud en meld u aan om ze naar SAM Cloud te sturen.
+
+Send to SAM Cloud
+Naar SAM Cloud sturen
+
+Save as files instead
+In plaats daarvan als bestanden opslaan
+
+Save the files
+De bestanden opslaan
 
 Chart View
 Diagramweergave
@@ -17973,9 +18060,6 @@ Een pagina is bij deze schaal te kort voor één rij; verlaag de schaal of de ma
 The margins, header and footer leave less than one inch of paper to print on.
 De marges, koptekst en voettekst laten minder dan een inch papier over om op af te drukken.
 
-Task
-Taak
-
 Milestone
 Mijlpaal
 
@@ -18242,12 +18326,6 @@ Volgende pagina
 
 Last page
 Laatste pagina
-
-Zoom in
-Inzoomen
-
-Zoom out
-Uitzoomen
 
 Page {} of {}
 Pagina {} van {}
@@ -18665,9 +18743,6 @@ Van de bouwplaats
 
 From the sheet
 Uit het blad
-
-In SAM
-In SAM
 
 {} {} ({}, row {}): {}
 {} {} ({}, rij {}): {}
@@ -21525,8 +21600,14 @@ Basisplanning, indiening
 Add to Submission &Pack
 Toevoegen aan indienings&pakket
 
+The Submission Pack holds SAM's own reports.
+Het indieningspakket bevat de eigen rapporten van SAM.
+
 {} goes into this project's next Submission Pack.
 {} gaat in het volgende indieningspakket van dit project.
+
+Run asks where to save the .{} file.
+Uitvoeren vraagt waar het .{}-bestand moet worden opgeslagen.
 
 Since the last submission
 Sinds de laatste indiening
@@ -21611,6 +21692,9 @@ W&erkelijke grootte
 
 Save as &PDF...
 Opslaan als &PDF...
+
+Choose a report first.
+Kies eerst een rapport.
 
 Project(s) to schedule
 Door te rekenen project(en)
@@ -21873,6 +21957,9 @@ Niet aangemeld
 Signed out of {}.
 Afgemeld bij {}.
 
+Signing in…
+Aanmelden…
+
 Signed in to {} as {}.
 Aangemeld bij {} als {}.
 
@@ -21911,9 +21998,6 @@ Alleen als uw server is ingesteld voor aanmelden via directory; vraag het IT als
 
 Finish signing in in your browser, then come back here.
 Rond het aanmelden in uw browser af en kom dan hier terug.
-
-Signing in…
-Aanmelden…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 Het wachtwoord gaat via de versleutelde verbinding naar de server en wordt niet op deze computer bewaard.
@@ -23541,99 +23625,6 @@ Projecten kopiëren en verwijderen
 Using reflection projects
 Reflectieprojecten gebruiken
 
-Review Status, then F10 commits the results.
-Controleer Status en leg de resultaten dan met F10 vast.
-
-Review Status; the results are kept in this browser.
-Controleer Status; de resultaten worden in deze browser bewaard.
-
-F9 recalculates; F10 commits.
-F9 rekent opnieuw; F10 legt vast.
-
-F9 recalculates; your work is kept in this browser.
-F9 rekent opnieuw; uw werk wordt in deze browser bewaard.
-
-F9 recalculates and F10 commits
-F9 rekent opnieuw en F10 legt vast
-
-F9 recalculates and your work is kept in this browser
-F9 rekent opnieuw en uw werk wordt in deze browser bewaard
-
-F10 commits them together.
-F10 legt ze samen vast.
-
-They are kept in this browser.
-Ze worden in deze browser bewaard.
-
-Review it, then Commit saves it;
-Controleer dit, daarna slaat Vastleggen het op;
-
-Review it; it is kept in this browser;
-Controleer dit; het wordt in deze browser bewaard;
-
-Review it, then Commit saves.
-Controleer dit, daarna slaat Vastleggen op.
-
-Review it; the change is kept in this browser.
-Controleer dit; de wijziging wordt in deze browser bewaard.
-
-Commit (F10) saves it;
-Vastleggen (F10) slaat dit op;
-
-It is kept in this browser;
-Het wordt in deze browser bewaard;
-
-Commit (F10) saves them;
-Vastleggen (F10) slaat ze op;
-
-They are kept in this browser;
-Ze worden in deze browser bewaard;
-
-Commit (F10) saves it.
-Vastleggen (F10) slaat dit op.
-
-It is kept in this browser.
-Het wordt in deze browser bewaard.
-
-Commit saves it;
-Vastleggen slaat dit op;
-
-Commit saves them;
-Vastleggen slaat ze op;
-
-Commit saves it.
-Vastleggen slaat dit op.
-
-Commit saves them.
-Vastleggen slaat ze op.
-
-Commit saves the project.
-Vastleggen slaat het project op.
-
-The project is kept in this browser.
-Het project wordt in deze browser bewaard.
-
-Commit saves changes
-Vastleggen slaat de wijzigingen op
-
-The change is kept in this browser
-De wijziging wordt in deze browser bewaard
-
-Commit saves.
-Vastleggen slaat op.
-
-Commit to keep it.
-Leg vast om dit te behouden.
-
-Commit to keep them.
-Leg vast om ze te behouden.
-
-Commit keeps it.
-Vastleggen behoudt dit.
-
-Commit keeps them.
-Vastleggen behoudt ze.
-
 F10 commits
 F10 legt vast
 
@@ -23642,6 +23633,9 @@ Vastleggen slaat op
 
 Commit keeps
 Vastleggen behoudt
+
+Your work is kept in this browser.
+Uw werk wordt in deze browser bewaard.
 
 Managing projects and backups
 Projecten en back-ups beheren
@@ -23667,6 +23661,9 @@ Revisiegeschiedenis gebruiken
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 Deze browser wil uw werk niet voor SAM bewaren (privénavigatie kan dit veroorzaken). SAM werkt, maar er wordt niets bewaard wanneer u vertrekt.
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+{} kon niet van samandsain.com worden opgehaald. Open de link opnieuw of open een eigen bestand.
+
 Nothing to refresh: the project is held in this browser.
 Niets te vernieuwen: het project staat in deze browser.
 
@@ -23675,6 +23672,12 @@ Sluit dit browsertabblad om SAM te verlaten. Uw werk wordt in deze browser bewaa
 
 {} could not be opened: {}
 {} kon niet worden geopend: {}
+
+The page you came from is closed. Open the exercise there again.
+De pagina waar u vandaan komt, is gesloten. Open de oefening daar opnieuw.
+
+Handed in. The page you came from has your schedule.
+Ingeleverd. De pagina waar u vandaan komt, heeft uw planning.
 
 Created {}. It is kept in this browser as you work.
 {} gemaakt. Het wordt tijdens uw werk in deze browser bewaard.
@@ -24927,8 +24930,11 @@ Berekening
 Step 3 of 3 · How each update is calculated and how each window is split
 Stap 3 van 3 · Hoe elke update wordt berekend en hoe elk window wordt gesplitst
 
-{}: the analysis is ready and {}.
-{}: de analyse is klaar en {}.
+{}: the analysis is ready and kept in this browser.
+{}: de analyse is gereed en wordt in deze browser bewaard.
+
+{}: the analysis is ready and saved with the workspace.
+{}: de analyse is gereed en opgeslagen bij de werkruimte.
 
 {} is shown but could not be saved: {}
 {} wordt getoond, maar kon niet worden opgeslagen: {}
@@ -25650,63 +25656,6 @@ Importeren...
 Import from a Database...
 Importeren uit een database...
 
-Import from a Database
-Importeren uit een database
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM kent dit soort database niet. Kies de database van uw planningsprogramma.
-
-There is no such file.
-Dit bestand bestaat niet.
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-Kies waar de database staat en druk op Projecten tonen. Vink de gewenste projecten aan: de lijst toont van elk het aantal activiteiten, het einde en de laatste wijziging. Hun baselines komen mee. Naar SAM Cloud sturen zet ze op de importpagina van uw bedrijf. Daar kiest u welke u importeert en wie ze mag openen, en ziet u elk einde naast dat van SAM. Of sla ze op als bestanden en open die met Bestand > Importeren. SAM leest de database alleen en bewaart het wachtwoord niet.
-
-SAM only reads the database. Nothing in it changes.
-SAM leest de database alleen. Er verandert niets in.
-
-Database file
-Databasebestand
-
-Find a project
-Zoek een project
-
-Clear selection
-Selectie wissen
-
-Last changed
-Laatst gewijzigd
-
-Projects selected: {}
-Geselecteerde projecten: {}
-
-Send to SAM Cloud
-Naar SAM Cloud sturen
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-Open het programma SAM Cloud en meld u aan om ze naar SAM Cloud te sturen.
-
-Save as files instead
-In plaats daarvan als bestanden opslaan
-
-Save the files
-De bestanden opslaan
-
-Projects sent to {}: {}. Choose there which ones to import.
-Naar {} gestuurde projecten: {}. Kies daar welke u importeert.
-
-Projects saved in {}: {}
-In {} opgeslagen projecten: {}
-
-Could not be read: {}
-Niet te lezen: {}
-
-Back to the list
-Terug naar de lijst
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-Deze server heeft een oudere versie van SAM, die niet meerdere projecten tegelijk kan ontvangen. Sla ze in plaats daarvan als bestanden op.
-
 Undo Last Import...
 Laatste import ongedaan maken...
 
@@ -25823,9 +25772,6 @@ Activiteiten inspringen
 
 Outdent Activities
 Activiteiten uitspringen
-
-Select All
-Alles selecteren
 
 Replace...
 Vervangen...
@@ -25988,9 +25934,6 @@ Projectcode 24
 
 Add Curtain
 Gordijn toevoegen
-
-Show All
-Alles tonen
 
 Hide All
 Alles verbergen
@@ -26684,6 +26627,9 @@ Dit is geen XER- of XML-planning. Exporteer er een uit uw planningsprogramma en 
 
 The file holds no project.
 Het bestand bevat geen project.
+
+Check a file first.
+Controleer eerst een bestand.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Voor wijzigingen van activiteits- of duurtype zijn Voorbeeld en Vastleggen nodig: gebruik workspace preview-resources / commit-resources (of lan preview-resources / commit-resources)
@@ -29067,6 +29013,39 @@ De historische verwijzing naar de basisplanning van het project ontbreekt
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 Onbekend ID van momentopname {}: dit project heeft geen basisplanning met dat ID. workspace baselines DB PROJECT_ID geeft ze weer.
 
+{}: the archive cannot be opened ({}).
+{}: het archief kan niet worden geopend ({}).
+
+{}: the archive cannot be read ({}).
+{}: het archief kan niet worden gelezen ({}).
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: de naam van een bestand in het archief kan niet worden gelezen ({}).
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: de bestanden in het archief zijn samen te groot. Pak het uit en kies de map.
+
+{} more cells could not be read.
+Nog {} cellen konden niet worden gelezen.
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+SAM leest hier bestanden van het type .mpp, .mpx, .xml, .xer, .schd, .xlsx en .csv.
+
+Its baselines were left out: {}
+De basisplanningen ervan zijn weggelaten: {}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+Dit is geen planning die SAM kan lezen.
+
+Sheet
+Blad
+
+SAM could not calculate the dates yet.
+SAM kon de datums nog niet berekenen.
+
 To {}
 Aan {}
 
@@ -29474,6 +29453,9 @@ Activiteit {} hoort niet bij project {}
 
 Select a not started or in progress activity to show its critical paths.
 Selecteer een niet-gestarte of lopende activiteit om haar kritieke paden te tonen.
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+Dit project bepaalt kritieke activiteiten op totale speling. Het langste pad is voor dit rapport uit dezelfde planning berekend; er is niets in het project gewijzigd.
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Het langste pad vereist eerst een doorrekening: reken het project door en lees dan het langste pad.
@@ -30014,9 +29996,6 @@ Noem ten minste één veld om te lezen
 
 OrderBy takes a field and an optional asc or desc
 OrderBy neemt een veld en eventueel asc of desc
-
-Id
-Id
 
 Timesheet
 Urenstaat
@@ -31758,6 +31737,12 @@ De e-mailinstellingen zijn sinds dit voorbeeld gewijzigd. Controleer de wijzigin
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}. Het bestand is niet geïmporteerd.
 
+Baselines read from the file: {}. The first one is the project's baseline.
+Basisplanningen uit het bestand gelezen: {}. De eerste is de basisplanning van het project.
+
+The file's baselines were left out: {}.
+De basisplanningen van het bestand zijn weggelaten: {}.
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 Activiteiten Level of Effort en WBS-verzameling krijgen hun duur uit het doorrekenen: reken eerst het project door (de opgeslagen berekening ontbreekt of is verouderd); als Doorrekenen het project weigert, moet eerst worden opgelost wat het meldt. Er is niets geschreven.
 
@@ -31901,6 +31886,12 @@ Kies voor elke regel van {} een bestaande activiteit, of verwijder de regel.
 
 Confirm the displayed Planned Start before reviewing the project.
 Bevestig de getoonde geplande start voordat u het project controleert.
+
+The file is project {}, not {}.
+Het bestand bevat project {}, niet {}.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Met zijn basisplanningen zou het project groter zijn dan SAM bewaart. Verwijder eerst een basisplanning, of voeg het bestand als kopie toe.
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} is geen project in het bestand en kan dus niet als kopie worden toegevoegd.
@@ -32120,6 +32111,9 @@ Voorbeeld van de conversie komt niet overeen. Bekijk opnieuw een voorbeeld van d
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 Standaardwaarden van SAM voor doorrekenopties buiten het voorbeeldprofiel van de organisatiedatabase
+
+Choose a project first.
+Kies eerst een project.
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 Dit type organisatiedatabase heeft geen testvingerafdruk en kan dus niet als testdatabase worden gemarkeerd.
@@ -32399,9 +32393,6 @@ Resterend (dagen)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 De standaardkalender van het project heeft geen uren in een werkdag, dus resterende dagen kunnen niet worden geteld. Herstel eerst de kalender.
-
-Sheet
-Blad
 
 The workbook could not be written: {}
 Kan de werkmap niet schrijven: {}
@@ -35139,9 +35130,6 @@ Afwijking van het einde
 Milestones late
 Mijlpalen te laat
 
-{} of {}
-{} van {}
-
 Finish at this pace
 Einde bij dit tempo
 
@@ -37436,6 +37424,9 @@ Importactie gekozen voor {}, dat geen project in het bestand is.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 Project {} bestaat al in deze werkruimte. Kies er Nieuw project maken (voegt een kopie toe als {}-1), Project vervangen of Uitsluiten van import voor; er is niets geïmporteerd. Gebruik op de opdrachtregel workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, waarbij CHOICES.json één keuze per project-ID bevat, bijvoorbeeld {"{}": "replace"} (create_new, replace of exclude).
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} staat al in deze werkruimte, dus deze kopie wordt als nieuw project {} toegevoegd.
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 Project {} staat niet in deze werkruimte, dus er is niets te vervangen. Kies Nieuw project maken of Uitsluiten van import.
@@ -44931,6 +44922,9 @@ Deze computer heeft geen map voor de instellingen van SAM.
 SAM could not write {}: {}
 SAM kon {} niet schrijven: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+De sleutelhanger van de Mac antwoordde niet. Ontgrendel deze en probeer het opnieuw.
+
 The answer from Sam&Sain Cloud was not valid.
 Het antwoord van Sam&Sain Cloud was niet geldig.
 
@@ -45038,6 +45032,9 @@ Gebruik shared:NAAM of personal:NAAM.
 
 Excel catalog template {} was not found.
 Catalogussjabloon van Excel {} is niet gevonden.
+
+The server's address cannot be used.
+Het adres van de server kan niet worden gebruikt.
 
 Read the layout file from the server: {}
 Lees het lay-outbestand van de server: {}
@@ -45734,6 +45731,42 @@ Deze server heeft geen project {}. Zet de hele back-up terug in een nieuwe datab
 
 Project revisions exhausted.
 Projectrevisies zijn op.
+
+Your projects are still on their way. Wait until they are here, then bring more.
+Uw projecten zijn nog onderweg. Wacht tot ze er zijn en breng daarna meer over.
+
+A file has a name SAM cannot keep. Rename it and try again.
+Een bestand heeft een naam die SAM niet kan bewaren. Hernoem het en probeer het opnieuw.
+
+At most {} files can be brought at once. Bring the rest afterwards.
+Er kunnen hoogstens {} bestanden tegelijk worden overgebracht. Breng de rest daarna over.
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+Deze bestanden zijn samen groter dan SAM in één keer aanneemt. Breng de rest daarna over.
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+Op de server staat een ander project met de ID van een van deze projecten. Breng het als kopie over of laat het weg.
+
+Projects that are tied to each other cannot be brought as copies.
+Projecten die aan elkaar gekoppeld zijn, kunnen niet als kopie worden overgebracht.
+
+Tick at least one project.
+Vink ten minste één project aan.
+
+There is no table in this file.
+Er staat geen tabel in dit bestand.
+
+SAM could not read this file to its end.
+SAM kon dit bestand niet tot het einde lezen.
+
+There is no project in it.
+Er staat geen project in.
+
+The same project is in {}, with the same data date.
+Hetzelfde project staat in {}, met dezelfde peildatum.
+
+Dig
+Graven
 
 The saved Admin Categories failed their integrity check.
 De opgeslagen Beheercategorieën zijn niet door de integriteitscontrole gekomen.
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 Havenstraat
 
-Dig
-Graven
-
 A project write came in on a route that needs no write privilege.
 Een schrijfactie op een project kwam binnen via een route die geen schrijfbevoegdheid vereist.
 
@@ -48246,14 +48276,8 @@ MaxUnits van resource {}
 Resource {} StandardRate
 StandardRate van resource {}
 
-Resource {} ({}): calendar {} is not a calendar of the file
-Resource {} ({}): kalender {} is geen kalender van het bestand
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-Resourcekalender {}: de basiskalender {} is geen basiskalender van het bestand
-
-Resource calendar {}: base calendar {} is missing
-Resourcekalender {}: basiskalender {} ontbreekt
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM kon de kalender van resource {} niet gebruiken. Deze werkt volgens de projectkalender.
 
 Resource {} ({}): {}
 Resource {} ({}): {}
@@ -48731,9 +48755,6 @@ Het bestand bevat de kalender die het project noemt niet; de eerste basiskalende
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 Het bestand bevat de kalender van {} niet: {}. Ze gebruiken de projectkalender.
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-SAM kon de kalender van resource {} niet gebruiken. Deze werkt volgens de projectkalender.
 
 {} left out with {} links: {}.{}
 {} weggelaten, samen met {} koppelingen: {}.{}
@@ -51846,6 +51867,48 @@ Ingebouwd: Klassieke planning
 Choose an external application first; the project's name or identifier is typed in the box.
 Kies eerst een externe toepassing; de naam of het ID van het project typt u in het vak.
 
+Commit (F10) saves it.
+Vastleggen (F10) slaat dit op.
+
+Commit (F10) saves it;
+Vastleggen (F10) slaat dit op;
+
+Commit (F10) saves them;
+Vastleggen (F10) slaat ze op;
+
+Commit keeps it.
+Vastleggen behoudt dit.
+
+Commit keeps them.
+Vastleggen behoudt ze.
+
+Commit saves changes
+Vastleggen slaat de wijzigingen op
+
+Commit saves it.
+Vastleggen slaat dit op.
+
+Commit saves it;
+Vastleggen slaat dit op;
+
+Commit saves the project.
+Vastleggen slaat het project op.
+
+Commit saves them.
+Vastleggen slaat ze op.
+
+Commit saves them;
+Vastleggen slaat ze op;
+
+Commit saves.
+Vastleggen slaat op.
+
+Commit to keep it.
+Leg vast om dit te behouden.
+
+Commit to keep them.
+Leg vast om ze te behouden.
+
 Compared with: nothing (the first submission)\n
 Vergeleken met: niets (de eerste indiening)\n
 
@@ -51909,6 +51972,21 @@ Microsoft Project {} geëxporteerd ({} activiteiten, {} verzameltaken, {} relati
 External Project Name/Identifier Browse
 Naam/ID van extern project zoeken
 
+F10 commits them together.
+F10 legt ze samen vast.
+
+F9 recalculates and F10 commits
+F9 rekent opnieuw en F10 legt vast
+
+F9 recalculates and your work is kept in this browser
+F9 rekent opnieuw en uw werk wordt in deze browser bewaard
+
+F9 recalculates; F10 commits.
+F9 rekent opnieuw; F10 legt vast.
+
+F9 recalculates; your work is kept in this browser.
+F9 rekent opnieuw; uw werk wordt in deze browser bewaard.
+
 Finishing later than the baseline finish
 Later gereed dan het einde in de basisplanning
 
@@ -51926,6 +52004,12 @@ Help > Online help opent de helplocatie die uw beheerder in de beheervoorkeuren 
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 In de browserproefversie wordt uw werk tijdens het werken in deze browser bewaard. Installeer SAM gratis of neem een abonnement om het als bestand op te slaan.
+
+It is kept in this browser.
+Het wordt in deze browser bewaard.
+
+It is kept in this browser;
+Het wordt in deze browser bewaard;
 
 Keep this project on your computer, or share it with your team.
 Bewaar dit project op uw computer of deel het met uw team.
@@ -52014,8 +52098,35 @@ Relaties: stel ze in bij Activiteitdetails > Relaties.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Vervang elke door logica. Als de datum een contractdatum is, gebruik dan een beperking Einde op of vóór (of Start op of na), zodat te laat zijn als negatieve speling verschijnt, of markeer deze als bewust, met de reden.
 
+Resource calendar {}: base calendar {} is missing
+Resourcekalender {}: basiskalender {} ontbreekt
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+Resourcekalender {}: de basiskalender {} is geen basiskalender van het bestand
+
+Resource {} ({}): calendar {} is not a calendar of the file
+Resource {} ({}): kalender {} is geen kalender van het bestand
+
 Resources: assign them in Activity Details > Resources.
 Resources: wijs deze toe in Activiteitsdetails > Resources.
+
+Review Status, then F10 commits the results.
+Controleer Status en leg de resultaten dan met F10 vast.
+
+Review Status; the results are kept in this browser.
+Controleer Status; de resultaten worden in deze browser bewaard.
+
+Review it, then Commit saves it;
+Controleer dit, daarna slaat Vastleggen het op;
+
+Review it, then Commit saves.
+Controleer dit, daarna slaat Vastleggen op.
+
+Review it; it is kept in this browser;
+Controleer dit; het wordt in deze browser bewaard;
+
+Review it; the change is kept in this browser.
+Controleer dit; de wijziging wordt in deze browser bewaard.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nProefversie in de browser
@@ -52137,6 +52248,9 @@ De werkelijke start op het blad {}, dus dit einde kan nog niet worden overgenome
 The XER file for project {} is attached.\n\n
 Het XER-bestand van project {} is bijgevoegd.\n\n
 
+The change is kept in this browser
+De wijziging wordt in deze browser bewaard
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Het langste pad is niet beschikbaar: dit project bepaalt kritieke activiteiten op totale speling. Zet de doorrekenoptie critical_method op longest_path, reken opnieuw door en lees dan het langste pad.
 
@@ -52146,6 +52260,9 @@ De locatie van de online help is nog niet bekend. Een beheerder stelt deze in bi
 The project has no Project Forecast Start Date.
 Het project heeft geen prognose start.
 
+The project is kept in this browser.
+Het project wordt in deze browser bewaard.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Het project is vanaf de einddatum gepland, wat SAM niet importeert. Er is niets geïmporteerd.
 
@@ -52154,6 +52271,12 @@ Het project is vanaf de einddatum gepland; SAM importeert alleen vooruit gepland
 
 The request stopped before the server answered. Close this window and open it again.
 Het verzoek is gestopt voordat de server antwoordde. Sluit dit venster en open het opnieuw.
+
+They are kept in this browser.
+Ze worden in deze browser bewaard.
+
+They are kept in this browser;
+Ze worden in deze browser bewaard;
 
 This report's definition is not available yet
 De definitie van dit rapport is nog niet beschikbaar
@@ -52260,17 +52383,5 @@ de gepubliceerde 14-puntenstandaard
 {} was downloaded.
 {} is gedownload.
 
-The Submission Pack holds SAM's own reports.
-Het indieningspakket bevat de eigen rapporten van SAM.
-
-Made for {}
-Gemaakt voor {}
-
-Run asks where to save the .{} file.
-Uitvoeren vraagt waar het .{}-bestand moet worden opgeslagen.
-
-Handed in. The page you came from has your schedule.
-Ingeleverd. De pagina waar u vandaan komt, heeft uw planning.
-
-The page you came from is closed. Open the exercise there again.
-De pagina waar u vandaan komt, is gesloten. Open de oefening daar opnieuw.
+{}: the analysis is ready and {}.
+{}: de analyse is klaar en {}.

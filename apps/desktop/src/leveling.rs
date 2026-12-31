@@ -172,7 +172,7 @@ fn exact_money(m: Option<&sam_domain::dated_costs::ExactMoney>) -> String {
 /// Log to file, As Html and the log file with "..." (the standard Level Resources log; Overwrite or Append is the Schedule
 /// window's choice, which shares).
 fn log_section(ui: &mut egui::Ui, log: &mut LogOptions) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.checkbox(&mut log.on, tr("Log to file"));
         ui.add_space(120.);
         ui.add_enabled(log.on, egui::Checkbox::new(&mut log.html, tr("As Html")));
@@ -323,15 +323,15 @@ impl App {
         let (mut close, mut level, mut default, mut view) = (false, false, false, false);
         let (mut clear, mut export, mut commit_cleanup) = (false, false, false);
         let o = &mut draft.options;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(450.);
+                crate::kit::set_width(ui, 450.);
                 let caption = ui.label(tr("Use scheduling options from"));
-                egui::ComboBox::from_id_salt("level-options-from").selected_text(word(&project)).width(420.).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("level-options-from").selected_text(word(&project)).width(crate::kit::within(ui, 420.)).show_ui(ui, |ui| {
                     let _ = ui.selectable_label(true, &project);
                 }).response.labelled_by(caption.id);
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(438.);
+                    crate::kit::set_width(ui, 438.);
                     // The project's Level resources during scheduling (Schedule Options' flag): Schedule levels with it.
                     let mut auto = auto_level;
                     if ui.add_enabled(auto_admitted, egui::Checkbox::new(&mut auto, tr("Automatically level resources when scheduling")))
@@ -339,7 +339,7 @@ impl App {
                     {
                         auto_changed = Some(auto);
                     }
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.checkbox(&mut o.consider_other, tr("Consider assignments in other projects with priority equal/higher than"));
                         // The standard spin box (TCDBSpinEdit), -99 until a priority from 1 to 100 is set.
                         let mut priority: i32 = o.other_priority.trim().parse().unwrap_or(-99);
@@ -351,7 +351,7 @@ impl App {
                     });
                     ui.checkbox(&mut o.preserve_scheduled_dates, tr("Preserve scheduled early and late dates"));
                     ui.checkbox(&mut o.recalculate_costs, tr("Recalculate assignment costs after leveling"));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.checkbox(&mut o.level_all, tr("Level all resources"));
                         ui.add_space(crate::layout::SP_MD);
                         if ui.add_enabled(!o.level_all, crate::kit::cmd("Select Resources...")).clicked() {
@@ -360,7 +360,7 @@ impl App {
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(438.);
+                    crate::kit::set_width(ui, 438.);
                     ui.checkbox(&mut o.within_total_float, tr("Level resources only within activity Total Float"));
                     crate::layout::form_grid("level-within-float").num_columns(2).show(ui, |ui| {
                         let caption = ui.label(tr("Preserve minimum float when leveling"));
@@ -376,7 +376,7 @@ impl App {
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(438.);
+                    crate::kit::set_width(ui, 438.);
                     ui.label(tr("Leveling priorities"));
                     // What opening the window found in the file's own list (Level writes its own notes, shown with the result).
                     for note in &draft.notes {
@@ -389,7 +389,7 @@ impl App {
                             crate::theme::strong(ui, tr("Sort Order"));
                             ui.end_row();
                             for (index, row) in o.priorities.iter_mut().enumerate() {
-                                let field = egui::ComboBox::from_id_salt(("level-priority-field", index)).selected_text(told(row.field.label())).width(200.)
+                                let field = egui::ComboBox::from_id_salt(("level-priority-field", index)).selected_text(told(row.field.label())).width(crate::kit::within(ui, 200.))
 .show_ui(ui, |ui| {
                                         for f in Field::ALL {
                                             ui.selectable_value(&mut row.field, f, told(f.label()));
@@ -411,7 +411,7 @@ impl App {
                             ui.label(tr("No priorities yet: activities are leveled in their schedule order. Choose Add to rank them by a field."));
                         }
                     });
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add(crate::kit::cmd("Add")).clicked() {
                             let field = Field::ALL.into_iter().find(|f| !o.priorities.iter().any(|p| p.field == *f)).unwrap_or(Field::LevelingPriority);
                             o.priorities.push(PriorityRow { field, descending: false });
@@ -426,20 +426,20 @@ impl App {
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(438.);
+                    crate::kit::set_width(ui, 438.);
                     log_section(ui, &mut log);
                 });
                 // SAM's own: the leveled dates are kept as a separate scenario (ordinary Schedule dates and float stay
                 // CPM), which these remove or export.
                 if cleanup {
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_width(438.);
+                        crate::kit::set_width(ui, 438.);
                         ui.label(tr("Commit (F10) saves this cleanup. The original scenario remains in its preserved revision."));
                         commit_cleanup = ui.add(crate::kit::cmd("Commit Cleanup")).clicked();
                     });
                 } else if let Some((unable, overallocated)) = &accepted {
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_width(438.);
+                        crate::kit::set_width(ui, 438.);
                         ui.label(tr("Leveled scenario"));
                         for (words, ids, colour) in [("Unable to level", unable, CRITICAL), ("Overallocated within float", overallocated, COPPER_TEXT)] {
                             if !ids.is_empty() {
@@ -447,7 +447,7 @@ impl App {
                             }
                         }
                         clear = ui.add(crate::kit::cmd("Clear Scenario")).clicked();
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.spacing_mut().item_spacing.x = 2.;
                             crate::file_picker::path_box(ui, &mut draft.export, crate::file_picker::Kind::Save, "New scenario export path", 330.);
                             ui.add_space(crate::layout::SP_SM);
@@ -559,7 +559,7 @@ impl App {
                     }
                 }).as_grid(ui, "Select Resources");
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ok = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), crate::kit::cmd("OK")).clicked();
                 cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
             });
@@ -579,7 +579,7 @@ impl App {
         let names = &s.document().activity_names;
         // Size the result for the four date columns, not the options page's text.
         // A smaller window keeps the table's own horizontal scroll bar.
-        ui.set_width(review_width(crate::dialogs::dialog_room(ui).x));
+        crate::kit::set_width(ui, review_width(crate::dialogs::dialog_room(ui).x));
         ui.label(tr("The leveled dates, kept as a separate scenario once accepted:"));
         for note in &draft.notes {
             ui.add(egui::Label::new(told(note.as_str())).truncate()).on_hover_text(told(note.as_str()));
@@ -637,7 +637,7 @@ impl App {
             crate::file_picker::path_box(ui, &mut draft.backup, crate::file_picker::Kind::Save, "New backup path", 600.).labelled_by(caption.id);
         }
         let (mut accept, mut cancel) = (false, false);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             accept = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Accept and Commit"), crate::kit::cmd("Accept and Commit")).clicked();
             cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
             crate::dialog_help::column_button(ui, "dlg-schedule", egui::Vec2::ZERO);

@@ -145,7 +145,7 @@ impl FieldView {
             ui.add(
                 egui::TextEdit::singleline(&mut self.value_filter)
 .hint_text(tr("Find value"))
-.desired_width(crate::layout::W_MEDIUM),
+.desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)),
 );
         });
         let Some(field) = self.selected_field.and_then(field_by_id) else {

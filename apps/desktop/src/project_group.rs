@@ -158,7 +158,7 @@ impl ScheduleDraft {
                     ("Yes", "No")
                 }
             };
-            return ui.horizontal(|ui| {
+            return crate::kit::row(ui, |ui| {
                 if ui.button(accept).clicked() {
                     self.confirmation = None;
                     let outcome = match prompt {
@@ -205,7 +205,7 @@ impl ScheduleDraft {
         crate::schedule_window::set_log_options(&ctx, log.clone());
         ui.add_space(crate::layout::SP_SM);
         let (mut view, mut options) = (false, false);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             view = ui.add(crate::kit::cmd("View Log")).clicked();
             options = ui.add(crate::kit::cmd("Options…")).clicked();
         });
@@ -222,7 +222,7 @@ impl ScheduleDraft {
         let latest_finish = app.group_settings(&self.source)
 .is_some_and(|settings| settings.float_end_date == "all_projects");
         crate::kit::rule(ui);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Schedule"), |ui: &mut eframe::egui::Ui| ui.add_enabled(!(log.on && log.path.trim().is_empty()), crate::kit::cmd("Schedule"))).clicked() {
                 if latest_finish {
                     self.confirmation = Some(Confirmation::LatestFinish);
@@ -307,7 +307,7 @@ impl ScheduleDraft {
             let float_scope = if settings.float_end_date == "each_project" { "Each project" } else { "Opened projects" };
             ui.label(trs(format!("Calculate float based on finish date of {float_scope}")));
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button(ui, crate::theme::primary_button("OK")).clicked() || crate::dialogs::enter_pressed(ui) {
                 if self.defaults_saved {
                     self.defaults_saved = false;
@@ -429,7 +429,7 @@ impl DefaultDraft {
             }
         }
         crate::kit::rule(ui);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button(ui, crate::theme::primary_button("OK")).clicked() || crate::dialogs::enter_pressed(ui) {
                 let ids = app.open_group_ids();
                 let open: Vec<&str> = ids.iter().map(String::as_str).collect();

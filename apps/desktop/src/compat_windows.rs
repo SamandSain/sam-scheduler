@@ -128,20 +128,20 @@ pub(crate) fn group_sort_window(ctx: &egui::Context, gs: &mut GroupSort) -> Opti
     let mut act = None;
     let size = egui::vec2(108., 25.);
     let shown = crate::theme::Modal::new(egui::Id::new("compat-images-group-sort")).show(ctx, |ui| {
-        ui.set_min_width(560.);
+        crate::kit::set_min_width(ui, 560.);
         if gs.sorting {
             crate::theme::heading(ui, "Sort");
             let mut close = None;
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 crate::theme::group_box(ui, |ui| {
-                    ui.set_min_size(egui::vec2(322., 300.));
+                    crate::kit::set_min_size(ui, egui::vec2(322., 300.));
                     crate::layout::table_grid("images-sort-rows").num_columns(2).min_col_width(100.).show(ui, |ui| {
                         crate::theme::strong(ui, tr("Field Name"));
                         crate::theme::strong(ui, tr("Sort Order"));
                         ui.end_row();
                         for (i, (column, ascending)) in gs.draft.sort.iter_mut().enumerate() {
                             let picked = gs.picked == Some(i);
-                            let field = egui::ComboBox::from_id_salt(("images-sort-column", i)).selected_text(word(IMAGE_COLUMNS[*column])).width(200.).show_ui(ui, |ui| {
+                            let field = egui::ComboBox::from_id_salt(("images-sort-column", i)).selected_text(word(IMAGE_COLUMNS[*column])).width(crate::kit::within(ui, 200.)).show_ui(ui, |ui| {
                                 for (n, name) in IMAGE_COLUMNS.iter().enumerate() {
                                     ui.selectable_value(column, n, word(*name));
                                 }
@@ -207,17 +207,17 @@ pub(crate) fn group_sort_window(ctx: &egui::Context, gs: &mut GroupSort) -> Opti
             let mut value = on;
             ui.add_enabled(false, egui::Checkbox::new(&mut value, told(label)));
         };
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(470.);
+                crate::kit::set_width(ui, 470.);
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_width(456.);
+                    crate::kit::set_min_width(ui, 456.);
                     crate::theme::strong(ui, tr("Display Options"));
                     off(ui, "Show Grand Totals", false);
                     off(ui, "Show Summaries Only", false);
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_width(456.);
+                    crate::kit::set_min_width(ui, 456.);
                     crate::theme::strong(ui, tr("Group By"));
                     crate::layout::table_grid("images-group-by").num_columns(5).show(ui, |ui| {
                         for title in ["Group By", "Indent", "To Level", "Group Interval", "Font & Color"] {
@@ -225,7 +225,7 @@ pub(crate) fn group_sort_window(ctx: &egui::Context, gs: &mut GroupSort) -> Opti
                         }
                         ui.end_row();
                         let shown = gs.draft.group.map_or("", |g| IMAGE_COLUMNS[g]);
-                        egui::ComboBox::from_id_salt("images-group-by-field").selected_text(word(shown)).width(130.).show_ui(ui, |ui| {
+                        egui::ComboBox::from_id_salt("images-group-by-field").selected_text(word(shown)).width(crate::kit::within(ui, 130.)).show_ui(ui, |ui| {
                             ui.selectable_value(&mut gs.draft.group, None, "");
                             for (n, name) in IMAGE_COLUMNS.iter().enumerate() {
                                 ui.selectable_value(&mut gs.draft.group, Some(n), word(*name));
@@ -238,7 +238,7 @@ pub(crate) fn group_sort_window(ctx: &egui::Context, gs: &mut GroupSort) -> Opti
                     }).as_grid(ui, "Group By");
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_width(456.);
+                    crate::kit::set_min_width(ui, 456.);
                     crate::theme::strong(ui, tr("Group By Options"));
                     off(ui, "Hide if empty", false);
                     off(ui, "Sort grouping bands alphabetically", false);
@@ -303,17 +303,17 @@ impl App {
         let mut close = false;
         let (mut add, mut delete, mut save_file) = (false, false, false);
         let shown = crate::theme::Modal::new(egui::Id::unique("compat-images-manager")).show(ctx, |ui| {
-            ui.set_min_width(640.);
+            crate::kit::set_min_width(ui, 640.);
             crate::theme::heading(ui, "Images Manager");
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
-                    ui.set_min_width(500.);
+                    crate::kit::set_min_width(ui, 500.);
                     // r18 (window rule 3): the list is a framed panel of fixed height, the note under its headings; the
                     // headings floated on the window with no frame.
                     let area = crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_size(egui::vec2(486., 360.));
-                    ui.set_max_width(486.);
-                    let area = egui::ScrollArea::vertical().id_salt("images-manager-rows").max_height(360.).max_width(486.).auto_shrink([false, false]).show(ui, |ui| {
+                    crate::kit::set_min_size(ui, egui::vec2(486., 360.));
+                    crate::kit::set_max_width(ui, 486.);
+                    let area = egui::ScrollArea::vertical().id_salt("images-manager-rows").max_height(360.).max_width(crate::kit::within(ui, 486.)).auto_shrink([false, false]).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("images-manager").striped(true).num_columns(5).show(ui, |ui| {
                             for t in ["Thumbnail", "Default", "Name", "Purpose", "Description"] {
@@ -496,7 +496,7 @@ fn grid(ui: &mut egui::Ui, salt: &str, titles: &[&str], rows: &[Vec<String>]) {
 pub(crate) fn used_by_modal(ctx: &egui::Context, state: &mut Option<UsedBy>) {
     let Some((calendar, rows)) = state.as_ref() else { return };
     let shown = crate::theme::Modal::new(egui::Id::unique("compat-financial-calendar-used-by")).show(ctx, |ui| {
-        ui.set_min_width(420.);
+        crate::kit::set_min_width(ui, 420.);
         crate::theme::heading(ui, "Financial Period Calendar Used By");
         ui.label(trs(format!("Calendar {calendar}")));
         match rows {
@@ -581,13 +581,13 @@ pub(crate) fn users_modal(ctx: &egui::Context, state: &mut Option<Users>) -> boo
     let Some(users) = state.as_ref() else { return false };
     let mut refresh = false;
     let shown = crate::theme::Modal::new(egui::Id::unique("compat-project-users")).show(ctx, |ui| {
-        ui.set_min_width(480.);
+        crate::kit::set_min_width(ui, 480.);
         // A window over a dialog has no width of its own: bound it, or its list takes the whole screen (r13-uiwalk).
-        ui.set_max_width(560.);
+        crate::kit::set_max_width(ui, 560.);
         crate::theme::heading(ui, "Project Users");
         // The standard Project Users: the grid and a column right of it, Close, Refresh, Help, one width
         //.
-        let close = ui.horizontal_top(|ui| {
+        let close = crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| match users {
                 Ok(users) => {
                     // The standard Project Users is a grid even when it is empty.
@@ -665,16 +665,16 @@ impl App {
         let (mut add, mut delete) = (false, false);
         let current = self.session.as_ref().map(|s| s.document().input.project.id.clone());
         let shown = crate::theme::Modal::new(egui::Id::unique("compat-external-applications")).show(ctx, |ui| {
-            ui.set_min_width(560.);
+            crate::kit::set_min_width(ui, 560.);
             crate::theme::heading(ui, "External Applications");
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
-                    ui.set_min_width(420.);
+                    crate::kit::set_min_width(ui, 420.);
                     // r18 (window rule 3): a framed list of fixed height, the note under its headings.
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_size(egui::vec2(406., 200.));
-                    ui.set_max_width(406.);
-                    egui::ScrollArea::vertical().id_salt("external-applications-rows").max_height(200.).max_width(406.).auto_shrink([false, false]).show(ui, |ui| {
+                    crate::kit::set_min_size(ui, egui::vec2(406., 200.));
+                    crate::kit::set_max_width(ui, 406.);
+                    egui::ScrollArea::new([crate::kit::in_bar(ui), true]).id_salt("external-applications-rows").max_height(200.).max_width(crate::kit::within(ui, 406.)).auto_shrink([false, false]).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("external-applications").striped(true).num_columns(3).show(ui, |ui| {
                             for t in ["Project ID", "Application Name", "External Project Name/Identifier"] {
@@ -710,7 +710,7 @@ impl App {
             });
             crate::dialog_help::topic_text(ui, "dlg-dictionaries");
             crate::kit::rule(ui);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 for (tab, name) in [(ExtTab::General, "General"), (ExtTab::Login, "Login")] {
                     if crate::theme::tab(ui, w.tab == tab, name).clicked() {
                         w.tab = tab;
@@ -725,22 +725,22 @@ impl App {
                 match w.tab {
                     ExtTab::General => {
                         crate::layout::form_grid("external-application-general-none").num_columns(2).show(ui, |ui| {
-                            let caption = ui.label(tr("Application"));
+                            let caption = ui.label(tr("Application")); crate::kit::next_line(ui);
                             ui.add_enabled_ui(false, |ui| {
                                 egui::ComboBox::from_id_salt("external-application-none").selected_text(tr("Choose a link first")).show_ui(ui, |_| {})
 .response.labelled_by(caption.id);
                             });
                             ui.end_row();
-                            let caption = ui.label(tr("Project"));
+                            let caption = ui.label(tr("Project")); crate::kit::next_line(ui);
                             ui.add_enabled_ui(false, |ui| {
                                 egui::ComboBox::from_id_salt("external-application-project-none").selected_text(tr("Choose a link first")).show_ui(ui, |_| {})
 .response.labelled_by(caption.id);
                             });
                             ui.end_row();
-                            let caption = ui.label(tr("External Project Name/Identifier"));
-                            ui.horizontal(|ui| {
+                            let caption = ui.label(tr("External Project Name/Identifier")); crate::kit::next_line(ui);
+                            crate::kit::row(ui, |ui| {
                                 let mut blank = String::new();
-                                ui.add(egui::TextEdit::singleline(&mut blank).interactive(false).cell_width(240.)).labelled_by(caption.id);
+                                ui.add(egui::TextEdit::singleline(&mut blank).interactive(false).cell_width(crate::kit::within(ui, 240.))).labelled_by(caption.id);
                             });
                             ui.end_row();
                         });
@@ -771,9 +771,9 @@ impl App {
                             }
                         }).response.labelled_by(caption.id);
                         ui.end_row();
-                        let caption = ui.label(tr("External Project Name/Identifier"));
-                        ui.horizontal(|ui| {
-                            ui.add(egui::TextEdit::singleline(&mut link.external_project).cell_width(240.)).labelled_by(caption.id);
+                        let caption = ui.label(tr("External Project Name/Identifier")); crate::kit::next_line(ui);
+                        crate::kit::row(ui, |ui| {
+                            ui.add(egui::TextEdit::singleline(&mut link.external_project).cell_width(crate::kit::within(ui, 240.))).labelled_by(caption.id);
                         });
                         ui.end_row();
                     });
@@ -841,11 +841,11 @@ fn external_login_page(ui: &mut egui::Ui, link_chosen: bool) {
         crate::layout::form_grid("external-login-fields").num_columns(2).show(ui, |ui| {
             let caption = ui.label(tr("Login name"));
             let mut blank = String::new();
-            ui.add(egui::TextEdit::singleline(&mut blank).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut blank).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id);
             ui.end_row();
             let caption = ui.label(tr("Password"));
             let mut hidden = String::new();
-            ui.add(egui::TextEdit::singleline(&mut hidden).password(true).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut hidden).password(true).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id);
             ui.end_row();
         });
     });

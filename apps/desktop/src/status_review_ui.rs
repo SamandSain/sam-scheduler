@@ -154,7 +154,7 @@ impl StatusUpdates {
     }
 
     fn toolbar(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(tr("Group By"));
             let label = match self.grouping {
                 Some(Grouping::Resource) => "Resource",
@@ -266,7 +266,7 @@ impl StatusUpdates {
             ui.small(tr("Approve also changes the activity in the enterprise database: it needs enterprise writes allowed in Admin Preferences and this database marked as a test database."));
         }
         let mut decision = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if matches!(view, State::Pending | State::Held) {
                 if ui.add_enabled(any, crate::kit::cmd("Approve")).clicked() {
                     decision = Some(Decision::Approve);
@@ -299,7 +299,7 @@ impl StatusUpdates {
                 crate::layout::section(ui, "Reject Status Updates", |ui| {
                     ui.label(tr("Comment for the team member (kept in the activity's discussion; optional)"));
                     ui.text_edit_multiline(reason);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Reject"), crate::kit::cmd("Reject")).clicked() {
                             decision = Some(Decision::Reject { reason: Some(reason.clone()).filter(|r| !r.trim().is_empty()) });
                             close = true;
@@ -330,7 +330,7 @@ impl StatusUpdates {
                             }
                         });
                     }
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Override"), crate::kit::cmd("Override")).clicked() {
                             overrides = Some(values.clone());
                             close = true;

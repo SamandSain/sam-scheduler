@@ -239,7 +239,7 @@ impl CompanyCalendars {
         let Some(origin) = self.origin.clone() else {
             crate::list_dialog::empty_note(ui, "Company calendars are kept on a SAM server. Connect to a server to list and change them; until then you can copy a calendar from the open project or see where a calendar is used.");
             crate::kit::rule(ui);
-            let close = ui.horizontal(|ui| {
+            let close = crate::kit::row(ui, |ui| {
                 let close = crate::compat_dictionary::column_button(ui, true, crate::kit::cmd("Close")).clicked();
                 crate::dialog_help::column_button(ui, "dlg-calendars", crate::compat_dictionary::COLUMN_BUTTON);
                 close
@@ -249,7 +249,7 @@ impl CompanyCalendars {
         };
         ui.small(tr("Workweek changes update bound projects. Releasing a binding keeps the project's calendar and its assignments."));
         let namespace_before = self.namespace.clone();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(self.waiting.is_none() && !self.namespace.trim().is_empty(), crate::kit::cmd("Read")).clicked() {
                 let namespace = self.namespace.trim().to_owned();
                 self.notice = None;
@@ -348,7 +348,7 @@ impl CompanyCalendars {
             {
                 let mut days = weekdays_of(&request["object"]["definition"]);
                 let before = days.clone();
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Working days"));
                     for (d, n) in WEEKDAYS {
                         let mut on = days.contains(&d);
@@ -389,7 +389,7 @@ impl CompanyCalendars {
             }
         }
         let mut close = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let can = self.waiting.is_none() && self.selected.is_some() && !self.request.is_empty();
             if ui.add_enabled(can, crate::kit::cmd("Preview")).clicked() {
                 match serde_json::from_str::<Value>(&self.request) {
@@ -423,7 +423,7 @@ impl CompanyCalendars {
 
     fn show_usage(&mut self, app: &crate::app::App, ui: &mut egui::Ui) {
         egui::CollapsingHeader::new(tr("Used By")).default_open(true).show(ui, |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("Catalog calendar ID"));
                 if ui.add_enabled(self.waiting.is_none(), egui::TextEdit::singleline(&mut self.usage_id)).labelled_by(label.id).changed() {
                     self.usage = None;

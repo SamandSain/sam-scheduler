@@ -185,7 +185,7 @@ fn field(ui: &mut egui::Ui, label: &str, value: &mut String, enabled: bool) {
     let l = ui.label(told(label));
     ui.add_enabled(
         enabled,
-        egui::TextEdit::singleline(value).desired_width(crate::layout::W_LONG),
+        egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, crate::layout::W_LONG)),
 )
 .labelled_by(l.id);
     ui.end_row();
@@ -239,13 +239,13 @@ fn parent_choice(ui: &mut egui::Ui, code: &ActivityCode, draft: &mut Draft) {
 );
     let label = ui.label(tr("Parent value"));
     egui::ComboBox::from_id_salt("activity-code-parent")
-.width(280.)
+.width(crate::kit::within(ui, 280.))
 .selected_text(word(current))
 .show_ui(ui, |ui| {
             ui.selectable_value(&mut draft.fields.parent_id, None, tr("Root (no parent)"));
             for (depth, value) in tree {
                 if !excluded.contains(value.id.as_str()) {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.add_space(depth.min(8) as f32 * 12.);
                         ui.selectable_value(
                             &mut draft.fields.parent_id,
@@ -322,7 +322,7 @@ impl App {
                         } else {
                             code.values.iter().map(|v| format!("{} | {}", v.id, v.name)).collect::<Vec<_>>().join(", ")
                         }));
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             let caption = if held.is_some() { "Replace project copy" } else { "Copy to project" };
                             if ui.button(told(caption)).clicked() {
                                 // The copy names its Global or EPS scope, so the project's files write it as
@@ -363,7 +363,7 @@ impl App {
         m: &mut Manager,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Activity Codes");
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             // Standalone, Global and EPS list the workspace's saved code types beside the project's own, as the standard behaviour shows every
             // scope. On a shared server they are the company dictionaries (Enterprise > Company Codes): picking one opens
             // that dialog, which reads and saves them through its own reviewed route.
@@ -529,7 +529,7 @@ impl App {
             }
             if d.discard {
                 ui.colored_label(COPPER_TEXT, tr("Discard this unsaved code?"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add(crate::kit::cmd("Discard code draft")).clicked() {
                         back = true;
                     }
@@ -538,7 +538,7 @@ impl App {
                     }
                 });
             } else {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let label = if d.set_color {
                         "Set color"
                     } else if d.move_parent {
@@ -576,7 +576,7 @@ impl App {
             } else {
                 trs(format!("Remove code {code}? Its values must be removed explicitly first."))
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui
 .add_enabled(supported, crate::kit::cmd("Confirm removal"))
 .clicked()
@@ -596,7 +596,7 @@ impl App {
             });
         } else if m.modify {
             crate::theme::strong(ui, tr("Project code definitions"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui
 .add_enabled(supported, crate::kit::cmd("Add Code…"))
 .clicked()
@@ -628,7 +628,7 @@ impl App {
                                     "{} | {} | Maximum length: {}{}",
                                     row.id, row.name, row.max_length, if row.secure { " | Secure" } else { "" }
 )));
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     // Marking or lifting needs the access item edit_secure_codes; the server says so when it is missing.
                                     let (label, secure) = if row.secure {
                                         (format!("Lift secure mark of {}", row.id), false)
@@ -660,10 +660,10 @@ impl App {
 .as_grid(ui, "Activity Code Definitions - Global");
                 });
         } else {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let l = ui.label(tr("Activity Code"));
                 egui::ComboBox::from_id_salt("activity-code-choice")
-.width(280.)
+.width(crate::kit::within(ui, 280.))
 .selected_text(selected.map_or_else(
                         || "Select a code".into(),
                         |r| format!("{} | {}", r.id, r.name),
@@ -736,10 +736,10 @@ impl App {
                         for (depth, v) in value_tree(&row.values) {
                             let fill = crate::file_grid::RowFill::begin(ui);
                             ui.push_id(&v.id, |ui| {
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     ui.add_space(depth.min(8) as f32 * 16.);
                                     ui.vertical(|ui| {
-                                        ui.horizontal(|ui| {
+                                        crate::kit::row(ui, |ui| {
                                             if let Some(color) = v.color.as_deref().and_then(swatch) {
                                                 let (rect, _) = ui.allocate_exact_size(egui::vec2(14., 14.), egui::Sense::hover());
                                                 ui.painter().rect_filled(rect, 2., color);
@@ -755,7 +755,7 @@ impl App {
                                         if !v.description.is_empty() {
                                             ui.label(&v.description);
                                         }
-                                        ui.horizontal(|ui| {
+                                        crate::kit::row(ui, |ui| {
                                             if ui.add(crate::kit::cmd("Edit…")).accessible_name(trs(format!("Edit value {}…", v.id))).on_hover_text(tr("Edit this value")).clicked()
                                             {
                                                 m.draft =

@@ -307,7 +307,8 @@ impl AiAgent {
         let mut close = false;
         theme::heading(ui, "Connect an AI Agent");
         if let Reach::Server(origin) = &self.reach {
-            ui.set_max_width(crate::dialogs::TEXT_MEASURE + 140.);
+            let wide = kit::within(ui, crate::dialogs::TEXT_MEASURE + 140.);
+            ui.set_max_width(wide);
             crate::sign_in_ui::status(ui, origin);
             let address = format!("{}/mcp", origin.trim_end_matches('/'));
             ui.strong(tr("1. Add this address to your AI app"));
@@ -323,7 +324,7 @@ impl AiAgent {
                 // On Sam&Sain Cloud: the AI app signs in through the site (OAuth), or an app that cannot uses a personal token.
                 ui.label(tr("Most AI apps open a Sam&Sain sign-in page the first time and ask you to allow access."));
                 ui.label(tr("An app that cannot do that takes a personal token instead. Make one on your account page:"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.hyperlink_to(tr("cloud.samandsain.com/account"), "https://cloud.samandsain.com/account");
                     if ui.button(tr("Copy page address")).clicked() { ctx.copy_text("https://cloud.samandsain.com/account".to_owned()); }
                 });
@@ -339,21 +340,22 @@ impl AiAgent {
             self.connections.show(ui,ctx,origin,None);
             return (ui.button(tr("Close")).clicked(),None);
         }
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_max_width(crate::dialogs::TEXT_MEASURE + 120.);
+                let wide = kit::within(ui, crate::dialogs::TEXT_MEASURE + 120.);
+                ui.set_max_width(wide);
                 ui.label(told(INTRO));
                 ui.add_space(SP_SM);
                 crate::layout::form_grid("ai-agent").show(ui, |ui| {
                     match &self.reach {
                         Reach::Workspace(path) => {
                             kit::label_cell(ui, "Workspace");
-                            ui.label(path.display().to_string());
+                            kit::held_text(ui, &path.display().to_string());
                         }
                         Reach::Server(origin) => {
                             kit::label_cell(ui, "Shared server");
-                            ui.label(origin.as_str());
+                            kit::held_text(ui, origin);
                         }
                     }
                     ui.end_row();
@@ -361,7 +363,7 @@ impl AiAgent {
                     let caption = kit::label_cell(ui, "AI app");
                     egui::ComboBox::from_id_salt("ai-agent-app")
 .selected_text(self.app.name())
-.width(w)
+.width(kit::within(ui, w))
 .show_ui(ui, |ui| {
                             for app in AiApp::ALL {
                                 ui.selectable_value(&mut self.app, app, app.name());

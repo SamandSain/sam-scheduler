@@ -277,7 +277,7 @@ fn form(ui: &mut egui::Ui, d: &mut Draft, v: &View) {
                 });
             } else {
                 ui.add_enabled_ui(!fixed, |ui| {
-                    ui.add_sized([crate::layout::W_LONG, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut d.fields[i])).labelled_by(l.id);
+                    ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut d.fields[i])).labelled_by(l.id);
                 });
             }
             ui.end_row();
@@ -305,7 +305,7 @@ impl App {
         let v = view(s.document(), s);
         let mut command: Option<Result<Command, String>> = None;
         let mut back = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for tab in [Tab::Periods, Tab::Funding, Tab::Budget, Tab::EarnedValue] {
                 if crate::theme::tab(ui, m.tab == tab, tab.title()).clicked() && m.tab != tab && m.draft.is_none() && m.remove.is_none() && m.store.is_none() {
                     m.tab = tab;
@@ -347,7 +347,7 @@ impl App {
                 form(ui, d, &v);
                 if d.discard {
                     ui.colored_label(COPPER_TEXT, tr("Discard this unsaved finance draft?"));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add(crate::kit::cmd("Discard finance draft")).clicked() {
                             back = true;
                         }
@@ -356,7 +356,7 @@ impl App {
                         }
                     });
                 } else {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add_enabled(ok, crate::kit::cmd(d.kind.save_label())).clicked() {
                             command = Some(d.command());
                         }
@@ -374,7 +374,7 @@ impl App {
                 crate::theme::strong(ui, if a.replace { tr("Replace stored performance") } else { tr("Store period performance") });
                 ui.label(trs(format!("Period {}.", a.text)));
                 ui.label(tr("Each assignment with an actual saves its actual units and cost for this period: the current actual minus what the earlier stored periods of the same calendar hold. Stored rows are not changed by later edits to the assignments."));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(ok, egui::Button::new(if a.replace { tr("Replace stored performance") } else { tr("Store performance") })).clicked() {
                         command = Some(Ok(Command::EditFinance { edit: Edit::StorePeriod { period_id: a.period_id.clone(), replace: a.replace, figures: None } }));
                     }
@@ -441,7 +441,7 @@ impl App {
                         command = Some(Ok(delete));
                     }
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(ok && uses.is_empty(), crate::kit::cmd("Remove record")).clicked() {
                         command = Some(Ok(Command::EditFinance { edit: Edit::Remove { key: r.key.clone() } }));
                     }

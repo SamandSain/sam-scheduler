@@ -132,7 +132,7 @@ impl App {
     pub(crate) fn activity_detail_header(&mut self, ui: &mut egui::Ui, d: &ProjectDocument, a: &Activity) {
         let editable = self.details_editable();
         let mut step = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 0.;
                 let size = egui::vec2(26., 13.);
@@ -224,7 +224,7 @@ impl App {
             if let Some(kind) = compat_fields::commit_choice(ui, ("general-percent-type", id), &a.percent_complete_type, &PERCENT_COMPLETE_TYPES, "Details % Complete Type", 190., editable) {
                 self.commit_general(d, a, |f| f.percent_complete_type = kind);
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 2.;
                 if let Some(typed) = compat_fields::commit_field(ui, ("general-calendar", id), compat_fields::calendar_shown(&a.calendar), "Details Activity Calendar", 220., editable) {
                     match d.input.calendars().find(|c| c.id.eq_ignore_ascii_case(typed.trim()) || compat_fields::calendar_shown(&c.id).eq_ignore_ascii_case(typed.trim())) {
@@ -244,7 +244,7 @@ impl App {
                 ui.label(told(caption));
             }
             ui.end_row();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 2.;
                 // the name after it, still picks the element.
                 let wbs_name = d.wbs_names.get(&a.wbs).map(String::as_str).unwrap_or("");
@@ -273,7 +273,7 @@ impl App {
             // The standard behaviour shows the OBS node's name, not its ID.
             let manager = if manager.is_empty() { manager } else { crate::planner_table::manager_name(&manager, crate::obs_ui::known(self).as_ref()) };
             compat_fields::shown_field(ui, &manager, "Details Responsible Manager", 230.);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 2.;
                 let primary = sam_domain::primary_resource::primary_of(a).ok().flatten().unwrap_or_default();
                 if let Some(typed) = compat_fields::commit_field(ui, ("general-primary-resource", id), &primary, "Details Primary Resource", 190., editable) {
@@ -318,7 +318,7 @@ impl App {
         let shown = |minutes: Option<i64>| minutes.map(|m| compat_fields::duration_shown(m, calendar)).unwrap_or_default();
         let early_start = self.calculated(id, "early_start_date");
         let early_finish = self.calculated(id, "early_end_date");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
                 group(ui, "Duration", |ui| {
                     crate::layout::table_grid(("status-duration", id)).num_columns(2).show(ui, |ui| {

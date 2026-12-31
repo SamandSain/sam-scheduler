@@ -609,7 +609,7 @@ impl GlobalChangeRules {
         }
         // SAM's own, under the window: the applications that can be undone (each Commit is recorded in the project) and the
         // project Global Change works on.
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.collapsing(tr("Undo history"), |ui| {
                 if history.is_empty() {
                     ui.label(tr("Nothing to undo."));
@@ -621,7 +621,7 @@ impl GlobalChangeRules {
                         entry.get("rows").and_then(Value::as_array).map_or(0, Vec::len), shown(&entry["document_values"]),
 )));
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if let Some(newest) = history.last().and_then(|e| e.get("application")).and_then(Value::as_u64)
                         && ui.add_enabled(idle, crate::kit::cmd("Undo newest application")).clicked()
                     {
@@ -710,7 +710,7 @@ impl GlobalChangeRules {
                 outcome = editor.show(ui, idle, |ui| {
                     // SAM's own: where a new global change is saved (the project, or a saved specification scope).
                     if profiles && new {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             let label = ui.label(tr("Save in"));
                             egui::ComboBox::from_id_salt("global-change-save-to").selected_text(told(target.label())).show_ui(ui, |ui| {
                                 for choice in [SaveTo::Project, SaveTo::Scope(Scope::CurrentUser), SaveTo::Scope(Scope::Everyone)] {
@@ -744,7 +744,7 @@ impl GlobalChangeRules {
                 let kind = if step == FileStep::Import { crate::file_picker::Kind::Open } else { crate::file_picker::Kind::Save };
                 let label = ui.label(tr("Specification File (.pcf)"));
                 crate::file_picker::path_box(ui, &mut self.specification_file, kind, "Specification File (.pcf)", 360.).labelled_by(label.id);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ok = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), crate::kit::cmd("OK")).clicked();
                     cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
                 });
@@ -798,7 +798,7 @@ impl GlobalChangeRules {
                     }
                 });
                 let selection_changed = self.selected != approved;
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if let [change] = reviewed.request.changes.as_slice()
                         && !approved.is_empty()
                         && ui.add_enabled(idle && selection_changed && !self.selected.is_empty(),
@@ -807,7 +807,7 @@ impl GlobalChangeRules {
                     {
                         task = Some(Task::Preview(vec![change], Some(reviewed.request.expected_revision)));
                     }
-                    if ui.add_enabled(idle && !selection_changed, crate::kit::cmd(crate::app::words_for("Commit Changes", "Confirm"))).clicked() {
+                    if ui.add_enabled(idle && !selection_changed, crate::kit::cmd(if crate::app::in_tryout() { "Confirm" } else { "Commit Changes" })).clicked() {
                         task = Some(Task::Commit(reviewed.request.clone(), reviewed.sha256.clone()));
                     }
                     if ui.add(crate::kit::cmd("Copy reviewed report")).clicked() {

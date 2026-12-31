@@ -309,7 +309,7 @@ impl Window {
         }, |col| if teacher { teachers(col, one.as_ref(), busy) } else { students(col, one.as_ref(), self.here.as_ref(), busy) });
         let wanted = if twice && !busy { one.as_ref().map(|e| if teacher { Wanted::Results } else if e.yours.is_some() { Wanted::Open } else { Wanted::Start }) } else { wanted };
         if self.removing && let Some(one) = &one {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(trs(format!("Remove {}? What the class handed in stays as their own projects.", one.name)));
                 if ui.add(kit::cmd("Remove")).clicked() { self.change(ctx, Change::Remove { id: one.id }); }
                 if ui.add(kit::cmd("Keep it")).clicked() { self.removing = false; }
@@ -344,22 +344,22 @@ impl Window {
         let projects = self.projects.clone().unwrap_or_default();
         let named = |id: &str| projects.iter().find(|p| p.0 == id).map_or_else(|| id.to_owned(), |(id, name)| format!("{id} {name}"));
         let (mut keep, mut save) = (true, false);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(520.);
+                crate::kit::set_width(ui, 520.);
                 crate::layout::form_grid("exercise").show(ui, |ui| {
                     let caption = ui.label(tr("Name"));
-                    ui.add_sized([360., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.name).char_limit(120)).labelled_by(caption.id);
+                    ui.add_sized([crate::kit::within(ui, 360.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.name).char_limit(120)).labelled_by(caption.id);
                     ui.end_row();
                     let caption = ui.label(tr("The class starts from"));
                     let shown = if draft.start.is_empty() { if projects.is_empty() && busy { tr("Reading your projects…").to_owned() } else { tr("Choose a project").to_owned() } } else { named(&draft.start) };
-                    egui::ComboBox::from_id_salt("exercise-start").width(360.).selected_text(shown).truncate().show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("exercise-start").width(crate::kit::within(ui, 360.)).selected_text(shown).truncate().show_ui(ui, |ui| {
                         for (id, _) in &projects { if ui.selectable_label(draft.start == *id, named(id)).clicked() { draft.start.clone_from(id); } }
                     }).response.labelled_by(caption.id);
                     ui.end_row();
                     let caption = ui.label(tr("Your answer"));
-                    egui::ComboBox::from_id_salt("exercise-answer").width(360.).selected_text(draft.answer.as_deref().map_or_else(|| tr(NO_ANSWER).to_owned(), named)).truncate().show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("exercise-answer").width(crate::kit::within(ui, 360.)).selected_text(draft.answer.as_deref().map_or_else(|| tr(NO_ANSWER).to_owned(), named)).truncate().show_ui(ui, |ui| {
                         if ui.selectable_label(draft.answer.is_none(), tr(NO_ANSWER)).clicked() { draft.answer = None; }
                         for (id, _) in projects.iter().filter(|p| p.0 != draft.start) { if ui.selectable_label(draft.answer.as_ref() == Some(id), named(id)).clicked() { draft.answer = Some(id.clone()); } }
                     }).response.labelled_by(caption.id);
@@ -396,7 +396,7 @@ impl Window {
         let mut press = None;
         let grouped = results.as_ref().is_some_and(|r| r.exercise.way == Way::Groups);
         let cols: &[Col] = if grouped { &CLASS_GROUPS } else { &CLASS };
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = SP_XS;
@@ -458,7 +458,7 @@ impl Window {
         let members = groups.as_ref().map(|g| g.members.clone()).unwrap_or_default();
         let last = members.iter().filter_map(|m| m.group).max().unwrap_or(0);
         let mut change = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.spacing_mut().item_spacing.x = SP_MD;
             theme::strong(ui, tr("Who works together?"));
             for one in Way::ALL {
@@ -540,10 +540,10 @@ impl Window {
         let mut people: Vec<(String, String)> = Vec::new();
         for did in &work.did { if !people.iter().any(|p| p.0 == did.account) { people.push((did.account.clone(), did.name.clone())); } }
         people.sort_by_key(|p| p.1.to_lowercase());
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = ui.label(tr("Changes by"));
             let name = |account: &Option<String>| account.as_ref().and_then(|a| people.iter().find(|p| p.0 == *a)).map_or_else(|| tr("Everybody").to_owned(), |p| p.1.clone());
-            egui::ComboBox::from_id_salt("exercise-work-whose").width(220.).selected_text(name(&self.whose)).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("exercise-work-whose").width(crate::kit::within(ui, 220.)).selected_text(name(&self.whose)).show_ui(ui, |ui| {
                 for one in std::iter::once(None).chain(people.iter().map(|p| Some(p.0.clone()))) {
                     if ui.selectable_label(self.whose == one, name(&one)).clicked() { (self.whose, self.line) = (one, 0); }
                 }
@@ -553,7 +553,7 @@ impl Window {
         let shown: Vec<_> = work.did.iter().filter(|did| self.whose.as_ref().is_none_or(|who| did.account == *who)).collect();
         let empty = if self.work.is_none() { if self.error.is_some() { "The changes could not be read." } else { "Reading who did what…" } } else { "Nothing is changed yet." };
         let (mut back, mut refresh) = (false, false);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = SP_XS;
@@ -583,7 +583,7 @@ impl Window {
     /// What the picked person's work has differently.
     fn found(&self, ui: &mut egui::Ui, one: Option<&Student>, compared: bool, answer: Option<&str>) {
         let title = one.map(|s| s.name.clone()).unwrap_or_default();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             theme::strong(ui, if title.is_empty() { " " } else { title.as_str() });
             let more = match one {
                 Some(s) if s.changed => tr("Has worked on it since. What was handed in counts.").to_owned(),

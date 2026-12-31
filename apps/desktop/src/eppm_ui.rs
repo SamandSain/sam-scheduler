@@ -222,9 +222,9 @@ impl EppmConnections {
         crate::theme::heading(ui, "EPPM Connections");
         ui.label(tr("Named connections to an enterprise database, REST API or Web Services. Passwords and tokens are never saved."));
         ui.add_enabled_ui(self.pending.is_none(), |ui| {
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
-                    ui.set_width(200.);
+                    crate::kit::set_width(ui, 200.);
                     crate::theme::strong(ui, tr("Aliases"));
                     let names: Vec<String> = self.book.aliases.iter().map(|alias| alias.name.clone()).collect();
                     if names.is_empty() {
@@ -284,7 +284,7 @@ impl EppmConnections {
             ui.add(egui::TextEdit::singleline(&mut draft.name)).accessible_name(tr("Name"));
             ui.end_row();
             ui.label(tr("Connects to"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 for (kind, label) in [(ProviderKind::Rest, "REST API"), (ProviderKind::Database, "Database")] {
                     if ui.radio_value(&mut draft.provider, kind, told(label)).changed() {
                         draft.auth = modes(kind)[0].0;
@@ -318,7 +318,7 @@ impl EppmConnections {
             }).response.accessible_name(tr("Sign-in"));
             ui.end_row();
             ui.label(tr("Hosting"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(&mut draft.hosting, Hosting::OnPremises, tr("On-premises"));
                 ui.radio_value(&mut draft.hosting, Hosting::Cloud, tr("Cloud"));
             });
@@ -327,7 +327,7 @@ impl EppmConnections {
             ui.add(egui::TextEdit::singleline(&mut draft.release).hint_text("25.12")).accessible_name(tr("EPPM release"));
             ui.end_row();
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add(crate::kit::cmd("Save Alias")).clicked() {
                 self.save();
             }
@@ -343,7 +343,7 @@ impl EppmConnections {
         };
         crate::kit::rule(ui);
         if let Some(label) = needs_secret(&alias) {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(told(label));
                 let _ = ui.add(egui::TextEdit::singleline(&mut self.secret).password(true)).labelled_by(label.id);
                 ui.small(tr("not saved"));
@@ -352,12 +352,12 @@ impl EppmConnections {
         let ready = needs_secret(&alias).is_none() || !self.secret.is_empty();
         match alias.provider {
             ProviderKind::Database => {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(ready, crate::kit::cmd("Inspect EPPM Database")).on_hover_text(tr("Release fingerprint and the 347-table classification, read only")).clicked() {
                         self.start(ui.ctx(), alias.clone(), Job::Inspect);
                     }
                 });
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let label = ui.label(tr("EPPM user"));
                     let _ = ui.text_edit_singleline(&mut self.user_name).labelled_by(label.id);
                     if ui.add_enabled(ready && !self.user_name.trim().is_empty(), crate::kit::cmd("User Access")).clicked() {
@@ -406,7 +406,7 @@ impl EppmConnections {
         }
         ui.checkbox(&mut self.agreed, tr("The company agreed to direct EPPM database writes"))
 .on_hover_text(tr("Changes to dashboards, workspaces and views are written straight to the database"));
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("New name"));
             let _ = ui.text_edit_singleline(&mut self.new_name).labelled_by(label.id);
             let label = ui.label(tr("Share with user ID"));
@@ -417,7 +417,7 @@ impl EppmConnections {
         let me = views.user_id;
         ui.collapsing(trs(format!("Dashboards ({})", views.dashboards.len())), |ui| {
             for dashboard in &views.dashboards {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(trs(format!("{} · {:?} · shared with {} · {} views", dashboard.name, dashboard.access, dashboard.shared_with.len(), dashboard.views.len())));
                     let owned = dashboard.owner == Some(me) || views.admin_superuser;
                     if owned && ui.add_enabled(!name.is_empty(), crate::kit::cmd("Rename")).clicked() {
@@ -440,7 +440,7 @@ impl EppmConnections {
         });
         ui.collapsing(trs(format!("Views ({})", views.views.len())), |ui| {
             for view in &views.views {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(trs(format!("{} · {} · {:?} · {} settings", view.name, view.kind, view.access, view.data.len())));
                     let owned = view.owner == Some(me) || views.admin_superuser;
                     if owned && ui.add_enabled(!name.is_empty(), crate::kit::cmd("Rename")).clicked() {
@@ -463,7 +463,7 @@ impl EppmConnections {
         });
         ui.collapsing(trs(format!("Workspaces ({})", views.workspaces.len())), |ui| {
             for workspace in &views.workspaces {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(trs(format!(
                         "{} · project {} · {} members · {} activities · {} reports",
                         workspace.name,

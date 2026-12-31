@@ -137,7 +137,7 @@ pub(crate) fn above<R>(ui: &mut egui::Ui, caption: &str, add: impl FnOnce(&mut e
 /// `compat_fields::lookup_button` names its windows).
 pub(crate) fn pick(ui: &mut egui::Ui, shown: &str, name: &str, width: f32, enabled: bool, choices: impl FnOnce() -> Vec<(String, String)>) -> Option<String> {
     let mut picked = None;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         crate::compat_fields::shown_field(ui, shown, name, width);
         ui.add_enabled_ui(enabled, |ui| {
             ui.menu_button("...", |ui| {
@@ -375,7 +375,7 @@ impl App {
         let shown = self.planner_profiles.shown(Planner::Assignments).map(|(s, l)| (s.name.clone(), l.clone()));
         let (name, mut layout) = shown.unwrap_or_else(|| ("Activity Resource Assignments".to_owned(), Layout::standard(Planner::Assignments)));
         let mut open_layouts = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             open_layouts = ui.button(trs(format!("Layout: {name}"))).clicked();
             ui.menu_button(tr("Display"), |ui| {
                 ui.checkbox(&mut layout.group_totals, tr("Group Totals"));

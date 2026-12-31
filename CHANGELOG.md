@@ -2,6 +2,15 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.9]
+
+- **Say what a spreadsheet's columns hold.** Import a sheet on SAM Cloud whose headings SAM doesn't know, and SAM shows its first rows and asks. It remembers your answer for the whole company, so next month's sheet comes in by itself.
+- **Dates like 03/04.** When every date in a sheet could be read both ways, SAM takes the reading that fits the durations and the links.
+- **SAM's windows fit a phone.** Lists that stood beside each other, as in Columns and Bars, stand under each other. Turn the phone sideways and they are beside each other again.
+- **Schedule, Check Schedule, Submission Pack, Maintain Baselines and Group and Sort** no longer have to be pushed sideways on a phone.
+- **The browser version's messages are in your language.** Many were in English whatever language you chose, and a few read badly in English too.
+- **All 14 other languages** have the help page about .mpp files now, and the messages about files you import.
+
 ## [0.5.8]
 
 - **Import all your projects at once, on SAM Cloud.** Choose a folder, or drag it onto the page. SAM opens every schedule in it, subfolders and ZIP files too, and lists the projects. Tick the ones you want and choose who may open them. When they are in, each project's finish in the file stands beside SAM's.

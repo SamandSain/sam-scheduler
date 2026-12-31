@@ -20,7 +20,7 @@ pub(crate) fn row(ui: &mut egui::Ui, s: &mut ScheduleSettings, c: Ctx) {
     let shown = CHOICES.iter().find(|(k, _)| *k == s.lag_calendar).map_or(s.lag_calendar.clone(), |(_, w)| (*w).to_string());
     egui::ComboBox::from_id_salt("lag-calendar")
 .selected_text(word(shown))
-.width(300.)
+.width(crate::kit::within(ui, 300.))
 .show_ui(ui, |ui| {
             for (key, words) in CHOICES {
                 let admitted = !c.converted || sam_commands::compat_conversion::admits_value("lag_calendar", &serde_json::Value::String(key.into()));

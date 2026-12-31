@@ -263,7 +263,7 @@ impl App {
         let mut pressed = Pressed::default();
         let modal = crate::theme::Modal::new(egui::Id::new("compat-assign-activity-codes")).show(ctx, |ui| {
             crate::theme::heading(ui, "Assign Activity Codes");
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 for (radio, label) in [(Radio::Global, "Global"), (Radio::Eps, "EPS"), (Radio::Project, "Project")] {
                     if ui.add(egui::RadioButton::new(w.radio == radio, told(label))).clicked() && w.radio != radio {
                         w.radio = radio;
@@ -275,7 +275,7 @@ impl App {
             // the code types as coloured bands with their values under them, each value with its icon; the command column
             // Close | Assign, Remove | Add | Help beside it.
             let cols = [crate::kit::Col::new("Code Value", 170.), crate::kit::Col::new("Description", 190.)];
-            let width = crate::kit::panel_width(ui, &cols);
+            let width = crate::kit::within(ui, crate::kit::panel_width(ui, &cols));
             let empty = if w.search.trim().is_empty() {
                 "There are no activity code values to show here. Choose another view from the Display menu, or press Add to create one.".to_owned()
             } else {
@@ -283,19 +283,19 @@ impl App {
             };
             let mut fold: Option<String> = None;
             let mut pick: Option<Pick> = None;
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = crate::kit::COLUMN_GAP;
                 egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
                     ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                        ui.set_width(width);
+                        crate::kit::set_width(ui, width);
                         ui.spacing_mut().item_spacing.y = 0.;
                         let bar = crate::kit::display_bar(ui, display_caption(&w), width);
                         egui::Popup::menu(&bar).show(|ui| display_items(ui, &mut w, &type_keys));
                         ui.add_space(crate::layout::SP_XS);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.add_space(crate::layout::SP_SM);
                             let caption = ui.label(tr("Search"));
-                            let first = ui.add(egui::TextEdit::singleline(&mut w.search).desired_width(width - 80.)).labelled_by(caption.id);
+                            let first = ui.add(egui::TextEdit::singleline(&mut w.search).desired_width(crate::kit::within(ui, width - 80.))).labelled_by(caption.id);
                             crate::kit::first_field(ui, &first);
                         });
                         ui.add_space(crate::layout::SP_XS);

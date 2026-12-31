@@ -70,11 +70,13 @@ pub(crate) fn set_own_data_date(ctx: &egui::Context, own: bool) {
 pub(crate) fn data_date_section(ui: &mut egui::Ui, projects: usize, own: &mut bool, date: &mut String) {
     crate::layout::form_grid("schedule-window-dates").num_columns(2).show(ui, |ui| {
         let caption = ui.label(tr("Project(s) to schedule"));
+        crate::kit::next_line(ui);
         crate::compat_fields::greyed_field(ui, &projects.to_string(), "Project(s) to schedule", 137.).labelled_by(caption.id);
         ui.end_row();
         ui.radio_value(own, true, tr("All Projects use their own data date"));
         ui.end_row();
         ui.radio_value(own, false, tr("Apply selected data date to all open projects"));
+        crate::kit::next_line(ui);
         // The 25.12 release and 22.12 report the date box enabled with either choice,
         // so it is always typeable; the date is used only with "Apply selected data date to all open projects".
         ui.add(crate::date_picker::DateEdit::new(date, crate::date_picker::Kind::DateTime).name("Current Data Date").width(160.));
@@ -85,9 +87,9 @@ pub(crate) fn data_date_section(ui: &mut egui::Ui, projects: usize, own: &mut bo
 /// The log file box with its "...", shared by the Schedule and Level Resources windows: The standard behaviour keeps the box typeable with
 /// enabled too, C07 c07-level-resources, screens2).
 pub(crate) fn log_file_row(ui: &mut egui::Ui, log: &mut LogOptions, width: f32) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 2.;
-        ui.add(egui::TextEdit::singleline(&mut log.path).desired_width(width)).accessible_name(tr("Log file"));
+        ui.add(egui::TextEdit::singleline(&mut log.path).desired_width(crate::kit::within(ui, width + 34.) - 34.)).accessible_name(tr("Log file"));
         if crate::compat_fields::lookup_button(ui, "Select Log File", log.on)
             && let Some(chosen) = crate::file_picker::pick(crate::file_picker::Kind::Save, "Log file", &log.path)
         {
@@ -102,14 +104,14 @@ pub(crate) fn log_file_row(ui: &mut egui::Ui, log: &mut LogOptions, width: f32) 
 /// Log to file, As Html, the log file with "...", and Overwrite existing / Append to existing.
 pub(crate) fn log_section(ui: &mut egui::Ui, log: &mut LogOptions) {
     crate::kit::rule(ui);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.checkbox(&mut log.on, tr("Log to file"));
         ui.add_space(crate::layout::SP_XL);
         ui.add_enabled(log.on, egui::Checkbox::new(&mut log.html, tr("As Html")));
     });
     log_file_row(ui, log, 330.);
     ui.add_enabled_ui(log.on, |ui| {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.radio_value(&mut log.append, false, tr("Overwrite existing"));
             ui.radio_value(&mut log.append, true, tr("Append to existing"));
         });

@@ -113,7 +113,7 @@ The app in this repository stays free and open source, and you can run the same 
 
 ## Good to know
 
-- SAM runs on 64-bit Windows 10 and 11 and on Apple Silicon Macs. There is no Intel Mac download yet. For Linux there is the shared server (`sam-server-0.5.8-linux-x86_64.tar.zst`), and people there use SAM in the browser from it.
+- SAM runs on 64-bit Windows 10 and 11 and on Apple Silicon Macs. There is no Intel Mac download yet. For Linux there is the shared server (`sam-server-0.5.9-linux-x86_64.tar.zst`), and people there use SAM in the browser from it.
 - The installers aren't code-signed yet, so Windows and macOS ask you to confirm the first time you open SAM.
 - MPX has no place for an activity's own calendar, so other planners may see every activity on the project calendar.
 - A few results can still differ on uncommon setups. They're listed, by cause, in [known differences](docs/known-differences.md).
@@ -121,7 +121,7 @@ The app in this repository stays free and open source, and you can run the same 
 ## Install
 
 1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Download `SAM-Scheduler-0.5.8-x64.msi`.
+2. Download `SAM-Scheduler-0.5.9-x64.msi`.
 3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
 4. Run the installer. SAM Scheduler appears in the Start menu.
 
@@ -129,7 +129,7 @@ Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or 
 
 ### macOS (Apple Silicon)
 
-1. Download `SAM-Scheduler-0.5.8-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.5.9-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
 2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
 3. The app is not yet signed or notarized, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
 
@@ -137,7 +137,7 @@ Requirements: a Mac with Apple Silicon (M1 or later). Intel Macs are not support
 
 ### SAM Cloud, for companies on Sam&Sain Cloud
 
-Download `SAM-Cloud-0.5.8-x64.exe` (Windows, no installer) or `SAM-Cloud-0.5.8-macos-arm64.dmg` (Mac), open it and sign in once in your browser. Your company's projects are then in **File > Open Project**. Without it, SAM shows nothing about the cloud.
+Download `SAM-Cloud-0.5.9-x64.exe` (Windows, no installer) or `SAM-Cloud-0.5.9-macos-arm64.dmg` (Mac), open it and sign in once in your browser. Your company's projects are then in **File > Open Project**. Without it, SAM shows nothing about the cloud.
 
 Your first session: **File > Import** an XER, review it, press **F9** to schedule, press **F10** to commit, then **File > Export > XER**. More in [docs/getting-started.md](docs/getting-started.md).
 

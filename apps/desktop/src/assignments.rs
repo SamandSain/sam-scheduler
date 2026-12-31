@@ -95,7 +95,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 ("Remaining Units", &mut d.remaining),
             ] {
                 let label = ui.label(told(label));
-                ui.add(egui::TextEdit::singleline(value).cell_width(280.))
+                ui.add(egui::TextEdit::singleline(value).cell_width(crate::kit::within(ui, 280.)))
 .labelled_by(label.id);
                 ui.end_row();
             }
@@ -110,7 +110,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     crate::kit::rule(ui);
     let mut command = None;
     let mut close = false;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui
 .add_enabled(
                 !d.resource_id.is_empty() && parsed.is_ok(),
@@ -252,7 +252,7 @@ impl App {
         });
         crate::grid_role::GridRole::as_grid(grid, ui, "Resources");
         let takes_resources = !matches!(a.activity_type.as_str(), "start_milestone" | "finish_milestone");
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(estimates && takes_resources && !choices.is_empty(),crate::kit::cmd("Add Resource")).with_disabled_hint(if takes_resources { "Add Labor or Nonlabor resources in Enterprise > Resources; each can be assigned once per activity. Data SAM does not recognize is kept and cannot be edited." } else { "A milestone takes no resources." }).clicked() {
                 // The standard Add Resource opens the Assign Resources window.
                 self.open_assign_resources(&a.id);
@@ -287,7 +287,7 @@ impl App {
         {
             self.allocation_details(ui, doc, a, row);
             self.assignment_distribution_control(ui, doc, a, row);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(sam_commands::require_cost_edit(doc).is_ok(),crate::kit::cmd("Costs")).with_disabled_hint("Costs require local data with resolved references.").clicked(){self.open_cost(Some(a.id.clone()),row.resource_id.clone(),row.actual_cost.clone());}
                 if ui.add_enabled(sam_commands::require_cost_edit(doc).is_ok(),crate::kit::cmd("Pricing")).with_disabled_hint("Pricing requires local data with resolved references.").clicked(){self.open_assignment_pricing(&a.id,&row.resource_id);}
                 if ui.add_enabled(guard.is_ok() && doc.source_xer.is_none(),crate::kit::cmd("Fixed Rate")).with_disabled_hint("Assignments in your own workspace only; the imported source file stays unchanged.").clicked() {

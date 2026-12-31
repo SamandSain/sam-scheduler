@@ -405,7 +405,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
             } else {
                 ("Actual Finish", &mut draft.finish, &mut draft.start)
             };
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(told(label));
                 ui.add(DateEdit::new(input, Kind::DateTime).name(label)).labelled_by(caption.id);
             });
@@ -483,7 +483,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                                 let label = ui
 .add_sized([165., 24.], egui::Label::new(told(&text)).truncate())
 .with_hint(&text);
-                                ui.add_sized([110., 24.], egui::TextEdit::singleline(value))
+                                ui.add_sized([crate::kit::within(ui, 110.), 24.], egui::TextEdit::singleline(value))
 .labelled_by(label.id);
                             }
                             // Units % Complete (PROGRESS-C): actual units over at-completion units, entered as a percent.

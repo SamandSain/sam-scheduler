@@ -144,7 +144,7 @@ impl App {
             }
         }
         // The standard three radio buttons sit under the table (Display units, Display cost, Display dates).
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for (value, caption) in Option3::ALL {
                 ui.radio_value(&mut option, value, told(caption));
             }

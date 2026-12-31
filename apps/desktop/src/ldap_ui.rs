@@ -36,14 +36,14 @@ impl Typed {
 /// One labelled grid row with a hint, as the other dialogs lay theirs out.
 fn row(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
     let label = ui.label(told(label));
-    ui.add_sized([crate::layout::W_LONG, ui.spacing().interact_size.y], egui::TextEdit::singleline(value).hint_text(told(hint))).labelled_by(label.id);
+    ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG), ui.spacing().interact_size.y], egui::TextEdit::singleline(value).hint_text(told(hint))).labelled_by(label.id);
     ui.end_row();
 }
 
 fn password(ui: &mut egui::Ui, label: &str, value: &mut Typed) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let label = ui.label(told(label));
-        ui.add(egui::TextEdit::singleline(&mut value.0).password(true).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
+        ui.add(egui::TextEdit::singleline(&mut value.0).password(true).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(label.id);
     });
 }
 
@@ -99,7 +99,7 @@ impl LdapSignIn {
         password(ui, "Directory password", &mut self.password);
         let sign_in = controls.submit("Sign In", !self.username.trim().is_empty() && !self.password.0.is_empty());
         let mut back = signed_in;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::kit::button(ui, sign_in.default()).clicked() {
                 let (origin, username, secret) = (self.origin.trim().to_owned(), self.username.trim().to_owned(), self.password.take());
                 let shown = origin.clone();
@@ -252,7 +252,7 @@ impl LdapSettings {
         crate::theme::heading(ui, "LDAP Sign-In");
         crate::sign_in_ui::status(ui, &self.origin);
         ui.small(tr("LDAP authentication settings, kept by SAM's server. Off until an administrator turns it on."));
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("SAM Server"));
             ui.add(egui::TextEdit::singleline(&mut self.origin)).labelled_by(label.id);
             if ui.add_enabled(!busy && !self.origin.trim().is_empty(), crate::kit::cmd("Load")).clicked() {
@@ -275,7 +275,7 @@ impl LdapSettings {
                 ui.label(told(line));
             }
             let ready = !busy && !preview.preview_sha256.is_empty();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(ready, crate::kit::cmd("Confirm")).clicked()
                     && let Some((request, preview)) = self.review.clone()
                 {
@@ -293,7 +293,7 @@ impl LdapSettings {
             return (false, outcome);
         }
         if self.reading.is_some() {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Authentication mode"));
                 ui.radio_value(&mut self.enabled, false, tr("Native (SAM passwords and tokens)"));
                 ui.radio_value(&mut self.enabled, true, tr("LDAP"));
@@ -316,9 +316,9 @@ impl LdapSettings {
                 crate::theme::strong(ui, tr("Accounts that sign in through the directory"));
                 let mut drop = None;
                 for (index, (account, name)) in self.accounts.iter_mut().enumerate() {
-                    ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(account).hint_text(tr("SAM account")).desired_width(crate::layout::W_MEDIUM));
-                        ui.add(egui::TextEdit::singleline(name).hint_text(tr("Directory name (USER_NAME)")).desired_width(crate::layout::W_MEDIUM));
+                    crate::kit::row(ui, |ui| {
+                        ui.add(egui::TextEdit::singleline(account).hint_text(tr("SAM account")).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)));
+                        ui.add(egui::TextEdit::singleline(name).hint_text(tr("Directory name (USER_NAME)")).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)));
                         if ui.small_button(tr("Remove")).clicked() { drop = Some(index); }
                     });
                 }
@@ -330,7 +330,7 @@ impl LdapSettings {
         } else {
             ui.label(tr("Load the server's LDAP settings to change them (administrators only)."));
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(!busy && self.reading.is_some(), crate::kit::cmd("Preview Changes")).clicked() {
                 match self.request() {
                     Ok(request) => {

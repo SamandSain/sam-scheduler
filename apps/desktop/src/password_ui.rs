@@ -121,10 +121,10 @@ impl ChangePassword {
         let (mut review, mut confirm) = (false, false);
         theme::heading(ui, "Change Password");
         crate::sign_in_ui::status(ui, &self.origin);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(400.);
+                crate::kit::set_width(ui, 400.);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 if let Some((lines, _)) = &self.review {
                     kit::band_section(ui, "What the server will change", 400., |ui| {

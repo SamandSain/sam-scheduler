@@ -430,14 +430,14 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
     let (mut left, mut right, mut up, mut down) = (false, false, false, false);
     // The standard arrangement: the code type drop-down (no caption) over
     // Display and the grid, and Modify... heading the button column, level with the drop-down.
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(GRID.x);
-            ui.horizontal(|ui| {
+            crate::kit::set_width(ui, GRID.x);
+            crate::kit::row(ui, |ui| {
                 let before = state.type_id.clone();
                 let mut picked = before.clone();
                 egui::ComboBox::from_id_salt(("code-window-type", of.salt()))
-.width(281.)
+.width(crate::kit::within(ui, 281.))
 .selected_text(shown.map(|t| t.name.clone()).unwrap_or_else(|| if types.is_empty() { "No code types yet".into() } else { "Choose a code type".into() }))
 .show_ui(ui, |ui| {
                         for t in types {
@@ -492,7 +492,7 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
                                     hide_below = Some(depth);
                                 }
                                 let editing = state.cells.as_ref().is_some_and(|c| c.id.as_deref() == Some(v.id.as_str()));
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     ui.add_space(14. * depth as f32);
                                     if has_children(t, &v.id) {
                                         let shut = state.collapsed.contains(&v.id);
@@ -582,7 +582,7 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
             crate::compat_dictionary::mark_grid(ui, frame.response.rect, &format!("{} Codes", of.noun()));
         });
         ui.vertical(|ui| {
-            ui.set_width(BUTTON.x);
+            crate::kit::set_width(ui, BUTTON.x);
             // drop-down; Close level with Display).
             if sized(ui, true, "Modify...") {
                 state.commit_cells(types, &mut out.edits);
@@ -676,14 +676,14 @@ fn definitions(ctx: &egui::Context, state: &mut State, of: Of, types: &[CodeType
     let picked = state.def_type.as_ref().and_then(|id| types.iter().find(|t| &t.id == id)).cloned();
     let (mut close, mut add, mut delete, mut shift_up, mut shift_down) = (false, false, false, false, false);
     let window = crate::theme::Modal::new(egui::Id::new(("code-window-definitions", of.salt()))).show(ctx, |ui| {
-        ui.set_min_width(560.);
+        crate::kit::set_min_width(ui, 560.);
         crate::theme::heading(ui, of.definitions_title());
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(420.);
+                crate::kit::set_width(ui, 420.);
                 display_menu(ui, &format!("Display: {} Codes", of.noun()), false, &[]);
                 let frame = crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_size(egui::vec2(408., 300.));
+                    crate::kit::set_min_size(ui, egui::vec2(408., 300.));
                     egui::ScrollArea::vertical().id_salt(("code-window-definitions-grid", of.salt())).max_height(300.).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid(("code-window-definitions-rows", of.salt())).num_columns(3).striped(true)
@@ -722,7 +722,7 @@ fn definitions(ctx: &egui::Context, state: &mut State, of: Of, types: &[CodeType
                 crate::compat_dictionary::mark_grid(ui, frame.response.rect, &format!("{} Code Definitions", of.noun()));
             });
             ui.vertical(|ui| {
-                ui.set_width(BUTTON.x);
+                crate::kit::set_width(ui, BUTTON.x);
                 close = sized(ui, true, "Close");
                 add = sized(ui, true, "Add");
                 delete = sized(ui, picked.is_some(), "Delete");
@@ -770,7 +770,7 @@ fn definitions(ctx: &egui::Context, state: &mut State, of: Of, types: &[CodeType
 fn type_cells(ui: &mut egui::Ui, state: &mut State, types: &[CodeType], edits: &mut Vec<Edit>, of: Of) {
     let mut commit = false;
     if let Some(c) = state.def_cells.as_mut() {
-        let r = ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("(New)"))).accessible_name(trs(format!("{} Code", of.noun())));
+        let r = ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).hint_text(tr("(New)"))).accessible_name(trs(format!("{} Code", of.noun())));
         commit |= r.lost_focus();
         commit |= ui.add(egui::Checkbox::without_text(&mut c.secure)).accessible_name(tr("Secure Code")).changed();
         let r = ui.add(egui::DragValue::new(&mut c.max_length).range(1..=255)).accessible_name(tr("Max Code Length"));

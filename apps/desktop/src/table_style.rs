@@ -121,7 +121,7 @@ pub(crate) fn show(ctx: &egui::Context, workspace: &Path, editor: &mut Editor) -
         crate::theme::heading(ui, "Table, Font and Row");
         let valid = editor.layout.validate();
         // The reference's window (r17): the sections at the left, OK, Cancel | Default | Help in the column at the right.
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = crate::kit::COLUMN_GAP;
             ui.vertical(|ui| crate::layouts::table_font_and_row_with(ui, &mut editor.layout, false));
             crate::kit::command_column(ui, |col| {

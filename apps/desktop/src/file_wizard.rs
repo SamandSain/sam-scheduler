@@ -349,7 +349,7 @@ impl Wizard {
                 match choice {
                     Choice::PmXer if export => {
                         ui.add_enabled_ui(on, |ui| {
-                            egui::ComboBox::from_id_salt("file-wizard-xer-version").width(120.).selected_text(self.xer_version.clone()).show_ui(ui, |ui| {
+                            egui::ComboBox::from_id_salt("file-wizard-xer-version").width(crate::kit::within(ui, 120.)).selected_text(self.xer_version.clone()).show_ui(ui, |ui| {
                                 for version in sam_exchange::xer_version::VERSIONS {
                                     ui.selectable_value(&mut self.xer_version, version.to_owned(), version);
                                 }
@@ -358,7 +358,7 @@ impl Wizard {
                     }
                     Choice::ContractorXer => {
                         ui.add_enabled_ui(on, |ui| {
-                            egui::ComboBox::from_id_salt("file-wizard-contractor-version").width(120.).selected_text(self.contractor_version.clone()).show_ui(ui, |ui| {
+                            egui::ComboBox::from_id_salt("file-wizard-contractor-version").width(crate::kit::within(ui, 120.)).selected_text(self.contractor_version.clone()).show_ui(ui, |ui| {
                                 for version in CONTRACTOR_VERSIONS {
                                     ui.selectable_value(&mut self.contractor_version, version.to_owned(), version);
                                 }
@@ -370,7 +370,7 @@ impl Wizard {
                         self.msp_type = self.msp_type.min(types.len().saturating_sub(1));
                         ui.add_enabled_ui(on, |ui| {
                             egui::ComboBox::from_id_salt("file-wizard-msp-type")
-.width(120.)
+.width(crate::kit::within(ui, 120.))
 .selected_text(types.get(self.msp_type).map_or("", |t| t.0))
 .show_ui(ui, |ui| {
                                     for (i, (label, _, _)) in types.iter().enumerate() {

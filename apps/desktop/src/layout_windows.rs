@@ -103,10 +103,10 @@ impl App {
         let valid = layout.validate();
         let modal = crate::theme::Modal::new(egui::Id::new(("compat-layout-part", part.title()))).show(ctx, |ui| {
             crate::theme::heading(ui, part.title());
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 ui.vertical(|ui| {
-                    ui.set_max_width(560.);
+                    crate::kit::set_max_width(ui, 560.);
                     match part {
                         Part::Attachments => crate::layouts::gantt_attachments_editor(ui, layout),
                         Part::Network => crate::layouts::network_options_body(ui, layout),
@@ -176,14 +176,14 @@ impl App {
         let shown_help = ctx.data(|d| d.get_temp::<bool>(egui::Id::new("save-layout-as-help"))).unwrap_or(false);
         let modal = crate::theme::Modal::new(egui::Id::new("compat-save-layout-as")).show(ctx, |ui| {
             let width = save_as_width();
-            ui.set_width(width);
+            crate::kit::set_width(ui, width);
             crate::theme::heading(ui, "Save Layout As");
             crate::layout::group(ui, |ui| {
                 let inner = width - 2. * SP_SM - 2.;
-                ui.set_width(inner);
+                crate::kit::set_width(ui, inner);
                 ui.spacing_mut().item_spacing.y = SP_XS;
                 let label = ui.label(tr("Layout Name"));
-                let field = ui.add(egui::TextEdit::singleline(name).desired_width(inner)).labelled_by(label.id);
+                let field = ui.add(egui::TextEdit::singleline(name).desired_width(crate::kit::within(ui, inner))).labelled_by(label.id);
                 if field.changed() {
                     *replace_asked = None;
                 }
@@ -191,11 +191,12 @@ impl App {
                     field.request_focus();
                 }
                 ui.add_space(SP_SM);
-                let half = (inner - SP_LG) / 2.;
-                ui.horizontal_top(|ui| {
+                let phone = crate::kit::upright(ui);
+                let half = if phone { crate::kit::within(ui, inner) } else { (inner - SP_LG) / 2. };
+                crate::kit::beside(ui, |ui| {
                     ui.spacing_mut().item_spacing.x = SP_LG;
                     ui.vertical(|ui| {
-                        ui.set_width(half);
+                        crate::kit::set_width(ui, half);
                         let label = ui.label(tr("Available to"));
                         // SAM keeps a project's layouts in the project, so Project is what a layout is saved for.
                         egui::ComboBox::from_id_salt("save-layout-available")
@@ -209,19 +210,19 @@ impl App {
 .on_hover_text(tr("Layouts are saved with the open project."));
                     });
                     ui.vertical(|ui| {
-                        ui.set_width(half);
+                        crate::kit::set_width(ui, half);
                         let label = ui.label(tr("User"));
-                        ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(half)).labelled_by(label.id);
+                        ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::kit::within(ui, half))).labelled_by(label.id);
                     });
                 });
                 ui.add_space(SP_XS);
-                ui.horizontal_top(|ui| {
-                    ui.add_space(half + SP_LG);
+                crate::kit::beside(ui, |ui| {
+                    if !phone { ui.add_space(half + SP_LG); }
                     ui.vertical(|ui| {
-                        ui.set_width(half);
+                        crate::kit::set_width(ui, half);
                         let label = ui.label(tr("Project"));
                         let mut shown = project.clone();
-                        ui.add_enabled(false, egui::TextEdit::singleline(&mut shown).desired_width(half)).labelled_by(label.id);
+                        ui.add_enabled(false, egui::TextEdit::singleline(&mut shown).desired_width(crate::kit::within(ui, half))).labelled_by(label.id);
                     });
                 });
             });
@@ -235,7 +236,7 @@ impl App {
             }
             ui.add_space(SP_SM);
             // The reference's buttons along the bottom, right-aligned: Help, Save, Cancel.
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = SP_SM;
                 let help_b = kit::button(ui, Btn::new("Help"));
                 help = kit::pressed(ui, &help_b);
@@ -296,11 +297,11 @@ impl App {
         if let Some((pick, close)) = ask.clone() {
             let (mut yes, mut no, mut back) = (false, false, false);
             let modal = crate::theme::Modal::new(egui::Id::new("compat-open-layout-ask")).show(ctx, |ui| {
-                ui.set_width(save_as_width());
+                crate::kit::set_width(ui, save_as_width());
                 crate::theme::heading(ui, "Open Layout");
                 ui.label(tr("Would you like to save the changes to this layout?"));
                 ui.add_space(SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.spacing_mut().item_spacing.x = SP_SM;
                     let b = kit::button(ui, Btn::new("&Yes").default());
                     yes = kit::pressed(ui, &b);

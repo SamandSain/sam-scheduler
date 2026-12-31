@@ -73,7 +73,7 @@ pub fn fresh_folder(base: &std::path::Path) -> String {
 /// A colour field: a clickable swatch beside the #rrggbb text, label above like every other field.
 fn colour_field(ui: &mut egui::Ui, label: &str, value: &mut String) {
     let name = ui.label(told(label));
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let parsed = {
             let t = value.trim().trim_start_matches('#');
             (t.len() == 6).then(|| u32::from_str_radix(t, 16).ok()).flatten().map(|n| [(n >> 16) as u8, (n >> 8) as u8, n as u8])
@@ -106,7 +106,7 @@ impl App {
             ui.label(tr("Open a project to publish its website."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for (tab, label) in [(Tab::General, "General"), (Tab::Topics, "Topics"), (Tab::Graphics, "Graphics"), (Tab::Reports, "Reports")] {
                 if crate::theme::tab(ui, draft.tab == tab, label).clicked() { draft.tab = tab; }
             }

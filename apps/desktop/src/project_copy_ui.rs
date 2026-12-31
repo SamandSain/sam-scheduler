@@ -210,7 +210,7 @@ impl CopyDelete {
         let first = ui.add(egui::TextEdit::singleline(&mut self.new_id)).labelled_by(label.id);
         crate::kit::first_field(ui, &first);
         let label = ui.label(tr("New project name (for a copy)"));
-        ui.add(egui::TextEdit::singleline(&mut self.new_name).desired_width(420.)).labelled_by(label.id);
+        ui.add(egui::TextEdit::singleline(&mut self.new_name).desired_width(crate::kit::within(ui, 420.))).labelled_by(label.id);
         ui.label(tr("The copy carries the schedule, and also:"));
         crate::layout::form_grid("copy-options").num_columns(2).show(ui, |ui| {
             ui.checkbox(&mut self.options.baselines, tr("Baselines"));
@@ -270,7 +270,7 @@ impl CopyDelete {
             ui.label(told(status.as_str()));
         }
         let mut close = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Copy\u{2026}"), |ui: &mut eframe::egui::Ui| ui.add_enabled(idle, crate::kit::cmd("Copy\u{2026}"))).on_hover_text(tr("Shows what the copy will contain; nothing is made until you commit it")).clicked() {
                 task = Some(Task::PreviewCopy(copy_now.clone()));
             }

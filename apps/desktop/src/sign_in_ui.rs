@@ -225,7 +225,7 @@ fn status_text(origin: &str, account: Option<&str>, role: Option<&str>) -> egui:
 }
 
 pub(crate) fn signed_line(ui: &mut egui::Ui, origin: &str, account: Option<&str>, role: Option<&str>) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let (dot, _) = ui.allocate_exact_size(egui::Vec2::splat(crate::layout::SP_SM), egui::Sense::hover());
         ui.painter().circle_filled(dot.center(), dot.width() / 2., theme::GREEN_TEXT);
         ui.add(egui::Label::new(status_text(origin, account, role)).wrap());
@@ -451,10 +451,10 @@ impl SignIn {
         let controls = Controls::new(signed, !self.origin.trim().is_empty(), busy, false);
         let sign_in = controls.submit("&Sign In", !self.account.trim().is_empty() && !self.password.0.is_empty());
         let ready = sign_in.enabled;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 380.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 380.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.label(egui::RichText::new(trs(format!("Server: {}", self.origin.trim()))).color(theme::SECONDARY));
                 if offered {

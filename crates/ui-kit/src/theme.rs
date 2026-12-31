@@ -197,7 +197,7 @@ const FIELD_SCALE: &str = "sam-details-field-scale";
 /// date or duration under 80 points no longer shows whole (r19; it was 70). Outside a Details pane the scale is 1.
 pub fn fit_width(ui: &egui::Ui, width: f32) -> f32 {
     let scale: f32 = ui.ctx().data(|d| d.get_temp(egui::Id::new(FIELD_SCALE))).unwrap_or(1.);
-    (width * scale).max(width.min(80.))
+    crate::kit::within(ui, (width * scale).max(width.min(80.)))
 }
 
 /// The body of a Details pane: scrolls in both directions inside the pane with solid scroll bars you can see (the floating
@@ -597,6 +597,20 @@ pub const SIDE_TAB_WIDTH: f32 = 135.;
 /// sample; SAM drew them as a row of tabs over the page). `page` draws the page of the tab it is given. The column
 /// reports itself as one TabList node, so a screen reader and the screen dump read it as one tab strip.
 pub fn side_tabs<T: Copy + PartialEq, R>(ui: &mut egui::Ui, tabs: &[(T, &str)], current: &mut T, page: impl FnOnce(&mut egui::Ui, T) -> R) -> R {
+    // A phone held upright has no room for a column beside the page: the tabs stand over it.
+    if crate::kit::upright(ui) {
+        let strip = crate::kit::row(ui, |ui| {
+            ui.spacing_mut().item_spacing = egui::vec2(2., 2.);
+            for (value, title) in tabs {
+                if tab(ui, *current == *value, title).clicked() { *current = *value; }
+            }
+        });
+        ui.interact(strip.response.rect, strip.response.id.with("sam-side-tabs"), egui::Sense::hover())
+.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TabList, true, tr("Tabs")));
+        ui.add_space(crate::layout::SP_SM);
+        let shown = *current;
+        return ui.vertical(|ui| page(ui, shown)).inner;
+    }
     ui.horizontal_top(|ui| {
         let column = ui.vertical(|ui| {
             // Wider when a caption asks for it (another language).
@@ -676,6 +690,12 @@ pub fn group_box<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> 
     crate::layout::group_frame(ui).show(ui, |ui| ui.vertical(add).inner)
 }
 
+/// A window's title; on a phone a long one (Submission Pack: the project) goes on in the next line.
+fn title_line(ui: &mut egui::Ui, text: egui::RichText) -> egui::Response {
+    if !crate::kit::in_bar(ui) { return ui.heading(text); }
+    let room = crate::kit::within(ui, f32::INFINITY);
+    ui.scope(|ui| { ui.set_max_width(room); ui.add(egui::Label::new(text.heading()).wrap()) }).inner
+}
 /// A dialog or section heading. When it names a menu command (Schedule, Calendars, Level Resources...), the
 /// command's icon leads it, so every dialog's title carries its icon from the one map in icons.rs.
 pub fn heading(ui: &mut egui::Ui, text: impl Into<egui::RichText>) -> egui::Response {
@@ -687,11 +707,11 @@ pub fn heading(ui: &mut egui::Ui, text: impl Into<egui::RichText>) -> egui::Resp
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(egui::vec2(22., 22.), egui::Sense::hover());
                 crate::icons::paint(ui.painter(), rect, icon, ui.is_enabled());
-                ui.heading(text)
+                title_line(ui, text)
             })
 .inner
         }
-        None => ui.heading(text),
+        None => title_line(ui, text),
     }
 }
 pub const CRITICAL: Color32 = Color32::from_rgb(184, 66, 55);
@@ -814,7 +834,14 @@ pub fn menu_scroll<R>(ui: &mut egui::Ui, rows: impl FnOnce(&mut egui::Ui) -> R) 
 pub fn window_body<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let room = (ui.ctx().content_rect().height() - 2. * ui.spacing().interact_size.y - ui.spacing().window_margin.sum().y - 8.).max(160.);
     ui.set_max_height(room);
-    egui::ScrollArea::vertical().id_salt("sam-window-body").max_height(room).show(ui, body).inner
+    // On a phone it is as wide as the screen leaves it, like every other window there.
+    let phone = crate::kit::small(ui.ctx());
+    if phone {
+        let across = ui.ctx().content_rect().width() - ui.spacing().window_margin.sum().x - 24.;
+        ui.set_max_width(across);
+        crate::kit::window_edge(ui, across);
+    }
+    egui::ScrollArea::new([phone, true]).id_salt("sam-window-body").max_height(room).show(ui, body).inner
 }
 pub fn field(ui: &mut egui::Ui, label: &str, value: &str) {
     ui.label(egui::RichText::new(told(label)).small().color(SECONDARY));

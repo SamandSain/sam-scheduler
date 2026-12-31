@@ -168,20 +168,20 @@ impl App {
             crate::theme::strong(ui, if d.replace { tr("Edit role") } else { tr("Add role") });
             crate::layout::form_grid("role-fields").show(ui, |ui| {
                 let l = ui.label(tr("Role ID"));
-                let first = ui.add_enabled(!d.replace, egui::TextEdit::singleline(&mut d.id).cell_width(310.)).labelled_by(l.id);
+                let first = ui.add_enabled(!d.replace, egui::TextEdit::singleline(&mut d.id).cell_width(crate::kit::within(ui, 310.))).labelled_by(l.id);
                 crate::kit::first_field(ui, &first);
                 ui.end_row();
                 let l = ui.label(tr("Role name"));
-                ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(310.)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(crate::kit::within(ui, 310.))).labelled_by(l.id);
                 ui.end_row();
                 let l = ui.label(tr("Parent role ID (blank for a top-level role)"));
-                ui.add(egui::TextEdit::singleline(&mut d.parent).cell_width(310.)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(&mut d.parent).cell_width(crate::kit::within(ui, 310.))).labelled_by(l.id);
                 ui.end_row();
             });
             ui.small(tr("The ID stays fixed once saved. A role with qualifications, links or rates is removed only after they are."));
             if d.discard {
                 ui.colored_label(COPPER_TEXT, tr("Discard this unsaved role draft?"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add(crate::kit::cmd("Discard role draft")).clicked() {
                         back = true;
                     }
@@ -190,7 +190,7 @@ impl App {
                     }
                 });
             } else {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(ok, egui::Button::new(if d.replace { tr("Replace role") } else { tr("Add role") })).clicked() {
                         command = Some(d.command());
                     }
@@ -243,7 +243,7 @@ impl App {
                     command = Some(delete);
                 }
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(ok && blockers.is_empty(), crate::kit::cmd("Remove role")).clicked() {
                     command = Some(remove_role_command(&id));
                 }
@@ -389,7 +389,7 @@ impl App {
             if m.selected.is_none() && rows.is_ok() {
                 // The standard behaviour shows the details tabs with nothing selected: General with empty, greyed fields and buttons.
                 crate::kit::rule(ui);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if crate::theme::tab(ui, m.tab == DetailTab::General, "General").clicked() { m.tab = DetailTab::General; }
                     if crate::theme::tab(ui, m.tab == DetailTab::Resources, "Resources").clicked() { m.tab = DetailTab::Resources; }
                     if crate::theme::tab(ui, m.tab == DetailTab::Prices, "Prices").clicked() { m.tab = DetailTab::Prices; }
@@ -399,11 +399,11 @@ impl App {
                         for caption in ["Role ID", "Role Name"] {
                             let l = ui.label(told(caption));
                             let mut blank = String::new();
-                            ui.add_enabled(false, egui::TextEdit::singleline(&mut blank).cell_width(260.)).labelled_by(l.id);
+                            ui.add_enabled(false, egui::TextEdit::singleline(&mut blank).cell_width(crate::kit::within(ui, 260.))).labelled_by(l.id);
                             ui.end_row();
                         }
                     });
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         for caption in ["Modify", "Copy", "Print"] {
                             ui.add_enabled(false, crate::kit::cmd(caption)).on_disabled_hover_text(tr("Choose a role first."));
                         }
@@ -417,7 +417,7 @@ impl App {
                     None => m.selected = None,
                     Some(row) => {
                         crate::kit::rule(ui);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             if crate::theme::tab(ui, m.tab == DetailTab::General, "General").clicked() { m.tab = DetailTab::General; }
                             if crate::theme::tab(ui, m.tab == DetailTab::Resources, "Resources").clicked() { m.tab = DetailTab::Resources; }
                             if crate::theme::tab(ui, m.tab == DetailTab::Prices, "Prices").clicked() { m.tab = DetailTab::Prices; }
@@ -426,11 +426,11 @@ impl App {
                             crate::layout::form_grid("role-general").num_columns(2).show(ui, |ui| {
                                 let l = ui.label(tr("Role ID"));
                                 let mut id = row.id.clone();
-                                ui.add_enabled(false, egui::TextEdit::singleline(&mut id).cell_width(260.)).labelled_by(l.id);
+                                ui.add_enabled(false, egui::TextEdit::singleline(&mut id).cell_width(crate::kit::within(ui, 260.))).labelled_by(l.id);
                                 ui.end_row();
                                 let l = ui.label(tr("Role Name"));
                                 let mut name = row.name.clone();
-                                ui.add_enabled(false, egui::TextEdit::singleline(&mut name).cell_width(260.)).labelled_by(l.id);
+                                ui.add_enabled(false, egui::TextEdit::singleline(&mut name).cell_width(crate::kit::within(ui, 260.))).labelled_by(l.id);
                                 ui.end_row();
                                 if let Some(parent) = &row.parent_id {
                                     ui.label(tr("Parent role"));
@@ -438,7 +438,7 @@ impl App {
                                     ui.end_row();
                                 }
                             });
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 if ui.add_enabled(ok, crate::kit::cmd("Modify")).clicked() {
                                     m.draft = Some(RoleDraft::new(Some(row)));
                                 }
@@ -542,7 +542,7 @@ fn role_resources(
     }
     let mut cancel = false;
     if let Some(d) = draft {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(tr("Resource"));
             if d.replace {
                 ui.label(resource_label(doc, &d.resource_id));

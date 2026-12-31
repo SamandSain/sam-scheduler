@@ -16,7 +16,7 @@ pub fn capacity_form(
     ui.checkbox(enabled, tr("Store explicit flat capacity"));
     let l = ui.label(tr("Max units/time (h/h)"));
     ui.add_enabled_ui(*enabled, |ui| {
-        ui.add_sized([240., 24.], egui::TextEdit::singleline(value))
+        ui.add_sized([crate::kit::within(ui, 240.), 24.], egui::TextEdit::singleline(value))
     })
 .inner
 .labelled_by(l.id);
@@ -31,7 +31,7 @@ pub fn capacity_form(
         ui.colored_label(CRITICAL, told(e));
     }
     let (mut command, mut close) = (None, false);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui
 .add_enabled(valid.is_ok(), crate::kit::cmd("Apply"))
 .clicked()

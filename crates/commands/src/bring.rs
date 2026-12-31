@@ -1,5 +1,6 @@
 //! Bring your projects: files of any scheduling program SAM reads, one after the other, each project with the finish it had there beside
 //! the finish SAM calculates. The command line's `convert` and `lan bring` read through this, and so do the windows. Nothing is written.
+pub use crate::bring_sheet::{Columns, NOT_ONE, Offer, Remembered, offers};
 use crate::{Result, Session, msp_exchange, schd};
 use sam_exchange::{TextEncoding, msp_xml, near::working_minutes_between, project_import::ImportContext, xml::CompatXmlDocument, xml_import};
 use serde::{Deserialize, Serialize};
@@ -90,6 +91,8 @@ pub struct Found {
     there: Dates,
     /// What of it could not be read.
     notes: Vec<String>,
+    /// It was read by the columns of a spreadsheet, which a person may know better (`offers`).
+    sheet: bool,
 }
 
 /// An activity with other dates in SAM than in the program it comes from.
@@ -128,6 +131,9 @@ pub struct Line {
     /// What of it could not be read.
     #[serde(default)]
     pub notes: Vec<String>,
+    /// It was read by the columns of a spreadsheet, so a person can say otherwise.
+    #[serde(default)]
+    pub sheet: bool,
 }
 
 impl Line {
@@ -142,15 +148,22 @@ fn context(moves: bool) -> ImportContext {
 
 fn encoding_of(bytes: &[u8]) -> TextEncoding { if std::str::from_utf8(bytes).is_ok() { TextEncoding::Utf8 } else { TextEncoding::Windows1252 } }
 
+/// What people said about the columns of spreadsheets: of this file, and of others before it.
+#[derive(Clone, Debug, Default)]
+pub struct Told { pub columns: Option<Columns>, pub remembered: Remembered }
+
 /// The projects of a file. `encoding` is for an XER that does not say its own; without it an XER is read as UTF-8 when it is that. `stays`:
 /// the projects are kept and worked on, so one from Microsoft Project has its dates at once and they go on moving by themselves.
-pub fn read(name: &str, bytes: Vec<u8>, encoding: Option<TextEncoding>, stays: bool) -> Result<Vec<Found>> {
+pub fn read(name: &str, bytes: Vec<u8>, encoding: Option<TextEncoding>, stays: bool) -> Result<Vec<Found>> { read_told(name, bytes, encoding, stays, &Told::default()) }
+
+/// `read`, with what people said about the columns of a spreadsheet.
+pub fn read_told(name: &str, bytes: Vec<u8>, encoding: Option<TextEncoding>, stays: bool, told: &Told) -> Result<Vec<Found>> {
     let json = |report: serde_json::Result<Value>| report.unwrap_or_default();
     let project = |format: msp_xml::Format, bytes: Vec<u8>| -> Result<Vec<Found>> {
         let (preview, mut session) = msp_exchange::import_check(format, bytes, context(stays))?;
         msp_exchange::first_dates(&mut session);
         let there = preview.dates.rows().map(|(id, start, finish)| (id.to_owned(), (start.to_owned(), finish.to_owned()))).collect();
-        Ok(vec![Found { session, notes: vec![], said: json(serde_json::to_value(&preview.report)), there }])
+        Ok(vec![Found { session, notes: vec![], said: json(serde_json::to_value(&preview.report)), there, sheet: false }])
     };
     // What stands in the file counts; its name only where that says nothing.
     let kind = match kind_inside(&bytes) { Some("zip") if schd::open(&bytes).is_ok() => Some("schd"), Some("zip") if is_workbook(&bytes) => Some("xlsx"), Some("zip") | None => kind(name), found => found };
@@ -160,14 +173,14 @@ pub fn read(name: &str, bytes: Vec<u8>, encoding: Option<TextEncoding>, stays: b
         Some("schd") => {
             let session = schd::open(&bytes)?.session(None)?;
             let there = shown(&session);
-            Ok(vec![Found { session, notes: vec![], said: Value::Null, there }])
+            Ok(vec![Found { session, notes: vec![], said: Value::Null, there, sheet: false }])
         }
         Some("xml") if is_microsoft(&bytes) => project(msp_xml::Format::Xml, bytes),
         Some("xml") => xml_import::preview_packet(bytes, context(false))?.into_iter().map(|preview| {
             let there = xml_dates(&preview.document)?;
             let mut session = Session::new(preview.document)?;
             let notes = without_baselines(session.take_file_baselines());
-            Ok(Found { session, notes, said: json(serde_json::to_value(&preview.report)), there })
+            Ok(Found { session, notes, said: json(serde_json::to_value(&preview.report)), there, sheet: false })
         }).collect(),
         Some("xer") => {
             let bytes = sam_exchange::xer_zip::unpack_if_zip(bytes)?;
@@ -176,22 +189,22 @@ pub fn read(name: &str, bytes: Vec<u8>, encoding: Option<TextEncoding>, stays: b
                 let mut session = Session::new(preview.document)?;
                 let there = shown(&session);
                 let notes = without_baselines(session.take_file_baselines());
-                Ok(Found { session, notes, said: json(serde_json::to_value(&preview.report)), there })
+                Ok(Found { session, notes, said: json(serde_json::to_value(&preview.report)), there, sheet: false })
             }).collect()
         }
         Some(ending @ ("xlsx" | "csv")) => {
             // A workbook with the tables of an exchange file has everything; any other is read by its headings.
-            if ending == "xlsx" && let Ok((previews, _)) = crate::xlsx_exchange::preview_workspace_xlsx(&bytes, context(false)) && !previews.is_empty() {
+            if ending == "xlsx" && told.columns.is_none() && let Ok((previews, _)) = crate::xlsx_exchange::preview_workspace_xlsx(&bytes, context(false)) && !previews.is_empty() {
                 return previews.into_iter().map(|preview| {
                     let session = Session::new(preview.document)?;
                     let there = shown(&session);
-                    Ok(Found { session, notes: vec![], said: json(serde_json::to_value(&preview.report)), there })
+                    Ok(Found { session, notes: vec![], said: json(serde_json::to_value(&preview.report)), there, sheet: false })
                 }).collect();
             }
-            let sheet = crate::bring_sheet::read(name, ending, &bytes)?;
+            let sheet = crate::bring_sheet::read(name, &bytes, told.columns.as_ref(), &told.remembered)?;
             let mut notes: Vec<String> = sheet.unread.iter().take(3).cloned().collect();
             if sheet.unread.len() > 3 { notes.push(format!("{} more cells could not be read.", sheet.unread.len() - 3)); }
-            Ok(vec![Found { session: sheet.session, notes, said: Value::Null, there: sheet.there }])
+            Ok(vec![Found { session: sheet.session, notes, said: Value::Null, there: sheet.there, sheet: true }])
         }
         _ => Err("SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.".into()),
     }
@@ -232,7 +245,7 @@ impl Found {
         let doc = self.session.document();
         let mut line = Line { project: doc.input.project.id.clone(), name: doc.name.clone(), activities: doc.input.activities.len(), relationships: doc.input.relationships.len(), data_date: doc.input.project.data_date.clone(),
             finished: !doc.input.activities.is_empty() && doc.input.activities.iter().all(|a| a.status == "completed"),
-            baselines: self.session.state().baselines.len(), notes: self.notes.clone(), ..Line::default() };
+            baselines: self.session.state().baselines.len(), notes: self.notes.clone(), sheet: self.sheet, ..Line::default() };
         let day = |t: &str| t.get(..10).unwrap_or(t).to_owned();
         line.finish_there = self.there.values().map(|(_, finish)| finish).max().map(|t| day(t));
         let mut trial = match Session::new(doc.clone()) { Ok(trial) => trial, Err(why) => { line.blocked = Some(why); return line } };

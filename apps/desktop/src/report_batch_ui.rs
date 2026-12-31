@@ -105,10 +105,10 @@ impl App {
         // loose under title-sized headings, the notes in small type).
         crate::layout::section(ui, "Batch", |ui| crate::layout::form_grid("batch-name-grid").num_columns(2).show(ui, |ui| {
             let l = ui.label(tr("Batch name"));
-            changed |= ui.add_enabled(draft.editing.is_none(), egui::TextEdit::singleline(&mut draft.name).desired_width(420.)).labelled_by(l.id).changed();
+            changed |= ui.add_enabled(draft.editing.is_none(), egui::TextEdit::singleline(&mut draft.name).desired_width(crate::kit::within(ui, 420.))).labelled_by(l.id).changed();
             ui.end_row();
             let l = ui.label(tr("Description"));
-            changed |= ui.add(egui::TextEdit::singleline(&mut draft.batch.description).desired_width(420.)).labelled_by(l.id).changed();
+            changed |= ui.add(egui::TextEdit::singleline(&mut draft.batch.description).desired_width(crate::kit::within(ui, 420.))).labelled_by(l.id).changed();
             ui.end_row();
         }));
         crate::layout::section(ui, "Assign Reports", |ui| {
@@ -150,11 +150,11 @@ impl App {
                     changed = true;
                 }
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let l = ui.label(tr("Name"));
-                ui.add(egui::TextEdit::singleline(&mut draft.typed_name).desired_width(160.)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(&mut draft.typed_name).desired_width(crate::kit::within(ui, 160.))).labelled_by(l.id);
                 let l = ui.label(tr("E-Mail address"));
-                ui.add(egui::TextEdit::singleline(&mut draft.typed).desired_width(220.)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(&mut draft.typed).desired_width(crate::kit::within(ui, 220.))).labelled_by(l.id);
                 if ui.add(crate::kit::cmd("Add recipient")).clicked() {
                     let address = draft.typed.trim().to_owned();
                     match sam_domain::mail_settings::check_address("a recipient address", &address) {

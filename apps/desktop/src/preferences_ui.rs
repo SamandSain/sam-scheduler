@@ -229,7 +229,7 @@ impl UserPreferences {
                         // SAM's own choice, after the standard groups so they keep the standard order.
                         use sam_domain::baselines::MatchMode;
                         ui.add_space(crate::layout::SP_SM);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("Match baseline activities by"));
                             for mode in [MatchMode::ActivityId, MatchMode::Guid] {
                                 ui.radio_value(&mut settings.baseline_match, mode, told(mode.label()));
@@ -255,7 +255,7 @@ impl UserPreferences {
                             crate::theme::strong(ui, tr("View all data (No Filter)"));
                             ui.end_row();
                             for (i, row) in sam_domain::user_preferences::STARTUP_FILTER_ROWS.iter().enumerate() {
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     let (r, _) = ui.allocate_exact_size(egui::vec2(14., 14.), egui::Sense::hover());
                                     crate::icons::paint(ui.painter(), r, crate::icons::IconId::Filter, true);
                                     ui.label(*row);
@@ -363,7 +363,7 @@ fn time_units(ui: &mut egui::Ui, s: &mut Settings, scale: &UnitScale) {
             }).response.labelled_by(caption.id);
             ui.end_row();
             // The first column is as wide for both formats, so Unit and Decimals stand level in Units and Duration Format.
-            ui.scope(|ui| { ui.set_min_width(150.); ui.checkbox(&mut t.show_label, told(label)); });
+            ui.scope(|ui| { crate::kit::set_min_width(ui, 150.); ui.checkbox(&mut t.show_label, told(label)); });
             // The 25.12 release's Sub-unit box, captioned with the next smaller unit ("Minutes" beside Hour, "Hours" beside Day)
             // and greyed while the label is off.
             match t.unit.smaller() {
@@ -423,13 +423,13 @@ fn dates(ui: &mut egui::Ui, stored: &mut Dates) {
 fn dates_page(ui: &mut egui::Ui, d: &mut Dates) {
     crate::layout::band_heading(ui, "Calendar");
     let mut calendar = d.calendar;
-    ui.horizontal(|ui| for c in [DateCalendar::Gregorian, DateCalendar::Persian] {
+    crate::kit::row(ui, |ui| for c in [DateCalendar::Gregorian, DateCalendar::Persian] {
         ui.radio_value(&mut calendar, c, told(c.label()));
     });
     d.choose_calendar(calendar);
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Date Format");
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
             for (order, words) in ORDERS {
                 ui.radio_value(&mut d.order, order, told(words));
@@ -441,7 +441,7 @@ fn dates_page(ui: &mut egui::Ui, d: &mut Dates) {
             if ui.checkbox(&mut four, tr("4-digit year")).changed() { d.year_digits = if four { 4 } else { 2 }; }
             ui.checkbox(&mut d.month_names, tr("Month name"));
             ui.checkbox(&mut d.leading_zeros, tr("Leading zeroes"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Separator"));
                 egui::ComboBox::from_id_salt("up-separator").selected_text(word(d.separator.as_str()))
 .show_ui(ui, |ui| {
@@ -468,11 +468,11 @@ fn dates_page(ui: &mut egui::Ui, d: &mut Dates) {
         use chrono::Datelike;
         DateParts { year: today.year(), month: today.month(), day: today.day(), hour: 13, minute: 30 }
     };
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let caption = ui.label(tr("Sample"));
         let mut text = format_date(sample, d, true).unwrap_or_else(|e| e);
         // Live and read only, as the standard.
-        ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_MEDIUM).interactive(false)).labelled_by(caption.id);
+        ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).interactive(false)).labelled_by(caption.id);
     });
 }
 
@@ -533,7 +533,7 @@ fn calculations(ui: &mut egui::Ui, c: &mut sam_domain::user_preferences::Calcula
 fn application(ui: &mut egui::Ui, a: &mut sam_domain::user_preferences::Application, periods: &mut FinancialPeriods) {
     use sam_domain::user_preferences::StartupWindow;
     crate::layout::band_heading(ui, "Startup Window");
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let caption = ui.label(tr("Application Startup Window"));
         egui::ComboBox::from_id_salt("up-startup-window").selected_text(told(a.startup_window.label())).show_ui(ui, |ui| {
             for w in StartupWindow::ALL { ui.selectable_value(&mut a.startup_window, w, told(w.label())); }
@@ -557,7 +557,7 @@ fn application(ui: &mut egui::Ui, a: &mut sam_domain::user_preferences::Applicat
     ui.label(tr("Select a date range to load Financial Period Data"));
     let open = egui::Id::new("up-financial-period-select");
     let mut selecting = ui.data(|d| d.get_temp::<bool>(open)).unwrap_or(false);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (n, (label, value)) in [("Start Date", &periods.from), ("End Date", &periods.to)].into_iter().enumerate() {
             if n == 1 {
                 ui.label(tr("to"));
@@ -586,7 +586,7 @@ fn resource_analysis(ui: &mut egui::Ui, s: &mut Settings) {
     let r = &mut s.resource_analysis;
     crate::layout::band_heading(ui, "All Projects");
     ui.radio_value(&mut r.projects, AnalysisProjects::AllClosed, tr("All closed projects (except what-if projects)"));
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.radio_value(&mut r.projects, AnalysisProjects::ClosedWithPriority, tr("All closed projects with a leveling priority"));
         ui.label(tr("equal/higher than"));
         ui.add(egui::DragValue::new(&mut r.leveling_priority).range(1..=100)).on_hover_text(tr("Leveling priority"));
@@ -596,7 +596,7 @@ fn resource_analysis(ui: &mut egui::Ui, s: &mut Settings) {
     crate::layout::band_heading(ui, "Time-Distributed Data");
     ui.radio_value(&mut r.remaining_dates, RemainingDates::RemainingEarly, tr("Remaining Early dates"));
     ui.radio_value(&mut r.remaining_dates, RemainingDates::Forecast, tr("Forecast dates"));
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let caption = ui.label(tr("Interval for time-distributed resource calculations"));
         egui::ComboBox::from_id_salt("up-analysis-interval").selected_text(told(r.interval.word())).show_ui(ui, |ui| {
             for i in AnalysisInterval::ALL { ui.selectable_value(&mut r.interval, i, told(i.word())); }
@@ -629,7 +629,7 @@ fn role_profile(ui: &mut egui::Ui, s: &mut Settings) {
     ui.checkbox(&mut o.show_cumulative, tr("Show the running total"));
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Open the profile with");
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let caption = ui.label(tr("Units"));
         egui::ComboBox::from_id_salt("rp-measure").selected_text(word(o.measure.name())).show_ui(ui, |ui| {
             ui.selectable_value(&mut o.measure, Measure::Planned, tr("planned"));
@@ -669,7 +669,7 @@ fn financial_periods(ctx: &egui::Context, open: egui::Id, f: &mut FinancialPerio
     let window = crate::theme::Modal::new(egui::Id::new("up-financial-period-range")).show(ctx, |ui| {
         crate::theme::heading(ui, "Select Financial Period Range");
         crate::layout::group_frame(ui).show(ui, |ui| {
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 for (label, value) in [("Start Date", &mut f.from), ("End Date", &mut f.to)] {
                     ui.vertical(|ui| {
                         let caption = ui.label(told(label));
@@ -679,7 +679,7 @@ fn financial_periods(ctx: &egui::Context, open: egui::Id, f: &mut FinancialPerio
                 }
             });
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let size = egui::vec2(120., 25.);
             if crate::dialogs::side_button(ui, true, crate::kit::cmd("Remove").min_size(size)).clicked() { *f = FinancialPeriods::default(); }
             if crate::dialogs::side_button(ui, f.validate().is_ok(), crate::kit::cmd("Select").min_size(size)).clicked() { done = true; }

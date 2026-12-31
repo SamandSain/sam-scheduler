@@ -59,22 +59,22 @@ impl App {
         // field across the whole screen with the options under it.
         let mut find_next = false;
         let mut cancel = false;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let what = ui.label(tr("Find what:"));
-                    let first = ui.add(egui::TextEdit::singleline(&mut draft.text).desired_width(190.)).labelled_by(what.id);
+                    let first = ui.add(egui::TextEdit::singleline(&mut draft.text).desired_width(crate::kit::within(ui, 190.))).labelled_by(what.id);
                     crate::kit::first_field(ui, &first);
                 });
                 ui.add_space(crate::layout::SP_SM);
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     ui.vertical(|ui| {
                         ui.checkbox(&mut draft.whole_word, tr("Match whole word only"));
                         ui.checkbox(&mut draft.match_case, tr("Match case"));
                     });
                     ui.add_space(crate::layout::SP_SM);
                     crate::layout::section(ui, "Direction", |ui| {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.radio_value(&mut draft.up, true, tr("Up"));
                             ui.radio_value(&mut draft.up, false, tr("Down"));
                         });

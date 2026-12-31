@@ -71,7 +71,7 @@ pub(crate) fn commit_spinner(
 /// the key picked, if any.
 fn pick_field(ui: &mut egui::Ui, value: &str, name: &str, width: f32, enabled: bool, choices: impl FnOnce() -> Vec<(String, String)>) -> Option<String> {
     let mut picked = None;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         compat_fields::shown_field(ui, value, name, width);
         ui.add_enabled_ui(enabled, |ui| {
             ui.menu_button("...", |ui| {
@@ -163,7 +163,7 @@ impl App {
         let lock = self.store.as_ref().and_then(|s| s.project_lock(&id).ok().flatten())
 .filter(|l| l.kind == sam_storage::locks::LockKind::CheckedOut);
         let url = record.web_site_url.clone().unwrap_or_default();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             above(ui, "Project ID", |ui| {
                 // A new Project ID goes on its own to Review Changes, as the ID cell sends it.
                 if let Some(new_id) = compat_fields::commit_field(ui, "project-details-id", &id, "Details Project ID", 120., editable) {
@@ -178,7 +178,7 @@ impl App {
             });
         });
         ui.add_space(crate::layout::SP_SM);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             above(ui, "Status", |ui| {
                 if let Some(label) = compat_fields::commit_choice(ui, "project-details-status", record.status.label(), &statuses(), "Details Status", 110., editable)
                     && let Some(status) = ProjectStatus::ALL.into_iter().find(|s| s.label() == label)
@@ -213,13 +213,13 @@ impl App {
         ui.add_space(crate::layout::SP_SM);
         // The standard behaviour greys the check-out fields (File > Check Out and Check In change them); SAM's lock keeps who holds the
         // project, not when, so Date Checked Out stays empty.
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             above(ui, "Check Out Status", |ui| {
                 let shown = if lock.is_some() { "Checked Out" } else { "Checked In" };
                 // The 22.12 release's project row has the combo live: choosing the other value opens the
                 // check-out / check-in window (File > Project Access), which reviews the change before anything moves.
                 let mut open_access = false;
-                egui::ComboBox::from_id_salt("project-details-checkout").selected_text(word(shown)).width(110.)
+                egui::ComboBox::from_id_salt("project-details-checkout").selected_text(word(shown)).width(crate::kit::within(ui, 110.))
 .show_ui(ui, |ui| {
                         for choice in ["Checked In", "Checked Out"] {
                             if ui.selectable_label(choice == shown, word(choice)).clicked() && choice != shown {
@@ -237,7 +237,7 @@ impl App {
         });
         ui.add_space(crate::layout::SP_SM);
         above(ui, "Project Web Site URL", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if let Some(typed) = compat_fields::commit_field(ui, "project-details-url", &url, "Project Web Site URL", 420., editable) {
                     self.commit_project(d, |f| f.web_site_url = typed.trim().to_owned());
                 }
@@ -275,7 +275,7 @@ impl App {
         let manager = obs.as_ref().and_then(|o| o.nodes.get(&manager_id).map(|n| n.name.clone())).unwrap_or(manager_id);
         let editable = (node.is_some() || root) && !self.lan.active() && self.store.is_some();
         let mut result: Option<Result<String, String>> = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             above(ui, "EPS ID", |ui| {
                 if !root {
                     compat_fields::shown_field(ui, eps, "Details EPS ID", 120.);
@@ -325,10 +325,10 @@ impl App {
             });
         });
         ui.add_space(crate::layout::SP_SM);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             above(ui, "Status", |ui| {
                 ui.add_enabled_ui(false, |ui| {
-                    egui::ComboBox::from_id_salt(("eps-details-status", eps)).selected_text(tr("Active")).width(110.)
+                    egui::ComboBox::from_id_salt(("eps-details-status", eps)).selected_text(tr("Active")).width(crate::kit::within(ui, 110.))
 .show_ui(ui, |_| {}).response.accessible_name(tr("Details Status"));
                 });
             });
@@ -358,10 +358,10 @@ impl App {
             });
         });
         ui.add_space(crate::layout::SP_SM);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             above(ui, "Check Out Status", |ui| {
                 ui.add_enabled_ui(false, |ui| {
-                    egui::ComboBox::from_id_salt(("eps-details-checkout", eps)).selected_text(tr("Checked In")).width(110.)
+                    egui::ComboBox::from_id_salt(("eps-details-checkout", eps)).selected_text(tr("Checked In")).width(crate::kit::within(ui, 110.))
 .show_ui(ui, |_| {}).response.accessible_name(tr("Details Check Out Status"));
                 });
             });
@@ -370,7 +370,7 @@ impl App {
         });
         ui.add_space(crate::layout::SP_SM);
         above(ui, "Project Web Site URL", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 compat_fields::shown_field(ui, "", "Project Web Site URL", 420.);
                 ui.add_enabled(false, egui::Button::new(tr("Launch...")));
             });
@@ -378,7 +378,7 @@ impl App {
         ui.add_space(crate::layout::SP_SM);
         // The standard behaviour keeps the box's "..." beside it, greyed on an EPS row (capplan C04 c04-projects-general: TCDBEdit and a
         above(ui, "Financial Period Calendar", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 compat_fields::shown_field(ui, "", "Details Financial Period Calendar", 200.);
                 // Captioned "..." as the standard (its Responsible Manager "..." reads the same); nothing to pick on an EPS row.
                 ui.add_enabled(false, egui::Button::new("...").min_size(egui::vec2(22., 20.)));
@@ -437,7 +437,7 @@ impl App {
             match sam_commands::activity_numbering_defaults(d) {
                 Ok(numbering) => {
                     let mut changed = None;
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         // The 25.12 release: three 86-wide boxes 110 apart.
                         ui.spacing_mut().item_spacing.x = 24.;
                         for (caption, value, which) in [("Activity ID Prefix", &numbering.prefix, 0), ("Activity ID Suffix", &numbering.base, 1), ("Increment", &numbering.step, 2)] {
@@ -489,7 +489,7 @@ impl App {
         let mut new_data_date = None;
         let mut new_must_finish = None;
         let mut new_anticipated = None;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             group(ui, "Schedule Dates", |ui| {
                 crate::layout::form_grid("project-details-dates").num_columns(2).show(ui, |ui| {
                     above(ui, "Project Planned Start", |ui| {
@@ -507,7 +507,7 @@ impl App {
                     ui.end_row();
                 });
                 ui.separator();
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     above(ui, "Actual Start", |ui| compat_fields::shown_field(ui, &shown(&actual_start), "Actual Start", 132.));
                     ui.add_space(crate::layout::SP_XL);
                     above(ui, "Actual Finish", |ui| compat_fields::shown_field(ui, &shown(&actual_finish), "Actual Finish", 132.));
@@ -580,7 +580,7 @@ impl App {
             let stored = sam_domain::rich_text::to_plain(&topics[i].html);
             let text_key = ui.make_persistent_id(("wbs-notebook-text", wbs, i));
             let mut text = ui.data(|m| m.get_temp::<(String, String)>(text_key)).filter(|(_, s)| *s == stored).map_or_else(|| stored.clone(), |(t, _)| t);
-            let response = ui.add_enabled(editable, egui::TextEdit::multiline(&mut text).desired_rows(4).desired_width(520.)).accessible_name(tr("WBS notebook notes"));
+            let response = ui.add_enabled(editable, egui::TextEdit::multiline(&mut text).desired_rows(4).desired_width(crate::kit::within(ui, 520.))).accessible_name(tr("WBS notebook notes"));
             let done = response.lost_focus();
             ui.data_mut(|m| {
                 if done || text == stored {
@@ -597,8 +597,8 @@ impl App {
         }
         let name_key = ui.make_persistent_id(("wbs-notebook-new", wbs));
         let mut name: String = ui.data(|m| m.get_temp::<String>(name_key)).unwrap_or_default();
-        ui.horizontal(|ui| {
-            ui.add_enabled(editable, egui::TextEdit::singleline(&mut name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Notebook topic"))).accessible_name(tr("New notebook topic"));
+        crate::kit::row(ui, |ui| {
+            ui.add_enabled(editable, egui::TextEdit::singleline(&mut name).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).hint_text(tr("Notebook topic"))).accessible_name(tr("New notebook topic"));
             let fresh = !name.trim().is_empty() && !topics.iter().any(|t| t.topic.eq_ignore_ascii_case(name.trim()));
             if ui.add_enabled(editable && fresh, egui::Button::new(tr("Add"))).clicked() {
                 let mut next = topics.clone();
@@ -660,7 +660,7 @@ impl App {
                 });
             }
             Body::Settings => {
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     group(ui, "Summarized Data", |ui| {
                         // SAM does not summarize: the date stays empty, as the standard does before a first Summarize.
                         above(ui, "Last Summarized On", |ui| compat_fields::shown_field(ui, "", "Last Summarized On", 120.));
@@ -688,7 +688,7 @@ impl App {
                                 ui.end_row();
                             });
                             ui.label(tr("Baseline for earned value calculations"));
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 let mut project = o.use_project_baseline;
                                 let a = ui.add_enabled(editable, egui::RadioButton::new(project, tr("Project baseline")));
                                 let b = ui.add_enabled(editable, egui::RadioButton::new(!project, tr("User's primary baseline")));
@@ -705,9 +705,9 @@ impl App {
                 });
             }
             Body::Calculations => {
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     group(ui, "Activities", |ui| {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("Default Price / Unit for activities without resource or role Price / Units"));
                             let shown = price_shown(&o.default_price_per_unit, &o.default_price_time_unit);
                             if let Some(typed) = compat_fields::commit_field(ui, "project-details-price", &shown, "Default Price / Unit for activities without resource or role Price / Units", 90., editable) {
@@ -735,7 +735,7 @@ impl App {
                         }
                         if asking {
                             ui.label(tr("All of the Remaining Cost and Unit values for not started activities will be recalculated from the Budgeted Cost and Units. Do you wish to continue?"));
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 if ui.button(tr("Yes")).clicked() {
                                     ui.data_mut(|m| m.remove::<bool>(asking_key));
                                     self.commit_project(d, |f| f.options.link_budget_at_completion = true);
@@ -791,7 +791,7 @@ impl App {
         let mut method = d.settings.critical_method.clone();
         let mut hours = d.settings.critical_threshold_hours;
         let error_key = ui.make_persistent_id("project-details-threshold-error");
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(editable, egui::RadioButton::new(!longest, tr("Total Float less than or equal to"))).clicked() {
                 method = "total_float".into();
             }
@@ -857,9 +857,9 @@ impl App {
         let mut category = false;
         let details = sam_domain::wbs_details::of(d, &w.id);
         let mut new_details: Option<sam_domain::wbs_details::WbsDetails> = None;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
         group(ui, "General", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 above(ui, "WBS Code", |ui| {
                     let code_editable = editable && w.parent.is_some();
                     if let Some(code) = compat_fields::commit_field(ui, ("wbs-details-code", w.id.as_str()), &w.id, "Details WBS Code", 160., code_editable) {
@@ -878,7 +878,7 @@ impl App {
                 });
             });
             ui.add_space(crate::layout::SP_SM);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 // The standard Status under WBS Code: the element's own, or the project's for the project's element.
                 above(ui, "Status", |ui| {
                     if w.parent.is_none() {
@@ -914,7 +914,7 @@ impl App {
                 });
                 // The standard WBS Category field with its Select window.
                 above(ui, "WBS Category", |ui| {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         compat_fields::shown_field(ui, d.wbs_categories.get(&w.id).map(String::as_str).unwrap_or(""), "WBS Category", 160.);
                         category = compat_fields::lookup_button(ui, "Select WBS Category Value", editable);
                     });
@@ -966,14 +966,14 @@ impl App {
         let ((choice, percent), etc) = saved.unwrap_or((("manual", String::new()), EtcPolicy::Remaining));
         let mut new_choice: Option<(String, String)> = None;
         let mut new_etc: Option<EtcPolicy> = None;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             group(ui, "Technique for computing performance percent complete", |ui| {
                 // Activity percent complete, with or without resource curves (one radio and its check box).
                 let activity_percent = choice == "manual" || choice == "resource_curves";
                 if ui.add_enabled(editable, egui::RadioButton::new(activity_percent, tr("Activity percent complete"))).clicked() && !activity_percent {
                     new_choice = Some(("manual".into(), String::new()));
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_space(crate::layout::SP_LG);
                     let mut curves = choice == "resource_curves";
                     if ui.add_enabled(editable && activity_percent, egui::Checkbox::new(&mut curves, tr("Use resource curves / future period buckets"))).changed() {
@@ -981,7 +981,7 @@ impl App {
                     }
                 });
                 for (key, caption) in TECHNIQUE_RADIOS {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add_enabled(editable, egui::RadioButton::new(choice == key, told(caption))).clicked() && choice != key {
                             let start = if key == "custom_start" && percent.is_empty() { "0".to_owned() } else { percent.clone() };
                             new_choice = Some((key.to_owned(), start));
@@ -1009,7 +1009,7 @@ impl App {
                         new_etc = Some(*policy);
                     }
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let fixed = matches!(etc, EtcPolicy::Fixed { .. });
                     let shown = match etc { EtcPolicy::Fixed { hundredths } => format!("{}.{:02}", hundredths / 100, hundredths % 100), _ => String::new() };
                     if ui.add_enabled(editable, egui::RadioButton::new(fixed, tr("PF ="))).clicked() && !fixed {
@@ -1075,7 +1075,7 @@ impl App {
         })
 .as_grid(ui, "WPs & Docs");
         let mut change = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let unassigned: Vec<&Record> = rows.iter().filter(|r| matches!(r, Record::Document { .. }) && !on_wbs(*r)).collect();
             // The standard Assign is enabled on any WBS row; with nothing left to assign its
             // list says so.

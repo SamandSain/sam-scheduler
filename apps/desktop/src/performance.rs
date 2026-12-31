@@ -318,7 +318,7 @@ impl App {
         wbs_subtree: &mut bool,
         wbs_path: &mut String,
 ) -> (bool, Option<Result<String, String>>) {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::theme::tab(ui, !*schedule_view, "Earned Cost").clicked() { *schedule_view = false; }
             if crate::theme::tab(ui, *schedule_view, "Schedule Indicators").clicked() { *schedule_view = true; }
         });
@@ -341,7 +341,7 @@ impl App {
         wbs_path: &mut String,
 ) -> (bool, Option<Result<String, String>>) {
         if *schedule_view {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.selectable_value(wbs_view, false, tr("Activity details"));
                 ui.selectable_value(wbs_view, true, tr("Frozen WBS"));
             });
@@ -456,7 +456,7 @@ impl App {
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New earned-cost report path", f32::INFINITY).labelled_by(l.id);
         ui.small(tr("JSON includes exact amounts and every activity row. An existing file is never overwritten."));
         let (mut close, mut outcome) = (false, None);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(valid.is_ok(), crate::kit::cmd("Export earned cost"))
 .clicked()
@@ -500,7 +500,7 @@ impl App {
                     report.activities.earned_cost.current_revision,
                     report.activities.earned_cost.request.data_date
 )));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.selectable_value(subtree, false, tr("Direct activities"));
                     ui.selectable_value(subtree, true, tr("Inclusive subtree"));
                 });
@@ -568,7 +568,7 @@ impl App {
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New WBS schedule-indicator report path", f32::INFINITY).labelled_by(label.id);
         ui.small(tr("JSON includes both scopes and the activities behind them. An existing file is never overwritten."));
         let (mut close, mut outcome) = (false, None);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(
                     valid.is_ok(),
@@ -692,7 +692,7 @@ impl App {
             tr("JSON includes both reports. An existing file is never overwritten."),
 );
         let (mut close, mut outcome) = (false, None);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(
                     valid.is_ok(),

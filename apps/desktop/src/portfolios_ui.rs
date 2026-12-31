@@ -189,18 +189,19 @@ impl Portfolios {
         // The standard arrangement: the grid
         // at the left, 416 wide, its rows from the left edge (SAM's centred its header and rows apart), the button column
         // beside it, and the General tab under both (SAM had it at the right).
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(416.);
+                crate::kit::set_width(ui, 416.);
                 act = crate::compat_dictionary::display_menu(ui, "portfolios", "Display: Portfolios", &crate::compat_dictionary::list_items(Some("Portfolio Details")));
                 // Window rules 3 and 10 (r18 walk): the grid in a framed list with its headings band (it was bare rows).
                 {
+                    let name_w = if crate::kit::upright(ui) { 220. } else { 300. };
                     crate::kit::list_frame(ui, "pf-list", egui::vec2(416. - 2., 8. * crate::kit::ROW_H + 4.), |ui| {
                         use crate::grid_role::GridRole;
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("pf-grid").num_columns(2).striped(true).min_col_width(60.).show(ui, |ui| {
                             // Captions and names from the cell's left edge, as the standard grid draws them.
-                            ui.allocate_ui_with_layout(egui::vec2(300., 18.), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                                ui.set_min_width(300.);
+                            ui.allocate_ui_with_layout(egui::vec2(name_w, 18.), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                                ui.set_min_width(name_w);
                                 crate::theme::strong(ui, tr("Portfolio Name"));
                             });
                             ui.label(egui::RichText::new(tr("Projects")).family(crate::theme::semibold_family()));
@@ -209,7 +210,7 @@ impl Portfolios {
                                 let count = self.listing.members.get(&p.id).map(Vec::len).unwrap_or(0);
                                 let on = self.selected.as_deref() == Some(p.id.as_str());
                                 let fill = crate::file_grid::RowFill::begin(ui);
-                                let r = ui.horizontal(|ui| { ui.set_min_width(300.); fill.cell(ui, on, p.name.as_str()) }).inner.accessible_name(format!("{}  ({count})", p.name));
+                                let r = crate::kit::row(ui, |ui| { ui.set_min_width(name_w); fill.cell(ui, on, p.name.as_str()) }).inner.accessible_name(format!("{}  ({count})", p.name));
                                 ui.label(count.to_string());
                                 ui.end_row();
                                 if r.clicked() {
@@ -223,7 +224,7 @@ impl Portfolios {
                     });
                 }
                 // made the column three buttons longer and up to 114 px wide).
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let chosen = self.selected.clone();
                     if ui.add_enabled(chosen.is_some() && !app.server_origin().is_some(), crate::kit::cmd("Show in Projects")).on_hover_text(tr("Show only this portfolio's projects in the Projects window")).clicked() {
                         if let Some(id) = chosen {
@@ -314,34 +315,34 @@ impl Portfolios {
     fn editor(&mut self, app: &mut App, ui: &mut egui::Ui) {
         let Some(mut d) = self.draft.take() else {
             // The standard General tab is there with no portfolio chosen too, its name and description greyed.
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let _ = crate::theme::tab(ui, true, "General");
             });
             crate::layout::form_grid("pf-general-none").num_columns(2).show(ui, |ui| {
                 let l = ui.label(tr("Portfolio Name"));
-                ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).cell_width(240.)).labelled_by(l.id);
+                ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).cell_width(crate::kit::within(ui, 240.))).labelled_by(l.id);
                 ui.end_row();
                 let l = ui.label(tr("Description"));
-                ui.add_enabled(false, egui::TextEdit::multiline(&mut String::new()).desired_rows(4).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                ui.add_enabled(false, egui::TextEdit::multiline(&mut String::new()).desired_rows(4).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                 ui.end_row();
             });
             return;
         };
         let mut save = false;
         // The standard one tab for a portfolio.
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let _ = crate::theme::tab(ui, true, "General");
         });
         crate::layout::form_grid("pf-general").num_columns(2).show(ui, |ui| {
             ui.label(tr("Portfolio ID"));
-            let first = ui.add_enabled(self.new, egui::TextEdit::singleline(&mut d.id).cell_width(240.));
+            let first = ui.add_enabled(self.new, egui::TextEdit::singleline(&mut d.id).cell_width(crate::kit::within(ui, 240.)));
             crate::kit::first_field(ui, &first);
             ui.end_row();
             ui.label(tr("Portfolio Name"));
-            ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(240.));
+            ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(crate::kit::within(ui, 240.)));
             ui.end_row();
             let l = ui.label(tr("Description"));
-            ui.add(egui::TextEdit::multiline(&mut d.description).desired_rows(2).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+            ui.add(egui::TextEdit::multiline(&mut d.description).desired_rows(2).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
             ui.end_row();
             if !self.new {
                 ui.label(tr("Owner"));
@@ -349,7 +350,7 @@ impl Portfolios {
                 ui.end_row();
             }
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.radio_value(&mut d.kind, Kind::Manual, tr("Select Projects"));
             ui.radio_value(&mut d.kind, Kind::Filter, tr("Filter By"));
         });
@@ -367,13 +368,13 @@ impl Portfolios {
             }
             Kind::Filter => {
                 d.projects.clear();
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.radio_value(&mut d.match_any, false, tr("All of the following"));
                     ui.radio_value(&mut d.match_any, true, tr("Any of the following"));
                 });
                 let mut remove = None;
                 for (i, r) in d.rules.iter_mut().enumerate() {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         egui::ComboBox::from_id_salt(("pf-field", i)).selected_text(told(field_label(&r.field))).show_ui(ui, |ui| {
                             for f in [Field::ProjectId, Field::ProjectName, Field::Eps, Field::Status] {
                                 let label = field_label(&f);
@@ -395,7 +396,7 @@ impl Portfolios {
                             }).response.accessible_name(tr("Rule operator"));
                         if !matches!(r.operator, Operator::IsEmpty | Operator::IsNotEmpty) {
                             let hint = if r.field == Field::Status { "Planned, Active, Inactive, What-If" } else { "value" };
-                            ui.add(egui::TextEdit::singleline(&mut r.value).hint_text(told(hint)).desired_width(crate::layout::W_MEDIUM));
+                            ui.add(egui::TextEdit::singleline(&mut r.value).hint_text(told(hint)).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)));
                         }
                         if ui.small_button(tr("Remove")).clicked() {
                             remove = Some(i);
@@ -413,7 +414,7 @@ impl Portfolios {
             }
         }
         if app.server_origin().is_some() {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Shared with (account IDs, comma separated)"));
                 ui.text_edit_singleline(&mut self.shared_text);
             });

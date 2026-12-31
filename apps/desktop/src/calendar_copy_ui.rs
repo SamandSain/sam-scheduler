@@ -230,7 +230,7 @@ impl CopyPanel {
                 egui::ScrollArea::vertical().id_salt("calendar-copy-preview").max_height(135.).show(ui, |ui| {
                     ui.monospace(serde_json::to_string_pretty(&review.preview).unwrap_or_default());
                 });
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(enabled, crate::kit::cmd("Commit copy")).clicked() {
                         let started = self.start(ui.ctx(), app.workspace_path.clone(), origin.map(str::to_owned),
                             copy_work!(move |path, origin| wait!(commit(path, origin, review))));
@@ -240,7 +240,7 @@ impl CopyPanel {
                 });
                 return;
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(trs(format!("Source project {}", input.project.id)));
                 egui::ComboBox::from_id_salt("calendar-copy-source").selected_text(sam_domain::calendars::display_label(input, &self.source)).show_ui(ui, |ui| {
                     for calendar in input.calendars().filter(|c| matches!(c.calendar_type, None | Some(CalendarType::Project))) {
@@ -248,7 +248,7 @@ impl CopyPanel {
                     }
                 }).response.accessible_name(tr("Source project"));
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Copy to"));
                 egui::ComboBox::from_id_salt("calendar-copy-type").selected_text(told(self.destination.label())).show_ui(ui, |ui| {
                     for kind in [CalendarType::Project, CalendarType::Global, CalendarType::Resource] {

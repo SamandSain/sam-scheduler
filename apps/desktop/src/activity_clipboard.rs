@@ -182,7 +182,7 @@ impl App {
         crate::theme::heading(ui, "Copy Activity Options");
         ui.label(tr("Specify the activity information to be copied"));
         // The standard behaviour hides chkReuse on this form; its OK handler does not read it.
-        ui.set_min_width(480.);
+        crate::kit::set_min_width(ui, 480.);
         ui.columns(2, |columns| {
             let left = &mut columns[0];
             left.checkbox(&mut draft.options.resources, tr("Resource & Role Assignments"));
@@ -206,7 +206,7 @@ impl App {
         let mut next = None;
         let mut outcome = None;
         let mut cancel = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button(ui, crate::theme::primary_button("OK")).clicked() || crate::dialogs::enter_pressed(ui) {
                 if draft.skip_next {
                     self.copy_options_preference = Some(draft.options.clone());
@@ -239,10 +239,10 @@ impl App {
         // r18: each choice with its fields indented under it, the captions in one column and the boxes sized to what they
         // hold (they were 280 wide); OK and Cancel in the window's column above Help.
         let field = |ui: &mut egui::Ui, caption: &str, value: &mut String, width: f32| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.add_space(crate::layout::SP_LG);
                 let label = crate::theme::left_cell(ui, [150., 22.], egui::Label::new(told(caption)));
-                ui.add(egui::TextEdit::singleline(value).desired_width(width)).labelled_by(label.id);
+                ui.add(egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, width))).labelled_by(label.id);
             });
         };
         ui.radio_value(&mut draft.mode, 0, tr("Increment Activity ID based on selected activities"));
@@ -334,7 +334,7 @@ impl App {
 .max_height(300.)
 .show(ui, |ui| {
                 for index in &draft.duplicated {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.label(draft.rows[*index].original.as_str());
                         let label = ui.label(tr("New Activity ID"));
                         ui.text_edit_singleline(&mut draft.rows[*index].proposed)

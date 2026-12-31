@@ -159,7 +159,7 @@ impl MailSettings {
             let revision = self.saved.as_ref().map_or(0, |m| m.revision);
             let proposed = settings.clone();
             let password = Self::password_change(&self.new_password, self.clear_password);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Save"), |ui: &mut eframe::egui::Ui| ui.add_enabled(changed, crate::kit::cmd("Save"))).clicked() {
                     operation = Some(Operation::Save(Change { expected_revision: revision, settings: proposed, password }));
                 }
@@ -173,7 +173,7 @@ impl MailSettings {
             crate::kit::rule(ui);
             crate::theme::strong(ui, tr("Local mail capture"));
             let ready = self.saved.as_ref().is_some_and(|m| m.settings.protocol == Protocol::Smtp) && !changed;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Recipient"));
                 ui.text_edit_singleline(&mut self.recipient);
                 if ui.add_enabled(ready, crate::kit::cmd("Record Test Message")).clicked() {

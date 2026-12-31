@@ -13,6 +13,7 @@ The import page takes files or a whole folder, with its subfolders and ZIP files
 | `.schd` | SAM's own project file, whole |
 | `.xlsx`, `.csv` | A sheet whose headings name the activity and either its start and finish, or its duration with predecessors or a date. A row that only has a name is the title of the rows under it. Up to 2,000 rows |
 
+- A sheet with other headings, or none, is not left out: the page shows its first rows, and you say what each column holds. SAM remembers that for every sheet with the same headings.
 - A file is known by what is in it, not by its name.
 - Projects that relationships tie together in one file go in together, or not at all. A relationship to a project that is not in the file is kept as a date.
 - The same folder can be chosen again. A file that has not changed is left out. A newer one becomes the next version of its project, as long as nobody has worked on that project in SAM. When both have changed, the file's project comes beside SAM's as a copy.

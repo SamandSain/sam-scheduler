@@ -365,10 +365,10 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
         Some(loaded) => {
             if loaded.view.can_post {
                 let post = NewPost { activity_id: activity.to_owned(), body: inner.draft.clone() }.clean();
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let rows = inner.draft.lines().count().clamp(1, 4);
                     let wide = (ui.available_width() - 180.).clamp(120., 640.);
-                    ui.add(egui::TextEdit::multiline(&mut inner.draft).hint_text(tr("Write a comment")).desired_rows(rows).desired_width(wide));
+                    ui.add(egui::TextEdit::multiline(&mut inner.draft).hint_text(tr("Write a comment")).desired_rows(rows).desired_width(crate::kit::within(ui, wide)));
                     if ui.add_enabled(!inner.busy && post.is_ok(), crate::kit::cmd("Post comment")).clicked() {
                         if let Ok(post) = &post {
                             actions.push(Action::Post(post.clone()));
@@ -386,7 +386,7 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
             }
             egui::ScrollArea::vertical().id_salt("discussion-posts").max_height(260.).auto_shrink([false, true]).show(ui, |ui| {
                 for post in &loaded.view.posts {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         crate::theme::strong(ui, &post.author);
                         ui.small(crate::rate_display::moment(&post.posted_at));
                         if post.seq > loaded.seen_before && me != Some(post.author.as_str()) {
@@ -409,7 +409,7 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
         crate::theme::strong(ui, tr("Owner"));
         ui.label(owner.as_deref().unwrap_or(if read { tr("No owner") } else { "…" }));
         if !editor { return; }
-        ui.add(egui::TextEdit::singleline(&mut inner.owner_draft).hint_text(tr("Account ID")).desired_width(crate::layout::W_MEDIUM));
+        ui.add(egui::TextEdit::singleline(&mut inner.owner_draft).hint_text(tr("Account ID")).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)));
         let wanted = inner.owner_draft.trim().to_owned();
         let can_assign = !inner.busy && read && !wanted.is_empty() && owner.as_deref() != Some(wanted.as_str());
         if ui.add_enabled(can_assign, crate::kit::cmd("Assign owner")).clicked() {

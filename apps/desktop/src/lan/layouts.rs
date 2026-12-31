@@ -315,7 +315,7 @@ impl Panel {
             });
             let mut approve = false;
             let mut cancel = false;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = if review.request.scope == Scope::Project { "Approve and save shared layout" } else { "Approve and save layout" };
                 approve = ui.add_enabled(!self.busy(), egui::Button::new(told(label))).clicked();
                 cancel = ui.button(tr("Cancel review")).clicked();
@@ -336,7 +336,7 @@ impl Panel {
             ui.small(told(notice));
         }
         ui.separator();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.button(tr("Back to the layout editor")).clicked() {
                 exit = Exit::Back;
             }

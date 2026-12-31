@@ -354,8 +354,8 @@ impl Wizard {
             crate::layout::form_grid(("new-project-page", step)).num_columns(2).show(ui, |ui| match step {
                 0 => {
                     let caption = ui.label(tr("EPS"));
-                    ui.horizontal(|ui| {
-                        ui.add_enabled(false, egui::TextEdit::singleline(&mut eps_label(choices, self.request.placement.as_ref())).hint_text(tr("No EPS chosen yet")).cell_width(300.))
+                    crate::kit::row(ui, |ui| {
+                        ui.add_enabled(false, egui::TextEdit::singleline(&mut eps_label(choices, self.request.placement.as_ref())).hint_text(tr("No EPS chosen yet")).cell_width((crate::kit::within(ui, 410.) - 110.).min(300.)))
 .labelled_by(caption.id);
                         open_picker |= ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text(tr("Select EPS: the enterprise folder the project is created in")).clicked();
                     });
@@ -364,7 +364,7 @@ impl Wizard {
                 1 => {
                     for (label, value) in [("Project ID", &mut self.request.id), ("Project Name", &mut self.request.name)] {
                         let caption = ui.label(told(label));
-                        let field = ui.add(egui::TextEdit::singleline(value).cell_width(300.)).labelled_by(caption.id);
+                        let field = ui.add(egui::TextEdit::singleline(value).cell_width(crate::kit::within(ui, 300.))).labelled_by(caption.id);
                         if label == "Project ID" { crate::kit::first_field(ui, &field); }
                         ui.end_row();
                     }
@@ -383,7 +383,7 @@ impl Wizard {
                 3 => {
                     let caption = ui.label(tr("Responsible Manager"));
                     let selected = choices.managers.iter().find(|(id, _)| Some(id) == self.request.manager.as_ref());
-                    egui::ComboBox::from_id_salt("new-project-manager").selected_text(selected.map_or("", |(_, name)| name)).width(300.)
+                    egui::ComboBox::from_id_salt("new-project-manager").selected_text(selected.map_or("", |(_, name)| name)).width(crate::kit::within(ui, 300.))
 .show_ui(ui, |ui| {
                             ui.selectable_value(&mut self.request.manager, None, "");
                             for (id, name) in &choices.managers { ui.selectable_value(&mut self.request.manager, Some(id.clone()), word(name)); }
@@ -392,7 +392,7 @@ impl Wizard {
                 }
                 _ => {
                     let caption = ui.label(tr("Rate Type"));
-                    egui::ComboBox::from_id_salt("new-project-rate-type").selected_text(word(&choices.rates[usize::from(self.request.rate_type.clamp(1, 5) - 1)])).width(300.)
+                    egui::ComboBox::from_id_salt("new-project-rate-type").selected_text(word(&choices.rates[usize::from(self.request.rate_type.clamp(1, 5) - 1)])).width(crate::kit::within(ui, 300.))
 .show_ui(ui, |ui| {
                             for (index, name) in choices.rates.iter().enumerate() {
                                 ui.selectable_value(&mut self.request.rate_type, index as u8 + 1, word(name));
@@ -466,7 +466,7 @@ impl Wizard {
             crate::layout::form_grid("select-eps-add").num_columns(2).show(ui, |ui| {
                 for (label, value) in [("EPS ID", id), ("EPS Name", name)] {
                     let caption = ui.label(told(label));
-                    let field = ui.add(egui::TextEdit::singleline(value).cell_width(240.)).labelled_by(caption.id);
+                    let field = ui.add(egui::TextEdit::singleline(value).cell_width(crate::kit::within(ui, 240.))).labelled_by(caption.id);
                     if label == "EPS ID" { crate::kit::first_field(ui, &field); }
                     ui.end_row();
                 }
@@ -477,7 +477,7 @@ impl Wizard {
         }
         let mut select = false;
         let mut cancel = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             select = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Select"), |ui: &mut eframe::egui::Ui| ui.add_enabled(picker.selected.is_some(), crate::kit::cmd("Select"))).clicked();
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Add"), |ui: &mut eframe::egui::Ui| ui.add_enabled(choices.can_add_eps && picker.adding.is_none(), crate::kit::cmd("Add")))
 .on_disabled_hover_text(tr("Your account does not manage an EPS on the server. An administrator adds EPS nodes in Enterprise > Enterprise Project Structure.")).clicked()

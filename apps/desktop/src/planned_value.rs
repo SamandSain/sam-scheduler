@@ -194,12 +194,12 @@ impl App {
                     &r.request.baseline_id[..12.min(r.request.baseline_id.len())]
 )))
 .with_hint(&r.request.baseline_id);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.selectable_value(&mut view.wbs, false, tr("Activity details"));
                     ui.selectable_value(&mut view.wbs, true, tr("Frozen WBS"));
                 });
                 if view.wbs {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.selectable_value(&mut view.subtree, false, tr("Direct activities"));
                         ui.selectable_value(&mut view.subtree, true, tr("Inclusive subtree"));
                     });
@@ -276,7 +276,7 @@ impl App {
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New planned-value report path", f32::INFINITY).labelled_by(label.id);
         ui.small(tr("JSON includes both WBS scopes and every activity row with its reason, whatever the view. An existing file is never replaced."));
         let (mut close, mut outcome) = (false, None);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(valid.is_ok(), crate::kit::cmd("Export planned value"))
 .clicked()

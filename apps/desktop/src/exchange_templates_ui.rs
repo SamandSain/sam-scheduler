@@ -149,7 +149,7 @@ impl State {
                         }
                     }
                 });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Name"));
                 ui.text_edit_singleline(&mut self.name);
                 egui::ComboBox::from_label(tr("Family"))
@@ -174,7 +174,7 @@ impl State {
             let label = ui.label(tr("Template settings"));
             ui.add(
                 egui::TextEdit::multiline(&mut self.settings)
-.desired_width(470.)
+.desired_width(crate::kit::within(ui, 470.))
 .desired_rows(7),
 )
 .labelled_by(label.id);

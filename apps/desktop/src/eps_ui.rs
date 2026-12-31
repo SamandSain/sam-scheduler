@@ -151,7 +151,7 @@ impl Mode {
 }
 
 fn labelled_edit(ui: &mut egui::Ui, caption: &str, value: &mut String, enabled: bool) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let label = ui.label(told(caption));
         ui.add_enabled(enabled, egui::TextEdit::singleline(value)).labelled_by(label.id);
     });
@@ -327,15 +327,15 @@ impl Editor {
                 let under = selected.clone().filter(|id| saved.nodes.contains_key(id));
                 let on = selected.is_some() && pending.is_none();
                 let can_paste = clip.is_some() && pending.is_none();
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     ui.vertical(|ui| {
                         crate::kit::display_caption(ui, "Display: EPS");
                         // The tree: EPS ID and EPS Name, indented by level; a row click selects it. As wide as the column
                         // (the fields under it), as the reference's (r18 walk: the list stopped short of its Display bar and fields).
                         let list_w = crate::kit::column_fill(ui, 420. + 2. * crate::layout::SP_SM + 3.) - 2. * crate::layout::SP_SM - 3.;
                         let tree_frame = crate::layout::group_frame(ui).show(ui, |ui| {
-                            ui.set_width(list_w);
-                            ui.horizontal(|ui| {
+                            crate::kit::set_width(ui, list_w);
+                            crate::kit::row(ui, |ui| {
                                 crate::theme::left_cell(ui, [150., 18.], egui::Label::new(egui::RichText::new(tr("EPS ID")).family(crate::theme::semibold_family())));
                                 ui.label(egui::RichText::new(tr("EPS Name")).family(crate::theme::semibold_family()));
                             });
@@ -378,7 +378,7 @@ impl Editor {
                         crate::compat_dictionary::mark_grid(ui, tree_frame.response.rect, "EPS");
                         // The selected node's fields under the tree, edited in place.
                         let node = selected.as_ref().and_then(|id| saved.nodes.get(id).map(|n| (id.clone(), n.clone())));
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("EPS ID"));
                             match (pending.as_mut(), &node) {
                                 (Some(p), _) => {
@@ -428,7 +428,7 @@ impl Editor {
                                 }
                             }
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("Responsible Manager"));
                             // The OBS element chosen for this node (the OBS dialog's EPS responsible managers).
                             // The root's manager is kept under the OBS's root key, as Projects > Details keeps it.
@@ -455,7 +455,7 @@ impl Editor {
                             let help_key = egui::Id::new("eps-manager-help");
                             let mut help = ui.ctx().data(|d| d.get_temp::<bool>(help_key)).unwrap_or(false);
                             let window = crate::theme::Modal::new(egui::Id::new("eps-select-manager")).show(ui.ctx(), |ui| {
-                                ui.set_min_width(300.);
+                                crate::kit::set_min_width(ui, 300.);
                                 crate::theme::heading(ui, "Select Responsible Manager");
                                 crate::kit::display_menu(ui, "Display: Current EPS/Projects", |ui| {
                                     if ui.add(crate::kit::cmd("Remove Manager")).clicked() {
@@ -464,9 +464,9 @@ impl Editor {
                                         ui.close();
                                     }
                                 });
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     ui.add_space(70.);
-                                    let typed = ui.add(egui::TextEdit::singleline(&mut find).desired_width(crate::layout::W_MEDIUM)).on_hover_text(tr("Type to find an OBS element"));
+                                    let typed = ui.add(egui::TextEdit::singleline(&mut find).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).on_hover_text(tr("Type to find an OBS element"));
                                     if typed.changed() && !find.trim().is_empty() {
                                         let word = find.trim().to_lowercase();
                                         if let Some((_, id)) = obs.tree().into_iter().find(|(_, id)| obs.nodes.get(id).is_some_and(|n| n.name.to_lowercase().contains(&word))) {
@@ -474,9 +474,9 @@ impl Editor {
                                         }
                                     }
                                 });
-                                ui.horizontal_top(|ui| {
+                                crate::kit::beside(ui, |ui| {
                                     let tree = crate::theme::group_box(ui, |ui| {
-                                        ui.set_min_size(egui::vec2(238., 208.));
+                                        crate::kit::set_min_size(ui, egui::vec2(238., 208.));
                                         crate::theme::strong(ui, tr("OBS Name"));
                                         egui::ScrollArea::vertical().id_salt("eps-manager-tree").max_height(190.).show(ui, |ui| {
                                             for (depth, id) in obs.tree() {
@@ -535,7 +535,7 @@ impl Editor {
                         }
                         if *confirm_delete && let Some((id, n)) = &node {
                             // asks before it deletes.
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 ui.label(trs(format!("Delete EPS node {id} ({}) and everything under it?", n.name)));
                                 // Enter answers Yes, the standard default button of the question.
                                 if ui.add(crate::kit::cmd("Yes")).clicked() || crate::dialogs::enter_pressed(ui) {

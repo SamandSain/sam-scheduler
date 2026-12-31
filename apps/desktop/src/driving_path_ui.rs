@@ -96,10 +96,10 @@ impl DrivingPath {
         let width = crate::kit::beside_commands(ui, WIDTH);
         // What the choices, the captions and the words leave the two lists, in rows.
         let most = (((room.y - 300.) / 2. / kit::ROW_H) as usize).clamp(3, 8) - 1;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(width);
+                crate::kit::set_width(ui, width);
                 self.choices(app, ui);
                 match &self.result {
                     None => {
@@ -130,7 +130,7 @@ impl DrivingPath {
                 }
                 if let Some(path) = &mut self.export {
                     ui.add_space(SP_SM);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let caption = ui.label(tr("File (.pdf, .html or .xlsx)"));
                         let w = crate::layout::Width::Long.points(ui);
                         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "Export Driving Path", w).labelled_by(caption.id);
@@ -182,12 +182,12 @@ impl DrivingPath {
 
     fn choices(&mut self, app: &App, ui: &mut egui::Ui) {
         let names = |id: &str| app.session.as_ref().and_then(|s| s.document().activity_names.get(id).cloned()).unwrap_or_default();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = ui.label(tr("Activity"));
             let shown = if self.activity.is_empty() { "Choose an activity".to_owned() } else { format!("{} {}", self.activity, names(&self.activity)) };
             let mut chosen = None;
-            egui::ComboBox::from_id_salt("driving-activity").selected_text(word(shown)).width(360.).height(320.).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| {
-                let find = ui.add(egui::TextEdit::singleline(&mut self.find).hint_text(tr("Find an ID or a name")).desired_width(340.));
+            egui::ComboBox::from_id_salt("driving-activity").selected_text(word(shown)).width(crate::kit::within(ui, 360.)).height(320.).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| {
+                let find = ui.add(egui::TextEdit::singleline(&mut self.find).hint_text(tr("Find an ID or a name")).desired_width(crate::kit::within(ui, 340.)));
                 find.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, tr("Find an activity")));
                 let wanted = self.find.trim().to_lowercase();
                 let activities = app.session.iter().flat_map(|s| &s.document().input.activities);
@@ -217,12 +217,12 @@ impl DrivingPath {
         ui.add_space(SP_SM);
         let before = (self.way, self.near);
         kit::option_group(ui, "Trace", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(&mut self.way, Way::Back, tr("Back: what drives it"));
                 ui.radio_value(&mut self.way, Way::Forward, tr("Forward: what it drives"));
                 ui.radio_value(&mut self.way, Way::Both, tr("Both"));
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.checkbox(&mut self.near, tr("Also show near-driving work within"));
                 let days = ui.add_enabled(self.near, egui::TextEdit::singleline(&mut self.near_days).desired_width(40.));
                 days.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, tr("Working days")));

@@ -168,7 +168,7 @@ impl AdminDiagnostics {
             editor.value.clear();
             changed = true;
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for operation in table.operations {
                 changed |= ui.radio_value(&mut editor.operation, *operation, told(operation_label(*operation))).changed();
             }
@@ -194,7 +194,7 @@ impl AdminDiagnostics {
                 editor.column = column;
                 ui.end_row();
                 ui.label(tr("New value"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     changed |= ui.add_enabled(!editor.empty, egui::TextEdit::singleline(&mut editor.value)).changed();
                     changed |= ui.checkbox(&mut editor.empty, tr("Empty")).changed();
                 });
@@ -220,7 +220,7 @@ impl AdminDiagnostics {
         let base_matches = editor.base.as_ref().is_some_and(|base| key.iter().all(|(name, value)| base.get(name) == Some(value)));
         let actor = self.user_name.trim().to_owned();
         let mut request = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if needs_base && ui.add_enabled(key_complete, crate::kit::cmd("Read Current Row")).clicked() {
                 editor.reviewed = None;
                 request = Some(AdminRequest::ReadRow { table: table.name.to_owned(), key: key.clone() });
@@ -287,7 +287,7 @@ impl AdminDiagnostics {
     }
 
     fn show_identity(&mut self, ui: &mut egui::Ui, catalog: Option<&Catalog>) {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Enterprise user name"));
             let edited = ui.add(egui::TextEdit::singleline(&mut self.user_name)).labelled_by(label.id).changed();
             if edited {

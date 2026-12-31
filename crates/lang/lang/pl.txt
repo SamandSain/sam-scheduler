@@ -666,6 +666,9 @@ SAM Scheduler {}\nSystem operacyjny: przeglądarka internetowa
 Version {}
 Wersja {}
 
+Made for {}
+Wykonano dla: {}
+
 Plan, schedule and track projects.
 Planowanie, harmonogramowanie i śledzenie projektów.
 
@@ -3135,11 +3138,11 @@ Włączony jest widok kontroli harmonogramu: wyświetlane są tylko zadania ozna
 No activities match this check.
 Żadne zadanie nie pasuje do tej kontroli.
 
-Not scheduled yet. Press F9 to schedule.
-Harmonogram jeszcze nieprzeliczony. Naciśnij F9, aby go przeliczyć.
-
 Not scheduled yet. Tap here to schedule.
 Harmonogram jeszcze nieprzeliczony. Dotknij tutaj, aby go przeliczyć.
+
+Not scheduled yet. Press F9 to schedule.
+Harmonogram jeszcze nieprzeliczony. Naciśnij F9, aby go przeliczyć.
 
 Apply Actuals
 Zastosuj dane rzeczywiste
@@ -5709,6 +5712,9 @@ Publikowanie witryny projektu zapisuje folder stron internetowych, czego przegl�
 Opening a database file is not available in the browser.
 Otwieranie pliku bazy danych jest niedostępne w przeglądarce.
 
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+Baza danych znajduje się w Twojej sieci, gdzie przeglądarka nie ma do niej dostępu. Użyj programu SAM na komputerze w tej sieci; projekty i tak trafią do SAM Cloud.
+
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 Wyślij projekt otwiera program pocztowy tego komputera, czego przeglądarka nie potrafi. Użyj Plik > Eksportuj... i dołącz pobrany plik do wiadomości e-mail.
 
@@ -7333,10 +7339,10 @@ Fixed units/time (h/h)
 Stałe jednostki/czas (h/h)
 
 Enter a positive decimal such as 1.50. Schedule requires a rate for every assignment. Commit saves the change.
-Wpisz dodatnią liczbę dziesiętną, np. 1.50. Przeliczenie harmonogramu wymaga stawki w każdym przydziale. Zatwierdź zapisuje zmianę.
+Wpisz dodatnią liczbę dziesiętną, na przykład 1.50. Przeliczenie harmonogramu wymaga stawki w każdym przydziale. Zatwierdź zapisuje zmianę.
 
 Positive decimal, for example 1.50. Clear the checkbox to remove the rate. Units, duration and activity type stay unchanged. Commit saves the change.
-Dodatnia liczba dziesiętna, np. 1.50. Wyczyść pole wyboru, aby usunąć stawkę. Jednostki, czas trwania i typ zadania pozostają bez zmian. Zatwierdź zapisuje zmianę.
+Dodatnia liczba dziesiętna, na przykład 1.50. Wyczyść pole wyboru, aby usunąć stawkę. Jednostki, czas trwania i typ zadania pozostają bez zmian. Zatwierdź zapisuje zmianę.
 
 Fixed rate settings applied. Commit saves the project.
 Zastosowano ustawienia stałej stawki. Zatwierdzenie zapisuje projekt.
@@ -9342,6 +9348,12 @@ Zatwierdzono zmiany WBS. Aby je zobaczyć, odśwież projekt ({}).
 Committed {} WBS row changes.
 Zatwierdzone zmiany wierszy WBS: {}.
 
+Not imported:
+Nie zaimportowano:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Ten serwer ma starszą wersję SAM, która nie może zastąpić projektu plikiem tego rodzaju. Wybierz Dodaj jako kopię albo poproś o aktualizację serwera.
+
 Choose a file name for the export.
 Wybierz nazwę pliku eksportu.
 
@@ -9399,9 +9411,6 @@ Wybierz plik do zaimportowania.
 A project with that ID already exists. Import does not overwrite existing projects.
 Projekt z takim ID już istnieje. Import nie zastępuje istniejących projektów.
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} jest już w tym obszarze roboczym, więc ta kopia zostaje dodana jako nowy projekt {}.
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): zadania: {}, zależności: {}, kalendarze: {}, zadania sumaryczne jako WBS: {}
 
@@ -9453,6 +9462,21 @@ Projekt SAM, tabela harmonogramu i pliki źródłowe...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Ten projekt jest udostępniony: plik powstaje z jego zapisanej wersji, a nie z niezatwierdzonych zmian.
 
+All tasks with other dates: {}
+Wszystkie zadania z innymi datami: {}
+
+Task
+Zadanie
+
+In the file
+W pliku
+
+In SAM
+W SAM
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: od {} do {} w pliku, od {} do {} w SAM
+
 Fields of the file that SAM does not use: {}
 Pola pliku, których SAM nie używa: {}
 
@@ -9480,26 +9504,11 @@ Zmień plik lub ustawienia
 Import Project
 Importuj projekt
 
-Created {}.
-Utworzono {}.
-
-In the file
-W pliku
-
-All tasks with other dates: {}
-Wszystkie zadania z innymi datami: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: od {} do {} w pliku, od {} do {} w SAM
-
 Replaced {}. Revision History keeps the version before.
 Zastąpiono {}. Historia rewizji zachowuje poprzednią wersję.
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-Ten serwer ma starszą wersję SAM, która nie może zastąpić projektu plikiem tego rodzaju. Wybierz Dodaj jako kopię albo poproś o aktualizację serwera.
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-Z planami bazowymi projekt byłby większy, niż SAM przechowuje. Najpierw usuń plan bazowy albo dodaj plik jako kopię.
+Created {}.
+Utworzono {}.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF zawiera tylko bieżący harmonogram. Twoje plany bazowe pozostają w SAM.
@@ -12123,6 +12132,12 @@ Pierwsze kroki
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 Skróty: Ctrl+N Nowy, Ctrl+O Otwórz, F9 Przelicz harmonogram, F10 Zatwierdź, Ctrl+W Zamknij, Insert Dodaj, Delete Usuń, Ctrl+Z Cofnij, Ctrl+Y Ponów.\n\nObszar roboczy to folder z Twoimi projektami. Użyj Plik > Nowy, aby utworzyć projekt, i Plik > Otwórz, aby otworzyć go ponownie. Cztery główne widoki to Projekty, Zadania, WBS i Zasoby; przełącza się je kartami u góry. Wszystko działa na tym komputerze.
 
+Coming from Microsoft Project
+Dla osób przechodzących z Microsoft Project
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+Otwórz plik poleceniem Plik > Importuj > Microsoft Project albo upuść go na okno. Plik > Eksportuj ponownie zapisuje .mpp, więc inni mogą dalej pracować w Microsoft Project.\n\nTe same rzeczy mają tu inne nazwy. Zadanie sumaryczne to element WBS, a jego pasek obejmuje to, co jest pod nim. Zapas czasu to zapas. Arkusz zasobów to widok Zasoby, a to, co widać po dwukrotnym kliknięciu zadania, znajduje się pod tabelą.\n\nPisz w tabeli tak jak zwykle: Enter przechodzi w dół, Tab w prawo, F2 edytuje, Insert dodaje, a Delete usuwa. Czas trwania 0 tworzy kamień milowy. Ctrl+D wypełnia w dół, a wiersze skopiowane w Excelu można wkleić. Zadania skopiowane przez Ctrl+C są wklejane do grupy zaznaczonego zadania.\n\nPowiązania: wpisz 3FS+2d w kolumnie Poprzedniki, gdzie 3 to ID zadania albo numer wiersza, a kilka powiązań rozdziel przecinkiem. W pliku z Microsoft Project każde zadanie zachowuje tamtejszy identyfikator jako ID zadania. Widok > Kolumny > Dostosuj pokazuje tę kolumnę, a Widok > Numery wierszy pokazuje numery. Ctrl+F2 łączy zaznaczone zadania jedno po drugim, Ctrl+Shift+F2 usuwa powiązania, a na wykresie rysujesz powiązanie od jednego paska do drugiego.\n\nZasoby: wpisz nazwy w kolumnie Zasoby, rozdzielając je przecinkiem. Crew[50%] pracuje przez połowę czasu, Concrete[20] to ilość materiału, a nazwa, której nikt jeszcze nie ma, to nowy zasób, który SAM pokaże przed zapisaniem.\n\nPodsumowania: zaznacz zadania i naciśnij Alt+Shift+strzałka w prawo. Zadanie nad nimi staje się ich podsumowaniem, a jego powiązania przechodzą na zadania pod nim. Alt+Shift+strzałka w lewo wyjmuje je z powrotem. Alt+Shift+minus zwija podsumowanie, Alt+Shift+plus je otwiera.\n\nTerminy ostateczne: termin ostateczny to Zakończenie nie później niż w kolumnie Ograniczenie podstawowe, z datą w kolumnie Data ograniczenia podstawowego. Spóźniona praca pokazuje wtedy ujemny zapas.\n\nDaty: projekt z Microsoft Project sam przesuwa daty po każdej zmianie. W projekcie utworzonym w SAM naciśnij F9 albo wybierz Przeliczaj harmonogram automatycznie, gdy zmiana wpływa na daty w oknie Opcje harmonogramu. Ctrl+/ pokazuje mniejsze jednostki na skali czasu, Ctrl+* większe.\n\nZapisywanie: Ctrl+S lub F10 zachowuje projekt w SAM. Plik .mpp pozostaje taki, jaki był, dopóki nie wykonasz eksportu.
+
 Reporting a problem
 Zgłaszanie problemu
 
@@ -12320,6 +12335,12 @@ Importowanie projektu
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 Wybierz rodzaj pliku, następnie to, co wczytać (projekty, tylko zasoby lub tylko role), a potem sam plik. SAM pokazuje zawartość pliku, zanim cokolwiek zostanie dodane, a to, czego nie może przenieść, jest wymieniane, a nie pomijane. Nic się nie zmienia, dopóki nie potwierdzisz importu. Przed każdym importem SAM zapisuje sprawdzoną kopię całego obszaru roboczego w sąsiednim folderze backups\automatic, nazwaną datą i wcześniejszym stanem, i przechowuje dziesięć najnowszych. Plik > Cofnij ostatni import wycofuje ostatni import: dodany przez niego projekt jest usuwany, a zastąpiony wraca do poprzedniego stanu jako nowa rewizja, którą można później przywrócić. Najpierw pyta, podając plik i czas, i odmawia, wyjaśniając dlaczego, jeśli po imporcie ktoś zmienił któryś z tych projektów, aby nie utracić późniejszej pracy. Plik w UTF-8 jest odczytywany jako UTF-8, nawet gdy wybrano Windows-1252, o czym informują notatki importu; podział wiersza wewnątrz notatki jest odczytywany jako część notatki i liczony w notatkach.
+
+Import from a Database
+Importuj z bazy danych
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Wskaż, gdzie jest baza danych, i naciśnij Wyświetl projekty. Zaznacz wybrane projekty: lista pokazuje liczbę czynności, zakończenie i ostatnią zmianę każdego z nich. Ich plany bazowe przychodzą razem z nimi. Wyślij do SAM Cloud umieszcza je na stronie importu Twojej firmy. Tam wybierasz, które zaimportować i kto może je otwierać, i widzisz każde zakończenie obok zakończenia SAM. Możesz też zapisać je jako pliki i otworzyć przez Plik > Importuj. SAM tylko czyta bazę danych i nie zapisuje hasła.
 
 Exporting a project
 Eksportowanie projektu
@@ -14928,6 +14949,27 @@ Resetuj ustawienia Gantta
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 Pasek planu bazowego korzysta z planu bazowego projektu. Ustawienia są zapisywane z układem i nie zmieniają danych projektu.
 
+The list holds every bar SAM can add
+Lista zawiera wszystkie paski, które SAM może dodać
+
+Delete the chosen bar from this layout
+Usuń wybrany pasek z tego układu
+
+Copy From...
+Kopiuj z...
+
+Copy the bars of another layout into this list
+Kopiuj paski innego układu do tej listy
+
+Draw the chosen bar earlier (under the bars after it)
+Rysuj wybrany pasek wcześniej (pod paskami po nim)
+
+Draw the chosen bar later (over the bars before it)
+Rysuj wybrany pasek później (nad paskami przed nim)
+
+Back to SAM's default bars
+Powrót do domyślnych pasków SAM
+
 User Start Date
 Data rozpoczęcia użytkownika
 
@@ -15032,27 +15074,6 @@ Okresy bez pracy zadania
 
 Draw the {} bar thin across the activity's suspended time
 Rysuj pasek {} cienko przez czas wstrzymania zadania
-
-The list holds every bar SAM can add
-Lista zawiera wszystkie paski, które SAM może dodać
-
-Delete the chosen bar from this layout
-Usuń wybrany pasek z tego układu
-
-Copy From...
-Kopiuj z...
-
-Copy the bars of another layout into this list
-Kopiuj paski innego układu do tej listy
-
-Draw the chosen bar earlier (under the bars after it)
-Rysuj wybrany pasek wcześniej (pod paskami po nim)
-
-Draw the chosen bar later (over the bars before it)
-Rysuj wybrany pasek później (nad paskami przed nim)
-
-Back to SAM's default bars
-Powrót do domyślnych pasków SAM
 
 Position
 Położenie
@@ -15936,6 +15957,15 @@ Ukryj pasek narzędzi {}
 No activities to show in the network.
 Brak zadań do pokazania w diagramie.
 
+Zoom out
+Pomniejsz
+
+Zoom in
+Powiększ
+
+Show All
+Pokaż wszystko
+
 The wizard choice applies to this session only; it was not saved: {}
 Wybór kreatora dotyczy tylko tej sesji; nie został zapisany: {}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 Host[:port]/nazwa usługi
 
+Read timeout for locks (seconds)
+Limit czasu odczytu dla blokad (sekundy)
+
 Open Enterprise database
 Otwórz bazę danych Enterprise
 
@@ -16613,9 +16646,6 @@ Samodzielna SQLite
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-Limit czasu odczytu dla blokad (sekundy)
 
 List Projects
 Wyświetl projekty
@@ -16691,6 +16721,63 @@ Podgląd: wiersze do zapisania: {} ({}). Niczego jeszcze nie zapisano.
 
 Enterprise database read ended before returning a result
 Odczyt bazy danych Enterprise zakończył się bez zwrócenia wyniku
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Ten serwer ma starszą wersję SAM, która nie może przyjąć kilku projektów naraz. Zapisz je zamiast tego jako pliki.
+
+Projects sent to {}: {}. Choose there which ones to import.
+Projekty wysłane do {}: {}. Tam wybierz, które zaimportować.
+
+Projects saved in {}: {}
+Projekty zapisane w {}: {}
+
+Could not be read: {}
+Nie udało się odczytać: {}
+
+Back to the list
+Powrót do listy
+
+SAM only reads the database. Nothing in it changes.
+SAM tylko czyta bazę danych. Nic się w niej nie zmienia.
+
+Database file
+Plik bazy danych
+
+{} of {}
+{} z {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM nie zna tego rodzaju bazy danych. Wybierz bazę danych swojego programu do planowania.
+
+There is no such file.
+Nie ma takiego pliku.
+
+Find a project
+Znajdź projekt
+
+Clear selection
+Wyczyść zaznaczenie
+
+Select All
+Zaznacz wszystko
+
+Last changed
+Ostatnia zmiana
+
+Projects selected: {}
+Wybrane projekty: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Aby wysłać je do SAM Cloud, otwórz program SAM Cloud i zaloguj się.
+
+Send to SAM Cloud
+Wyślij do SAM Cloud
+
+Save as files instead
+Zapisz zamiast tego jako pliki
+
+Save the files
+Zapisz pliki
 
 Chart View
 Widok diagramu
@@ -17973,9 +18060,6 @@ Strona jest za krótka na jeden wiersz w tej skali; zmniejsz skalę lub margines
 The margins, header and footer leave less than one inch of paper to print on.
 Marginesy, nagłówek i stopka pozostawiają mniej niż cal papieru do drukowania.
 
-Task
-Zadanie
-
 Milestone
 Kamień milowy
 
@@ -18242,12 +18326,6 @@ Następna strona
 
 Last page
 Ostatnia strona
-
-Zoom in
-Powiększ
-
-Zoom out
-Pomniejsz
 
 Page {} of {}
 Strona {} z {}
@@ -18665,9 +18743,6 @@ Z budowy
 
 From the sheet
 Z arkusza
-
-In SAM
-W SAM
 
 {} {} ({}, row {}): {}
 {} {} ({}, wiersz {}): {}
@@ -21525,8 +21600,14 @@ Plan bazowy, przedłożenie
 Add to Submission &Pack
 Dodaj do &pakietu przedłożenia
 
+The Submission Pack holds SAM's own reports.
+Pakiet przedłożenia zawiera własne raporty SAM.
+
 {} goes into this project's next Submission Pack.
 {} trafia do następnego pakietu przedłożenia tego projektu.
+
+Run asks where to save the .{} file.
+Uruchom pyta, gdzie zapisać plik .{}.
 
 Since the last submission
 Od ostatniego przedłożenia
@@ -21611,6 +21692,9 @@ Dopasuj &szerokość
 
 Save as &PDF...
 Zapisz jako P&DF...
+
+Choose a report first.
+Najpierw wybierz raport.
 
 Project(s) to schedule
 Projekty do przeliczenia
@@ -21873,6 +21957,9 @@ Niezalogowany
 Signed out of {}.
 Wylogowano z {}.
 
+Signing in…
+Logowanie…
+
 Signed in to {} as {}.
 Zalogowano do {} jako {}.
 
@@ -21911,9 +21998,6 @@ Tylko gdy serwer ma skonfigurowane logowanie przez katalog; w razie wątpliwośc
 
 Finish signing in in your browser, then come back here.
 Dokończ logowanie w przeglądarce, a następnie wróć tutaj.
-
-Signing in…
-Logowanie…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 Hasło jest przesyłane do serwera szyfrowanym połączeniem i nie jest przechowywane na tym komputerze.
@@ -23541,99 +23625,6 @@ Kopiowanie i usuwanie projektów
 Using reflection projects
 Korzystanie z kopii roboczych projektów
 
-Review Status, then F10 commits the results.
-Przejrzyj Stan, a następnie F10 zatwierdza wyniki.
-
-Review Status; the results are kept in this browser.
-Przejrzyj Stan; wyniki są przechowywane w tej przeglądarce.
-
-F9 recalculates; F10 commits.
-F9 przelicza; F10 zatwierdza.
-
-F9 recalculates; your work is kept in this browser.
-F9 przelicza; praca jest przechowywana w tej przeglądarce.
-
-F9 recalculates and F10 commits
-F9 przelicza, a F10 zatwierdza
-
-F9 recalculates and your work is kept in this browser
-F9 przelicza, a praca jest przechowywana w tej przeglądarce
-
-F10 commits them together.
-F10 zatwierdza je razem.
-
-They are kept in this browser.
-Są przechowywane w tej przeglądarce.
-
-Review it, then Commit saves it;
-Sprawdź to, a potem Zatwierdź to zapisuje;
-
-Review it; it is kept in this browser;
-Sprawdź to; jest przechowywane w tej przeglądarce;
-
-Review it, then Commit saves.
-Sprawdź to, a potem Zatwierdź zapisuje.
-
-Review it; the change is kept in this browser.
-Sprawdź to; zmiana jest przechowywana w tej przeglądarce.
-
-Commit (F10) saves it;
-Zatwierdź (F10) to zapisuje;
-
-It is kept in this browser;
-Jest przechowywane w tej przeglądarce;
-
-Commit (F10) saves them;
-Zatwierdź (F10) je zapisuje;
-
-They are kept in this browser;
-Są przechowywane w tej przeglądarce;
-
-Commit (F10) saves it.
-Zatwierdź (F10) to zapisuje.
-
-It is kept in this browser.
-Jest przechowywane w tej przeglądarce.
-
-Commit saves it;
-Zatwierdź to zapisuje;
-
-Commit saves them;
-Zatwierdź je zapisuje;
-
-Commit saves it.
-Zatwierdź to zapisuje.
-
-Commit saves them.
-Zatwierdź je zapisuje.
-
-Commit saves the project.
-Zatwierdzenie zapisuje projekt.
-
-The project is kept in this browser.
-Projekt jest przechowywany w tej przeglądarce.
-
-Commit saves changes
-Zatwierdź zapisuje zmiany
-
-The change is kept in this browser
-Zmiana jest przechowywana w tej przeglądarce
-
-Commit saves.
-Zatwierdź zapisuje.
-
-Commit to keep it.
-Zatwierdź, aby to zachować.
-
-Commit to keep them.
-Zatwierdź, aby je zachować.
-
-Commit keeps it.
-Zatwierdź to zachowuje.
-
-Commit keeps them.
-Zatwierdź je zachowuje.
-
 F10 commits
 F10 zatwierdza
 
@@ -23642,6 +23633,9 @@ Zatwierdź zapisuje
 
 Commit keeps
 Zatwierdź zachowuje
+
+Your work is kept in this browser.
+Praca jest przechowywana w tej przeglądarce.
 
 Managing projects and backups
 Zarządzanie projektami i kopiami zapasowymi
@@ -23667,6 +23661,9 @@ Korzystanie z historii rewizji
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 Ta przeglądarka nie zachowała pracy dla SAM (może to powodować przeglądanie prywatne). SAM działa, ale po opuszczeniu strony nic nie zostaje.
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+Nie udało się pobrać {} z samandsain.com. Otwórz łącze ponownie albo otwórz własny plik.
+
 Nothing to refresh: the project is held in this browser.
 Nie ma czego odświeżać: projekt jest przechowywany w tej przeglądarce.
 
@@ -23675,6 +23672,12 @@ Aby opuścić SAM, zamknij tę kartę przeglądarki. Praca jest przechowywana w 
 
 {} could not be opened: {}
 Nie można otworzyć {}: {}
+
+The page you came from is closed. Open the exercise there again.
+Strona, z której przychodzisz, jest zamknięta. Otwórz tam ćwiczenie jeszcze raz.
+
+Handed in. The page you came from has your schedule.
+Oddano. Strona, z której przychodzisz, ma Twój harmonogram.
 
 Created {}. It is kept in this browser as you work.
 Utworzono {}. Jest przechowywany w tej przeglądarce w trakcie pracy.
@@ -24927,8 +24930,11 @@ Obliczenia
 Step 3 of 3 · How each update is calculated and how each window is split
 Krok 3 z 3 · Jak obliczana jest każda aktualizacja i jak dzielone jest każde okno
 
-{}: the analysis is ready and {}.
-{}: analiza jest gotowa i {}.
+{}: the analysis is ready and kept in this browser.
+{}: analiza jest gotowa i przechowywana w tej przeglądarce.
+
+{}: the analysis is ready and saved with the workspace.
+{}: analiza jest gotowa i zapisana z obszarem roboczym.
 
 {} is shown but could not be saved: {}
 {} jest wyświetlane, ale nie można tego zapisać: {}
@@ -25650,63 +25656,6 @@ Importuj...
 Import from a Database...
 Importuj z bazy danych...
 
-Import from a Database
-Importuj z bazy danych
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM nie zna tego rodzaju bazy danych. Wybierz bazę danych swojego programu do planowania.
-
-There is no such file.
-Nie ma takiego pliku.
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-Wskaż, gdzie jest baza danych, i naciśnij Wyświetl projekty. Zaznacz wybrane projekty: lista pokazuje liczbę czynności, zakończenie i ostatnią zmianę każdego z nich. Ich plany bazowe przychodzą razem z nimi. Wyślij do SAM Cloud umieszcza je na stronie importu Twojej firmy. Tam wybierasz, które zaimportować i kto może je otwierać, i widzisz każde zakończenie obok zakończenia SAM. Możesz też zapisać je jako pliki i otworzyć przez Plik > Importuj. SAM tylko czyta bazę danych i nie zapisuje hasła.
-
-SAM only reads the database. Nothing in it changes.
-SAM tylko czyta bazę danych. Nic się w niej nie zmienia.
-
-Database file
-Plik bazy danych
-
-Find a project
-Znajdź projekt
-
-Clear selection
-Wyczyść zaznaczenie
-
-Last changed
-Ostatnia zmiana
-
-Projects selected: {}
-Wybrane projekty: {}
-
-Send to SAM Cloud
-Wyślij do SAM Cloud
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-Aby wysłać je do SAM Cloud, otwórz program SAM Cloud i zaloguj się.
-
-Save as files instead
-Zapisz zamiast tego jako pliki
-
-Save the files
-Zapisz pliki
-
-Projects sent to {}: {}. Choose there which ones to import.
-Projekty wysłane do {}: {}. Tam wybierz, które zaimportować.
-
-Projects saved in {}: {}
-Projekty zapisane w {}: {}
-
-Could not be read: {}
-Nie udało się odczytać: {}
-
-Back to the list
-Powrót do listy
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-Ten serwer ma starszą wersję SAM, która nie może przyjąć kilku projektów naraz. Zapisz je zamiast tego jako pliki.
-
 Undo Last Import...
 Cofnij ostatni import...
 
@@ -25823,9 +25772,6 @@ Zwiększ wcięcie zadań
 
 Outdent Activities
 Zmniejsz wcięcie zadań
-
-Select All
-Zaznacz wszystko
 
 Replace...
 Zamień...
@@ -25988,9 +25934,6 @@ Kod projektu 24
 
 Add Curtain
 Dodaj kurtynę
-
-Show All
-Pokaż wszystko
 
 Hide All
 Ukryj wszystko
@@ -26684,6 +26627,9 @@ To nie jest harmonogram XER ani XML. Wyeksportuj go ze swojego programu do plano
 
 The file holds no project.
 Ten plik nie zawiera żadnego projektu.
+
+Check a file first.
+Najpierw sprawdź plik.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Zmiany typu zadania lub czasu trwania wymagają kroków Podgląd i Zatwierdź: użyj workspace preview-resources / commit-resources (lub lan preview-resources / commit-resources)
@@ -29067,6 +29013,39 @@ Brak historycznego odwołania do planu bazowego projektu
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 Nieznane ID migawki planu bazowego {}: ten projekt nie ma planu bazowego o tym ID. Listę pokazuje workspace baselines DB PROJECT_ID.
 
+{}: the archive cannot be opened ({}).
+{}: nie można otworzyć archiwum ({}).
+
+{}: the archive cannot be read ({}).
+{}: nie można odczytać archiwum ({}).
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: nie można odczytać nazwy pliku w archiwum ({}).
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: pliki w archiwum są razem zbyt duże. Rozpakuj je i wybierz folder.
+
+{} more cells could not be read.
+Nie udało się odczytać kolejnych komórek: {}.
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+SAM odczytuje tu pliki .mpp, .mpx, .xml, .xer, .schd, .xlsx i .csv.
+
+Its baselines were left out: {}
+Pominięto jego plany bazowe: {}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+To nie jest harmonogram, który SAM potrafi odczytać.
+
+Sheet
+Arkusz
+
+SAM could not calculate the dates yet.
+SAM nie zdołał jeszcze obliczyć dat.
+
 To {}
 Do {}
 
@@ -29474,6 +29453,9 @@ Zadanie {} nie należy do projektu {}
 
 Select a not started or in progress activity to show its critical paths.
 Zaznacz zadanie nierozpoczęte lub w toku, aby pokazać jego ścieżki krytyczne.
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+Ten projekt wyznacza zadania krytyczne według zapasu całkowitego. Najdłuższą ścieżkę obliczono na potrzeby tego raportu z tego samego harmonogramu; w projekcie nic nie zmieniono.
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Najdłuższa ścieżka wymaga najpierw przeliczenia: przelicz projekt, a potem odczytaj najdłuższą ścieżkę.
@@ -30014,9 +29996,6 @@ Podaj co najmniej jedno pole do odczytu
 
 OrderBy takes a field and an optional asc or desc
 OrderBy przyjmuje pole i opcjonalnie asc lub desc
-
-Id
-Id
 
 Timesheet
 Karta czasu pracy
@@ -31758,6 +31737,12 @@ Ustawienia poczty e-mail zmieniły się od tego podglądu. Przejrzyj zmianę pon
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}. Pliku nie zaimportowano.
 
+Baselines read from the file: {}. The first one is the project's baseline.
+Plany bazowe odczytane z pliku: {}. Pierwszy z nich jest planem bazowym projektu.
+
+The file's baselines were left out: {}.
+Pominięto plany bazowe z pliku: {}.
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 Zadania typu Poziom nakładu pracy i Zbiorcze WBS biorą czas trwania z przeliczenia: najpierw przelicz projekt (brak zapisanego obliczenia lub jest nieaktualne); jeśli przeliczanie odrzuci projekt, najpierw popraw to, co wskaże. Nic nie zapisano.
 
@@ -31901,6 +31886,12 @@ Wybierz istniejące zadanie w każdym wierszu ({}) albo usuń wiersz.
 
 Confirm the displayed Planned Start before reviewing the project.
 Przed przejrzeniem projektu potwierdź wyświetlane planowane rozpoczęcie.
+
+The file is project {}, not {}.
+Plik zawiera projekt {}, a nie {}.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Z planami bazowymi projekt byłby większy, niż SAM przechowuje. Najpierw usuń plan bazowy albo dodaj plik jako kopię.
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} nie jest projektem z pliku, więc nie można go dodać jako kopii.
@@ -32120,6 +32111,9 @@ Niezgodność podglądu konwersji. Wykonaj ponownie podgląd konwersji.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 Domyślne wartości SAM dla opcji harmonogramu spoza profilu podglądu bazy danych przedsiębiorstwa
+
+Choose a project first.
+Najpierw wybierz projekt.
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 Ten rodzaj bazy danych przedsiębiorstwa nie ma testowego odcisku, więc nie można oznaczyć go jako testowy.
@@ -32399,9 +32393,6 @@ Pozostało (dni)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 Domyślny kalendarz projektu nie ma godzin w dniu roboczym, więc nie można policzyć pozostałych dni. Najpierw popraw kalendarz.
-
-Sheet
-Arkusz
 
 The workbook could not be written: {}
 Nie można zapisać skoroszytu: {}
@@ -35139,9 +35130,6 @@ Odchylenie zakończenia
 Milestones late
 Spóźnione kamienie milowe
 
-{} of {}
-{} z {}
-
 Finish at this pace
 Zakończenie przy tym tempie
 
@@ -37436,6 +37424,9 @@ Czynność importu wybrano dla {}, a to nie jest projekt z pliku.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 Projekt {} już istnieje w tym obszarze roboczym. Wybierz dla niego Utwórz nowy projekt (dodaje kopię jako {}-1), Zastąp projekt lub Wyklucz z importu; niczego nie zaimportowano. W wierszu poleceń użyj workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, gdzie CHOICES.json zawiera po jednym wyborze na ID projektu, np. {"{}": "replace"} (create_new, replace lub exclude).
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} jest już w tym obszarze roboczym, więc ta kopia zostaje dodana jako nowy projekt {}.
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 Projektu {} nie ma w tym obszarze roboczym, więc nie ma czego zastąpić. Wybierz Utwórz nowy projekt lub Wyklucz z importu.
@@ -44931,6 +44922,9 @@ Na tym komputerze nie ma folderu na ustawienia programu SAM.
 SAM could not write {}: {}
 SAM nie mógł zapisać {}: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+Pęk kluczy komputera Mac nie odpowiedział. Odblokuj go i spróbuj ponownie.
+
 The answer from Sam&Sain Cloud was not valid.
 Odpowiedź z Sam&Sain Cloud była nieprawidłowa.
 
@@ -45038,6 +45032,9 @@ Użyj shared:NAME lub personal:NAME.
 
 Excel catalog template {} was not found.
 Nie znaleziono szablonu katalogu Excel {}.
+
+The server's address cannot be used.
+Nie można użyć adresu serwera.
 
 Read the layout file from the server: {}
 Odczytaj plik układu z serwera: {}
@@ -45734,6 +45731,42 @@ Ten serwer nie ma projektu {}. Aby odzyskać usunięty projekt, przywróć cał�
 
 Project revisions exhausted.
 Wyczerpały się numery rewizji projektu.
+
+Your projects are still on their way. Wait until they are here, then bring more.
+Twoje projekty są jeszcze w drodze. Poczekaj, aż dotrą, a potem przenieś kolejne.
+
+A file has a name SAM cannot keep. Rename it and try again.
+Plik ma nazwę, której SAM nie może zachować. Zmień ją i spróbuj ponownie.
+
+At most {} files can be brought at once. Bring the rest afterwards.
+Jednocześnie można przenieść najwyżej {} plików. Pozostałe przenieś później.
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+Te pliki są razem większe, niż SAM przyjmuje za jednym razem. Pozostałe przenieś później.
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+Na serwerze jest inny projekt z ID jednego z tych projektów. Przenieś go jako kopię albo pomiń.
+
+Projects that are tied to each other cannot be brought as copies.
+Projektów powiązanych ze sobą nie można przenieść jako kopii.
+
+Tick at least one project.
+Zaznacz co najmniej jeden projekt.
+
+There is no table in this file.
+W tym pliku nie ma tabeli.
+
+SAM could not read this file to its end.
+SAM nie zdołał odczytać tego pliku do końca.
+
+There is no project in it.
+Nie ma w nim projektu.
+
+The same project is in {}, with the same data date.
+Ten sam projekt jest w {}, z tą samą datą stanu.
+
+Dig
+Wykop
 
 The saved Admin Categories failed their integrity check.
 Zapisane kategorie administracyjne nie przeszły kontroli integralności.
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 Harbour Street
 
-Dig
-Wykop
-
 A project write came in on a route that needs no write privilege.
 Zapis projektu przyszedł drogą, która nie wymaga uprawnienia do zapisu.
 
@@ -48246,14 +48276,8 @@ MaxUnits zasobu {}
 Resource {} StandardRate
 StandardRate zasobu {}
 
-Resource {} ({}): calendar {} is not a calendar of the file
-Zasób {} ({}): kalendarz {} nie jest kalendarzem z pliku
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-Kalendarz zasobu {}: jego kalendarz bazowy {} nie jest kalendarzem bazowym w tym pliku
-
-Resource calendar {}: base calendar {} is missing
-Kalendarz zasobu {}: brakuje kalendarza bazowego {}
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM nie mógł użyć kalendarza zasobu {}. Pracuje on według kalendarza projektu.
 
 Resource {} ({}): {}
 Zasób {} ({}): {}
@@ -48731,9 +48755,6 @@ Plik nie zawiera kalendarza, który wskazuje projekt; użyto jego pierwszego kal
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 Plik nie zawiera kalendarza dla {}: {}. Używają kalendarza projektu.
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-SAM nie mógł użyć kalendarza zasobu {}. Pracuje on według kalendarza projektu.
 
 {} left out with {} links: {}.{}
 {} pominięto wraz z zależnościami ({}): {}.{}
@@ -51846,6 +51867,48 @@ Wbudowany: Klasyczny harmonogram
 Choose an external application first; the project's name or identifier is typed in the box.
 Najpierw wybierz aplikację zewnętrzną; nazwę lub identyfikator projektu wpisuje się w polu.
 
+Commit (F10) saves it.
+Zatwierdź (F10) to zapisuje.
+
+Commit (F10) saves it;
+Zatwierdź (F10) to zapisuje;
+
+Commit (F10) saves them;
+Zatwierdź (F10) je zapisuje;
+
+Commit keeps it.
+Zatwierdź to zachowuje.
+
+Commit keeps them.
+Zatwierdź je zachowuje.
+
+Commit saves changes
+Zatwierdź zapisuje zmiany
+
+Commit saves it.
+Zatwierdź to zapisuje.
+
+Commit saves it;
+Zatwierdź to zapisuje;
+
+Commit saves the project.
+Zatwierdzenie zapisuje projekt.
+
+Commit saves them.
+Zatwierdź je zapisuje.
+
+Commit saves them;
+Zatwierdź je zapisuje;
+
+Commit saves.
+Zatwierdź zapisuje.
+
+Commit to keep it.
+Zatwierdź, aby to zachować.
+
+Commit to keep them.
+Zatwierdź, aby je zachować.
+
 Compared with: nothing (the first submission)\n
 Porównano z: niczym (pierwsze przedłożenie)\n
 
@@ -51909,6 +51972,21 @@ Wyeksportowano Microsoft Project {} (zadania: {}, zadania sumaryczne: {}, zależ
 External Project Name/Identifier Browse
 Przeglądaj nazwy/identyfikatory projektów zewnętrznych
 
+F10 commits them together.
+F10 zatwierdza je razem.
+
+F9 recalculates and F10 commits
+F9 przelicza, a F10 zatwierdza
+
+F9 recalculates and your work is kept in this browser
+F9 przelicza, a praca jest przechowywana w tej przeglądarce
+
+F9 recalculates; F10 commits.
+F9 przelicza; F10 zatwierdza.
+
+F9 recalculates; your work is kept in this browser.
+F9 przelicza; praca jest przechowywana w tej przeglądarce.
+
 Finishing later than the baseline finish
 Kończące się później niż zakończenie planu bazowego
 
@@ -51926,6 +52004,12 @@ Pomoc > Pomoc online otwiera lokalizację pomocy, którą administrator przechow
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 W wersji próbnej w przeglądarce praca jest na bieżąco przechowywana w tej przeglądarce. Aby zapisać ją jako plik, zainstaluj SAM za darmo lub wykup subskrypcję.
+
+It is kept in this browser.
+Jest przechowywane w tej przeglądarce.
+
+It is kept in this browser;
+Jest przechowywane w tej przeglądarce;
 
 Keep this project on your computer, or share it with your team.
 Zachowaj ten projekt na swoim komputerze lub udostępnij go zespołowi.
@@ -52014,8 +52098,35 @@ Zależności: ustaw je w Szczegóły zadania > Zależności.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Zastąp każde z nich logiką. Gdy data wynika z umowy, użyj ograniczenia Zakończenie nie później niż (lub Rozpoczęcie nie wcześniej niż), aby spóźnienie było widoczne jako ujemny zapas czasu, albo oznacz je jako świadome z podaniem powodu.
 
+Resource calendar {}: base calendar {} is missing
+Kalendarz zasobu {}: brakuje kalendarza bazowego {}
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+Kalendarz zasobu {}: jego kalendarz bazowy {} nie jest kalendarzem bazowym w tym pliku
+
+Resource {} ({}): calendar {} is not a calendar of the file
+Zasób {} ({}): kalendarz {} nie jest kalendarzem z pliku
+
 Resources: assign them in Activity Details > Resources.
 Zasoby: przypisuje się je w Szczegółach zadania > Zasoby.
+
+Review Status, then F10 commits the results.
+Przejrzyj Stan, a następnie F10 zatwierdza wyniki.
+
+Review Status; the results are kept in this browser.
+Przejrzyj Stan; wyniki są przechowywane w tej przeglądarce.
+
+Review it, then Commit saves it;
+Sprawdź to, a potem Zatwierdź to zapisuje;
+
+Review it, then Commit saves.
+Sprawdź to, a potem Zatwierdź zapisuje.
+
+Review it; it is kept in this browser;
+Sprawdź to; jest przechowywane w tej przeglądarce;
+
+Review it; the change is kept in this browser.
+Sprawdź to; zmiana jest przechowywana w tej przeglądarce.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nWersja próbna w przeglądarce
@@ -52137,6 +52248,9 @@ Rzeczywiste rozpoczęcie w arkuszu {}, więc tego zakończenia nie można jeszcz
 The XER file for project {} is attached.\n\n
 W załączniku przesyłam plik XER projektu {}.\n\n
 
+The change is kept in this browser
+Zmiana jest przechowywana w tej przeglądarce
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Najdłuższa ścieżka jest niedostępna: ten projekt wyznacza zadania krytyczne według całkowitego zapasu czasu. Ustaw w opcjach harmonogramu critical_method na longest_path, przelicz ponownie, a potem odczytaj najdłuższą ścieżkę.
 
@@ -52146,6 +52260,9 @@ Lokalizacja pomocy online nie jest jeszcze znana. Administrator ustawia ją w Pr
 The project has no Project Forecast Start Date.
 Projekt nie ma prognozowanego rozpoczęcia.
 
+The project is kept in this browser.
+Projekt jest przechowywany w tej przeglądarce.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Projekt jest przeliczany od daty zakończenia, czego SAM nie importuje. Niczego nie zaimportowano.
 
@@ -52154,6 +52271,12 @@ Projekt jest przeliczany od daty zakończenia; SAM importuje tylko projekty prze
 
 The request stopped before the server answered. Close this window and open it again.
 Żądanie zostało przerwane przed odpowiedzią serwera. Zamknij to okno i otwórz je ponownie.
+
+They are kept in this browser.
+Są przechowywane w tej przeglądarce.
+
+They are kept in this browser;
+Są przechowywane w tej przeglądarce;
 
 This report's definition is not available yet
 Definicja tego raportu nie jest jeszcze dostępna
@@ -52260,17 +52383,5 @@ Rozpoczęte: {}, zakończone: {}, posunięte: {}{}
 {} was downloaded.
 Pobrano {}.
 
-The Submission Pack holds SAM's own reports.
-Pakiet przedłożenia zawiera własne raporty SAM.
-
-Made for {}
-Wykonano dla: {}
-
-Run asks where to save the .{} file.
-Uruchom pyta, gdzie zapisać plik .{}.
-
-Handed in. The page you came from has your schedule.
-Oddano. Strona, z której przychodzisz, ma Twój harmonogram.
-
-The page you came from is closed. Open the exercise there again.
-Strona, z której przychodzisz, jest zamknięta. Otwórz tam ćwiczenie jeszcze raz.
+{}: the analysis is ready and {}.
+{}: analiza jest gotowa i {}.

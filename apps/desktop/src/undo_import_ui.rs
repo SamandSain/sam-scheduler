@@ -96,7 +96,7 @@ impl UndoImport {
             }
         }
         let mut close = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = if self.status.is_some() || self.preview.is_err() { "Close" } else { "Cancel" };
             close = crate::dialogs::column_button(ui, crate::kit::cmd(caption)).clicked();
         });

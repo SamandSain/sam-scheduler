@@ -153,7 +153,7 @@ impl App {
                     ui.label(tr("This project has no resource assignments. Assign resources in Activities > Resources first."));
                 }
                 let options: Vec<(String, String)> = rows.iter().map(|r| (assignment_codes::key(&r.activity_id, &r.resource_id), format!("{} / {}", r.activity_id, r.resource_id))).collect();
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Assignment"));
                     choose(ui, "Assignment", "asg-pick", "Select an assignment", &mut m.assignment, &options, 320.);
                 });
@@ -166,7 +166,7 @@ impl App {
                                 pick.clone_from(held);
                             }
                         }
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(format!("{} | {}", t.id, t.name));
                             let values: Vec<(String, String)> = t.values.iter().map(|v| (v.id.clone(), format!("{} | {}", v.id, v.name))).collect();
                             choose(ui, &format!("Value for {}", t.name), &format!("asg-pick-{}", t.id), "Select a value", pick, &values, 240.);
@@ -193,7 +193,7 @@ impl App {
                 if types.is_empty() {
                     crate::list_dialog::empty_note(ui, "No assignment code types yet. Add one on the Code types and values tab.");
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Code type"));
                     let before = m.view_code.clone();
                     choose(ui, "Code type", "asg-view-code", "Select a code type", &mut m.view_code, &type_options, 260.);
@@ -203,7 +203,7 @@ impl App {
                 });
                 if let Some(t) = types.iter().find(|t| t.id == m.view_code) {
                     let values: Vec<(String, String)> = std::iter::once((String::new(), "(any value)".to_owned())).chain(t.values.iter().map(|v| (v.id.clone(), format!("{} | {}", v.id, v.name)))).collect();
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.label(tr("Filter on value"));
                         choose(ui, "Value", "asg-view-value", "(any value)", &mut m.view_value, &values, 260.);
                         ui.checkbox(&mut m.view_children, tr("Include child values"));
@@ -245,7 +245,7 @@ impl App {
         }
         if m.discard {
             ui.colored_label(COPPER_TEXT, tr("Discard the unsaved entry?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Discard entry")).clicked() {
                     m.clear_type_form();
                     m.clear_value_form();

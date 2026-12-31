@@ -86,7 +86,7 @@ impl App {
                         ui.colored_label(crate::theme::CRITICAL, trs(format!("Auto-numbering unavailable: {error}")));
                     }
                     let caption = ui.label(tr("Activity Name"));
-                    let name = ui.add_sized([crate::layout::W_LONG, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.name)).labelled_by(caption.id);
+                    let name = ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.name)).labelled_by(caption.id);
                     crate::kit::first_field(ui, &name);
                 }
                 Step::Wbs => {
@@ -94,8 +94,8 @@ impl App {
                     // The standard WBS field is a box with a "..." button that opens the WBS to pick from (TCDBEditButton).
                     let caption = ui.label(tr("WBS"));
                     let mut current = doc.wbs_names.get(&draft.wbs).map(|n| format!("{}  {}", draft.wbs, n)).unwrap_or_else(|| draft.wbs.clone());
-                    ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut current).interactive(false).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
+                    crate::kit::row(ui, |ui| {
+                        ui.add(egui::TextEdit::singleline(&mut current).interactive(false).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id);
                         ui.menu_button("...", |ui| {
                             for (id, name) in &doc.wbs_names {
                                 if ui.selectable_label(draft.wbs == *id, format!("{id}  {name}")).clicked() {
@@ -110,7 +110,7 @@ impl App {
                     sentence(ui, "Choose an Activity Type for this activity.\n\nUse Task Dependent for most activities.  Use Resource Dependent when the assigned resources' availability controls the activity schedule. Milestones are zero-duration activities which mark significant project events.  Level of Effort activities have durations which are driven by other activities.  Administration activities are examples of Level of Effort.");
                     let caption = ui.label(tr("Activity Type"));
                     let choices = draft.type_choices();
-                    egui::ComboBox::from_id_salt("new-activity-wizard-type").selected_text(word(display_value(&draft.activity_type))).width(145.).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("new-activity-wizard-type").selected_text(word(display_value(&draft.activity_type))).width(crate::kit::within(ui, 145.)).show_ui(ui, |ui| {
                         for t in choices {
                             ui.selectable_value(&mut draft.activity_type, t.clone(), word(display_value(&t)));
                         }
@@ -122,7 +122,7 @@ impl App {
                     let choices = draft.duration_type_choices();
                     egui::ComboBox::from_id_salt("new-activity-wizard-duration-type")
 .selected_text(told(crate::project_fields_ui::duration_type_label(&draft.duration_type)))
-.width(172.)
+.width(crate::kit::within(ui, 172.))
 .show_ui(ui, |ui| {
                             for t in choices {
                                 let label = crate::project_fields_ui::duration_type_label(&t).to_owned();
@@ -137,7 +137,7 @@ impl App {
                     sentence(ui, "Assign one or more resources to this activity.");
                     let mut picked = None;
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_min_size(egui::vec2(460., 80.));
+                        crate::kit::set_min_size(ui, egui::vec2(460., 80.));
                         crate::layout::table_grid("new-activity-wizard-resources").num_columns(2).striped(true).min_col_width(100.).show(ui, |ui| {
                             crate::theme::strong(ui, tr("Resource ID"));
                             crate::theme::strong(ui, tr("Resource Name"));
@@ -159,7 +159,7 @@ impl App {
 .filter(|r| r.resource_type != ResourceType::Material && !draft.resources.iter().any(|a| a.resource_id == r.id))
 .map(|r| (r.id.clone(), r.name.clone()))
 .collect();
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         // The standard Assign opens the resources to pick; SAM lists the project's Labor and Nonlabor resources.
                         ui.menu_button(tr("Assign"), |ui| {
                             for (id, name) in &available {
@@ -177,7 +177,7 @@ impl App {
                 Step::Duration => {
                     // The standard page 6: High Labor Units, High Nonlabor Units and High Duration side by side.
                     sentence(ui, "Provide low and high estimates of activity Labor and Nonlabor Units.Labor Units and Nonlabor Units are the total work effort to be performed on this activity.  Duration, which is the amount of working time it will take to complete the activity, is calculated assuming that resources are working 8 hours per day.");
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         for (labor, caption) in [(true, "High Labor Units"), (false, "High Nonlabor Units")] {
                             ui.vertical(|ui| {
                                 let label = ui.label(told(caption));
@@ -224,7 +224,7 @@ impl App {
                     let rows = if successor { &mut draft.successors } else { &mut draft.predecessors };
                     let selected = draft.row_selected;
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_min_size(egui::vec2(460., 80.));
+                        crate::kit::set_min_size(ui, egui::vec2(460., 80.));
                         crate::layout::table_grid(("new-activity-wizard-links", successor)).num_columns(3).striped(true).min_col_width(80.).show(ui, |ui| {
                             crate::theme::strong(ui, tr("Activity ID"));
                             crate::theme::strong(ui, tr("Activity Name"));
@@ -250,7 +250,7 @@ impl App {
 .filter(|a| !listed.contains(&a.id))
 .map(|a| (a.id.clone(), doc.activity_names.get(&a.id).cloned().unwrap_or_default()))
 .collect();
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.menu_button(tr("Assign"), |ui| {
                             for (id, name) in &available {
                                 if ui.button(format!("{id}  {name}")).clicked() {
@@ -275,7 +275,7 @@ impl App {
                     let mut picked = None;
                     let selected = draft.row_selected;
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_min_size(egui::vec2(460., 80.));
+                        crate::kit::set_min_size(ui, egui::vec2(460., 80.));
                         crate::layout::table_grid("new-activity-wizard-expenses").num_columns(3).striped(true).show(ui, |ui| {
                             ui.label("");
                             crate::theme::strong(ui, tr("Expense Item"));
@@ -285,7 +285,7 @@ impl App {
                                 if crate::file_grid::cell(ui, selected == Some(i), format!("{}", i + 1)).clicked() {
                                     picked = Some(i);
                                 }
-                                ui.add(egui::TextEdit::singleline(&mut row.name).cell_width(220.)).accessible_name(&trs(format!("Expense Item {}", i + 1)));
+                                ui.add(egui::TextEdit::singleline(&mut row.name).cell_width(crate::kit::within(ui, 220.))).accessible_name(&trs(format!("Expense Item {}", i + 1)));
                                 ui.add(egui::TextEdit::singleline(&mut row.cost).cell_width(90.)).accessible_name(&trs(format!("Budgeted Cost {}", i + 1)));
                                 ui.end_row();
                             }
@@ -294,7 +294,7 @@ impl App {
                     if picked.is_some() {
                         draft.row_selected = picked;
                     }
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add(crate::kit::cmd("Add")).clicked() {
                             draft.expenses.push(sam_commands::new_activity_wizard::ExpenseRow::default());
                             draft.row_selected = Some(draft.expenses.len() - 1);
@@ -311,7 +311,7 @@ impl App {
                     let mut picked = None;
                     let selected = draft.row_selected;
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_min_size(egui::vec2(460., 80.));
+                        crate::kit::set_min_size(ui, egui::vec2(460., 80.));
                         crate::layout::table_grid("new-activity-wizard-codes").num_columns(3).striped(true).min_col_width(80.).show(ui, |ui| {
                             crate::theme::strong(ui, tr("Activity Code"));
                             crate::theme::strong(ui, tr("Activity Code Value"));
@@ -332,7 +332,7 @@ impl App {
                     if picked.is_some() {
                         draft.row_selected = picked;
                     }
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.menu_button(tr("Assign"), |ui| {
                             for code in &codes {
                                 ui.menu_button(code.name.clone(), |ui| {
@@ -359,7 +359,7 @@ impl App {
                     let mut picked = None;
                     let selected = draft.row_selected;
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_min_size(egui::vec2(460., 80.));
+                        crate::kit::set_min_size(ui, egui::vec2(460., 80.));
                         crate::layout::table_grid("new-activity-wizard-documents").num_columns(2).striped(true).min_col_width(80.).show(ui, |ui| {
                             crate::theme::strong(ui, tr("Title"));
                             crate::theme::strong(ui, tr("Work Product"));
@@ -377,7 +377,7 @@ impl App {
                     if picked.is_some() {
                         draft.row_selected = picked;
                     }
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let unassigned: Vec<(String, String)> = documents.iter().filter(|d| !draft.documents.contains(&d.0)).cloned().collect();
                         ui.menu_button(tr("Assign"), |ui| {
                             for (id, name) in &unassigned {

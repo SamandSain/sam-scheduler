@@ -214,8 +214,8 @@ impl BringDatabase {
         let mut shown: Vec<&Project> = catalog.projects.iter().filter(|p| p.baseline_of.is_none() && (named(p).to_lowercase().contains(&words) || p.code.to_lowercase().contains(&words))).collect();
         shown.sort_by_cached_key(|p| named(p).to_lowercase());
         let all = !shown.is_empty() && shown.iter().all(|p| self.ticked.contains(&p.source_id));
-        ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.find).hint_text(tr("Find a project")).desired_width(220.)).accessible_name(tr("Find a project"));
+        crate::kit::row(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(&mut self.find).hint_text(tr("Find a project")).desired_width(crate::kit::within(ui, 220.))).accessible_name(tr("Find a project"));
             if ui.button(tr(if all { "Clear selection" } else { "Select All" })).clicked() {
                 for p in &shown { if all { self.ticked.remove(&p.source_id); } else { self.ticked.insert(p.source_id); } }
             }
@@ -223,17 +223,17 @@ impl BringDatabase {
         const WIDTHS: [f32; 4] = [250., 70., 90., 90.];
         let height = ui.spacing().interact_size.y;
         let cell = |ui: &mut egui::Ui, width: f32, text: egui::RichText| ui.allocate_ui_with_layout(egui::vec2(width, height), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-            ui.set_min_width(width);
+            crate::kit::set_min_width(ui, width);
             ui.add(egui::Label::new(text).truncate());
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             // As wide as the box in front of each row.
             ui.add_space(ui.spacing().icon_width + ui.spacing().item_spacing.x);
             for (title, width) in ["Project", "Activities", "Finish", "Last changed"].into_iter().zip(WIDTHS) { cell(ui, width, egui::RichText::new(tr(title)).strong()); }
         });
         let ticked = &mut self.ticked;
         egui::ScrollArea::vertical().id_salt("bring-database-projects").max_height(260.).auto_shrink([false, true]).show_rows(ui, height, shown.len(), |ui, rows| for p in &shown[rows] {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let mut on = ticked.contains(&p.source_id);
                 if ui.checkbox(&mut on, "").accessible_name(named(p)).changed() { if on { ticked.insert(p.source_id); } else { ticked.remove(&p.source_id); } }
                 let day = |text: &Option<String>| text.as_deref().map(|text| crate::gantt::display_date(text, false)).unwrap_or_default();
@@ -245,7 +245,7 @@ impl BringDatabase {
         crate::kit::rule(ui);
         let companies: Vec<Company> = cloud_app::known().map(|places| places.companies.into_iter().filter(|company| company.closed.is_none()).collect()).unwrap_or_default();
         let mut to = None;
-        if companies.is_empty() { ui.label(tr("To send them to SAM Cloud, open the SAM Cloud program and sign in.")); } else { ui.horizontal(|ui| {
+        if companies.is_empty() { ui.label(tr("To send them to SAM Cloud, open the SAM Cloud program and sign in.")); } else { crate::kit::row(ui, |ui| {
             self.to = self.to.min(companies.len().saturating_sub(1));
             if let Some(company) = companies.get(self.to) {
                 if ui.add_enabled(!self.ticked.is_empty(), crate::kit::cmd("Send to SAM Cloud")).clicked() { to = Some(To::Cloud(company.clone())); }

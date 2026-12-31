@@ -395,7 +395,7 @@ pub(crate) fn show_retained_fields(ui: &mut egui::Ui, report: &ActivityTextField
         crate::list_dialog::head_row(ui, &[("Title", 300.), ("Values", 80.)]);
         for definition in &report.definitions {
             let count = report.values.iter().filter(|v| v.source_field_id == definition.source_field_id).count();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 crate::list_dialog::clipped(ui, &definition.name, 300.);
                 ui.label(count.to_string());
             });
@@ -409,7 +409,7 @@ pub(crate) fn show_retained_fields(ui: &mut egui::Ui, report: &ActivityTextField
             crate::list_dialog::empty_note(ui, "No values are saved yet.");
         }
         for value in &report.values {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 crate::list_dialog::clipped(ui, &value.source_activity_id, 90.);
                 crate::list_dialog::clipped(ui, names.get(value.source_field_id.as_str()).copied().unwrap_or(&value.source_field_id), 140.);
                 crate::list_dialog::clipped(ui, &value.text, 170.);
@@ -629,7 +629,7 @@ impl App {
         // The standard subject area drop-down, with no caption.
         ui.add_enabled_ui(!open_draft, |ui| {
             egui::ComboBox::from_id_salt("udf-subject-area")
-.width(249.)
+.width(crate::kit::within(ui, 249.))
 .selected_text(told(manager.subject.area.label()))
 .show_ui(ui, |ui| {
                     for area in crate::udf_ui::Area::all() {
@@ -667,12 +667,12 @@ impl App {
         let (mut close, mut add, mut delete, mut print, mut left) = (false, false, false, false, false);
         let mut clicked: Option<String> = None;
         let mut keep_new = false;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
                 ui.set_width(335.);
                 print = crate::compat_dictionary::display_menu(ui, "udf", "Display: User Defined Fields", &crate::compat_dictionary::list_items(None)) == Some(crate::compat_dictionary::DisplayAct::Print);
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_size(egui::vec2(323., 246.));
+                    crate::kit::set_min_size(ui, egui::vec2(323., 246.));
                     egui::ScrollArea::vertical().id_salt("udf-directory").max_height(246.).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("udf-grid").num_columns(2).striped(true).min_col_width(90.).show(ui, |ui| {
@@ -689,7 +689,7 @@ impl App {
                                         manager.title = Some((d.id.clone(), d.name.clone()));
                                     }
                                     if let Some((_, text)) = manager.title.as_mut() {
-                                        let r = ui.add(egui::TextEdit::singleline(text).cell_width(200.)).on_hover_text(told(hint)).accessible_name(tr("Title"));
+                                        let r = ui.add(egui::TextEdit::singleline(text).cell_width(crate::kit::within(ui, 200.))).on_hover_text(told(hint)).accessible_name(tr("Title"));
                                         left |= r.lost_focus();
                                     }
                                 } else if crate::file_grid::cell(ui, on, &d.name).on_hover_text(told(hint)).clicked() {
@@ -701,7 +701,7 @@ impl App {
                             // The standard Add: a new row with its Title and Data Type cells; Enter (or choosing another row,
                             // Add or Close) keeps it.
                             if let Some((title, data_type)) = manager.adding.as_mut() {
-                                let r = ui.add(egui::TextEdit::singleline(title).cell_width(200.).hint_text(tr("(New)"))).accessible_name(tr("Title"));
+                                let r = ui.add(egui::TextEdit::singleline(title).cell_width(crate::kit::within(ui, 200.)).hint_text(tr("(New)"))).accessible_name(tr("Title"));
                                 if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                                     keep_new = true;
                                 }
@@ -837,10 +837,10 @@ impl App {
                 let l = ui.label(tr("Field ID"));
                 ui.add_enabled(
                     id.is_none(),
-                    egui::TextEdit::singleline(&mut d.id).desired_width(400.),
+                    egui::TextEdit::singleline(&mut d.id).desired_width(crate::kit::within(ui, 400.)),
 )
 .labelled_by(l.id);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Data Type"));
                     if id.is_none() {
                         ui.selectable_value(&mut d.data_type, DataType::Text, tr("Text"));
@@ -859,7 +859,7 @@ impl App {
                     ui.label(tr("Clear every activity value before removing this field."));
                 } else {
                     let l = ui.label(tr("Title"));
-                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(400.))
+                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(crate::kit::within(ui, 400.)))
 .labelled_by(l.id);
                 }
                 (
@@ -898,7 +898,7 @@ impl App {
 ));
                 if !clear && d.data_type == DataType::Indicator {
                     ui.label(tr("Indicator color (required)"));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         for color in [
                             IndicatorColor::Red,
                             IndicatorColor::Yellow,
@@ -914,13 +914,13 @@ impl App {
 ));
                 } else if !clear && d.data_type == DataType::Number {
                     let l = ui.label(tr("Number value"));
-                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(430.))
+                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(crate::kit::within(ui, 430.)))
 .labelled_by(l.id);
                     ui.small(tr("Use two decimal places, for example 0.00 or -0.01. No leading zeros, spaces or plus sign. Nothing is rounded; Clear removes the value."));
                     ui.small(tr("Range: -92233720368547758.08 to 92233720368547758.07."));
                 } else if !clear && d.data_type == DataType::Integer {
                     let l = ui.label(tr("Integer value"));
-                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(430.))
+                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(crate::kit::within(ui, 430.)))
 .labelled_by(l.id);
                     ui.small(tr("Enter a whole number without spaces, a leading + or extra zeros. Zero is a value; Clear removes it."));
                     ui.small(tr("Range: -9223372036854775808 to 9223372036854775807."));
@@ -930,7 +930,7 @@ impl App {
                     if matches!(d.data_type, DataType::StartDate | DataType::FinishDate) {
                         ui.add(crate::date_picker::DateEdit::new(&mut d.text, crate::date_picker::Kind::DateTime).name(&caption).width(260.)).labelled_by(l.id);
                     } else {
-                        ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(430.))
+                        ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(crate::kit::within(ui, 430.)))
 .labelled_by(l.id);
                     }
                     ui.small(crate::udf_ui::value_hint(match d.data_type {
@@ -940,7 +940,7 @@ impl App {
                     }));
                 } else if !clear {
                     let l = ui.label(tr("Text value"));
-                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(430.))
+                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(crate::kit::within(ui, 430.)))
 .labelled_by(l.id);
                     ui.label(trs(format!("Draft: {}", text_summary(&d.text))));
                     ui.small(tr("Spaces are kept. Empty text counts as a value; Clear removes it. At most 255 characters."));
@@ -980,7 +980,7 @@ impl App {
         let mut apply = false;
         if d.discard && edit {
             ui.colored_label(COPPER_TEXT, tr("Discard this unsaved user field?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Discard field draft")).clicked() {
                     close = true;
                 }
@@ -989,7 +989,7 @@ impl App {
                 }
             });
         } else {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 // Empty text is intentional and must remain saveable.
                 if ui.button(action).clicked() {
                     apply = true;

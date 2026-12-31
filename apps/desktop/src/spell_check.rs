@@ -288,7 +288,7 @@ impl App {
             crate::theme::strong(ui, trs(format!("Not in dictionary: {}", found.word)));
             ui.label(format!("{}: {}", draft.names[found.index].id, draft.names[found.index].current));
             let label = ui.label(tr("Change to"));
-            ui.add(egui::TextEdit::singleline(&mut draft.replacement).desired_width(280.)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut draft.replacement).desired_width(crate::kit::within(ui, 280.))).labelled_by(label.id);
             if draft.suggestions.is_empty() {
                 ui.label(tr("No suggestions"));
             } else {

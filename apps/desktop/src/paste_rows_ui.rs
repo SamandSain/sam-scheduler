@@ -101,8 +101,8 @@ impl PasteRows {
             egui::ScrollArea::horizontal().id_salt("paste-rows-wide").max_width(WIDEST).show(ui, |ui| {
                 ui.set_style(style);
                 ui.spacing_mut().item_spacing = egui::Vec2::ZERO;
-                ui.set_width(width + 14.);
-                ui.horizontal(|ui| {
+                crate::kit::set_width(ui, width + 14.);
+                crate::kit::row(ui, |ui| {
                     if !brings { kit::display_bar(ui, "Activity ID", cols[0].width); }
                     for (n, kind) in self.reading.kinds.iter().enumerate() {
                         let bar = kit::menu_bar(ui, kind.label(), cols[n + usize::from(!brings)].width).on_hover_text(tr("What this column holds. Click to change it."));
@@ -137,7 +137,7 @@ impl PasteRows {
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         let (mut close, mut outcome) = (false, None);
         theme::heading(ui, "Paste Rows");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
@@ -172,12 +172,12 @@ impl PasteRows {
                     crate::layout::form_grid("paste-rows-form").show(ui, |ui| {
                         if long {
                             kit::label_cell(ui, "A plain number in Duration counts");
-                            ui.horizontal(|ui| for (unit, name) in [(Unit::Days, "days"), (Unit::Weeks, "weeks"), (Unit::Hours, "hours")] { ui.radio_value(&mut self.reading.unit, unit, tr(name)); });
+                            crate::kit::row(ui, |ui| for (unit, name) in [(Unit::Days, "days"), (Unit::Weeks, "weeks"), (Unit::Hours, "hours")] { ui.radio_value(&mut self.reading.unit, unit, tr(name)); });
                             ui.end_row();
                         }
                         if dated {
                             kit::label_cell(ui, "In dates like 03/04/27 comes first");
-                            ui.horizontal(|ui| { ui.radio_value(&mut self.reading.day_first, true, tr("the day")); ui.radio_value(&mut self.reading.day_first, false, tr("the month")); });
+                            crate::kit::row(ui, |ui| { ui.radio_value(&mut self.reading.day_first, true, tr("the day")); ui.radio_value(&mut self.reading.day_first, false, tr("the month")); });
                             ui.end_row();
                         }
                     });

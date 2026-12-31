@@ -379,7 +379,7 @@ impl Reflections {
                     let first = ui.add(egui::TextEdit::singleline(&mut self.new_id)).labelled_by(label.id);
                     crate::kit::first_field(ui, &first);
                     let label = ui.label(tr("New reflection name"));
-                    ui.add(egui::TextEdit::singleline(&mut self.new_name).desired_width(420.)).labelled_by(label.id);
+                    ui.add(egui::TextEdit::singleline(&mut self.new_name).desired_width(crate::kit::within(ui, 420.))).labelled_by(label.id);
                     if ui.add_enabled(idle, crate::kit::cmd("Preview Create reflection")).clicked() {
                         next_review = Some(vec![Change::CreateReflection { id: self.new_id.trim().to_owned(), name: self.new_name.trim().to_owned() }]);
                     }
@@ -405,7 +405,7 @@ impl Reflections {
                                     Some(Use::Source) => "Keep the source's value",
                                     None => "Choose a rule",
                                 };
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     ui.label(trs(format!("Rule for {id}:")));
                                     egui::ComboBox::from_id_salt(format!("reflection-rule-{id}")).selected_text(word(current)).show_ui(ui, |ui| {
                                         if allowed.contains(&"reflection")
@@ -457,7 +457,7 @@ impl Reflections {
                 }
             });
             let mut cancel = false;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(idle, crate::kit::cmd("Commit")).clicked() {
                     task = Some(Task::Commit(reviewed.request.clone(), reviewed.sha256.clone()));
                 }
@@ -473,7 +473,7 @@ impl Reflections {
         let label = ui.label(tr("New project ID"));
         ui.add(egui::TextEdit::singleline(&mut self.publish_id)).labelled_by(label.id);
         let label = ui.label(tr("New project name"));
-        ui.add(egui::TextEdit::singleline(&mut self.publish_name).desired_width(420.)).labelled_by(label.id);
+        ui.add(egui::TextEdit::singleline(&mut self.publish_name).desired_width(crate::kit::within(ui, 420.))).labelled_by(label.id);
         ui.horizontal_wrapped(|ui| {
             ui.checkbox(&mut self.options.baselines, tr("Baselines"));
             ui.checkbox(&mut self.options.resources, tr("Resources and assignments"));
@@ -502,7 +502,7 @@ impl Reflections {
                 }
             });
             let mut cancel = false;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(idle, crate::kit::cmd("Commit new project")).clicked() {
                     task = Some(Task::CommitPublish(PreviewCommit {
                         request: review.request.clone(),

@@ -243,7 +243,7 @@ pub fn demands_section(
         if !d.replace && eligible.is_empty() {
             ui.small(tr("No unstarted Task Dependent activity is free of a demand or resource link for this role."));
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = if d.replace { "Save demand" } else { "Add demand" };
             if ui.add_enabled(ok, crate::kit::cmd(label)).clicked() {
                 match d.command(&row.id) {

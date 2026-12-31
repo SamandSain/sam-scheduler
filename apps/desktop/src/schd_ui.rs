@@ -39,7 +39,7 @@ pub(crate) enum Answer { Stay, Close, Do(Action) }
 
 impl OpenFile {
     pub(crate) fn show(&self, ui: &mut egui::Ui) -> Answer {
-        ui.set_width(460.);
+        crate::kit::set_width(ui, 460.);
         crate::theme::heading(ui, "Open SAM Project");
         ui.small(self.path.display().to_string());
         ui.add_space(crate::layout::SP_SM);
@@ -71,7 +71,7 @@ impl OpenFile {
         });
         ui.add_space(crate::layout::SP_MD);
         let mut answer = Answer::Stay;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let main = |ui: &mut egui::Ui, name: &str| ui.add(crate::theme::main_button(name, true)).clicked();
             match here {
                 Here::No => if main(ui, "Add Project") { answer = act(Add::Project(None)); },

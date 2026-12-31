@@ -53,7 +53,7 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
     crate::theme::heading(ui, "Assignment Distribution");
     ui.label(format!("{} / {}", draft.activity, draft.resource));
     if !draft.replace {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.selectable_value(&mut draft.mode, Mode::Curve, tr("Curve"));
             ui.selectable_value(&mut draft.mode, Mode::Manual, tr("Manual"));
         });
@@ -72,10 +72,10 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
         Mode::Manual => {
             let label = ui.label(tr("One working hour per row: start | finish | planned hours | remaining hours"));
             ui.small(tr("Enter dates as YYYY-MM-DD HH:MM. Bucket totals must match the saved assignment."));
-            ui.add(egui::TextEdit::multiline(&mut draft.buckets).desired_rows(7).desired_width(520.)).labelled_by(label.id);
+            ui.add(egui::TextEdit::multiline(&mut draft.buckets).desired_rows(7).desired_width(crate::kit::within(ui, 520.))).labelled_by(label.id);
         }
     }
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let ready = draft.mode == Mode::Manual || !draft.curve.is_empty();
         let command = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Apply"), |ui: &mut eframe::egui::Ui| ui.add_enabled(ready, crate::kit::cmd("Apply"))).clicked().then(|| draft.command());
         let cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
@@ -91,7 +91,7 @@ impl App {
             && doc.source_xer.is_none() && doc.original_source_xer.is_none()
             && sam_commands::require_assignment_edit(doc, &activity.id).is_ok();
         let held = &assignment.distribution;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(match held {
                 Some(AssignmentDistribution::Curve { curve_name, .. }) => trs(format!("Curve {curve_name}")),
                 Some(AssignmentDistribution::Manual { buckets, .. }) => trs(format!("Manual distribution ({} working hours)", buckets.len())),

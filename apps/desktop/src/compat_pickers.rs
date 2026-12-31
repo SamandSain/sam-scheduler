@@ -52,7 +52,7 @@ pub(crate) fn color_dialog_body(ui: &mut egui::Ui, state: &mut ColorDialog) -> O
     let ctx = ui.ctx().clone();
     let mut custom = custom_colors(&ctx);
     crate::theme::heading(ui, "Color");
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
             ui.label(tr("Basic colors:"));
             egui::Grid::new("compat-basic-colors").spacing([2., 2.]).show(ui, |ui| {
@@ -87,7 +87,7 @@ pub(crate) fn color_dialog_body(ui: &mut egui::Ui, state: &mut ColorDialog) -> O
             ui.add_space(crate::layout::SP_MD);
             ui.vertical(|ui| {
                 spectrum(ui, &mut state.chosen);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(64., 40.), egui::Sense::hover());
                     ui.painter().rect_filled(rect, 1., rgb(state.chosen));
                     ui.painter().rect_stroke(rect, 1., Stroke::new(1., crate::theme::BORDER), egui::StrokeKind::Inside);
@@ -142,7 +142,7 @@ pub(crate) fn color_dialog_body(ui: &mut egui::Ui, state: &mut ColorDialog) -> O
 /// Windows' hue and saturation field at the current luminosity, and the luminosity bar beside it.
 fn spectrum(ui: &mut egui::Ui, chosen: &mut [u8; 3]) {
     let (h, s, l) = to_hsl(*chosen);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let (rect, response) = ui.allocate_exact_size(egui::vec2(160., 120.), egui::Sense::click_and_drag());
         let mut mesh = egui::Mesh::default();
         let (cols, rows) = (24usize, 8usize);
@@ -195,7 +195,7 @@ fn modal<T: Clone + Send + Sync + 'static>(
 ) -> Option<(bool, T)> {
     let mut state: T = ctx.data(|d| d.get_temp(id))?;
     let shown = crate::theme::Modal::new(id.with("modal")).show(ctx, |ui| {
-        ui.set_min_width(300.);
+        crate::kit::set_min_width(ui, 300.);
         body(ui, &mut state)
     });
     let escape = crate::kit::dismissed(&shown);
@@ -343,12 +343,12 @@ struct FontDialog {
 fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
     let (lo, hi, bold, italic, effects, color) = state.support;
     crate::theme::heading(ui, "Font");
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
             let caption = ui.label(tr("Font:"));
-            ui.add_enabled(false, egui::TextEdit::singleline(&mut state.choice.family).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
+            ui.add_enabled(false, egui::TextEdit::singleline(&mut state.choice.family).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id);
             egui::Frame::NONE.stroke(Stroke::new(1., crate::theme::BORDER)).show(ui, |ui| {
-                ui.set_min_size(egui::vec2(150., 90.));
+                crate::kit::set_min_size(ui, egui::vec2(150., 90.));
                 if state.faces {
                     egui::ScrollArea::vertical().id_salt("compat-font-faces").max_height(110.).show(ui, |ui| {
                         for face in crate::font_faces::faces() {
@@ -365,7 +365,7 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
             let mut style = state.choice.style().to_owned();
             ui.add_enabled(false, egui::TextEdit::singleline(&mut style).desired_width(crate::layout::W_SHORT)).accessible_name(tr("Font style"));
             egui::Frame::NONE.stroke(Stroke::new(1., crate::theme::BORDER)).show(ui, |ui| {
-                ui.set_min_size(egui::vec2(110., 90.));
+                crate::kit::set_min_size(ui, egui::vec2(110., 90.));
                 for (word, b, i) in [("Regular", false, false), ("Italic", false, true), ("Bold", true, false), ("Bold Italic", true, true)] {
                     let offered = (!b || bold) && (!i || italic);
                     let selected = state.choice.bold == b && state.choice.italic == i;
@@ -386,7 +386,7 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
                 state.choice.size = n;
             }
             egui::ScrollArea::vertical().id_salt("compat-font-sizes").max_height(120.).show(ui, |ui| {
-                ui.set_min_width(50.);
+                crate::kit::set_min_width(ui, 50.);
                 for n in FONT_SIZES.into_iter().filter(|n| (lo..=hi).contains(n)) {
                     if ui.add(egui::Button::selectable(state.choice.size == n, n.to_string())).clicked() {
                         state.choice.size = n;
@@ -397,7 +397,7 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
         });
     });
     ui.add_space(crate::layout::SP_SM);
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         crate::layout::group(ui, |ui| {
             ui.vertical(|ui| {
                 ui.label(tr("Effects"));
@@ -416,7 +416,7 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
         });
         ui.vertical(|ui| {
             crate::layout::group(ui, |ui| {
-                ui.set_min_size(egui::vec2(170., 60.));
+                crate::kit::set_min_size(ui, egui::vec2(170., 60.));
                 ui.vertical_centered(|ui| {
                     ui.label(tr("Sample"));
                     ui.label(state.choice.sample_in(ui.ctx(), SAMPLE));

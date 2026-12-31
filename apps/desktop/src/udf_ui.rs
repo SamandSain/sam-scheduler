@@ -427,7 +427,7 @@ impl App {
         if list.is_empty() {
             ui.label(trs(format!("This project has no {} to hold values.", subject.label())));
         } else if !definitions.is_empty() {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(trs(format!("Values for {}", subject.label())));
                 let shown = list.iter().find(|(id, _)| id == &state.selected).map_or(String::new(), |(id, name)| format!("{id} | {name}"));
                 egui::ComboBox::from_id_salt("subject-udf-subject").selected_text(word(shown)).show_ui(ui, |ui| {
@@ -508,7 +508,7 @@ impl App {
                     subject_label
 )));
                 let l = ui.label(tr("Field ID"));
-                let first = ui.add_enabled(id.is_none(), egui::TextEdit::singleline(&mut d.id).desired_width(400.)).labelled_by(l.id);
+                let first = ui.add_enabled(id.is_none(), egui::TextEdit::singleline(&mut d.id).desired_width(crate::kit::within(ui, 400.))).labelled_by(l.id);
                 crate::kit::first_field(ui, &first);
                 ui.horizontal_wrapped(|ui| {
                     ui.label(tr("Data Type"));
@@ -525,7 +525,7 @@ impl App {
                     ui.label(tr("Clear every value of this field before removing it."));
                 } else {
                     let l = ui.label(tr("Title"));
-                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(400.)).labelled_by(l.id);
+                    ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(crate::kit::within(ui, 400.))).labelled_by(l.id);
                     if d.data_type == DataType::Cost {
                         d.default_value = None;
                     } else {
@@ -560,7 +560,7 @@ impl App {
                     ui.label(tr("This removes the stored value; the field becomes Not set."));
                 } else if d.data_type == DataType::Indicator {
                     ui.label(tr("Indicator color (required)"));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         for color in ["red", "yellow", "green", "blue"] {
                             ui.selectable_value(&mut d.text, color.to_owned(), word(color));
                         }
@@ -572,7 +572,7 @@ impl App {
                     if matches!(d.data_type, DataType::StartDate | DataType::FinishDate) {
                         ui.add(crate::date_picker::DateEdit::new(&mut d.text, crate::date_picker::Kind::DateTime).name(&caption).width(260.)).labelled_by(l.id);
                     } else {
-                        ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(430.)).labelled_by(l.id);
+                        ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(crate::kit::within(ui, 430.))).labelled_by(l.id);
                     }
                     ui.small(value_hint(d.data_type));
                 }
@@ -588,7 +588,7 @@ impl App {
         let mut apply = false;
         if d.discard && edit {
             ui.colored_label(COPPER_TEXT, tr("Discard this unsaved user field?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Discard field draft")).clicked() {
                     close = true;
                 }
@@ -597,7 +597,7 @@ impl App {
                 }
             });
         } else {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.button(action).clicked() {
                     apply = true;
                 }

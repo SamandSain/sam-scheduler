@@ -39,7 +39,7 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, chart: &mut ProjectsChart, mut comm
     let mut action = None;
     let mut options_changed = false;
     crate::theme::heading(ui, "Bars");
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         egui::ScrollArea::vertical().id_salt("projects-bars").max_height(190.).show(ui, |ui| {
             crate::layout::table_grid("projects-bars-table").num_columns(5).striped(true)
 .show(ui, |ui| {
@@ -140,7 +140,7 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, chart: &mut ProjectsChart, mut comm
     ui.data_mut(|d| d.insert_temp(picked_id, picked));
     // The chosen bar's Bar Style and Bar Labels (the standard tabs under the list).
     let mut tab: u8 = ui.data(|d| d.get_temp(tab_id)).unwrap_or(0);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (n, caption) in [(0u8, "Bar Style"), (1u8, "Bar Labels")] {
             if crate::theme::tab(ui, tab == n, caption).clicked() {
                 tab = n;
@@ -266,7 +266,7 @@ fn bar_labels(ui: &mut egui::Ui, i: usize, bar: &mut ProjectBar) {
             }
         })
 .as_grid(ui, "Bar Labels");
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui.add_enabled(bar.label == BarLabel::None || bar.extra_labels.len() < sam_domain::layouts::MAX_EXTRA_LABELS, crate::kit::cmd("Add")).with_hint("Add a label to the bar").clicked() {
             add = true;
         }

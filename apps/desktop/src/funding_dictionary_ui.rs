@@ -289,7 +289,7 @@ impl FundingDictionary {
             ui.add_space(crate::layout::SP_MD);
             crate::kit::rule(ui);
             let changed = self.saved.as_ref().zip(self.draft.as_ref()).is_some_and(|(s, d)| s.dictionary != *d);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(changed, crate::kit::cmd("Review Changes…")).clicked() {
                     match self.request() {
                         Ok(request) => operation = Some(Operation::Preview(request)),
@@ -337,8 +337,8 @@ fn eps_budgets_page(ui: &mut egui::Ui, d: &mut Dictionary, nodes: &[String]) {
                     for n in nodes { ui.selectable_value(&mut b.node_id, n.clone(), n); }
                 }).response.accessible_name(tr("EPS node"));
             }
-            ui.horizontal(|ui| money_edit(ui, &format!("eps-original-{i}"), &mut b.original, "Original budget"));
-            ui.horizontal(|ui| money_edit(ui, &format!("eps-current-{i}"), &mut b.current, "Current budget"));
+            crate::kit::row(ui, |ui| money_edit(ui, &format!("eps-original-{i}"), &mut b.original, "Original budget"));
+            crate::kit::row(ui, |ui| money_edit(ui, &format!("eps-current-{i}"), &mut b.current, "Current budget"));
             if ui.small_button(tr("Remove")).clicked() { remove = Some(i); }
             ui.end_row();
         }
@@ -380,7 +380,7 @@ fn calendars_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<u
     let mut default_set = None;
     // The standard window: the list and one column right of it, Close, Add, Delete, Copy, Paste, Modify...,
     // Used By..., Help, one width.
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
     crate::list_dialog::list_box(ui, "financial-calendars", 470., 260., |ui| {
     crate::layout::table_grid("financial-calendars-grid").striped(true).show(ui, |ui| {
         for title in ["Calendar ID", "Calendar Name", "Periods", "Default"] { crate::theme::strong(ui, told(title)); }
@@ -443,11 +443,11 @@ fn calendars_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<u
     if let Some(i) = selected.filter(|&i| i < d.period_calendars.len()) {
         crate::kit::rule(ui);
         let c = &mut d.period_calendars[i];
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Calendar ID"));
-            ui.add(egui::TextEdit::singleline(&mut c.id).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut c.id).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(label.id);
             let label = ui.label(tr("Name"));
-            ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(label.id);
         });
     }
     act
@@ -557,10 +557,10 @@ impl AddPeriod {
     fn show(&mut self, ctx: &egui::Context, periods: &mut Vec<sam_domain::finance_dictionary::EnterprisePeriod>) -> bool {
         let mut close = false;
         let shown = crate::theme::Modal::new(egui::Id::unique("financial-period-timescale")).show(ctx, |ui| {
-            ui.set_min_width(330.);
+            crate::kit::set_min_width(ui, 330.);
             crate::theme::heading(ui, "Select Financial Period Timescale");
             crate::layout::group_frame(ui).show(ui, |ui| {
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     for (label, value) in [("Start Date", &mut self.start), ("End Date", &mut self.end)] {
                         ui.vertical(|ui| {
                             let caption = ui.label(told(label));
@@ -573,7 +573,7 @@ impl AddPeriod {
             if let Some(e) = &self.error {
                 ui.colored_label(crate::theme::CRITICAL, told(e));
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let size = egui::vec2(90., 25.);
                 crate::dialog_help::column_button(ui, "dlg-admin", size);
                 if crate::dialogs::side_button(ui, true, crate::kit::cmd("Add").min_size(size)).clicked() {
@@ -600,17 +600,17 @@ impl PeriodsWindow {
         use sam_domain::finance_dictionary::EnterprisePeriod;
         let Some(name) = d.period_calendars.get(self.calendar).map(|c| c.name.clone()) else { return false };
         let shown = crate::theme::Modal::new(egui::Id::new("financial-periods-window")).show(ctx, |ui| {
-            ui.set_min_width(560.);
+            crate::kit::set_min_width(ui, 560.);
             crate::theme::heading(ui, &format!("Financial Periods for: {name}"));
             let c = &mut d.period_calendars[self.calendar];
             // The standard window: the periods with Batch Create on the left and one
             // in a row under the grid and Close and Help at the foot).
             let mut close = false;
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
                     // The separator and scroll area fill whatever width the window offers, which stretched the window to
                     // about 3000 px and put the button column off the screen: fix the list column's width.
-                    ui.set_width(440.);
+                    crate::kit::set_width(ui, 440.);
                     crate::display_menu::display_menu(ui, "Financial Periods");
                     let mut remove = None;
                     egui::ScrollArea::vertical().id_salt("financial-periods-scroll").max_height(300.).show(ui, |ui| {
@@ -640,13 +640,13 @@ impl PeriodsWindow {
                         }
                         let b = &mut self.batch;
                         crate::kit::rule(ui);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("Start"));
                             ui.add(crate::date_picker::DateEdit::new(&mut b.start, crate::date_picker::Kind::Date).name("Batch start"));
                             ui.label(tr("End"));
                             ui.add(crate::date_picker::DateEdit::new(&mut b.end, crate::date_picker::Kind::Date).name("Batch end"));
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.radio_value(&mut b.pattern, 0, tr("Every"));
                             ui.add(egui::DragValue::new(&mut b.weeks).range(1..=52).suffix(" week(s)"));
                             let ending = ui.label(tr("ending on"));
@@ -656,7 +656,7 @@ impl PeriodsWindow {
                                 }
                             }).response.labelled_by(ending.id);
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.radio_value(&mut b.pattern, 1, tr("Every"));
                             ui.add(egui::DragValue::new(&mut b.months).range(1..=12).suffix(" month(s), to the month's last day"));
                         });
@@ -757,14 +757,14 @@ fn source_pane(ui: &mut egui::Ui, d: &mut Dictionary, selected: Option<usize>, n
     // the tree with the arrows beside the list.
     let chosen = selected.filter(|&i| i < d.sources.len());
     let note = chosen.and_then(|i| d.sources[i].description.clone()).unwrap_or_default();
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let l = ui.label(tr("Funding Source Name"));
         match chosen {
             Some(i) => {
-                ui.add(egui::TextEdit::singleline(&mut d.sources[i].name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(&mut d.sources[i].name).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
             }
             None => {
-                ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
             }
         }
     });
@@ -814,11 +814,11 @@ fn sources_page(
     // The standard arrangement: the grid with the source's pane under it at the left and
     // the button column at the right, running down beside the pane (Help at 412 beside the name box at 411). SAM put the
     // be pressed once the column took the standard move pad and Help).
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
       ui.vertical(|ui| {
         let frame = crate::theme::group_box(ui, |ui| {
             // r18: the list keeps a list's size with few rows (it shrank to its headings and one line).
-            ui.set_min_size(egui::vec2(430., 150.));
+            crate::kit::set_min_size(ui, egui::vec2(430., 150.));
             crate::layout::table_grid("funding-dictionary-grid").striped(true).show(ui, |ui| {
                 for title in ["Source ID", "Name", "Parent", "Default share (%)"] { crate::theme::strong(ui, told(title)); }
                 ui.end_row();
@@ -906,17 +906,17 @@ fn sources_page(
     let mut id = d.sources[i].id.clone();
     crate::layout::form_grid("funding-dictionary-detail").num_columns(2).show(ui, |ui| {
         ui.label(tr("Source ID"));
-        ui.add_sized([crate::layout::W_LONG, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut id)).accessible_name(tr("Source ID"));
+        ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut id)).accessible_name(tr("Source ID"));
         ui.end_row();
         let s = &mut d.sources[i];
         ui.label(tr("Default share percent (optional)"));
         let mut share = s.default_share_percent.clone().unwrap_or_default();
-        if ui.add_sized([crate::layout::W_MEDIUM, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut share)).accessible_name(tr("Default share percent (optional)")).changed() {
+        if ui.add_sized([crate::kit::within(ui, crate::layout::W_MEDIUM), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut share)).accessible_name(tr("Default share percent (optional)")).changed() {
             s.default_share_percent = if share.is_empty() { None } else { Some(share) };
         }
         ui.end_row();
         ui.label(tr("Fund amount and currency (optional)"));
-        ui.horizontal(|ui| money_edit(ui, "funding-amount", &mut s.amount, "Fund amount and currency (optional)"));
+        crate::kit::row(ui, |ui| money_edit(ui, "funding-amount", &mut s.amount, "Fund amount and currency (optional)"));
         ui.end_row();
     });
     if id != d.sources[i].id { rename(d, i, id); }

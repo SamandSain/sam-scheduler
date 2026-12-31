@@ -113,7 +113,7 @@ impl Panel {
             ui.label(tr("Contacting SAM…"));
             return;
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.strong(tr("Connected apps and tokens"));
             if ui.button(tr("Refresh list")).clicked() {
                 action = Some(Action::List);
@@ -158,7 +158,7 @@ impl Panel {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.name)
 .hint_text(tr("Token name"))
-.desired_width(170.),
+.desired_width(crate::kit::within(ui, 170.)),
 );
                 ui.label(tr("Expires in"));
                 ui.add(egui::DragValue::new(&mut self.days).range(1..=365).suffix(" days"));

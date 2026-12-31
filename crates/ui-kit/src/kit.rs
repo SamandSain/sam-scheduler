@@ -323,7 +323,7 @@ pub fn set_small(ctx: &egui::Context, on: bool) { ctx.data_mut(|d| d.insert_temp
 pub fn small(ctx: &egui::Context) -> bool { ctx.data(|d| d.get_temp::<bool>(egui::Id::new("kit-small-screen"))).unwrap_or(false) }
 
 /// Whether the commands of this ui go into the bar: it belongs to a window, and the screen is a phone's. A pane of the main screen keeps its own.
-pub fn in_bar(ui: &egui::Ui) -> bool { ui.layer_id().order == egui::Order::Foreground && small(ui.ctx()) }
+pub fn in_bar(ui: &egui::Ui) -> bool { matches!(ui.layer_id().order, egui::Order::Middle | egui::Order::Foreground) && small(ui.ctx()) }
 
 /// A button of the bar is as high as a finger needs; the space around it.
 const BAR_BUTTON_H: f32 = 40.;
@@ -480,6 +480,54 @@ pub fn beside_commands(ui: &egui::Ui, wanted: f32) -> f32 {
     wanted.min((ui.ctx().content_rect().width() - around - column).max(200.))
 }
 
+/// How wide a part of a window is drawn: `wanted`, and in a window on a phone no wider than the room it has there. Windows are laid out for a
+/// computer; on a phone Open Project, New and Schedule Health went on to the right of the screen and had to be pushed sideways (30 Dec 2026).
+pub fn within(ui: &egui::Ui, wanted: f32) -> f32 {
+    if !in_bar(ui) { return wanted; }
+    // From where the next part stands to the window's edge, as the window said it: a cell of a form knows only its own column.
+    let edge = ui.ctx().data(|d| d.get_temp::<f32>(edge_key(ui)));
+    let room = if ui.layout().prefer_right_to_left() { ui.available_width() } else { edge.unwrap_or(ui.max_rect().right()) - ui.cursor().left() };
+    wanted.min(room.min(ui.ctx().content_rect().width() - 60.).max(120.))
+}
+/// A row of a window's parts. On a phone what does not fit beside the others goes on in the next line, so that no button of it is out of sight.
+pub fn row<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<R> { if in_bar(ui) { ui.horizontal_wrapped(add) } else { ui.horizontal(add) } }
+/// Whether this is a window on a phone held upright: narrow and high. Sideways it is wide and low.
+pub fn upright(ui: &egui::Ui) -> bool { in_bar(ui) && ui.ctx().content_rect().width() < 600. }
+/// Parts of a window that stand beside each other, their tops in line: two lists, two groups, the controls and their commands. On a phone
+/// they stand under each other (31 Dec 2026: the second list of Columns, the chosen columns, was out of sight).
+/// A phone held sideways has the width for them.
+pub fn beside<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<R> { if upright(ui) { ui.vertical(add) } else { ui.horizontal_top(add) } }
+/// A text that is not to be longer than its room: on a phone its end is left out, and the whole of it is under the finger.
+pub fn held_text(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    if !in_bar(ui) { return ui.label(text); }
+    let room = within(ui, f32::INFINITY);
+    ui.scope(|ui| { ui.set_max_width(room); ui.add(egui::Label::new(text).truncate()) }).inner.on_hover_text(text)
+}
+fn edge_key(ui: &egui::Ui) -> egui::Id { egui::Id::new("kit-window-edge").with(ui.layer_id()) }
+/// A window on a phone says where its parts end: `width` from where they begin. It moves with them when somebody pushes them sideways.
+pub fn window_edge(ui: &egui::Ui, width: f32) { let edge = ui.cursor().left() + width; ui.ctx().data_mut(|d| d.insert_temp(edge_key(ui), edge)); }
+/// The width of a whole part: like `within`, and the frames around it stay in sight too, whose margins a stacked part knows.
+fn framed(ui: &egui::Ui, wanted: f32) -> f32 {
+    let width = within(ui, wanted);
+    if in_bar(ui) && ui.layout().main_dir().is_vertical() && ui.available_width().is_finite() { width.min(ui.available_width().max(120.)) } else { width }
+}
+pub fn set_width(ui: &mut egui::Ui, wanted: f32) { let width = framed(ui, wanted); ui.set_width(width); }
+pub fn set_max_width(ui: &mut egui::Ui, wanted: f32) { let width = framed(ui, wanted); ui.set_max_width(width); }
+pub fn set_min_size(ui: &mut egui::Ui, wanted: egui::Vec2) { let width = framed(ui, wanted.x); ui.set_min_size(egui::vec2(width, wanted.y)); }
+/// A table that is wider than a phone is pushed sideways in its own place, not with the whole window.
+pub fn sideways<R>(ui: &mut egui::Ui, salt: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    if !in_bar(ui) { return add(ui); }
+    let room = within(ui, f32::INFINITY);
+    egui::ScrollArea::horizontal().id_salt(salt).max_width(room).show(ui, add).inner
+}
+/// What comes next in a form goes into a line of its own on a phone held upright: a field after a long question.
+pub fn next_line(ui: &mut egui::Ui) { if upright(ui) { ui.end_row(); } }
+/// What stands at the right end of a row: a number with its caption before it. On a phone it has the next line where the row has no room left.
+pub fn at_right<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<R> { whole_in_line(ui, 230.); ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), add) }
+/// Room for a part of `width` that is made of several (a date with its button): in a row that wraps it goes into the next line as a whole.
+pub fn whole_in_line(ui: &mut egui::Ui, width: f32) { if in_bar(ui) && ui.layout().main_wrap() && ui.available_size_before_wrap().x < width { ui.end_row(); } }
+pub fn set_min_width(ui: &mut egui::Ui, wanted: f32) { let width = framed(ui, wanted); ui.set_min_width(width); }
+
 /// The columns of a list as they are drawn: as given, or in a window with a command column narrowed to the room beside it, the widest
 /// first. The headings and every row ask here with the same columns, so they stay in line.
 fn held<'a, 'c>(ui: &egui::Ui, cols: &'c [Col<'a>]) -> std::borrow::Cow<'c, [Col<'a>]> {
@@ -489,6 +537,35 @@ fn held<'a, 'c>(ui: &egui::Ui, cols: &'c [Col<'a>]) -> std::borrow::Cow<'c, [Col
     let mut cols = cols.to_vec();
     narrow(&mut cols, most);
     cols.into()
+}
+
+/// The columns a list of texts shows. Where not all of them fit on a phone, the first two that name the row stay, and the second says the
+/// others after itself (`joined`), as the lists of files do. A table with fields in its cells keeps every column (`held`).
+fn listed<'a, 'c>(ui: &egui::Ui, cols: &'c [Col<'a>]) -> std::borrow::Cow<'c, [Col<'a>]> {
+    if !in_bar(ui) { return held(ui, cols); }
+    let most = beside_commands(ui, f32::INFINITY) - (panel_width(ui, cols) - cols_width(cols));
+    let least: f32 = cols.iter().map(|c| c.width.min(LEAST)).sum();
+    // A narrow column before them (a mark, a tick) names nothing.
+    let Some(last) = cols.iter().enumerate().filter(|(_, c)| c.width > 44.).map(|(i, _)| i).nth(1).filter(|last| least > most && last + 1 < cols.len()) else { return held(ui, cols) };
+    let mut cols = cols[..=last].to_vec();
+    let marks: f32 = cols.iter().filter(|c| c.width <= 44.).map(|c| c.width).sum();
+    let first = cols.iter().position(|c| c.width > 44.).expect("two of them are");
+    cols[first].width = cols[first].width.min((most - marks) * 0.42);
+    cols[last].width = most - marks - cols[first].width;
+    cols.into()
+}
+
+/// The cells of a row for the columns that are shown: what has no column of its own is said after the last one's.
+fn joined<'t>(cells: &[(&'t str, Color32)], shown: usize) -> Vec<(std::borrow::Cow<'t, str>, Color32)> {
+    let mut out: Vec<(std::borrow::Cow<str>, Color32)> = cells.iter().take(shown).map(|(text, colour)| ((*text).into(), *colour)).collect();
+    if let Some((last, _)) = out.last_mut() {
+        for (more, _) in cells.iter().skip(shown).filter(|(text, _)| !text.trim().is_empty()) {
+            let last = last.to_mut();
+            if !last.trim().is_empty() { last.push_str(" \u{b7} "); }
+            last.push_str(more.trim());
+        }
+    }
+    out
 }
 
 /// How wide a table of these columns is drawn in this window (`held`), for what must be as wide as it.
@@ -545,6 +622,9 @@ impl Sort {
 
 /// The frame of a list: a thin border round a white scroll area of a fixed size.
 pub fn list_frame<R>(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::Debug, size: egui::Vec2, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    // On a phone the frame stays in the window, and a wider table is pushed sideways inside it.
+    let size = egui::vec2(within(ui, size.x + 2.) - 2., size.y);
+    let sideways = in_bar(ui);
     egui::Frame::new()
 .stroke(Stroke::new(1., theme::BORDER))
 .fill(theme::CANVAS)
@@ -553,7 +633,7 @@ pub fn list_frame<R>(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::D
             ui.set_min_height(size.y);
             // Window rule 10: a solid bar in its own strip at the frame's right edge, the rows left of it (it was a floating bar
             let original = theme::solid_bars(ui);
-            egui::ScrollArea::vertical()
+            egui::ScrollArea::new([sideways, true])
 .id_salt(salt)
 .max_height(size.y)
 .auto_shrink([false, false])
@@ -1031,8 +1111,9 @@ pub fn fit_columns(ui: &egui::Ui, cols: &mut [Col], width: f32, wide: usize) {
 }
 
 /// Takes from the widest columns until all of them together are `most` wide, none under 80 points.
+/// A column that is narrowed keeps this.
+const LEAST: f32 = 80.;
 fn narrow(cols: &mut [Col], most: f32) {
-    const LEAST: f32 = 80.;
     let mut over = cols_width(cols) - most;
     while over > 0.5 {
         let Some(at) = (0..cols.len()).max_by(|a, b| cols[*a].width.total_cmp(&cols[*b].width)).filter(|i| cols[*i].width > LEAST) else { return };
@@ -1165,7 +1246,17 @@ pub fn with_heading_band<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -
 
 /// The headings band of a list panel: each title in semibold at its column's left, a thin rule between columns and under the band.
 pub fn heading_band(ui: &mut egui::Ui, cols: &[Col]) {
-    let cols = &*held(ui, cols);
+    let cols = held(ui, cols).into_owned();
+    headings(ui, &cols);
+}
+
+/// The headings over rows of `list_row`, for a list that is not a `list_panel`.
+pub fn list_headings(ui: &mut egui::Ui, cols: &[Col]) {
+    let cols = listed(ui, cols).into_owned();
+    headings(ui, &cols);
+}
+
+fn headings(ui: &mut egui::Ui, cols: &[Col]) {
     let (rect, band_response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::hover());
     // r19: each heading is named for the accessibility tree (it was painted text only, so a test or a screen reader could not find
     // "Project ID/Baseline ID" or "Select Projects" on a screen); one hover-only widget per heading, over its cell.
@@ -1231,8 +1322,9 @@ pub fn list_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<Ic
 /// As [`list_row`], each cell in its own text colour (Window Analysis: a delay in LATE_TEXT, a gain in GAIN_TEXT); a
 /// colour is always one of the theme's tokens.
 pub fn list_row_tinted(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<IconId>, tinted: &[(&str, Color32)]) -> egui::Response {
-    let cols = &*held(ui, cols);
+    let cols = &*listed(ui, cols);
     let cells: Vec<&str> = tinted.iter().map(|(c, _)| *c).collect();
+    let tinted = &joined(tinted, cols.len());
     let (rect, response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::click());
     let painter = ui.painter();
     if selected {
@@ -1290,7 +1382,7 @@ pub fn list_panel<R>(
     empty: Option<&str>,
     rows: impl FnOnce(&mut egui::Ui) -> R,
 ) -> Panel<R> {
-    let cols = &*held(ui, cols);
+    let cols = &*listed(ui, cols);
     let width = cols_width(cols);
     let salt = egui::Id::new(("kit-list-panel", salt));
     // Window rule 10: the scroll bar's own strip right of the columns (solid, never over the rows).
@@ -1306,7 +1398,7 @@ pub fn list_panel<R>(
                 ui.spacing_mut().item_spacing = egui::vec2(0., 0.);
                 let top = ui.cursor().top();
                 let display = display.map(|caption| display_bar(ui, caption, width + bar));
-                heading_band(ui, cols);
+                headings(ui, cols);
                 let room = (height - (ui.cursor().top() - top)).max(ROW_H);
                 let original = theme::solid_bars(ui);
                 let inner = egui::ScrollArea::vertical().id_salt(salt).max_height(room).min_scrolled_height(room).auto_shrink([false, false]).show(ui, |ui| {
@@ -1358,7 +1450,7 @@ pub fn list_window<R, C>(
     let column_h: f32 = ui.ctx().data(|d| d.get_temp(key)).unwrap_or(0.);
     let bars = if display.is_some() { 2. } else { 1. };
     let height = (ROW_H * (visible as f32 + bars) + 2.).max(column_h);
-    ui.horizontal_top(|ui| {
+    beside(ui, |ui| {
         ui.spacing_mut().item_spacing.x = COLUMN_GAP;
         let panel = list_panel(ui, key, cols, height, display, empty, rows);
         // The window's command column is the kit's one (one width for every button in it).
@@ -1376,7 +1468,7 @@ pub fn list_window<R, C>(
 /// A group row of a list panel (the reference's "Global" band over its layouts): the expand / collapse box, the caption in
 /// semibold on the band colour, the width of the panel. A click on the row folds or unfolds the group: read `clicked`.
 pub fn list_group_row(ui: &mut egui::Ui, cols: &[Col], caption: &str, closed: bool) -> egui::Response {
-    let cols = &*held(ui, cols);
+    let cols = &*listed(ui, cols);
     let (rect, response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::click());
     let painter = ui.painter();
     painter.rect_filled(rect, 0., if response.hovered() { theme::BLUE_TINT } else { theme::GROUP });
@@ -1396,6 +1488,7 @@ pub fn list_group_row(ui: &mut egui::Ui, cols: &[Col], caption: &str, closed: bo
 /// A framed section of a window, the reference's: its caption on a band along the top ("Display Options", "Group By"), then
 /// its content with the inner margin, `width` wide.
 pub fn band_section<R>(ui: &mut egui::Ui, caption: &str, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let width = within(ui, width);
     egui::Frame::new()
 .stroke(Stroke::new(1., theme::BORDER))
 .fill(theme::CANVAS)
@@ -1601,7 +1694,7 @@ pub fn tab_page<R>(ui: &mut egui::Ui, captions: &[&str], current: &mut usize, pa
     let column = column_fill(ui, 0.);
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 0.;
-        let strip = ui.horizontal(|ui| {
+        let strip = row(ui, |ui| {
             ui.spacing_mut().item_spacing.x = 2.;
             for (i, caption) in captions.iter().enumerate() {
                 if theme::tab(ui, *current == i, caption).clicked() {

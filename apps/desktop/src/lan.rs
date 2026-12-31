@@ -610,7 +610,7 @@ impl Lan {
         egui::ScrollArea::both().id_salt("shared-activity-view").show_rows(
             ui, height, project.activities.len() + 1, |ui, indexes| {
                 for index in indexes {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if index == 0 {
                             for (heading, width) in headings.into_iter().zip(widths) {
                                 crate::theme::left_cell(ui, [width, height], egui::Label::new(egui::RichText::new(told(heading)).family(crate::theme::semibold_family())));
@@ -846,7 +846,7 @@ impl App {
         let Some(said) = self.lan.looking_at().map(str::to_owned) else { return };
         let busy = self.lan.busy();
         ui.add_space(crate::layout::SP_XS);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(!busy, crate::kit::cmd("Back to the Latest Version")).clicked() {
                 let ctx = ui.ctx().clone();
                 self.request(crate::app::Action::Refresh, &ctx);

@@ -417,7 +417,7 @@ impl WorkProducts {
             crate::layout::form_grid("wp-new").num_columns(2).show(ui, |ui| {
                 for (label, value) in [("ID", &mut self.new_id), ("Title", &mut self.new_name), ("Description", &mut self.new_description), ("Location", &mut self.new_location)] {
                     let l = ui.label(told(label));
-                    ui.add(egui::TextEdit::singleline(value).cell_width(280.)).labelled_by(l.id);
+                    ui.add(egui::TextEdit::singleline(value).cell_width(crate::kit::within(ui, 280.))).labelled_by(l.id);
                     ui.end_row();
                 }
             });
@@ -442,14 +442,14 @@ impl WorkProducts {
             crate::kit::rule(ui);
             crate::theme::strong(ui, trs(format!("Assign WBS or Activities: {}", self.document)));
             ui.small(trs(format!("Assigned to {} activities. SAM assigns documents to activities; WBS elements are not offered.", assigned.len())));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let l = ui.label(tr("Find"));
                 ui.text_edit_singleline(&mut self.search).labelled_by(l.id);
             });
             egui::ScrollArea::vertical().id_salt("wp-activities").max_height(220.).show(ui, |ui| {
                 for c in &rows {
                     let on = assigned.contains(&c.id);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.label(format!("{}  {}  [{}]{}", c.id, c.name, c.wbs, if on { "  assigned" } else { "" }));
                         if ui.small_button(if on { tr("Remove") } else { tr("Assign") }).clicked() {
                             let said = if on { format!("{} removed from {}; Commit saves", self.document, c.id) } else { format!("{} assigned to {}; Commit saves", self.document, c.id) };
@@ -559,7 +559,7 @@ impl WbsCategoryPicker {
         ui.add_space(crate::layout::SP_MD);
         crate::kit::rule(ui);
         let (mut select, mut clear, mut cancel) = (false, false, false);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             select = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Select"), |ui: &mut eframe::egui::Ui| ui.add_enabled(self.chosen.is_some() && self.chosen != current, crate::kit::cmd("Select"))).clicked();
             clear = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Clear"), |ui: &mut eframe::egui::Ui| ui.add_enabled(current.is_some(), crate::kit::cmd("Clear"))).clicked();
             cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();

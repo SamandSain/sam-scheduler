@@ -162,9 +162,16 @@ pub(crate) fn reset(layout: &mut ActivityLayout) {
     layout.columns = ActivityLayout::default().columns;
 }
 
+/// The arrows beside a list, from its first row down; on a phone a row of buttons under it.
+fn arrows(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+    if crate::kit::upright(ui) { crate::kit::row(ui, add); } else { ui.vertical(|ui| { ui.add_space(40.); add(ui) }); }
+}
+
 /// One of the window's drawn arrows: a filled triangle pointing right, left, up or down (two for add all / remove
 /// all), in the theme's blue or the disabled grey. Its accessible name says what it does.
 fn arrow(ui: &mut egui::Ui, name: &str, direction: egui::Vec2, double: bool, enabled: bool) -> bool {
+    // To the right and to the left say nothing where the lists stand under each other: there the button says what it does.
+    if crate::kit::upright(ui) { return ui.add_enabled(enabled, egui::Button::new(tr(name))).clicked(); }
     let response = ui.add_enabled(enabled, egui::Button::new("").min_size(egui::vec2(30., 30.))).accessible_name(told(name));
     let colour = if enabled { crate::theme::INK } else { crate::theme::DISABLED_TEXT };
     let centre = response.rect.center();
@@ -219,11 +226,14 @@ impl App {
 .collect();
         let fitted = crate::kit::Col::fit(ui, "Available Options", shown.iter().map(String::as_str)).width + 2. * crate::kit::PAD;
         let bar = ui.spacing().scroll.bar_width + ui.spacing().scroll.bar_inner_margin + ui.spacing().scroll.bar_outer_margin;
-        let list_w = fitted + bar;
-        ui.horizontal_top(|ui| {
+        // On a phone the lists stand under each other, both as wide as the window, with the arrows' words between them.
+        let phone = crate::kit::upright(ui);
+        let list_w = if phone { crate::kit::within(ui, f32::INFINITY) - 2. } else { fitted + bar };
+        let (fitted, list_h) = if phone { (list_w - bar, 176.) } else { (fitted, 253.) };
+        crate::kit::beside(ui, |ui| {
             // Available Options.
             ui.vertical(|ui| {
-                ui.set_width(list_w + 2.);
+                crate::kit::set_width(ui, list_w + 2.);
                 let all_open = draft.closed.is_empty();
                 let header = ui.add(egui::Button::new((crate::theme::caret_atom(all_open), tr("Available Options"))).min_size(egui::vec2(list_w, 18.)));
                 if header.clicked() {
@@ -234,14 +244,14 @@ impl App {
                     }
                 }
                 egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
-                    ui.set_width(list_w);
-                    ui.set_min_height(253.);
+                    crate::kit::set_width(ui, list_w);
+                    ui.set_min_height(list_h);
                     // r18: the kit's rows, each as wide
                     // as the list with its padding, a group row per group with its fold box, as every list window draws them.
                     let cols = [crate::kit::Col::new("Available Options", fitted)];
                     // Window rule 10: a solid bar in its own strip at the list's right edge.
                     let original = crate::theme::solid_bars(ui);
-                    egui::ScrollArea::vertical().id_salt("columns-available").max_height(253.).auto_shrink([false, false]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("columns-available").max_height(list_h).auto_shrink([false, false]).show(ui, |ui| {
                         ui.set_style(original);
                         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
                             ui.spacing_mut().item_spacing = egui::vec2(0., 0.);
@@ -270,8 +280,7 @@ impl App {
                 });
             });
             // The four arrows.
-            ui.vertical(|ui| {
-                ui.add_space(40.);
+            arrows(ui, |ui| {
                 let right = egui::vec2(1., 0.);
                 let left = egui::vec2(-1., 0.);
                 if arrow(ui, "Add Column", right, false, draft.available.is_some())
@@ -308,15 +317,15 @@ impl App {
             });
             // Selected Options.
             ui.vertical(|ui| {
-                ui.set_width(list_w + 2.);
+                crate::kit::set_width(ui, list_w + 2.);
                 crate::theme::left_cell(ui, [list_w, 18.], egui::Label::new(egui::RichText::new(tr("Selected Options")).family(crate::theme::semibold_family())));
                 egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
-                    ui.set_width(list_w);
-                    ui.set_min_height(253.);
+                    crate::kit::set_width(ui, list_w);
+                    ui.set_min_height(list_h);
                     let cols = [crate::kit::Col::new("Selected Options", fitted)];
                     // Window rule 10: a solid bar in its own strip at the list's right edge.
                     let original = crate::theme::solid_bars(ui);
-                    egui::ScrollArea::vertical().id_salt("columns-selected").max_height(253.).auto_shrink([false, false]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("columns-selected").max_height(list_h).auto_shrink([false, false]).show(ui, |ui| {
                         ui.set_style(original);
                         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
                             ui.spacing_mut().item_spacing = egui::vec2(0., 0.);
@@ -339,8 +348,7 @@ impl App {
                 });
             });
             // Up and down.
-            ui.vertical(|ui| {
-                ui.add_space(40.);
+            arrows(ui, |ui| {
                 let chosen = draft.selected.clone();
                 if arrow(ui, "Move Column Up", egui::vec2(0., -1.), false, chosen.is_some())
                     && let Some(item) = &chosen
@@ -486,13 +494,13 @@ fn edit_column_modal(ui: &egui::Ui, layout: &mut ActivityLayout, edit: &mut Opti
         crate::theme::heading(ui, "Edit Column");
         crate::layout::form_grid("columns-edit-column-grid").num_columns(2).show(ui, |ui| {
             let caption = ui.label(tr("Title"));
-            ui.add(egui::TextEdit::singleline(&mut e.title).cell_width(220.)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut e.title).cell_width(crate::kit::within(ui, 220.))).labelled_by(caption.id);
             ui.end_row();
             let caption = ui.label(tr("Width"));
             ui.add(egui::DragValue::new(&mut e.width).range(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH)).labelled_by(caption.id);
             ui.end_row();
             let caption = ui.label(tr("Alignment"));
-            egui::ComboBox::from_id_salt("columns-edit-align").width(110.).selected_text(told(crate::mirror::side(e.align.label()))).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("columns-edit-align").width(crate::kit::within(ui, 110.)).selected_text(told(crate::mirror::side(e.align.label()))).show_ui(ui, |ui| {
                 for a in ColumnAlign::ALL {
                     ui.selectable_value(&mut e.align, a, told(crate::mirror::side(a.label())));
                 }

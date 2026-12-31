@@ -166,15 +166,15 @@ fn assign_caption(slot: BaselineSlot) -> &'static str {
 /// One slot of Assign Baselines: its caption over a box with the chosen baseline's name and the standard "..." that opens
 /// Select Baseline. The box shows the choice; a baseline is chosen with "...".
 fn slot_field(ui: &mut egui::Ui, slot: BaselineSlot, shown: &str, current: &str, picking: &mut Option<(BaselineSlot, String)>, indent: f32) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.add_space(indent);
         ui.label(told(assign_caption(slot)));
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.add_space(indent);
         ui.spacing_mut().item_spacing.x = 2.;
         let mut text = shown.to_owned();
-        ui.add(egui::TextEdit::singleline(&mut text).desired_width(330. - indent)).accessible_name(told(slot_label(slot)));
+        ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::kit::within(ui, 330. - indent))).accessible_name(told(slot_label(slot)));
         if crate::compat_fields::lookup_button(ui, &format!("Select {}", slot_label(slot)), true) {
             *picking = Some((slot, current.to_owned()));
         }
@@ -377,10 +377,10 @@ impl App {
         let width = crate::kit::cols_width(&cols);
         let mut pick: Option<String> = None;
         let mut export_to: Option<String> = None;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = crate::kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(width + 2.);
+                crate::kit::set_width(ui, width + 2.);
                 let empty = draft.summaries.is_empty().then_some("No baselines yet. Add keeps the current schedule as the first baseline.");
                 crate::kit::list_panel(ui, "maintain-baselines", &cols, crate::kit::ROW_H * 7. + 2., None, None, |ui| {
                     let date = |d: Option<&String>| d.map_or_else(String::new, |d| display_date(d, false));
@@ -396,7 +396,7 @@ impl App {
                     }
                     if let Some(e) = empty {
                         ui.add_space(crate::layout::SP_SM);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.add_space(crate::layout::SP_SM);
                             ui.add(egui::Label::new(egui::RichText::new(told(e)).color(crate::theme::SECONDARY)).wrap());
                         });
@@ -404,7 +404,7 @@ impl App {
                 });
                 ui.add_space(crate::layout::SP_SM);
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(width - 2. * crate::layout::SP_SM);
+                    crate::kit::set_width(ui, width - 2. * crate::layout::SP_SM);
                     crate::layout::table_grid("maintain-baselines-details").num_columns(2).show(ui, |ui| {
                         let id_caption = ui.label(tr("Baseline ID"));
                         let name_caption = ui.label(tr("Baseline Name"));
@@ -420,14 +420,15 @@ impl App {
                         ui.end_row();
                     });
                     crate::layout::table_grid("maintain-baselines-details-2").num_columns(3).show(ui, |ui| {
-                        let type_caption = ui.label(tr("Baseline Type"));
-                        let date_caption = ui.label(tr("Data Date"));
-                        let update_caption = ui.label(tr("Last Update Date"));
-                        ui.end_row();
+                        // The captions over their fields; on a phone held upright each field has its own line under its own caption.
+                        let over = |ui: &mut egui::Ui, caption: &str| ui.label(tr(caption)).id;
+                        let captions = (!crate::kit::upright(ui)).then(|| { let ids = [over(ui, "Baseline Type"), over(ui, "Data Date"), over(ui, "Last Update Date")]; ui.end_row(); ids });
+                        let named = |ui: &mut egui::Ui, n: usize, caption: &str| captions.map_or_else(|| { if n > 0 { ui.end_row(); } let id = over(ui, caption); ui.end_row(); id }, |ids| ids[n]);
+                        let type_caption = named(ui, 0, "Baseline Type");
                         // The Baseline Type: <None> or one of Admin Categories' Baseline Types.
                         let current = selected.as_ref().and_then(|b| b.meta.baseline_type.clone());
                         ui.add_enabled_ui(can_type || (selected.is_none() && !busy && !shared), |ui| {
-                            egui::ComboBox::from_id_salt("maintain-baselines-type").width(240.)
+                            egui::ComboBox::from_id_salt("maintain-baselines-type").width(crate::kit::within(ui, 240.))
 .selected_text(current.as_deref().unwrap_or("(none)"))
 .show_ui(ui, |ui| {
                                     if ui.add(egui::Button::selectable(current.is_none(), tr("(none)"))).clicked() && current.is_some() {
@@ -444,12 +445,14 @@ impl App {
                                         }
                                     }
                                 })
-.response.labelled_by(type_caption.id);
+.response.labelled_by(type_caption);
                         });
                         let date = selected.as_ref().and_then(|b| b.data_date.as_deref()).map_or_else(String::new, |d| display_date(d, false));
-                        crate::compat_fields::greyed_field(ui, &date, "Data Date", 120.).labelled_by(date_caption.id);
+                        let caption = named(ui, 1, "Data Date");
+                        crate::compat_fields::greyed_field(ui, &date, "Data Date", 120.).labelled_by(caption);
                         let updated = selected.as_ref().and_then(|b| b.meta.last_update.as_deref()).map_or_else(String::new, |d| display_date(d, false));
-                        crate::compat_fields::greyed_field(ui, &updated, "Last Update Date", 140.).labelled_by(update_caption.id);
+                        let caption = named(ui, 2, "Last Update Date");
+                        crate::compat_fields::greyed_field(ui, &updated, "Last Update Date", 140.).labelled_by(caption);
                         ui.end_row();
                     });
                     if let Some(b) = &selected {
@@ -654,7 +657,7 @@ impl App {
                 }
             });
             let mut approval = None;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(!self.lan.busy(), crate::kit::cmd("Back")).clicked() {
                     conversion.preview = None;
                 }
@@ -684,7 +687,7 @@ impl App {
             }
         });
         let mut cancel = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             cancel = ui.add_enabled(!self.lan.busy(), crate::kit::cmd("Cancel")).clicked();
             if ui.add_enabled(!cancel && !self.lan.busy() && !conversion.selected.is_empty(), crate::kit::cmd("Preview Conversion")).clicked() {
                 let request = conversion::Request {
@@ -729,12 +732,12 @@ impl App {
         let Some(update) = draft.update.as_mut() else { return (false, None) };
         let layout = session.state().activity_layouts.current();
         ui.label(tr("Update Baseline"));
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.radio_value(&mut update.filtered, false, tr("All Activities"));
             ui.radio_value(&mut update.filtered, true, tr("Selected Filters"));
         });
         if update.filtered {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(&mut update.combine, FilterCombine::And, tr("Match All"));
                 ui.radio_value(&mut update.combine, FilterCombine::Or, tr("Match Any"));
             });
@@ -789,7 +792,7 @@ impl App {
 ..update.data.clone()
         };
         let mut outcome = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked() { draft.update = None; }
             if ui.add_enabled(draft.update.is_some(), crate::kit::cmd("Preview Changes")).clicked() {
                 let change = baseline_network::Change::Update { id: draft.selected.clone(), options: Some(options) };
@@ -850,7 +853,7 @@ impl App {
             }
         }
         let mut outcome = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked() {
                 draft.review = None;
             }
@@ -919,7 +922,7 @@ impl App {
         let can_restore = !shared || self.session.as_ref().is_some_and(|session| self.can_edit_shared_baseline(session));
         let detachable = selected.read_error.is_none() && selected.inherited_from.is_none() && selected.slots.is_empty();
         let mut outcome = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(can_restore && detachable && !draft.destination_id.trim().is_empty(), crate::kit::cmd("Restore project"))
 .clicked()
@@ -994,14 +997,14 @@ impl App {
         };
         let size = egui::vec2(108., 25.);
         let (mut ok, mut cancel) = (false, false);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(380.);
+                crate::kit::set_width(ui, 380.);
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(368.);
+                    crate::kit::set_width(ui, 368.);
                     let caption = ui.label(tr("Project"));
                     egui::ComboBox::from_id_salt("assign-baselines-project")
-.width(353.)
+.width(crate::kit::within(ui, 353.))
 .selected_text(word(project.as_str()))
 .show_ui(ui, |ui| {
                             let _ = ui.selectable_label(true, project.as_str());
@@ -1013,7 +1016,7 @@ impl App {
                     slot_field(ui, BaselineSlot::Project, &name_of(BaselineSlot::Project, &current), &current, picking, 0.);
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(368.);
+                    crate::kit::set_width(ui, 368.);
                     ui.label(tr("User Baselines"));
                     for slot in [BaselineSlot::Primary, BaselineSlot::Secondary, BaselineSlot::Tertiary] {
                         let current = slots[&slot].clone();
@@ -1262,7 +1265,7 @@ impl App {
         ui.small(tr("JSON includes the selected baseline and whether the project has unsaved changes. An existing file is never replaced."));
         let mut result = None;
         let mut close = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(cached.is_ok(), crate::kit::cmd("Print to PDF")).with_hint("The rows and measures shown, as a PDF at the path below (an existing file is never replaced)").clicked() {
                 result = Some(cached.as_ref().map_err(Clone::clone).and_then(|report| view.print(report, s, false)));
             }
@@ -1358,7 +1361,7 @@ impl App {
         self.not_ready_note(ui, ready);
         let mut outcome = None;
         let mut back = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let chosen = !draft.add_from_project || !draft.other_project.is_empty();
             if ui.add_enabled(ready && chosen && !draft.name.trim().is_empty() && !self.lan.busy(), crate::theme::main_button("OK", ready && chosen && !draft.name.trim().is_empty() && !self.lan.busy())).clicked() {
                 if shared {
@@ -1445,7 +1448,7 @@ impl App {
         let shared = self.lan.active();
         let mut outcome = None;
         let mut back = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(ready && !names.is_empty() && !self.lan.busy(), crate::kit::cmd("Import")).clicked() {
                 if shared {
                     let edit = BaselineEdit::ImportSelected { names: names.clone() };
@@ -1582,7 +1585,7 @@ impl ComparisonView {
             }
             ui.checkbox(&mut self.changed_only, tr("Only activities that changed"));
             let label = ui.label(tr("Find"));
-            ui.add(egui::TextEdit::singleline(&mut self.find).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Activity ID or name"))).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut self.find).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).hint_text(tr("Activity ID or name"))).labelled_by(label.id);
         });
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Measures"));

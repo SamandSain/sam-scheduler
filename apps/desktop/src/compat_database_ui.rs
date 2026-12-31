@@ -120,7 +120,7 @@ impl SqlServerDraft {
     fn show(&mut self, ui: &mut egui::Ui, simple: bool) -> (bool, bool) {
         let mut changed = text(ui, "Server", &mut self.server, "Host[:TCP port]");
         changed |= text(ui, "Database", &mut self.database, "");
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if cfg!(windows) {
                 changed |= ui
 .radio_value(&mut self.sql_login, false, tr("Windows authentication"))
@@ -221,7 +221,7 @@ impl OpenCompatDatabase {
     /// `kinds`: what it can be, each with its name.
     fn connection(&mut self, ui: &mut egui::Ui, kinds: &[(SourceKind, &'static str)], simple: bool) -> (bool, bool) {
         let previous_kind = self.kind;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for (kind, name) in kinds { ui.radio_value(&mut self.kind, *kind, tr(name)); }
         });
         let (changed, ready) = match self.kind {
@@ -263,7 +263,7 @@ impl OpenCompatDatabase {
         }
         ui.add_enabled_ui(self.pending.is_none(), |ui| {
             let (_, ready) = self.connection(ui, &[(SourceKind::Sqlite, "Standalone SQLite"), (SourceKind::SqlServer, "SQL Server")], false);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui
 .add_enabled(ready, crate::kit::cmd("List Projects"))
 .clicked()
@@ -286,10 +286,10 @@ impl OpenCompatDatabase {
                 }
             });
             if let Some(fingerprint) = &self.fingerprint {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Test fingerprint:"));
                     let mut shown = fingerprint.clone();
-                    ui.add(egui::TextEdit::singleline(&mut shown).desired_width(460.));
+                    ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::kit::within(ui, 460.)));
                 });
             }
             // MVP: writing into a database is off (sam_storage::compat_write::writes_enabled); the section is not shown.
@@ -297,7 +297,7 @@ impl OpenCompatDatabase {
                 ui.small(tr("A file of row changes. Activities, relationships, assignments, WBS, resources and roles are written only when Admin Preferences allows enterprise writes and marks this database as a test database."));
                 ui.label(if self.core_writes.enabled { tr("Enterprise core writes: on (marked test databases only)") } else { tr("Enterprise core writes: off") });
                 crate::dialogs::text_field(ui, "Plan File (.json)", &mut self.plan_path);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(ready, crate::kit::cmd("Preview Plan")).clicked() {
                         match std::fs::read_to_string(self.plan_path.trim()).map_err(|e| format!("Could not read the write plan: {e}"))
 .and_then(|text| serde_json::from_str::<compat_database::Plan>(&text).map_err(|e| format!("The write plan is not valid: {e}")))

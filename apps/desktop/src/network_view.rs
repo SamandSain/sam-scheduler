@@ -321,7 +321,7 @@ fn wbs_pane(ui: &mut egui::Ui, bands: &[Band]) {
                 ui.end_row();
                 for b in bands {
                     ui.push_id(&b.id, |ui| {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.add_space((b.depth - min_depth) as f32 * 12.);
                             ui.label(&b.code);
                         })

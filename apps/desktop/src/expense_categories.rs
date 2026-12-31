@@ -101,12 +101,12 @@ impl App {
                     let l = ui.label(tr("Category ID"));
                     ui.add_enabled(
                         !d.replace,
-                        egui::TextEdit::singleline(&mut d.id).cell_width(310.),
+                        egui::TextEdit::singleline(&mut d.id).cell_width(crate::kit::within(ui, 310.)),
 )
 .labelled_by(l.id);
                     ui.end_row();
                     let l = ui.label(tr("Category name"));
-                    ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(310.))
+                    ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(crate::kit::within(ui, 310.)))
 .labelled_by(l.id);
                     ui.end_row();
                 });
@@ -115,7 +115,7 @@ impl App {
 );
             if d.discard {
                 ui.colored_label(COPPER_TEXT, tr("Discard this unsaved category draft?"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add(crate::kit::cmd("Discard category draft")).clicked() {
                         back = true;
                     }
@@ -124,7 +124,7 @@ impl App {
                     }
                 });
             } else {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui
 .add_enabled(
                             support.is_ok(),
@@ -153,7 +153,7 @@ impl App {
             ui.label(
                 tr("Assigned categories cannot be removed. Clear or reassign every expense first."),
 );
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui
 .add_enabled(support.is_ok(), crate::kit::cmd("Remove category"))
 .clicked()

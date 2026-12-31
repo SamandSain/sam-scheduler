@@ -305,7 +305,7 @@ pub fn dialogs(ctx: &egui::Context, kind: ChartKind, state: &mut ChartState) -> 
         ChartDialog::Template(draft) => {
             let shown = egui::Window::new(tr("Chart Box Template")).collapsible(false).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
                 ui.label(trs(format!("Reusable chart box for the {} window.", kind.title())));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let label = ui.label(tr("Name"));
                     ui.text_edit_singleline(&mut draft.name).labelled_by(label.id);
                 });
@@ -320,7 +320,7 @@ pub fn dialogs(ctx: &egui::Context, kind: ChartKind, state: &mut ChartState) -> 
                     }
                 }
                 ui.small(tr("Fields show in the order they were ticked."));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Save and use"), crate::kit::cmd("Save and use")).clicked() {
                         match state.save_template(kind, draft.clone()) {
                             Ok(()) => keep = false,
@@ -355,7 +355,7 @@ pub fn dialogs(ctx: &egui::Context, kind: ChartKind, state: &mut ChartState) -> 
                     crate::compat_pickers::color_button(ui, "chart-lines", "Lines", &mut look.line);
                     ui.end_row();
                 });
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Apply"), crate::kit::cmd("Apply")).clicked() {
                         state.set_look(kind, look.clone());
                         keep = false;

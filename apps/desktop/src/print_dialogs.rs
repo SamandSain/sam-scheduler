@@ -131,7 +131,7 @@ fn page_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
         ui.set_width(ui.available_width());
         // The reference's pictures beside the two choices: a page
         // upright and a page on its side, each with a large letter on it.
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             page_picture(ui, false);
             ui.radio_value(&mut setup.landscape, false, tr("Portrait"));
             ui.add_space(40.);
@@ -146,7 +146,7 @@ fn page_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
     crate::layout::section(ui, "Paper Size", |ui| {
         ui.set_width(ui.available_width());
         // Window rule 9: Paper size, Width and Height on the window's columns, under the Scaling rows' boxes and words.
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = crate::kit::label_cell(ui, "Paper size:");
             egui::ComboBox::from_id_salt("page-setup-paper")
 .selected_text(told(setup.paper.label()))
@@ -161,7 +161,7 @@ fn page_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
         });
         let (w, h) = setup.paper.size_pt();
         let (mut w, mut h) = (w / 72., h / 72.);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             crate::kit::label_cell(ui, "Width:");
             crate::kit::align_cell(ui, 1, |ui| ui.add_enabled(false, egui::DragValue::new(&mut w).max_decimals(2)).accessible_name(tr("Paper width")));
             crate::kit::align_cell(ui, 2, |ui| ui.label(tr("Height:")));
@@ -183,15 +183,15 @@ fn margins_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
     let side = 70.;
     let block_w = side * 2. + size.x + 2. * ui.spacing().item_spacing.x;
     ui.add_space(crate::layout::SP_SM);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.add_space(((ui.available_width() - block_w) / 2.).max(0.));
         ui.vertical(|ui| {
-            ui.set_width(side);
+            crate::kit::set_width(ui, side);
             ui.add_space((size.y / 2. + 18. - 20.).max(0.));
             changed |= inch_box(ui, "Left", &mut m.left, 4.);
         });
         ui.vertical(|ui| {
-            ui.set_width(size.x);
+            crate::kit::set_width(ui, size.x);
             ui.vertical_centered(|ui| changed |= inch_box(ui, "Top", &mut m.top, 4.));
             let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
             let painter = ui.painter();
@@ -205,7 +205,7 @@ fn margins_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
             ui.vertical_centered(|ui| changed |= inch_box(ui, "Bottom", &mut m.bottom, 4.));
         });
         ui.vertical(|ui| {
-            ui.set_width(side);
+            crate::kit::set_width(ui, side);
             ui.add_space((size.y / 2. + 18. - 20.).max(0.));
             changed |= inch_box(ui, "Right", &mut m.right, 4.);
         });
@@ -257,7 +257,7 @@ fn text_editor(ui: &mut egui::Ui, html: &mut String, id: egui::Id) {
             }
         });
     }
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.spacing_mut().item_spacing.x = crate::layout::SP_SM;
         let size = egui::vec2(crate::kit::COLUMN_W, crate::kit::BUTTON_H);
         if crate::dialogs::side_button(ui, true, crate::kit::cmd("Modify").min_size(size)).on_hover_text(tr("Alignment, size and weight of each line")).clicked() {
@@ -302,7 +302,7 @@ fn revision_editor(ui: &mut egui::Ui, title: &mut String, rows: &mut Vec<Revisio
         ui.end_row();
         for (i, r) in rows.iter_mut().enumerate() {
             ui.add(egui::TextEdit::singleline(&mut r.date).cell_width(70.));
-            ui.add(egui::TextEdit::singleline(&mut r.revision).cell_width(200.));
+            ui.add(egui::TextEdit::singleline(&mut r.revision).cell_width(crate::kit::within(ui, 200.)));
             ui.add(egui::TextEdit::singleline(&mut r.checked).cell_width(70.));
             ui.add(egui::TextEdit::singleline(&mut r.approved).cell_width(70.));
             if ui.small_button(tr("Delete")).clicked() {
@@ -326,7 +326,7 @@ fn band_tab(ui: &mut egui::Ui, band: &mut Option<Band>, text: &str, header: bool
     let before = edited.clone();
     let mut count = edited.sections.len();
     // One row as in the reference: Divide Into N Sections, Include on, Height.
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let caption = ui.label(tr("Divide Into:"));
         ui.add(egui::DragValue::new(&mut count).range(1..=MAX_SECTIONS)).labelled_by(caption.id);
         ui.label(tr("Sections"));
@@ -428,13 +428,13 @@ fn sections_table(ui: &mut egui::Ui, sections: &mut [Section], chosen: &mut usiz
     ui.scope(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(0., 0.);
         crate::kit::heading_band(ui, &cols);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.spacing_mut().item_spacing.x = 0.;
             for (i, section) in sections.iter_mut().enumerate() {
                 let w = widths[i];
                 let bg = ui.painter().add(egui::Shape::Noop);
                 let cell = ui.allocate_ui_with_layout(egui::vec2(w, crate::kit::ROW_H + 6.), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    ui.set_width(w);
+                    crate::kit::set_width(ui, w);
                     ui.add_space(crate::layout::SP_XS);
                     let current = section.content.name();
                     egui::ComboBox::from_id_salt((name, "subject", i))
@@ -473,7 +473,7 @@ fn options_tab(ui: &mut egui::Ui, setup: &mut PageSetup, grouped: bool, shown: O
         ui.add_enabled(table, egui::Checkbox::new(&mut setup.all_columns, tr("All Columns")));
         ui.add_enabled(table, egui::Checkbox::new(&mut setup.grid_lines, tr("Grid Lines")));
         // The colour behind the column titles and the time scale; white without the tick.
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let mut colored = setup.heading_color.is_some();
             if ui.checkbox(&mut colored, tr("Heading Color")).changed() {
                 setup.heading_color = colored.then(|| "#12384D".to_owned());
@@ -484,10 +484,10 @@ fn options_tab(ui: &mut egui::Ui, setup: &mut PageSetup, grouped: bool, shown: O
         });
         // Where the code and field columns stand: contracts want tender items beside the activity's name.
         if let Some(layout) = shown.filter(|l| !l.custom_columns.is_empty()) {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Code and field columns after"));
                 let name = |c: sam_domain::layouts::ActivityColumn| layout.column_title(c).to_owned();
-                egui::ComboBox::from_id_salt("page-fields-after").width(170.).selected_text(setup.fields_after.map_or_else(|| tr("The last column").to_owned(), |c| told(name(c)).into_owned())).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("page-fields-after").width(crate::kit::within(ui, 170.)).selected_text(setup.fields_after.map_or_else(|| tr("The last column").to_owned(), |c| told(name(c)).into_owned())).show_ui(ui, |ui| {
                     ui.selectable_value(&mut setup.fields_after, None, tr("The last column"));
                     for c in &layout.columns { ui.selectable_value(&mut setup.fields_after, Some(*c), told(name(*c))); }
                 }).response.labelled_by(caption.id);
@@ -575,11 +575,11 @@ impl App {
         let (mut ok, mut cancel, mut apply_now, mut default) = (false, false, false, false);
         let valid = draft.setup.validate();
         let changed = draft.setup != draft.applied;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(640.);
+                crate::kit::set_width(ui, 640.);
                 // The reference's tab strip (r17): the one tab of every window (theme::tab), on a line the page hangs from.
-                let strip = ui.horizontal(|ui| {
+                let strip = crate::kit::row(ui, |ui| {
                     ui.spacing_mut().item_spacing.x = 2.;
                     for tab in Tab::ALL {
                         if crate::theme::tab(ui, draft.tab == tab, tab.label()).clicked() {
@@ -647,7 +647,7 @@ impl App {
     pub(crate) fn print_preview_body(&mut self, ui: &mut egui::Ui, state: &mut PreviewState) -> (bool, Option<Dialog>, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Print Preview");
         // Wide enough that the whole sheet shows at a size that can be read.
-        ui.set_min_width(780.);
+        crate::kit::set_min_width(ui, 780.);
         let (printed, time) = print::printed_now();
         let title = if let Some((view, layout)) = state.planner.clone() {
             // A planner window: its pages from planner_print's job, laid out again when the setup or the rows change.
@@ -690,7 +690,7 @@ impl App {
         state.page = state.page.clamp(1, pages.max(1));
         let (mut setup, mut print, mut save, mut close) = (false, false, false, false);
         // The standard Print Preview toolbar: Page Setup, Print, first / previous / next / last page, zoom in and out, Close.
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             setup = ui.add(crate::kit::cmd("Page Setup...")).clicked();
             print = ui.add_enabled(pages > 0 && print::printer_ready(), crate::kit::cmd("Print...")).clicked();
             crate::kit::rule(ui);
@@ -739,12 +739,12 @@ impl App {
                 });
             }
             // The standard status bar: the zoom and "Page n of N".
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(format!("{}%", state.shown_zoom));
                 crate::kit::rule(ui);
                 ui.label(trs(format!("Page {} of {}", state.page, pages.max(1))));
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("PDF path"));
                 ui.add(egui::TextEdit::singleline(&mut state.path).desired_width((ui.available_width() - 110.).max(120.))).labelled_by(label.id);
                 save = ui.add_enabled(pages > 0, crate::kit::cmd("Save PDF")).clicked();

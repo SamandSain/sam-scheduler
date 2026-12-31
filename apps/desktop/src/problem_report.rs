@@ -105,7 +105,7 @@ impl ProblemReport {
 
     /// The window's body. `alone`: SAM itself is gone, so the window offers to open it again.
     pub(crate) fn show(&mut self, ui: &mut egui::Ui, alone: bool) -> Option<Answer> {
-        ui.set_width(520.);
+        crate::kit::set_width(ui, 520.);
         crate::theme::heading(ui, "Report a Problem");
         ui.label(told(self.reason.sentence()));
         if alone { ui.label(tr("Work you saved is safe. You can open SAM again now.")); }
@@ -125,7 +125,7 @@ impl ProblemReport {
         ui.add_space(crate::layout::SP_SM);
         let mut answer = None;
         let mut press = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add(crate::theme::main_button("Email the Report", true)).clicked() { press = Some(true); }
             if ui.add(crate::kit::cmd("Save the File")).clicked() { press = Some(false); }
             if alone && ui.add(crate::kit::cmd("Open SAM Again")).clicked() { answer = Some(Answer::OpenSam); }

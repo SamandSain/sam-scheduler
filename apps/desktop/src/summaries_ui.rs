@@ -403,7 +403,7 @@ fn show_values(ui: &mut egui::Ui, id: &str, values: &Value, spread: &mut usize) 
     let choices = spread_choices(values);
     if !choices.is_empty() {
         *spread = (*spread).min(choices.len() - 1);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(tr("Spread of"));
             egui::ComboBox::from_id_salt(format!("{id}-spread")).selected_text(word(choices[*spread].0.clone())).show_ui(ui, |ui| {
                 for (i, (label, _)) in choices.iter().enumerate() {
@@ -448,7 +448,7 @@ impl App {
     pub fn summarize_all_body(&mut self, ui: &mut egui::Ui, d: &mut AllDraft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Summarize All Projects");
         ui.label(tr("Summarizes every project in this workspace for the period chosen and saves each summary with its project. Undo does not reach a saved summary; Clear in Summarize Project removes one afterwards."));
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(tr("Period"));
             egui::ComboBox::from_id_salt("summarize-all-period").selected_text(word(CHOICES[d.choice].1)).show_ui(ui, |ui| {
                 for (i, (_, words)) in CHOICES.iter().enumerate() {
@@ -461,7 +461,7 @@ impl App {
         }
         let mut outcome = None;
         let mut close = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Summarize"), |ui: &mut eframe::egui::Ui| ui.add_enabled(!self.lan.active() && self.store.is_some(), crate::kit::cmd("Summarize"))).clicked() {
                 outcome = Some(self.summarize_all_projects(d.choice).map(|lines| {
                     let done = lines.iter().filter(|l| l.contains(": summarized, revision ")).count();
@@ -542,7 +542,7 @@ impl App {
         if d.confirm_clear && stored {
             ui.colored_label(COPPER_TEXT, tr("Delete the stored summary?"));
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if d.confirm_clear && stored {
                 if ui.add(crate::kit::cmd("Delete it")).clicked() {
                     d.confirm_clear = false;
@@ -587,7 +587,7 @@ impl App {
         let calendars = calendars_of(session);
         let mut act: Option<Do> = None;
         crate::kit::rule(ui);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(tr("Period"));
             egui::ComboBox::from_id_salt("summarize-period").selected_text(word(CHOICES[d.choice].1)).show_ui(ui, |ui| {
                 for (i, (_, words)) in CHOICES.iter().enumerate() {
@@ -619,7 +619,7 @@ impl App {
             ui.colored_label(COPPER_TEXT, tr("This project has no financial calendar. Add one under Admin > Financial Periods, or choose another period."));
         }
         let stored_now = matches!(&d.report, Some((_, Ok(r))) if !r["stored"].is_null());
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(!busy && !needs_calendar, crate::kit::cmd("Preview")).on_hover_text(tr("Shows what Summarize would store. Writes nothing.")).clicked() {
                 act = Some(Do::Preview);
             }
@@ -636,7 +636,7 @@ impl App {
         });
         if d.confirm_clear && stored_now {
             ui.colored_label(COPPER_TEXT, tr("Remove the stored summary? Nothing else in the project changes."));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Clear it")).clicked() {
                     d.confirm_clear = false;
                     act = Some(Do::Clear);
@@ -658,7 +658,7 @@ impl App {
                 } else {
                     ui.label(tr("Committing it removes the stored summary."));
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(!busy, crate::kit::cmd("Commit to the shared project")).clicked() {
                         act = Some(Do::SharedCommit);
                     }

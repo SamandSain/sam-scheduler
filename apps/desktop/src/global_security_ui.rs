@@ -156,7 +156,7 @@ impl GlobalSecurity {
             crate::obs_ui::forget_kept();
             self.reload(app);
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::theme::tab(ui, self.tab == Tab::Users, "Users").clicked() { self.tab = Tab::Users; }
             if crate::theme::tab(ui, self.tab == Tab::Profiles, "Global Profiles").clicked() { self.tab = Tab::Profiles; }
         });
@@ -164,9 +164,9 @@ impl GlobalSecurity {
         if let Some(draft) = self.draft.as_mut() {
             match self.tab {
                 Tab::Users => {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         egui::ScrollArea::vertical().id_salt("gs-accounts").max_height(300.).show(ui, |ui| {
-                            ui.set_width(180.);
+                            crate::kit::set_width(ui, 180.);
                             if self.accounts.is_empty() {
                                 crate::file_grid::empty_note(ui, "There are no users yet. Add one with the user fields beside this list.");
                             }
@@ -183,7 +183,7 @@ impl GlobalSecurity {
                                 return;
                             }
                             let account = self.account.clone();
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 ui.label(tr("Global profile"));
                                 let current = draft.accounts.get(&account).cloned().unwrap_or_else(|| NO_GLOBAL_PRIVILEGES.into());
                                 let mut choice = current.clone();
@@ -203,7 +203,7 @@ impl GlobalSecurity {
                             crate::theme::strong(ui, tr("OBS assignments (project access)"));
                             let mine: Vec<UserObs> = draft.user_obs.iter().filter(|u| u.account == account).cloned().collect();
                             for u in mine {
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     let name = self.obs.iter().find(|o| o.1 == u.obs).map(|o| o.2.clone()).unwrap_or_else(|| u.obs.clone());
                                     ui.label(format!("{name}: {}", u.profile));
                                     if ui.small_button(tr("Remove")).clicked() {
@@ -211,7 +211,7 @@ impl GlobalSecurity {
                                     }
                                 });
                             }
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 egui::ComboBox::from_id_salt("gs-obs")
 .selected_text(self.obs.iter().find(|o| o.1 == self.add_obs.0).map(|o| o.2.clone()).unwrap_or_else(|| "OBS element".into()))
 .show_ui(ui, |ui| {
@@ -236,9 +236,9 @@ impl GlobalSecurity {
                     });
                 }
                 Tab::Profiles => {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         egui::ScrollArea::vertical().id_salt("gs-profiles").max_height(300.).show(ui, |ui| {
-                            ui.set_width(200.);
+                            crate::kit::set_width(ui, 200.);
                             if draft.profiles.is_empty() {
                                 crate::file_grid::empty_note(ui, "There are no security profiles yet. Add one with the profile fields beside this list.");
                             }
@@ -269,7 +269,7 @@ impl GlobalSecurity {
                             } else {
                                 ui.label(tr("Select a profile."));
                             }
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 ui.text_edit_singleline(&mut self.new_profile);
                                 let free = !self.new_profile.trim().is_empty() && !draft.profiles.contains_key(self.new_profile.trim());
                                 if ui.add_enabled(free, crate::kit::cmd("Add Profile")).clicked() {
@@ -306,7 +306,7 @@ impl GlobalSecurity {
                 });
             });
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if let Some((request, preview)) = &self.approval {
                 let committing = crate::dialogs::browser_call::working(ui.ctx(), "security-commit");
                 if ui.add(crate::kit::cmd("Commit Global Security")).clicked() || committing {

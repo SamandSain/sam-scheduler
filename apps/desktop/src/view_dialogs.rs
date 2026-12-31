@@ -147,7 +147,7 @@ impl App {
         if matches!(which, Which::TimeScale | Which::TableFont) {
             let mut pressed = (false, false, false);
             let projects_window = draft.projects.is_some();
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
                     crate::theme::fit_scroll(ui, ("view-dialog-body", which.title()), room, |ui| {
                         match draft.projects.as_mut() {
@@ -259,7 +259,7 @@ impl App {
         ui.add_space(crate::layout::SP_MD);
         crate::kit::rule(ui);
         let valid = draft_valid(draft).is_ok();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let ok = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), |ui: &mut eframe::egui::Ui| ui.add_enabled(valid, crate::theme::main_button("OK", valid))).clicked();
             let apply = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Apply"), |ui: &mut eframe::egui::Ui| ui.add_enabled(valid, crate::kit::cmd("Apply"))).clicked();
             if crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked() {
@@ -283,7 +283,7 @@ impl App {
         let mut done = false;
         let mut reload = false;
         let shown = crate::theme::Modal::new(egui::Id::new("view-bars-copy-from")).show(ctx, |ui| {
-            ui.set_min_width(460.);
+            crate::kit::set_min_width(ui, 460.);
             // The 25.12 release titles this window "Open Layout".
             crate::theme::heading(ui, "Open Layout");
             if let Some((change, preview)) = copy.review.clone() {
@@ -291,7 +291,7 @@ impl App {
                 for line in &preview.changes {
                     ui.label(told(line));
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add(crate::kit::cmd("Stage reviewed change")).clicked() {
                         let result = self
 .session
@@ -310,7 +310,7 @@ impl App {
             }
             // The standard Open Layout: the layout list and one column right of it, Open, Cancel, Apply,
             // Help at the foot).
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
             egui::ScrollArea::vertical().id_salt("copy-from-list").max_height(220.).show(ui, |ui| {
                 crate::layout::table_grid("copy-from-grid").num_columns(2).striped(true)
@@ -328,7 +328,7 @@ impl App {
                     })
 .as_grid(ui, "Layouts");
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Layout file"));
                 crate::file_picker::path_box(ui, &mut copy.path, crate::file_picker::Kind::Save, "Layout file (source layout text)", 240.);
             });
@@ -444,7 +444,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
         })
     };
     crate::layout::section(ui, "Timescale Format", |ui| {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             cell(ui, 0, |ui| {
                 if ui.radio(!scale.three_lines, tr("Two Lines")).clicked() {
                     scale.three_lines = false;
@@ -456,7 +456,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
                 }
             });
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             cell(ui, 0, |_| {});
             cell(ui, 1, |ui| {
                 let can = Timescale { year_line: true, ..scale.clone() }.shows_years();
@@ -466,7 +466,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
         });
         // which is what PS gives, so PS stays the unsaved default.
         let mut text = scale.start.clone().unwrap_or_else(|| "PS".to_owned());
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = label_cell(ui, "Timescale Start");
             cell(ui, 1, |ui| {
                 ui.add(crate::date_picker::DateEdit::new(&mut text, crate::date_picker::Kind::Date).name("Timescale Start").relative_dates())
@@ -475,7 +475,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
             });
         });
         scale.start = Some(text).filter(|t| !t.trim().is_empty() && !t.trim().eq_ignore_ascii_case("PS")).map(|t| t.trim().to_owned());
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             label_cell(ui, "Font & Color");
             cell(ui, 1, |ui| crate::layouts::timescale_font_buttons(ui, scale));
         });
@@ -488,7 +488,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
         let ordinal = scale.ordinal;
         // Type: calendar periods (Year/Quarter... Day/Hour) or the Financial Period pairs.
         let financial = scale.tiers.is_some_and(|t| t.lower() == LowerTier::FinancialPeriod);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = indented(ui, "Type");
             cell(ui, 1, |ui| {
                 ui.add_enabled_ui(!ordinal, |ui| {
@@ -509,7 +509,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
             });
         });
         let financial = scale.tiers.is_some_and(|t| t.lower() == LowerTier::FinancialPeriod);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = indented(ui, "Date Interval");
             cell(ui, 1, |ui| {
                 ui.add_enabled_ui(!ordinal, |ui| {
@@ -517,7 +517,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
                     let automatic = drawn.map_or("Automatic", TimescaleTiers::label);
                     egui::ComboBox::from_id_salt("view-date-interval")
 .selected_text(word(scale.tiers.map_or(automatic, TimescaleTiers::label)))
-.width(150.)
+.width(crate::kit::within(ui, 150.))
 .show_ui(ui, |ui| {
                             ui.selectable_value(&mut scale.tiers, None, tr("Automatic"));
                             for t in TimescaleTiers::COMPAT_LIST.into_iter().filter(|t| (t.lower() == LowerTier::FinancialPeriod) == financial) {
@@ -538,7 +538,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
         // like Timescale Start (PS by default), and Ordinal Date Interval (Month by default). The 25.12 release has no ordinal
         // Calendar; a layout that saved one (SAM's earlier window) keeps it for Day.
         let mut start = scale.ordinal_start.clone().unwrap_or_else(|| "PS".to_owned());
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = indented(ui, "Ordinal Start");
             // The standard behaviour leaves its Ordinal Start box live with Show Primary Dates chosen and greys only the Ordinal Date Interval
             //.
@@ -551,13 +551,13 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
         let start = start.trim();
         scale.ordinal_start = (!start.is_empty() && start != "PS").then(|| start.to_owned());
         let mut interval = scale.ordinal_interval();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = indented(ui, "Ordinal Date Interval");
             cell(ui, 1, |ui| {
                 ui.add_enabled_ui(scale.ordinal, |ui| {
                     egui::ComboBox::from_id_salt("view-ordinal-interval")
 .selected_text(told(interval.label()))
-.width(150.)
+.width(crate::kit::within(ui, 150.))
 .show_ui(ui, |ui| {
                             for choice in sam_domain::layouts::OrdinalInterval::ALL {
                                 ui.selectable_value(&mut interval, choice, told(choice.label()));

@@ -16,13 +16,13 @@ use crate::compat_dictionary::{ArrowPress, TreeArrows, COLUMN_BUTTON};
 pub(crate) fn list_box<R>(ui: &mut egui::Ui, id: &str, width: f32, height: f32, rows: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<R> {
     crate::layout::group_frame(ui)
 .show(ui, |ui| {
-            ui.set_width(width);
+            crate::kit::set_width(ui, width);
             // r18: the box keeps its height with few rows (window rule 3; it shrank to its rows beside a full button column).
             egui::ScrollArea::both().id_salt(("list-box", id)).max_height(height).min_scrolled_height(height).auto_shrink([false, false]).show(ui, |ui| {
                 // r18: top to bottom whatever row the box sits in (beside its button column the rows ran left to right:
                 // the empty note beside the headings, Financial Period Calendars).
                 ui.vertical(|ui| {
-                    ui.set_min_width(width - 14.);
+                    crate::kit::set_min_width(ui, width - 14.);
                     ui.set_clip_rect(ui.clip_rect().intersect(ui.max_rect()));
                     rows(ui)
                 })
@@ -34,7 +34,7 @@ pub(crate) fn list_box<R>(ui: &mut egui::Ui, id: &str, width: f32, height: f32, 
 
 /// A list's own heading row (bold column titles), each title in a cell of the given width.
 pub(crate) fn head_row(ui: &mut egui::Ui, cells: &[(&str, f32)]) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (title, width) in cells {
             crate::theme::left_cell(ui, [*width, 18.], egui::Label::new(egui::RichText::new(told(*title)).family(crate::theme::semibold_family())).truncate());
         }
@@ -72,7 +72,7 @@ pub(crate) fn move_buttons(ui: &mut egui::Ui, can: TreeArrows) -> ArrowPress {
 
 /// The tab row of a dialog, one style everywhere (theme::tab: white with a blue top line).
 pub(crate) fn tabs(ui: &mut egui::Ui, current: &mut usize, labels: &[&str]) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (i, label) in labels.iter().enumerate() {
             if crate::theme::tab(ui, *current == i, label).clicked() {
                 *current = i;
@@ -96,7 +96,7 @@ pub(crate) fn move_levels(ui: &mut egui::Ui, can_out: bool, can_in: bool) -> (bo
     use crate::icons::{atom, IconId};
     let one = |ui: &mut egui::Ui, icon: IconId, label: &str, tip: &str, on: bool| -> bool {
         let size = if ui.layout().is_vertical() { COLUMN_BUTTON } else { egui::Vec2::ZERO };
-        ui.add_enabled(on, egui::Button::new((atom(icon, 14.), label)).min_size(size)).on_hover_text(told(tip)).on_disabled_hover_text(told(tip)).clicked()
+        crate::dialogs::side_button(ui, on, egui::Button::new((atom(icon, 14.), label)).min_size(size)).on_hover_text(told(tip)).on_disabled_hover_text(told(tip)).clicked()
     };
     let out = one(ui, IconId::MoveLeft, "Move Out", "Move the row out one level, to its parent's level", can_out);
     let into = one(ui, IconId::MoveRight, "Move In", "Move the row in one level, under the row above it", can_in);

@@ -53,10 +53,10 @@ impl CircularRelationships {
         let chosen = self.loops.loops.get(self.picked).cloned();
         let mut close = false;
         self.width = crate::kit::beside_commands(ui, WIDTH);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(self.width);
+                crate::kit::set_width(ui, self.width);
                 match &chosen {
                     Some(chosen) => self.lists(ui, chosen),
                     None => { ui.add(egui::Label::new(tr("No relationships go round in a loop, so the project can be scheduled (F9).")).wrap()); }

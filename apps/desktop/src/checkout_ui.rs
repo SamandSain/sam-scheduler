@@ -361,10 +361,10 @@ impl Access {
         let mut close = false;
         enum Step { Reselect, Commit, Back }
         let mut step = None;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = crate::kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(520.);
+                crate::kit::set_width(ui, 520.);
                 ui.spacing_mut().item_spacing.y = crate::layout::SP_XS + 2.;
                 ui.label(egui::RichText::new(
                     tr("Exclusive access lets only you save the project while others read it. A check-out takes a copy away: nobody saves the \
@@ -394,13 +394,13 @@ impl Access {
                         ui.label(told(if shared { trs(format!("SAM server {}", self.server.trim())) } else { "This computer's workspace".to_owned() })).labelled_by(caption.id);
                         ui.end_row();
                         let caption = ui.label(tr("Project ID"));
-                        ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.project)).labelled_by(caption.id);
+                        ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG - 60.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.project)).labelled_by(caption.id);
                         ui.end_row();
                         let caption = ui.label(tr("Copy file (check-out)"));
-                        ui.add_sized([380., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.copy)).labelled_by(caption.id);
+                        ui.add_sized([crate::kit::within(ui, 380.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.copy)).labelled_by(caption.id);
                         ui.end_row();
                         let caption = ui.label(tr("Baselines to take"));
-                        ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.baselines).hint_text(tr("all, none, or IDs"))).labelled_by(caption.id);
+                        ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG - 60.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.baselines).hint_text(tr("all, none, or IDs"))).labelled_by(caption.id);
                         ui.end_row();
                     });
                     if let Some(status) = &self.status {

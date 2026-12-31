@@ -89,7 +89,7 @@ impl App {
             match r {
                 Record::Step { activity_id: owner, id, name, weight, completed, percent_complete, description } if owner == activity_id => {
                     ui.push_id((owner, id), |ui| {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             let save = |percent_complete, completed| Edit::Save {
                                 record: Record::Step { activity_id: owner.clone(), id: id.clone(), name: name.clone(), weight: *weight, completed, percent_complete, description: description.clone() },
                                 replace: true,
@@ -123,7 +123,7 @@ impl App {
                     });
                 }
                 Record::Template { id, name, steps } if !workspace => {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let list: Vec<_> = steps.iter().map(|s| format!("{} ({})", s.name, s.weight)).collect();
                         ui.label(trs(format!("Template {id} — {name} ({} steps): {}", steps.len(), list.join(", "))));
                         if ui.small_button(tr("Edit template")).clicked() {
@@ -158,7 +158,7 @@ impl App {
             draft = TemplateDraft::default();
         }
         ui.label(if draft.editing { tr("Edit template (Save replaces it; steps already applied to activities stay as they are)") } else { tr("New template") });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let l = ui.label(tr("Template ID"));
             let first = ui.add_enabled(!draft.editing, egui::TextEdit::singleline(&mut draft.id)).labelled_by(l.id);
             crate::kit::first_field(ui, &first);
@@ -167,7 +167,7 @@ impl App {
         });
         let l = ui.label(tr("Steps, one per line as Name | weight"));
         ui.add(egui::TextEdit::multiline(&mut draft.steps).desired_rows(3)).labelled_by(l.id);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             // The standard Shift up and Shift down: move the numbered step line.
             let l = ui.label(tr("Step"));
             let mut line = draft.shift.max(1);
@@ -183,7 +183,7 @@ impl App {
                 draft.steps = moved;
             }
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add(crate::kit::cmd("Save template")).clicked() {
                 match parse_template_steps(&draft.steps) {
                     Ok(steps) => {
@@ -213,7 +213,7 @@ impl App {
     fn workspace_step_templates(&mut self, ui: &mut egui::Ui, doc: &ProjectDocument, activity_id: &str) {
         let listed = self.session.as_ref().map(|s| s.step_templates()).unwrap_or_default();
         for t in &listed {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let list: Vec<_> = t.steps.iter().map(|s| format!("{} ({})", s.name, s.weight)).collect();
                 ui.label(trs(format!("Template {} — {} ({} steps): {}", t.id, t.name, t.steps.len(), list.join(", "))));
                 if ui.small_button(tr("Apply to this activity")).clicked() {
@@ -222,7 +222,7 @@ impl App {
             });
         }
         let (mut open, mut capture) = (false, false);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             open = ui.add(crate::kit::cmd("Activity Step Templates...")).clicked();
             capture = ui.add(crate::kit::cmd("Save this activity’s steps as template")).clicked();
         });

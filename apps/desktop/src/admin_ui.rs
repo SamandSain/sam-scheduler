@@ -360,13 +360,13 @@ impl Accounts {
         if let Some((account, token)) = self.token.as_ref().map(|(a, t)| (a.clone(), t.0.clone())) {
             crate::theme::heading(ui, "New Token");
             crate::sign_in_ui::status(ui, &self.origin);
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 kit::band_section(ui, &format!("The new token for {account}"), 560., |ui| {
                     ui.label(tr("A token signs in scripts and the command line as this account. It is shown only once: copy it now and keep it safe."));
                     let mut shown = token.clone();
                     let label = ui.label(tr("New token"));
-                    ui.add(egui::TextEdit::singleline(&mut shown).desired_width(520.)).labelled_by(label.id);
+                    ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::kit::within(ui, 520.))).labelled_by(label.id);
                 });
                 kit::command_column(ui, |col| {
                     if col.button(Btn::new("&Copy Token").default()) { col.ui().ctx().copy_text(token.clone()); }
@@ -380,7 +380,7 @@ impl Accounts {
             crate::sign_in_ui::status(ui, &self.origin);
             let confirm_label = if review.0["action"] == "delete" && !review.3 { "&Delete Account" } else { "&Confirm" };
             let (mut confirm, mut cancel) = (false, false);
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 kit::band_section(ui, "What the server will change", 560., |ui| {
                     egui::ScrollArea::vertical().max_height(320.).show(ui, |ui| {
@@ -404,7 +404,7 @@ impl Accounts {
             crate::sign_in_ui::status(ui, &self.origin);
             crate::layout::form_grid("sam-accounts-server").show(ui, |ui| {
                 let label = ui.label(tr("SAM Server"));
-                ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.origin).hint_text(tr("Address of your SAM server"))).labelled_by(label.id);
+                ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG + 60.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.origin).hint_text(tr("Address of your SAM server"))).labelled_by(label.id);
                 ui.end_row();
             });
             let cloud = crate::menus::browser();
@@ -544,7 +544,7 @@ impl Accounts {
             crate::layout::form_grid(("sam-accounts-form", form.wire())).show(ui, |ui| {
                 if form == Act::Create {
                     let label = ui.label(tr("New account name"));
-                    let first = ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.new_name)).labelled_by(label.id);
+                    let first = ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG - 60.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.new_name)).labelled_by(label.id);
                     crate::kit::first_field(ui, &first);
                     ui.end_row();
                 }
@@ -564,7 +564,7 @@ impl Accounts {
                     ui.label(told(if roles.is_empty() { "none".to_owned() } else { roles.clone() })).labelled_by(label.id);
                     ui.end_row();
                     let label = ui.label(tr("Project ID"));
-                    ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
+                    ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG - 60.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
                     ui.end_row();
                     let label = ui.label(tr("Role"));
                     egui::ComboBox::from_id_salt("sam-accounts-role").selected_text(self.role.clone()).show_ui(ui, |ui| {
@@ -575,7 +575,7 @@ impl Accounts {
             });
             self.problem_line(ui);
             ui.add_space(crate::layout::SP_XS);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if matches!(form, Act::Grant | Act::ChangeRole | Act::RemoveRole) {
                     if kit::button(ui, Btn::new("&Give Role")).clicked() { review = Some(Act::Grant); }
                     if kit::button(ui, Btn::new("C&hange Role")).clicked() { review = Some(Act::ChangeRole); }
@@ -715,7 +715,7 @@ impl Accounts {
                 if self.profile_act == ProfileAct::Create {
                     crate::layout::form_grid("sam-profile-name").show(ui, |ui| {
                         let label = ui.label(tr("New profile name"));
-                        ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.profile_name)).labelled_by(label.id);
+                        ui.add_sized([crate::kit::within(ui, crate::layout::W_LONG - 60.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.profile_name)).labelled_by(label.id);
                         ui.end_row();
                     });
                 }

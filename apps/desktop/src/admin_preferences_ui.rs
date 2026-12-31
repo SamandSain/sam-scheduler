@@ -280,7 +280,7 @@ fn number_box(ui: &mut egui::Ui, label: &str, value: &mut u32, range: std::ops::
 .data(|d| d.get_temp::<(String, u32)>(key))
 .filter(|(_, v)| v == value)
 .map_or_else(|| value.to_string(), |(t, _)| t);
-    ui.add(egui::TextEdit::singleline(&mut text).desired_width(width)).labelled_by(caption.id);
+    ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::kit::within(ui, width))).labelled_by(caption.id);
     if let Ok(n) = text.trim().parse::<u32>() && range.contains(&n) {
         *value = n;
     }
@@ -290,7 +290,7 @@ fn number_box(ui: &mut egui::Ui, label: &str, value: &mut u32, range: std::ops::
 
 fn text(ui: &mut egui::Ui, label: &str, value: &mut String, width: f32) {
     let caption = ui.label(told(label));
-    ui.add(egui::TextEdit::singleline(value).desired_width(width)).labelled_by(caption.id);
+    ui.add(egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, width))).labelled_by(caption.id);
     ui.end_row();
 }
 
@@ -393,7 +393,7 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
                 ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::WbsMilestones, tr("Use WBS Milestones"));
                 ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::ZeroHundred, tr("0/100 % Complete"));
                 ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::FiftyFifty, tr("50/50 % Complete"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::Custom, tr("Custom % Complete"));
                     let custom = e.percent_complete == PercentCompleteTechnique::Custom;
                     // The standard behaviour shows the spinner with no caption of its own.
@@ -406,7 +406,7 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
                 ui.radio_value(&mut e.etc, EtcTechnique::PfOne, tr("PF = 1"));
                 ui.radio_value(&mut e.etc, EtcTechnique::PfOneOverCpi, tr("PF = 1/CPI"));
                 ui.radio_value(&mut e.etc, EtcTechnique::PfOneOverCpiSpi, tr("PF = 1/(CPI * SPI)"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.radio_value(&mut e.etc, EtcTechnique::PfFixed, tr("PF ="));
                     let fixed = e.etc == EtcTechnique::PfFixed;
                     // The standard PF box is a plain text box beside "PF ="; two decimals.
@@ -431,7 +431,7 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
         Tab::Reports => {
             crate::layout::band_heading(ui, "Report Headers and Footers");
             ui.label(tr("Specify three sets of header, footer, and custom labels to place on application reports."));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(report_set, 0, tr("First Set"));
                 ui.radio_value(report_set, 1, tr("Second Set"));
                 ui.radio_value(report_set, 2, tr("Third Set"));
@@ -458,12 +458,12 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
                 ui.checkbox(&mut o.summarize_by_financial_period, tr("By financial period"));
             });
             crate::layout::section(ui, "Online Help URL", |ui| {
-                ui.add(egui::TextEdit::singleline(&mut o.online_help_url).desired_width(420.)).accessible_name(tr("Online Help URL"));
+                ui.add(egui::TextEdit::singleline(&mut o.online_help_url).desired_width(crate::kit::within(ui, 420.))).accessible_name(tr("Online Help URL"));
                 ui.checkbox(&mut o.always_launch_online_help, tr("Always launch Online Help for the F1 shortcut key and context-sensitive help"));
             });
             crate::layout::section(ui, "Document Security", |ui| {
                 ui.label(tr("Show security warning when launching these types of files."));
-                ui.add(egui::TextEdit::singleline(&mut o.security_warning_extensions).desired_width(420.)).accessible_name(tr("Show security warning when launching these types of files."));
+                ui.add(egui::TextEdit::singleline(&mut o.security_warning_extensions).desired_width(crate::kit::within(ui, 420.))).accessible_name(tr("Show security warning when launching these types of files."));
             });
             crate::layout::section(ui, "Cost Spread", |ui| {
                 ui.label(tr("Spread cost based on"));
@@ -485,7 +485,7 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
                 ui.end_row();
                 for (n, title) in s.rate_types.iter_mut().enumerate() {
                     let caption = ui.label(RATE_TYPE_DEFAULT_TITLES[n]);
-                    ui.add(egui::TextEdit::singleline(title).cell_width(220.)).labelled_by(caption.id);
+                    ui.add(egui::TextEdit::singleline(title).cell_width(crate::kit::within(ui, 220.))).labelled_by(caption.id);
                     ui.end_row();
                 }
             }).as_grid(ui, "Rate Types");
@@ -516,12 +516,12 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
                     let picked = *site_selected == Some(index);
                     if crate::file_grid::cell(ui, picked, format!("{}", index + 1)).clicked() { *site_selected = Some(index); }
                     let caption = ui.label(trs(format!("Site {}", index + 1)));
-                    ui.add(egui::TextEdit::singleline(&mut row.site).cell_width(300.)).labelled_by(caption.id);
+                    ui.add(egui::TextEdit::singleline(&mut row.site).cell_width(crate::kit::within(ui, 300.))).labelled_by(caption.id);
                     ui.checkbox(&mut row.enabled, "");
                     ui.end_row();
                 }
             }).as_grid(ui, "Exception Site List");
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Add")).clicked() {
                     s.exception_sites.push(Site { site: String::new(), enabled: true });
                     *site_selected = Some(s.exception_sites.len() - 1);
@@ -573,9 +573,9 @@ fn compat_core_writes(ui: &mut egui::Ui, setting: &mut sam_domain::admin_prefere
         ui.checkbox(&mut setting.enabled, tr("Write activities, relationships, assignments, WBS, resources and roles (marked test databases only)"));
         let mut remove = None;
         for (index, db) in setting.test_databases.iter_mut().enumerate() {
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut db.name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Name")));
-                ui.add(egui::TextEdit::singleline(&mut db.fingerprint).desired_width(crate::layout::W_LONG).hint_text(tr("Test fingerprint")));
+            crate::kit::row(ui, |ui| {
+                ui.add(egui::TextEdit::singleline(&mut db.name).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).hint_text(tr("Name")));
+                ui.add(egui::TextEdit::singleline(&mut db.fingerprint).desired_width(crate::kit::within(ui, crate::layout::W_LONG)).hint_text(tr("Test fingerprint")));
                 if ui.small_button(tr("Remove")).clicked() {
                     remove = Some(index);
                 }
@@ -603,8 +603,8 @@ fn agent_commits(ui: &mut egui::Ui, setting: &mut sam_domain::admin_preferences:
         ui.label(tr("Projects agents may save without approval"));
         let mut remove = None;
         for (index, id) in setting.projects.iter_mut().enumerate() {
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(id).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Project ID")));
+            crate::kit::row(ui, |ui| {
+                ui.add(egui::TextEdit::singleline(id).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).hint_text(tr("Project ID")));
                 if ui.small_button(tr("Remove")).clicked() {
                     remove = Some(index);
                 }

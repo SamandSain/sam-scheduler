@@ -212,7 +212,7 @@ impl Timesheets {
             ui.horizontal_wrapped(|ui| {
                 if self.origin.is_none() {
                     let label = ui.label(tr("Approving user"));
-                    let _ = ui.add(egui::TextEdit::singleline(&mut self.actor).hint_text(tr("Your name")).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
+                    let _ = ui.add(egui::TextEdit::singleline(&mut self.actor).hint_text(tr("Your name")).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(label.id);
                 }
                 ui.label(tr("Approving As"));
                 ui.radio_value(&mut self.role, ApprovingAs::ResourceManager, tr("Resource Manager"));
@@ -221,7 +221,7 @@ impl Timesheets {
                     self.run(app, ctx, Operation::Read);
                 }
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.checkbox(&mut self.action_required, tr("Action Required"));
                 for status in STATUSES {
                     let mut on = self.statuses.contains(&status);
@@ -234,7 +234,7 @@ impl Timesheets {
                     }
                 }
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("Submitted from"));
                 ui.add(crate::date_picker::DateEdit::new(&mut self.from, crate::date_picker::Kind::Date).name("Submitted from")).labelled_by(label.id);
                 let label = ui.label(tr("to"));
@@ -344,7 +344,7 @@ impl Timesheets {
             }
         });
         let mut action = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(sheet.status.awaiting(), crate::kit::cmd("Approve")).clicked() {
                 action = Some(Action::Approve { timesheet: sheet.id.clone(), as_role: self.role });
             }
@@ -354,7 +354,7 @@ impl Timesheets {
                 action = Some(Action::Reject { timesheet: sheet.id.clone(), as_role: self.role, reason });
             }
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add(egui::TextEdit::singleline(&mut self.note).hint_text(tr("note")));
             if ui.add_enabled(!self.note.trim().is_empty(), crate::kit::cmd("Add Note")).clicked() {
                 action = Some(Action::AddNote { timesheet: sheet.id.clone(), text: self.note.trim().to_owned() });
@@ -372,7 +372,7 @@ impl Timesheets {
         ui.collapsing(tr("Delegate"), |ui| {
             ui.label(tr("Delegates you assigned (assign first, activate when you are away):"));
             for delegate in book.delegates.iter().filter(|d| self.origin.is_some() || d.approver == actor) {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let scope = match &delegate.scope {
                         DelegateScope::ProjectManager { project } => format!("Project Manager Delegate for {project}"),
                         DelegateScope::ResourceManager => "Resource Manager Delegate".into(),
@@ -389,7 +389,7 @@ impl Timesheets {
                     }
                 });
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.add(egui::TextEdit::singleline(&mut self.delegate).hint_text(tr("delegate login")));
                 ui.add(egui::TextEdit::singleline(&mut self.delegate_project).hint_text(tr("project (blank: resource manager)")));
                 if ui.add_enabled(!self.delegate.trim().is_empty(), crate::kit::cmd("Assign")).clicked() {

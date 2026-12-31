@@ -96,10 +96,10 @@ impl Share {
         theme::heading(ui, &format!("Share {}", self.name));
         let mut change = None;
         let (address, copied) = self.address();
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(WIDTH);
+                crate::kit::set_width(ui, WIDTH);
                 ui.spacing_mut().item_spacing.y = SP_XS;
                 match &self.sharing {
                     None => { ui.label(if busy { tr("Reading who has this project…") } else { tr("Close this window and open it again to try once more.") }); }
@@ -147,7 +147,7 @@ const ROLES: [(Role, &str, &str); 3] = [(Role::Viewer, "Viewer", LOOKS), (Role::
 fn add_row(ui: &mut egui::Ui, who: &mut String, role: &mut Role, outside: bool) -> Option<Change> {
     let mut add = false;
     let caption = ui.label(if outside { tr("Add people by email") } else { tr("Add people by account name or email") });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let width = WIDTH - ROLE_WIDTH - 90.;
         let field = ui.add_sized([width, ui.spacing().interact_size.y], egui::TextEdit::singleline(who).hint_text(tr("name@company.com"))).labelled_by(caption.id);
         add |= field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -159,11 +159,11 @@ fn add_row(ui: &mut egui::Ui, who: &mut String, role: &mut Role, outside: bool) 
 
 /// One line of the list: a mark, two lines of text, and `end` at the right.
 fn line<R>(ui: &mut egui::Ui, mark: Option<(&str, Color32)>, title: &str, under: &str, end: impl FnOnce(&mut egui::Ui, egui::Id) -> R) -> R {
-    ui.horizontal(|ui| {
-        ui.set_min_size(egui::vec2(WIDTH, 34.));
+    crate::kit::row(ui, |ui| {
+        crate::kit::set_min_size(ui, egui::vec2(WIDTH, 34.));
         if let Some((letters, colour)) = mark { crate::live_ui::circle(ui, letters, colour, false, title); }
         let text = ui.vertical(|ui| {
-            ui.set_width(WIDTH - ROLE_WIDTH - if mark.is_some() { 60. } else { 24. });
+            crate::kit::set_width(ui, WIDTH - ROLE_WIDTH - if mark.is_some() { 60. } else { 24. });
             ui.spacing_mut().item_spacing.y = 0.;
             if under.is_empty() { ui.add_space(8.); }
             let title = ui.add(egui::Label::new(told(title)).truncate());

@@ -435,7 +435,7 @@ impl WaWizard {
                     match saved {
                         Ok(p) => {
                             show_in_view(app, report, Some(p));
-                            outcome = Some(Ok(format!("{name}: the analysis is ready and {}.", crate::app::words_for("saved with the workspace", "kept in this browser"))));
+                            outcome = Some(Ok(if crate::app::in_tryout() { format!("{name}: the analysis is ready and kept in this browser.") } else { format!("{name}: the analysis is ready and saved with the workspace.") }));
                         }
                         Err(e) => {
                             show_in_view(app, report, None);
@@ -657,10 +657,10 @@ impl WaWizard {
                 self.settings.windows = if chosen { "chosen".into() } else { "consecutive".into() };
             }
             ui.add_enabled_ui(chosen, |ui| {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_space(SP_LG);
                     let caption = ui.label(tr("Window ends"));
-                    ui.add(egui::TextEdit::singleline(&mut self.new_end).hint_text(tr("A date (2027-04-30) or a milestone's activity ID")).desired_width(260.)).labelled_by(caption.id);
+                    ui.add(egui::TextEdit::singleline(&mut self.new_end).hint_text(tr("A date (2027-04-30) or a milestone's activity ID")).desired_width(crate::kit::within(ui, 260.))).labelled_by(caption.id);
                     if ui.add(kit::cmd("Add")).clicked() && !self.new_end.trim().is_empty() {
                         self.settings.window_ends.push(self.new_end.trim().to_owned());
                         self.new_end.clear();
@@ -668,7 +668,7 @@ impl WaWizard {
                 });
                 let mut drop = None;
                 for (i, end) in self.settings.window_ends.iter().enumerate() {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.add_space(SP_LG * 2.);
                         ui.label(told(end));
                         if ui.small_button(tr("Remove")).clicked() {
@@ -687,7 +687,7 @@ impl WaWizard {
             ui.add_enabled(false, egui::Checkbox::new(&mut always, tr("Project finish (always measured)")));
             let mut drop = None;
             for (i, id) in self.settings.milestones.iter().enumerate() {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let mut on = true;
                     if ui.checkbox(&mut on, id.as_str()).changed() && !on {
                         drop = Some(i);
@@ -697,9 +697,9 @@ impl WaWizard {
             if let Some(i) = drop {
                 self.settings.milestones.remove(i);
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Milestone"));
-                ui.add(egui::TextEdit::singleline(&mut self.new_milestone).hint_text(tr("Its activity ID")).desired_width(200.)).labelled_by(caption.id);
+                ui.add(egui::TextEdit::singleline(&mut self.new_milestone).hint_text(tr("Its activity ID")).desired_width(crate::kit::within(ui, 200.))).labelled_by(caption.id);
                 if ui.add(kit::cmd("Add Milestone")).clicked() && !self.new_milestone.trim().is_empty() {
                     let id = self.new_milestone.trim().to_owned();
                     if !self.settings.milestones.contains(&id) {
@@ -743,7 +743,7 @@ impl WaWizard {
         crate::layout::form_grid("wa-name").show(ui, |ui| {
             let caption = kit::label_cell(ui, "Analysis name");
             let w = crate::layout::Width::Long.points(ui);
-            let first = ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(w)).labelled_by(caption.id);
+            let first = ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(crate::kit::within(ui, w))).labelled_by(caption.id);
             crate::kit::first_field(ui, &first);
             ui.end_row();
         });
@@ -794,10 +794,10 @@ impl WaWizard {
                 source_words(&row.source), crate::rate_display::date(&row.data_date), row.activity_count,
                 crate::window_analysis_ui::count(row.warnings, "warning", "warnings"), crate::window_analysis_ui::count(row.differences, "difference", "differences")
 ))).color(theme::SECONDARY));
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 ui.vertical(|ui| {
-                    ui.set_max_width(560.);
+                    crate::kit::set_max_width(ui, 560.);
                     kit::tab_table(ui, ("wa-checks", i), "Update Checks", &["Check", "Result", "What was found"], kit::ROW_H * 4., |ui| {
                         for c in &row.checks {
                             ui.label(told(&c.title));
@@ -818,10 +818,10 @@ impl WaWizard {
                         ui.radio_value(&mut include, true, tr("Include it as it is; the warnings go into the report"));
                         ui.radio_value(&mut include, false, tr("Leave it out of the analysis"));
                         ui.add_enabled_ui(!include, |ui| {
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 ui.add_space(SP_LG);
                                 let caption = ui.label(tr("Reason"));
-                                ui.add(egui::TextEdit::singleline(&mut reason).hint_text(tr("Required when the update is left out")).desired_width(320.)).labelled_by(caption.id);
+                                ui.add(egui::TextEdit::singleline(&mut reason).hint_text(tr("Required when the update is left out")).desired_width(crate::kit::within(ui, 320.))).labelled_by(caption.id);
                             });
                         });
                     });
@@ -959,7 +959,7 @@ impl WaWizard {
                     total += s.of;
                     finished += s.done.min(s.of);
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(12., 12.), egui::Sense::hover());
                     let (c, r) = (rect.center(), 5.);
                     match mark {
@@ -983,8 +983,8 @@ impl WaWizard {
                 });
             }
             let fraction = if total == 0 { 0. } else { finished as f32 / total as f32 };
-            ui.add(egui::ProgressBar::new(fraction).desired_width(420.));
-            ui.horizontal(|ui| {
+            ui.add(egui::ProgressBar::new(fraction).desired_width(crate::kit::within(ui, 420.)));
+            crate::kit::row(ui, |ui| {
                 ui.label(egui::RichText::new(tr("Cancel stops here and saves nothing.")).color(theme::SECONDARY));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     cancel = ui.add(kit::cmd("Cancel")).clicked();
@@ -1038,7 +1038,7 @@ impl WaExport {
             self.path = self.folder.join(format!("{}.{}", self.stem, self.format.suffix())).display().to_string();
         }
         theme::heading(ui, "Export Window Analysis");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 kit::option_group(ui, "Format", |ui| {
@@ -1055,7 +1055,7 @@ impl WaExport {
                 ui.add_space(SP_SM);
                 ui.label(egui::RichText::new(tr("Every export names the update files with their fingerprints, data dates, calendar and settings, so the result can be reproduced.")).color(theme::SECONDARY));
                 ui.add_space(SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Export Window Analysis", w).labelled_by(caption.id);

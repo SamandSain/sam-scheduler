@@ -154,7 +154,7 @@ pub fn custom_columns_editor(ui: &mut egui::Ui, columns: &mut Vec<CustomField>, 
         let mut remove = None;
         let count = columns.len();
         for (i, f) in columns.iter().enumerate() {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(choices.shown(f));
                 if ui.add_enabled(i > 0, crate::kit::cmd("Up")).with_hint(format!("Move {} up", f.describe())).clicked() {
                     swap = Some((i, i - 1));

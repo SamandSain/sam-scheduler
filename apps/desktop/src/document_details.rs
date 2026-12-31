@@ -52,7 +52,7 @@ fn optional_text(ui: &mut egui::Ui, title: &str, value: &mut Option<String>) {
         *value = specified.then(String::new);
     }
     if let Some(text) = value {
-        ui.add(egui::TextEdit::multiline(text).desired_width(480.0).desired_rows(1));
+        ui.add(egui::TextEdit::multiline(text).desired_width(crate::kit::within(ui, 480.0)).desired_rows(1));
     }
 }
 
@@ -99,13 +99,13 @@ impl App {
                     ui.end_row();
                 }
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let unassigned: Vec<&Record> = rows.iter().filter(|r| matches!(r, Record::Document { id, .. }
                     if !rows.iter().any(|l| matches!(l, Record::Link { activity_id: a, document_id, .. } if a == activity_id && document_id == id)))).collect();
                 ui.add_enabled_ui(can_edit && !unassigned.is_empty(), |ui| {
                     ui.menu_button(tr("Assign"), |ui| {
                         let label = ui.label(tr("Search titles"));
-                        ui.add(egui::TextEdit::singleline(&mut self.control_windows.document_search).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
+                        ui.add(egui::TextEdit::singleline(&mut self.control_windows.document_search).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(label.id);
                         let search = self.control_windows.document_search.clone();
                         for row in unassigned.iter().filter(|r| matches!(r, Record::Document { name, .. } if title_matches(name, &search))) {
                             let Record::Document { id, name, .. } = row else { continue };
@@ -217,7 +217,7 @@ impl App {
                 ui.add(crate::date_picker::DateEdit::new(&mut details.revision_date, crate::date_picker::Kind::Date).name("Revision date (YYYY-MM-DD)")).labelled_by(label.id);
                 ui.checkbox(&mut details.work_product, tr("Work product (a deliverable)"));
                 // Select Document Category: search, Select and Clear over the Admin Categories names.
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Category"));
                     let shown = if details.category.is_empty() { "(none)".to_owned() } else { details.category.clone() };
                     egui::ComboBox::from_id_salt("document-category").selected_text(word(shown)).show_ui(ui, |ui| {
@@ -229,7 +229,7 @@ impl App {
                     }).response.accessible_name(tr("Category"));
                     if ui.add_enabled(!details.category.is_empty(), crate::kit::cmd("Clear Category")).clicked() { details.category.clear(); }
                 });
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Status"));
                     let shown = if details.status.is_empty() { "(none)".to_owned() } else { details.status.clone() };
                     egui::ComboBox::from_id_salt("document-status").selected_text(word(shown)).show_ui(ui, |ui| {
@@ -244,7 +244,7 @@ impl App {
                 ui.label(tr("WBS assignments"));
                 let mut remove = None;
                 for (index, wbs) in details.wbs_ids.iter().enumerate() {
-                    ui.horizontal(|ui| { ui.label(trs(format!("WBS {wbs}"))); if ui.small_button(tr("Remove")).clicked() { remove = Some(index); } });
+                    crate::kit::row(ui, |ui| { ui.label(trs(format!("WBS {wbs}"))); if ui.small_button(tr("Remove")).clicked() { remove = Some(index); } });
                 }
                 if let Some(index) = remove { details.wbs_ids.remove(index); }
                 egui::ComboBox::from_label(tr("Assign to WBS")).selected_text(tr("Choose a WBS element")).show_ui(ui, |ui| {
@@ -268,7 +268,7 @@ impl App {
                         }
                     }).response.accessible_name(tr("Parent document"));
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Review document")).clicked() {
                     change = Some(Edit::Save { record: edit.record.clone(), replace: edit.replace });
                 }

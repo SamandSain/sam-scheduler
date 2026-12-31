@@ -44,7 +44,7 @@ impl App {
             }
         });
         let open: Vec<&risk::ProjectRisk> = records.iter().filter(|r| !r.activity_ids.iter().any(|a| a == activity_id)).collect();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add_enabled_ui(editable && !open.is_empty(), |ui| {
                 ui.menu_button(tr("Assign"), |ui| {
                     for r in &open {

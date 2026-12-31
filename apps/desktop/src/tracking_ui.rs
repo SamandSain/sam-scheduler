@@ -83,7 +83,7 @@ impl App {
         let mut outcome: Option<Result<String, String>> = None;
         let mut close = false;
         crate::kit::rule(ui);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = ui.label(tr("Tracking layout"));
             let mut picked: Option<String> = None;
             egui::ComboBox::from_id_salt("tracking-layout").selected_text(told(if d.name.is_empty() { "(none yet)".to_owned() } else { d.name.clone() })).show_ui(ui, |ui| {
@@ -97,7 +97,7 @@ impl App {
                 d.load(s, &n);
             }
             ui.label(tr("New"));
-            ui.add(egui::TextEdit::singleline(&mut d.new_name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("layout name"))).accessible_name(tr("New layout name"));
+            ui.add(egui::TextEdit::singleline(&mut d.new_name).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).hint_text(tr("layout name"))).accessible_name(tr("New layout name"));
             if ui.add_enabled(!d.new_name.trim().is_empty(), crate::kit::cmd("Create")).clicked() {
                 let name = d.new_name.trim().to_owned();
                 let settings = TrackingSettings { subject: Some(TrackingSubject::Wbs), ..Default::default() };
@@ -136,7 +136,7 @@ impl App {
 
     fn tracking_editor(&mut self, ui: &mut egui::Ui, d: &mut Draft, outcome: &mut Option<Result<String, String>>) {
         let s = &mut d.settings;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = ui.label(tr("Rows"));
             let mut subject = s.subject.unwrap_or(TrackingSubject::Wbs);
             egui::ComboBox::from_id_salt("tracking-subject").selected_text(told(subject.label())).show_ui(ui, |ui| {
@@ -185,7 +185,7 @@ impl App {
                 }
             });
             if s.subject == Some(TrackingSubject::Wbs) {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("Sort by"));
                     let text = s.sort.map_or("Tree order", |k| k.field.label());
                     egui::ComboBox::from_id_salt("tracking-sort").selected_text(told(text)).show_ui(ui, |ui| {
@@ -204,7 +204,7 @@ impl App {
                 });
             }
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add(crate::kit::cmd("Save changes")).clicked() {
                 let settings = d.settings.clone();
                 let name = d.name.clone();

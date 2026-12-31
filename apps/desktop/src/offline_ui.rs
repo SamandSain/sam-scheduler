@@ -349,10 +349,10 @@ impl WorkOffline {
             ("Edit copy file", &mut self.copy, 480.),
         ] {
             let label = ui.label(told(text));
-            ui.add(egui::TextEdit::singleline(value).desired_width(width)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, width))).labelled_by(label.id);
         }
         let label = ui.label(tr("Choices after a conflict (one line each: PATH=mine or PATH=theirs)"));
-        ui.add(egui::TextEdit::multiline(&mut self.choices).desired_rows(2).desired_width(480.)).labelled_by(label.id);
+        ui.add(egui::TextEdit::multiline(&mut self.choices).desired_rows(2).desired_width(crate::kit::within(ui, 480.))).labelled_by(label.id);
         if let Some(status) = &self.status {
             ui.label(told(status.as_str()));
         }
@@ -377,7 +377,7 @@ impl WorkOffline {
         crate::kit::rule(ui);
         ui.label(tr("Administrator: enable offline editing"));
         let label = ui.label(tr("Project ID or account to change"));
-        ui.add(egui::TextEdit::singleline(&mut self.admin_id).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
+        ui.add(egui::TextEdit::singleline(&mut self.admin_id).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(label.id);
         crate::layout::button_strip(ui, |ui| {
             for (label, step) in [
                 ("List Enabled", Step::AdminList),

@@ -27,6 +27,7 @@ pub struct Picked {
 }
 
 /// One line of a grid.
+#[derive(Clone)]
 pub enum Line {
     /// A line that spans the grid and cannot be selected (an EPS band).
     Band(String),
@@ -51,14 +52,31 @@ pub fn show_empty(ui: &mut egui::Ui, salt: &str, name: &str, titles: &[&str], ro
 /// Draws `titles` over `lines`; `selected` is the index of the highlighted line. The result's indexes are line indexes.
 pub fn show_lines(ui: &mut egui::Ui, salt: &str, name: &str, titles: &[&str], lines: &[Line], selected: Option<usize>, empty: &str) -> Picked {
     let mut picked = Picked::default();
-    let width = ui.available_width().min(MAX_WIDTH);
-    let outer = crate::layout::group_frame(ui).show(ui, |ui| {
+    let frame = crate::layout::group_frame(ui);
+    // On a phone two columns fit beside each other: the first, and the second with what the others say after it. Every cell stays in its
+    // room, and the whole of it is under the finger.
+    let phone = crate::kit::in_bar(ui);
+    let width = if phone { crate::kit::within(ui, MAX_WIDTH) - frame.total_margin().sum().x } else { ui.available_width().min(MAX_WIDTH) };
+    let told_short: Vec<Line>;
+    let (titles, lines) = if phone && titles.len() > 2 {
+        told_short = lines.iter().map(|line| match line {
+            Line::Row { cells, name } if cells.len() > 2 => Line::Row { name: name.clone(), cells: vec![cells[0].clone(), cells[1..].iter().filter(|cell| !cell.is_empty()).cloned().collect::<Vec<_>>().join(" \u{b7} ")] },
+            other => other.clone(),
+        }).collect();
+        (&titles[..2], told_short.as_slice())
+    } else { (titles, lines) };
+    let first = if phone && titles.len() > 1 { width * 0.42 } else { width };
+    let part = |ui: &mut egui::Ui, column: usize, text: egui::RichText| -> egui::Rect {
+        if !phone { return ui.label(text).rect; }
+        ui.scope(|ui| { ui.set_max_width(if column == 0 { first } else { width - first - crate::layout::SP_MD }); ui.add(egui::Label::new(text).truncate()).rect }).inner
+    };
+    let outer = frame.show(ui, |ui| {
         ui.set_max_width(width);
         ui.set_min_width(width.min(520.));
         egui::ScrollArea::vertical().id_salt((salt, "scroll")).max_height(340.).auto_shrink([false, true]).show(ui, |ui| {
             let _rows = crate::kit::ListRows::begin(ui);
             let (left, right) = (ui.max_rect().left(), ui.max_rect().right());
-            crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid(salt).num_columns(titles.len().max(1)).min_col_width(110.).min_row_height(ROW_HEIGHT).show(ui, |ui| {
+            crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid(salt).num_columns(titles.len().max(1)).min_col_width(if phone { 40. } else { 110. }).min_row_height(ROW_HEIGHT).show(ui, |ui| {
                 for t in titles {
                     crate::theme::strong(ui, told(*t));
                 }
@@ -83,7 +101,7 @@ pub fn show_lines(ui: &mut egui::Ui, salt: &str, name: &str, titles: &[&str], li
                             let on = selected == Some(i);
                             for (c, cell) in cells.iter().enumerate() {
                                 let text = if on && c == 0 { egui::RichText::new(cell).family(crate::theme::semibold_family()) } else { egui::RichText::new(cell) };
-                                cells_rect = cells_rect.union(ui.label(text).rect);
+                                cells_rect = cells_rect.union(part(ui, c, text));
                             }
                             for _ in cells.len()..titles.len() {
                                 cells_rect = cells_rect.union(ui.label("").rect);

@@ -110,7 +110,7 @@ impl App {
                                 if let Some(w) = &t.wbs_id { words.push(format!("WBS {w}")); }
                                 if let Some(r) = &jumps.resource { words.push(format!("Resource {r}")); }
                                 ui.label(words.join(" | "));
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     ui.push_id(&row.id, |ui| {
                                         if ui.add_enabled(jumps.layout.is_some(), crate::kit::cmd("Tracking")).on_disabled_hover_text(tr("No saved Tracking layout is named for this issue.")).clicked() { open_tracking = jumps.layout.clone(); }
                                         if ui.add_enabled(jumps.activity.is_some(), crate::kit::cmd("Activities")).clicked() { go = jumps.activity.clone().map(|a| (View::Activities, a)); }
@@ -193,14 +193,14 @@ impl App {
                 }
             });
             crate::theme::strong(ui, tr("Add a note"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("Added by"));
-                ui.add(egui::TextEdit::singleline(&mut self.control_windows.history_by).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
+                ui.add(egui::TextEdit::singleline(&mut self.control_windows.history_by).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(label.id);
             });
             let label = ui.label(tr("Note"));
             ui.add(egui::TextEdit::multiline(&mut self.control_windows.history_note).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(label.id);
             ui.small(tr("Notes are kept in order. A note cannot be edited or removed once saved."));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 add = ui.add_enabled(can_add && !self.control_windows.history_note.trim().is_empty(), crate::kit::cmd("Add Note")).clicked();
                 close = ui.add(crate::kit::cmd("Close History")).clicked();
             });
@@ -246,7 +246,7 @@ impl App {
             ui.radio_value(&mut w.monitor_new_window, false, tr("Each threshold's own monitoring window"));
             ui.radio_value(&mut w.monitor_new_window, true, tr("One new window for this check"));
             ui.add_enabled_ui(w.monitor_new_window, |ui| {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let label = ui.label(tr("From"));
                     ui.add(crate::date_picker::DateEdit::new(&mut w.monitor_from, crate::date_picker::Kind::DateTime).name("From").hint("Date, or a data-date offset such as DD-2w")).labelled_by(label.id);
                     let label = ui.label(tr("To"));
@@ -256,7 +256,7 @@ impl App {
             ui.small(tr("The check shows the issues it would raise in Review Changes first; nothing is saved until you confirm."));
             if no_project { ui.label(tr("No project is open.")); } else if !any { ui.label(tr("The project has no thresholds. Add them under Project > Thresholds.")); }
             if let Some(notice) = &self.threshold_notice { ui.colored_label(crate::theme::CRITICAL, told(notice)); }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 monitor = ui.add_enabled(any && self.review_staged.is_none(), crate::kit::cmd("Monitor")).clicked();
                 undo = ui.add_enabled(undoable && self.review_staged.is_none(), crate::kit::cmd("Undo Latest Check or Removal")).clicked();
                 close = ui.add(crate::kit::cmd("Close Monitor Thresholds")).clicked();

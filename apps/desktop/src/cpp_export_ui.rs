@@ -167,7 +167,7 @@ impl Page {
             mapping_editor(ui, draft, &self.candidates);
             let current = app.session.as_ref().map(Session::document);
             if let Some(doc) = current {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     for (label, replace) in [
                         ("Auto Map Unmapped Fields", false),
                         ("Auto Map All Fields", true),
@@ -219,7 +219,7 @@ impl Page {
 .as_ref()
 .and_then(|id| state.templates.get(id));
         let (mut create, mut edit, mut delete, mut refresh) = (false, false, false, false);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             create = ui.add(crate::kit::cmd("Add Template")).clicked();
             edit = ui
 .add_enabled(selected.is_some(), crate::kit::cmd("Edit Template"))
@@ -473,10 +473,10 @@ fn write_package(app: &App, path: &str, request: &Request, review: &Preview) -> 
 fn mapping_editor(ui: &mut egui::Ui, template: &mut Template, candidates: &[Candidate]) {
     crate::dialogs::text_field(ui, "Template name", &mut template.name);
     crate::dialogs::text_field(ui, "PARSID", &mut template.parsid);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         crate::dialogs::date_field(ui, "CPP status date (YYYY-MM-DD)", &mut template.status_date, crate::date_picker::Kind::Date);
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.label(tr("Export revision"));
         ui.add(egui::DragValue::new(&mut template.export_revision));
     });

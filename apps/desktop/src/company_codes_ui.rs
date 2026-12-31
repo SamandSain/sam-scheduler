@@ -190,13 +190,13 @@ impl Shared {
             return self.show_review(app, ui, ctx, request, preview);
         }
         let before = (self.origin.clone(), self.namespace.clone());
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("SAM Server"));
-            ui.add(egui::TextEdit::singleline(&mut self.origin).hint_text(tr("Address of your SAM server")).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut self.origin).hint_text(tr("Address of your SAM server")).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(label.id);
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Namespace"));
-            ui.add(egui::TextEdit::singleline(&mut self.namespace).hint_text(tr("Name of the shared code set")).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut self.namespace).hint_text(tr("Name of the shared code set")).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(label.id);
         });
         if (self.origin.clone(), self.namespace.clone()) != before {
             self.reset();
@@ -215,7 +215,7 @@ impl Shared {
             self.draw_directory(ui, &mut operation, &mut error);
         }
         let mut copy = None;
-        let close = ui.horizontal(|ui| {
+        let close = crate::kit::row(ui, |ui| {
             if let Some(entry) = self.directory.as_ref().and_then(|directory| {
                 directory.entries.iter().find(|entry| self.selected.as_deref() == Some(entry.definition.id.as_str()))
             }) {
@@ -281,7 +281,7 @@ impl Shared {
                 ui.end_row();
             }
             ui.label(tr("Scope"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.selectable_value(&mut self.fields.eps, false, tr("Global"));
                 ui.selectable_value(&mut self.fields.eps, true, tr("EPS"));
             });
@@ -339,7 +339,7 @@ impl Shared {
         });
         if entry.bound_projects > 0 { return; }
         let mut change = None;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = if entry.definition.secure { "Lift secure mark" } else { "Make type secure" };
             if ui.button(told(label)).clicked() {
                 let mut definition = entry.definition.clone();

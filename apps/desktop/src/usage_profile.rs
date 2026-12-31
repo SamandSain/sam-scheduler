@@ -155,7 +155,7 @@ impl App {
             // Role Profile Options (the standard options window for a role's profile): kept in User Preferences and changed through Preview and Commit.
             if ui.add_enabled(matches!(state.request.subject, Subject::Role { .. }), crate::kit::cmd("Role Profile Options...")).clicked() { state.want_options = true; }
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let l = ui.label(tr("From (YYYY-MM-DD)"));
             ui.add(crate::date_picker::DateEdit::new(&mut state.from, crate::date_picker::Kind::Date).name("From (YYYY-MM-DD)")).labelled_by(l.id);
             let l = ui.label(tr("To"));

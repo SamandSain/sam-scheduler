@@ -17,14 +17,14 @@ pub(crate) fn page_setup(ui: &mut egui::Ui, setup: &mut PageSetup) {
     egui::ComboBox::from_label(tr("Paper")).selected_text(told(setup.paper.label())).show_ui(ui, |ui| {
         for paper in Paper::ALL { ui.selectable_value(&mut setup.paper, paper, told(paper.label())); }
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.radio_value(&mut setup.landscape, false, tr("Portrait"));
         ui.radio_value(&mut setup.landscape, true, tr("Landscape"));
         ui.add(egui::DragValue::new(&mut setup.margin_mm).range(5.0..=50.0).suffix(" mm margins"));
     });
     let timescale = setup.part != print::Part::TableOnly;
     scaling(ui, setup, timescale);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.radio_value(&mut setup.order, Order::DownThenOver, tr("Down, then over"));
         ui.radio_value(&mut setup.order, Order::OverThenDown, tr("Over, then down"));
     });
@@ -53,19 +53,19 @@ pub(crate) fn scaling(ui: &mut egui::Ui, setup: &mut PageSetup, timescale: bool)
     // Window rule 9: the radio buttons in the window's caption column, the boxes in its field column, the words after them in
     // the next, so these rows line up with every other box of the window (Paper size, Width, Height).
     use crate::kit::align_cell as cell;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         cell(ui, 0, |ui| ui.radio_value(&mut mode, 0, tr("Adjust to:")));
         cell(ui, 1, |ui| ui.add(egui::DragValue::new(&mut percent).range(10..=400)).accessible_name(tr("Adjust to percent normal size")));
         cell(ui, 2, |ui| ui.label(tr("% normal size")));
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         cell(ui, 0, |ui| ui.radio_value(&mut mode, 1, tr("Fit to:")));
         cell(ui, 1, |ui| ui.add(egui::DragValue::new(&mut wide).range(1..=50)).accessible_name(tr("Fit to pages wide")));
         cell(ui, 2, |ui| ui.label(tr("page(s) wide by")));
         cell(ui, 3, |ui| ui.add(egui::DragValue::new(&mut tall).range(1..=50)).accessible_name(tr("Fit to pages tall")));
         cell(ui, 4, |ui| ui.label(tr("tall")));
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         cell(ui, 0, |ui| ui.add_enabled_ui(timescale || mode == 2, |ui| ui.radio_value(&mut mode, 2, tr("Fit timescale to:"))));
         cell(ui, 1, |ui| ui.add_enabled(timescale || mode == 2, egui::DragValue::new(&mut across).range(1..=50)).accessible_name(tr("Fit timescale to pages wide")));
         cell(ui, 2, |ui| ui.label(tr("page(s) wide")));
@@ -149,7 +149,7 @@ pub(crate) fn print_controls(app: &mut App, ui: &mut egui::Ui, view: View, setup
     ui.collapsing(tr("Page Preview"), |ui| {
         let id = egui::Id::unique(("planner-print-preview", view.label()));
         let mut page = ui.data_mut(|data| data.get_temp::<usize>(id).unwrap_or(1)).clamp(1, pages);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add(egui::DragValue::new(&mut page).range(1..=pages).prefix("Page "));
             ui.label(trs(format!("of {pages}")));
         });
@@ -162,7 +162,7 @@ pub(crate) fn print_controls(app: &mut App, ui: &mut egui::Ui, view: View, setup
         }
     });
     let mut close = false;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if print::printer_ready() && ui.add(crate::kit::cmd("Print\u{2026}")).clicked() {
             let (sent, outcome) = print::printer_outcome(print::send_to_printer(job.title(), &job.pdf(), &job.setup, pages));
             close = sent;

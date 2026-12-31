@@ -268,12 +268,12 @@ impl App {
         let Some(path) = self.featviews.launch_warning.clone() else { return };
         let (mut go, mut cancel) = (false, false);
         let shown = crate::theme::Modal::new(egui::Id::new("featviews-launch-warning")).show(ctx, |ui| {
-            ui.set_min_width(420.);
+            crate::kit::set_min_width(ui, 420.);
             crate::theme::heading(ui, "Security Warning");
             ui.label(tr("This type of file can run programs on your computer."));
             ui.label(&path);
             ui.label(tr("Do you want to open it?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 go = ui.add(crate::kit::cmd("Yes")).clicked();
                 cancel = ui.add(crate::kit::cmd("No")).clicked();
             });
@@ -539,7 +539,7 @@ impl App {
         let names: Vec<String> = self.session.as_ref().map(|s| s.state().activity_layouts.saved.keys().cloned().collect()).unwrap_or_default();
         let mut close = false;
         let mut changed = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.colored_label(crate::theme::BLUE, egui::RichText::new(tr("Additional Activities View")).family(crate::theme::semibold_family()));
             let current = self.featviews.additional.as_ref().and_then(|a| a.layout.clone());
             let mut layout = current.clone();

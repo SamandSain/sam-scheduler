@@ -35,7 +35,7 @@ pub(crate) fn show(ui: &mut egui::Ui, s: &mut ScheduleSettings, c: Ctx) {
         None => &mut placeholder,
     };
     crate::layout::group(ui, |ui| {
-        ui.set_min_width(610.);
+        crate::kit::set_min_width(ui, 610.);
         ui.label(tr("Multiple float paths"));
         ui.add_enabled_ui(enabled, |ui| {
             // The standard Advanced tab, in its words.
@@ -44,15 +44,15 @@ pub(crate) fn show(ui: &mut egui::Ui, s: &mut ScheduleSettings, c: Ctx) {
                 ui.radio_value(&mut f.method, FLOAT_PATH_TOTAL_FLOAT.to_string(), tr("Total Float"));
                 ui.radio_value(&mut f.method, FLOAT_PATH_FREE_FLOAT.to_string(), tr("Free Float"));
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Display multiple float paths ending with activity"));
                 let mut text = f.endpoint.clone().unwrap_or_default();
-                if ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id).changed() {
+                if ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id).changed() {
                     f.endpoint = if text.trim().is_empty() { None } else { Some(text.trim().to_string()) };
                 }
             });
             ui.checkbox(&mut f.limit_paths, tr("Limit number of paths to calculate"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Number of paths to calculate"));
                 ui.add_enabled(f.limit_paths, egui::DragValue::new(&mut f.max_paths).range(1..=u32::MAX)).labelled_by(caption.id);
             });

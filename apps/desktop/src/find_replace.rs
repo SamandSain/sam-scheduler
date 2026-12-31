@@ -98,7 +98,7 @@ impl App {
         let mut press = None;
         let mut cancel = false;
         let can_find = !draft.find.is_empty() && (self.session.is_some() || draft.projects);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
                 egui::Grid::new("replace-fields").num_columns(2).spacing([6., 8.]).show(ui, |ui| {
                     let what = ui.label(tr("Find what:"));

@@ -57,7 +57,7 @@ impl App {
             let rows: Vec<&Relationship> = d.input.relationships.iter()
 .filter(|r| match grid { Grid::Predecessors => r.successor == a.id, Grid::Successors => r.predecessor == a.id })
 .collect();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(egui::RichText::new(format!("{} ({})", grid.title(), rows.len())).family(crate::theme::semibold_family()));
                 columns::menu(ui, grid.title(), grid.menu());
             });
@@ -127,7 +127,7 @@ impl App {
                 }
             });
             // The standard buttons under each grid.
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(editable, crate::kit::cmd("Assign")).accessible_name(trs(format!("Assign {}", grid.title()))).clicked() {
                     run = Some(grid.assign());
                 }

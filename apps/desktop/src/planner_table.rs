@@ -620,7 +620,7 @@ fn show_inner(ui: &mut eframe::egui::Ui, rows: &[Row], layout: &Layout, selected
                         let indent = "  ".repeat(row.group_path.len());
                         let response = if index == title_column && key == View::Projects && projects_icons {
                             // The standard project icon leads the row while the window shows icons.
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 let (rect, _) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::hover());
                                 crate::icons::paint(ui.painter(), rect, crate::icons::IconId::RowProject, true);
                                 fill.cell(ui, row.id == selected || multi_selected.contains(&row.id), styled(format!("{indent}{}", said(row, *column))))
@@ -653,7 +653,7 @@ fn show_inner(ui: &mut eframe::egui::Ui, rows: &[Row], layout: &Layout, selected
                             // The group's expand / collapse box (drawn, theme::tree_toggle) and its heading; either toggles.
                             let indent = 12. * (row.group_path.len() - 1) as f32;
                             let closed = collapsed.contains(&row.group_path);
-                            let toggled = ui.horizontal(|ui| {
+                            let toggled = crate::kit::row(ui, |ui| {
                                 // An EPS row is a band across the whole row in its level's colours (gantt::COMPAT_EPS_LEVELS), led by
                                 // its EPS icon: the band is filled under the row once its words are placed (r13-uiwalk: it was
                                 // a coloured box behind the words only).
@@ -694,7 +694,7 @@ fn show_inner(ui: &mut eframe::egui::Ui, rows: &[Row], layout: &Layout, selected
                     } else if index == title_column {
                         // The indent is space, not spaces in the text, so the cell's name stays the value ("CTX").
                         let indent = 7. * row.group_path.len() as f32;
-                        let response = ui.horizontal(|ui| {
+                        let response = crate::kit::row(ui, |ui| {
                             ui.add_space(indent);
                             // The standard project icon leads the row while the window shows icons.
                             if key == View::Projects && projects_icons {

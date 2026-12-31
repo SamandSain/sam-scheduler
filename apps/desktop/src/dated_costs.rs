@@ -48,7 +48,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                     ui.end_row();
                     for (i, row) in d.rows.iter_mut().enumerate() {
                         ui.vertical(|ui| {
-                            ui.set_min_width(185.);
+                            crate::kit::set_min_width(ui, 185.);
                             let caption = format!("Effective date {}", i + 1);
                             let label = ui.small(told(&caption));
                             ui.add(crate::date_picker::DateEdit::new(&mut row.effective, crate::date_picker::Kind::DateTime).name(&caption).width(185.))
@@ -59,7 +59,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                             ("Price per hour", &mut row.price_per_hour.amount, 140.),
                         ] {
                             ui.vertical(|ui| {
-                                ui.set_min_width(width);
+                                crate::kit::set_min_width(ui, width);
                                 let label = ui.small(format!("{title} {}", i + 1));
                                 ui.add_sized([width, 24.], egui::TextEdit::singleline(text))
 .labelled_by(label.id);
@@ -72,9 +72,9 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
 .collect();
                         for (k, text) in others.iter_mut().enumerate() {
                             ui.vertical(|ui| {
-                                ui.set_min_width(110.);
+                                crate::kit::set_min_width(ui, 110.);
                                 let label = ui.small(trs(format!("Price {} of row {}", k + 2, i + 1)));
-                                ui.add_sized([110., 24.], egui::TextEdit::singleline(text)).labelled_by(label.id);
+                                ui.add_sized([crate::kit::within(ui, 110.), 24.], egui::TextEdit::singleline(text)).labelled_by(label.id);
                             });
                         }
                         row.other_prices = others
@@ -87,9 +87,9 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                         // Max Units/Time (h/h) of this row: every row states it or none; blank clears it.
                         let mut max = row.max_units_per_hour.clone().unwrap_or_default();
                         ui.vertical(|ui| {
-                            ui.set_min_width(110.);
+                            crate::kit::set_min_width(ui, 110.);
                             let label = ui.small(trs(format!("Max Units/Time of row {}", i + 1)));
-                            ui.add_sized([110., 24.], egui::TextEdit::singleline(&mut max)).labelled_by(label.id);
+                            ui.add_sized([crate::kit::within(ui, 110.), 24.], egui::TextEdit::singleline(&mut max)).labelled_by(label.id);
                         });
                         row.max_units_per_hour = (!max.trim().is_empty()).then(|| max.trim().to_string());
                         if ui.button(trs(format!("Remove {}", i + 1))).clicked() {
@@ -102,7 +102,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     if let Some(i) = remove {
         d.rows.remove(i);
     }
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui.add(crate::kit::cmd("Add price row")).clicked() {
             let currency = d
 .rows
@@ -126,7 +126,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     }
     ui.small(tr("Apply changes this entire table; Commit saves it. To switch to flat pricing, clear this table and Apply, then Edit Price. Cancel discards your changes."));
     let (mut command, mut cancel) = (None, false);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui
 .add_enabled(
                 !d.flat_present || d.rows.is_empty(),
@@ -193,7 +193,7 @@ fn rate_fields(ui: &mut egui::Ui, standard: &mut Option<String>, standard_format
 }
 
 fn optional_rate_text(ui: &mut egui::Ui, label: &str, value: &mut Option<String>) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let label = ui.label(told(label));
         let mut text = value.clone().unwrap_or_default();
         if ui.text_edit_singleline(&mut text).labelled_by(label.id).changed() {
@@ -204,7 +204,7 @@ fn optional_rate_text(ui: &mut egui::Ui, label: &str, value: &mut Option<String>
 
 /// An optional XML date (YYYY-MM-DDTHH:MM:SS) through the shared date field; blank omits it.
 fn optional_rate_date(ui: &mut egui::Ui, label: &str, value: &mut Option<String>) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let caption = ui.label(told(label));
         let mut text = value.clone().unwrap_or_default();
         if ui.add(crate::date_picker::DateEdit::new(&mut text, crate::date_picker::Kind::XmlDateTime).name(label)).labelled_by(caption.id).changed() {
@@ -214,7 +214,7 @@ fn optional_rate_date(ui: &mut egui::Ui, label: &str, value: &mut Option<String>
 }
 
 fn optional_rate_format(ui: &mut egui::Ui, label: &str, format: &mut Option<u8>) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let mut specified = format.is_some();
         if ui.checkbox(&mut specified, told(label)).changed() {
             *format = specified.then_some(2);

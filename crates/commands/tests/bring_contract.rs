@@ -153,6 +153,53 @@ fn a_workbook_is_read_by_its_best_sheet_and_a_price_list_is_left_alone() {
     assert_eq!((line.project.as_str(), line.activities, line.finish_there.as_deref(), line.finish_here.as_deref(), line.others), ("ROAD", 2, Some("2027-03-19"), Some("2027-03-19"), 0), "{line:?}");
 }
 
+/// Headings SAM has no words for: it shows the first rows, a person says what they hold, and the next sheet like it is read by itself.
+#[test]
+fn a_spreadsheet_is_read_as_a_person_says() {
+    use sam_commands::{bring::{Remembered, Told}, pasted_rows::{Kind, Unit}};
+    let csv = |hours: u32| format!("Programme for the north yard\n\nBox,What,Crew,How much,From,To,Waits for\n7,Clear the site,Red,16,04/01/2027,05/01/2027,\n8,Lay the base,Blue,{hours},06/01/2027,08/01/2027,7\n").into_bytes();
+    let bytes = csv(24);
+    assert_eq!(bring::read("yard.csv", bytes.clone(), None, true).err().as_deref(), Some(bring::NOT_ONE));
+    let offers = bring::offers("yard.csv", &bytes).unwrap();
+    let offer = &offers[0];
+    assert_eq!((offers.len(), offer.known, offer.columns.from, offer.columns.headings, offer.columns.kinds.len()), (1, false, 2, true, 7), "{offer:?}");
+    assert_eq!((offer.first[0][0].as_str(), offer.first[2][1].as_str(), offer.first[3][1].as_str()), ("Programme for the north yard", "What", "Clear the site"), "the rows as they stand in the file");
+    // 04/01 can be April or January, and nothing in the sheet says which.
+    assert_eq!((offer.days[4].either.as_deref(), offer.days[4].day_first, offer.days[1].either.as_deref()), (Some("04/01/2027"), None, None), "{offer:?}");
+    // What stands under the headings says what they mean; the unit of the numbers and the order of the dates nobody can know.
+    assert_eq!(offer.columns.kinds, [Kind::Number, Kind::Name, Kind::Unused, Kind::Duration, Kind::Start, Kind::Finish, Kind::Predecessors], "{offer:?}");
+    // 04/01, 06/01: read as January the work lies within five days, read as April and June within months.
+    assert_eq!((offer.day_first, offer.columns.day_first), (Some(true), true), "{offer:?}");
+    // Durations and what comes before say it too: five days of work lie between 3 and 10 May, not between 5 March and 5 October.
+    let way = |rows: &str| bring::offers("a.csv", format!("Job,Pos,Lasts,Begins,Needs\n{rows}").as_bytes()).unwrap()[0].day_first;
+    assert_eq!(way("Site setup,1,5,03/05/2027,\nTrench,2,12,10/05/2027,1\n"), Some(true));
+    assert_eq!(way("Site setup,1,5,05/03/2027,\nTrench,2,12,05/10/2027,1\n"), Some(false));
+    // One date alone, or two that lie alike both ways, say nothing.
+    assert_eq!((way("Site setup,1,5,03/05/2027,\nTrench,2,12,,1\n"), way("Site setup,1,5,03/03/2027,\nTrench,2,12,,1\n")), (None, None));
+    // A sheet with headings SAM knows is read the same way, with nobody asked.
+    let known = b"Task,Duration,Start,Finish\nDig,5,03/05/2027,07/05/2027\nPave,2,10/05/2027,11/05/2027\n".to_vec();
+    let line = bring::read("road.csv", known, None, true).unwrap()[0].line();
+    assert_eq!((line.finish_there.as_deref(), line.finish_here.as_deref(), line.others), (Some("2027-05-11"), Some("2027-05-11"), 0), "{line:?}");
+    // Numbers that count the rows are no durations, wherever they stand.
+    let sewer = b"Job,Pos,Lasts,Begins,Needs\nSite setup,1,5,2027-03-01,\nTrench,2,12,,1\nPipe,3,10,,2\n".to_vec();
+    assert_eq!(bring::offers("sewer.csv", &sewer).unwrap()[0].columns.kinds, [Kind::Name, Kind::Number, Kind::Duration, Kind::Start, Kind::Predecessors]);
+    let mut said = offer.columns.clone();
+    said.kinds = vec![Kind::Number, Kind::Name, Kind::Unused, Kind::Duration, Kind::Start, Kind::Finish, Kind::Predecessors];
+    (said.unit, said.day_first) = (Unit::Hours, true);
+    let line = bring::read_told("yard.csv", bytes.clone(), None, true, &Told { columns: Some(said.clone()), ..Told::default() }).unwrap()[0].line();
+    assert_eq!((line.activities, line.relationships, line.finish_there.as_deref(), line.finish_here.as_deref(), line.others, line.sheet), (2, 1, Some("2027-01-08"), Some("2027-01-08"), 0, true), "{line:?}");
+    // The same headings in another file, and further up: nobody is asked again.
+    let remembered = Remembered::from([(said.key("yard.csv", &bytes).unwrap().unwrap(), said.clone())]);
+    let next = String::from_utf8(csv(40)).unwrap().replace("Programme for the north yard\n\n", "").replace("What,Crew", "WHAT , Crew");
+    let line = bring::read_told("yard april.csv", next.into_bytes(), None, true, &Told { columns: None, remembered }).unwrap()[0].line();
+    assert_eq!((line.activities, line.finish_here.as_deref(), line.others), (2, Some("2027-01-12"), 1), "{line:?}");
+    // What cannot be meant is said.
+    said.kinds[2] = Kind::Name;
+    assert_eq!(said.check().unwrap_err(), "Two columns are Activity Name. Choose one of them.");
+    said.kinds = vec![Kind::Unused; 7];
+    assert_eq!(said.check().unwrap_err(), "Say which column holds the activity names.");
+}
+
 /// SAM compares nothing with the dates of a file it wrote itself. The list of projects still says when each of them finishes.
 #[test]
 fn a_file_sam_wrote_has_its_finish_too() {

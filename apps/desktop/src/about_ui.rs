@@ -64,10 +64,10 @@ fn system_text(workspace: &str) -> String {
 
 /// Draws the About dialog's body; returns (close, copied).
 pub(crate) fn show(ui: &mut egui::Ui, workspace: &str) -> (bool, bool) {
-    ui.set_width(460.);
+    crate::kit::set_width(ui, 460.);
     let tab_id = egui::Id::new("about-tab");
     let mut tab = ui.data(|d| d.get_temp::<usize>(tab_id)).unwrap_or(0).min(TABS.len() - 1);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (i, caption) in TABS.iter().enumerate() {
             if crate::theme::tab(ui, tab == i, caption).clicked() { tab = i; }
         }
@@ -77,7 +77,7 @@ pub(crate) fn show(ui: &mut egui::Ui, workspace: &str) -> (bool, bool) {
     crate::kit::tab_body(ui, |ui| if tab == 0 {
         let mark = mark_texture(ui.ctx());
         ui.add_space(crate::layout::SP_SM);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add_space(crate::layout::SP_SM);
             ui.add(egui::Image::new(&mark).fit_to_exact_size(egui::vec2(72., 72.)));
             ui.add_space(crate::layout::SP_SM);
@@ -101,7 +101,7 @@ pub(crate) fn show(ui: &mut egui::Ui, workspace: &str) -> (bool, bool) {
     });
     let mut close = false;
     let mut copied = false;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if system && crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Copy"), crate::kit::cmd("Copy")).clicked() {
             ui.ctx().copy_text(system_text(workspace));
             copied = true;

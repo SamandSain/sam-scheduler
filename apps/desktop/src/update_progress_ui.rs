@@ -42,11 +42,11 @@ impl App {
         }
         let editable = self.can_edit_project();
         let (mut apply, mut cancel) = (false, false);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(460.);
+                crate::kit::set_width(ui, 460.);
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(448.);
+                    crate::kit::set_width(ui, 448.);
                     crate::layout::form_grid("update-progress-dates").num_columns(2).show(ui, |ui| {
                         let caption = ui.label(tr("Current Data Date"));
                         ui.label(shown_date(&current)).labelled_by(caption.id);
@@ -63,7 +63,7 @@ impl App {
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(448.);
+                    crate::kit::set_width(ui, 448.);
                     ui.label(tr("When actuals are applied, calculate activity remaining durations:"));
                     // Both choices are live, as the standard. On a clean four-duration-type test the 25.12 release gave the same remaining
                     // durations, units and actuals for "Based on activity duration type" as for "Always recalculate"

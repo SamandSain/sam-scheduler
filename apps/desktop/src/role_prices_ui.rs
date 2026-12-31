@@ -102,7 +102,7 @@ impl State {
 pub fn show(ui: &mut egui::Ui, doc: &ProjectDocument, role_id: &str, state: &mut State, ok: bool, command: &mut Option<Command>, error: &mut Option<String>) {
     state.load(doc, role_id);
     let titles = crate::rate_display::rate_types();
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui.add_enabled(ok, crate::kit::cmd("Add")).clicked() {
             let effective = state.rows.last().map_or_else(|| doc.input.project.data_date.clone(), |r| r.effective.clone());
             state.rows.push(Row { effective, ..Default::default() });
@@ -140,7 +140,7 @@ pub fn show(ui: &mut egui::Ui, doc: &ProjectDocument, role_id: &str, state: &mut
             for (i, row) in state.rows.iter_mut().enumerate() {
                 let on = state.selected == Some(i);
                 let fill = crate::file_grid::RowFill::begin(ui);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if fill.cell(ui, on, format!("{}", i + 1)).clicked() {
                         state.selected = Some(i);
                     }

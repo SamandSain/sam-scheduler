@@ -237,10 +237,10 @@ impl ScheduleComparison {
             Page::Results => "Schedule Comparison: Results",
         });
         let mut close = false;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(size(ui).x + 2.);
+                crate::kit::set_width(ui, size(ui).x + 2.);
                 match self.page {
                     Page::Setup => self.setup(ui),
                     Page::Fields => self.fields(ui),
@@ -319,10 +319,10 @@ impl ScheduleComparison {
         let quick = self.quick();
         if !quick.is_empty() {
             ui.add_space(crate::layout::SP_XS);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Quick choice"));
                 let at = quick.iter().position(|(_, r, o)| self.revised.as_ref() == Some(r) && self.original.as_ref() == Some(o));
-                egui::ComboBox::from_id_salt("sc-quick").width(440.).selected_text(at.map_or("Chosen below", |i| quick[i].0.as_str())).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("sc-quick").width(crate::kit::within(ui, 440.)).selected_text(at.map_or("Chosen below", |i| quick[i].0.as_str())).show_ui(ui, |ui| {
                     for (i, (name, revised, original)) in quick.iter().enumerate() {
                         if ui.selectable_label(at == Some(i), word(name)).clicked() {
                             (self.revised, self.original) = (Some(revised.clone()), Some(original.clone()));
@@ -386,13 +386,13 @@ impl ScheduleComparison {
     fn output(&mut self, ui: &mut egui::Ui) {
         kit::option_group(ui, "Save Report", |ui| {
             let before = self.kind;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(&mut self.kind, Kind::Html, tr("HTML page, to read, print or send"));
                 ui.radio_value(&mut self.kind, Kind::Csv, tr("CSV file"));
                 ui.radio_value(&mut self.kind, Kind::Ascii, tr("ASCII text file"));
             });
             if self.kind == Kind::Ascii {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("File delimiter"));
                     egui::ComboBox::from_id_salt("sc-delim").selected_text(told(self.delimiter.label())).show_ui(ui, |ui| {
                         for d in [Delimiter::Tab, Delimiter::Comma, Delimiter::Semicolon, Delimiter::Space, Delimiter::Pipe] {
@@ -419,7 +419,7 @@ impl ScheduleComparison {
                 }
             }
             ui.checkbox(&mut self.group_by_activity, tr("Group report by activity")).on_hover_text(tr("When cleared, the report is grouped by data type"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Output File"));
                 crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Output File", 300.).labelled_by(caption.id);
             });
@@ -461,7 +461,7 @@ fn results(ui: &mut egui::Ui, drawn: &Drawn, view: &mut View) {
     let report = &drawn.report;
     let date = crate::rate_display::date;
     // Every view as wide as the chart: at the window's text width the lists hid their last columns (Original, Revised, Movement).
-    ui.set_width(size.x + 2.);
+    crate::kit::set_width(ui, size.x + 2.);
     let f = &report.finish;
     if f.original.is_empty() || f.revised.is_empty() {
         crate::theme::strong(ui, tr("Project finish: schedule both projects to compare their finish dates."));
@@ -470,7 +470,7 @@ fn results(ui: &mut egui::Ui, drawn: &Drawn, view: &mut View) {
     }
     ui.add_space(crate::layout::SP_XS);
     let moved = report.milestones.iter().filter(|m| m.moved()).count();
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (this, caption) in [
             (View::Chart, "Chart".to_owned()),
             (View::Milestones, format!("Milestones ({moved} moved)")),
@@ -527,7 +527,7 @@ fn draw_chart(ui: &mut egui::Ui, bars: &[sam_commands::schedule_comparison::Bar]
     let spans: Vec<(i64, i64)> = bars.iter().flat_map(|b| [b.original.as_ref(), b.revised.as_ref()]).flatten().filter_map(|(s, f)| Some((at(s)?, at(f)?))).collect();
     let (Some(lo), Some(hi)) = (spans.iter().map(|s| s.0).min(), spans.iter().map(|s| s.1).max()) else {
         ui.allocate_ui(size, |ui| {
-            ui.set_min_size(egui::vec2(size.x, size.y - crate::kit::ROW_H));
+            crate::kit::set_min_size(ui, egui::vec2(size.x, size.y - crate::kit::ROW_H));
             ui.label(tr("No listed activity has dates to draw."));
         });
         return;

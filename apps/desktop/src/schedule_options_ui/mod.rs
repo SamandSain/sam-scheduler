@@ -52,7 +52,7 @@ pub(crate) struct Ctx {
 }
 
 pub(super) fn check(ui: &mut egui::Ui, mut value: bool, label: &str) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.scope(|ui| {
             ui.visuals_mut().disabled_alpha = 1.;
             ui.add_enabled(false, egui::Checkbox::new(&mut value, told(label)));
@@ -68,7 +68,7 @@ pub(super) fn radios(ui: &mut egui::Ui, c: Ctx, field: &str, title: &str, value:
     ui.separator();
     ui.label(told(title));
     ui.add_enabled_ui(c.editable, |ui| {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for (key, words) in options {
                 let admitted = !c.converted || sam_commands::compat_conversion::admits_value(field, &serde_json::Value::String((*key).into()));
                 let size = egui::vec2(170., ui.spacing().interact_size.y);
@@ -94,7 +94,7 @@ pub(super) fn combo(ui: &mut egui::Ui, c: Ctx, field: &str, title: &str, value: 
         ui.add_enabled_ui(c.editable, |ui| {
             egui::ComboBox::from_id_salt(("schedule-option", field))
 .selected_text(word(shown))
-.width(300.)
+.width(crate::kit::within(ui, 300.))
 .show_ui(ui, |ui| {
                     for (key, words) in options {
                         if c.converted && !sam_commands::compat_conversion::admits_value(field, &serde_json::Value::String((*key).into())) {
@@ -114,7 +114,7 @@ pub(super) fn combo(ui: &mut egui::Ui, c: Ctx, field: &str, title: &str, value: 
 pub(super) fn flag(ui: &mut egui::Ui, converted: bool, field: &str, value: &mut bool, label: &str) {
     if converted && !sam_commands::compat_conversion::admits_value(field, &serde_json::Value::Bool(!*value)) {
         let mut shown = *value;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.scope(|ui| {
                 ui.visuals_mut().disabled_alpha = 1.;
                 ui.add_enabled(false, egui::Checkbox::new(&mut shown, told(label)));

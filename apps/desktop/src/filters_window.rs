@@ -380,7 +380,7 @@ impl EditFilter {
         let mut pick = None;
         let mut toggle = false;
         let Some(group) = group_mut(&mut self.filter, &path) else { return };
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add_space(depth as f32 * 16.);
             toggle = crate::theme::tree_toggle(ui, collapsed).clicked();
             if ui.add(egui::Button::selectable(picked_group, "")).on_hover_text(tr("Choose this group")).clicked() {
@@ -390,7 +390,7 @@ impl EditFilter {
         let caption = if group.combine == FilterCombine::And { "(All of the following)" } else { "(Any of the following)" };
         let mut combine = group.combine;
         egui::ComboBox::from_id_salt(("filter-group-combine", path.clone()))
-.width(190.)
+.width(crate::kit::within(ui, 190.))
 .selected_text(told(caption))
 .show_ui(ui, |ui| {
                 ui.selectable_value(&mut combine, FilterCombine::And, tr("(All of the following)"));
@@ -409,7 +409,7 @@ impl EditFilter {
             for (i, rule) in group.rules.iter_mut().enumerate() {
                 let here = RowPath { groups: path.clone(), rule: Some(i) };
                 let on = self.picked.as_ref() == Some(&here);
-                let lead = ui.horizontal(|ui| {
+                let lead = crate::kit::row(ui, |ui| {
                     ui.add_space(depth as f32 * 16. + 24.);
                     ui.add(egui::Button::selectable(on, if i == 0 { tr("Where") } else { join }))
                 }).inner;
@@ -547,10 +547,10 @@ impl App {
             (false, false, false, false, false, false, false, false, false, false);
         // The window follows the kit pattern (kit.rs): a list with group rows, funnel icons, a Select column and a sorted
         // Filter heading; the option group under it; the command column at the right.
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(372.);
-                ui.horizontal_top(|ui| {
+                crate::kit::set_width(ui, 372.);
+                crate::kit::beside(ui, |ui| {
                     crate::kit::mn_checkbox(ui, &mut draft.all_activities, "&All Activities");
                     ui.add_space(crate::layout::SP_XL);
                     ui.vertical(|ui| {
@@ -683,12 +683,12 @@ impl App {
         let mut done = None;
         {
             crate::theme::heading(ui, "Filter");
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
-                    ui.set_width(500.);
-                    ui.horizontal(|ui| {
+                    crate::kit::set_width(ui, 500.);
+                    crate::kit::row(ui, |ui| {
                         let caption = ui.label(tr("Filter Name"));
-                        let first = ui.add(egui::TextEdit::singleline(&mut edit.name).desired_width(400.)).labelled_by(caption.id);
+                        let first = ui.add(egui::TextEdit::singleline(&mut edit.name).desired_width(crate::kit::within(ui, 400.))).labelled_by(caption.id);
                         crate::kit::first_field(ui, &first);
                     });
                     ui.menu_button((crate::theme::caret_atom(true), tr("Display: Filter")), |ui| {
@@ -702,7 +702,7 @@ impl App {
                         }
                     });
                     egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
-                        ui.set_width(494.);
+                        crate::kit::set_width(ui, 494.);
                         ui.set_min_height(275.);
                         egui::ScrollArea::both().id_salt("filter-grid").max_height(275.).show(ui, |ui| {
                             egui::Grid::new("filter-grid-rows").num_columns(5).striped(true).spacing([6., 4.]).show(ui, |ui| {
@@ -742,7 +742,7 @@ impl App {
                     }
                     ui.add_space(crate::layout::SP_SM);
                     let rule = edit.picked.as_ref().and_then(|p| p.rule.map(|_| p.groups.len()));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if arrow(ui, "Move Left", egui::vec2(-1., 0.), rule.is_some_and(|depth| depth > 0)) {
                             edit.outdent();
                         }

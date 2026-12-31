@@ -145,6 +145,17 @@ const TABLE: [Col<'static>; 7] = [
     Col::new("Target", 104.),
     Col::new("", 132.),
 ];
+/// On a phone: which check, its result, and whether it passes. What is counted and the target stand under the table for the chosen check.
+const ON_A_PHONE: [usize; 4] = [0, 1, 4, 6];
+
+/// The columns that are drawn, by their places in `TABLE`, and how wide.
+fn columns(ui: &egui::Ui) -> (Vec<usize>, Vec<Col<'static>>) {
+    if !kit::in_bar(ui) { return ((0..TABLE.len()).collect(), TABLE.to_vec()); }
+    let mut cols: Vec<Col> = ON_A_PHONE.iter().map(|n| TABLE[*n]).collect();
+    (cols[0].width, cols[3].width) = (34., 104.);
+    cols[1].width = (kit::within(ui, f32::INFINITY) - 4. - cols[0].width - cols[2].width - cols[3].width).max(100.);
+    (ON_A_PHONE.to_vec(), cols)
+}
 
 impl ScheduleHealth {
     /// A window with nothing run yet (the Submission Pack opens one and runs it).
@@ -198,10 +209,11 @@ impl ScheduleHealth {
         let mut outcome = None;
         let title = self.view.as_ref().map_or_else(|| "Schedule Health".to_owned(), |v| format!("Schedule Health: {}", v.title));
         theme::heading(ui, title);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::drawn_width(ui, &TABLE) + 2.);
+                let wide = kit::drawn_width(ui, &columns(ui).1) + 2.;
+                crate::kit::set_width(ui, wide);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 match &self.view {
                     None => {
@@ -265,7 +277,7 @@ impl ScheduleHealth {
     fn body(&mut self, ui: &mut egui::Ui, view: &View) {
         ui.label(egui::RichText::new(told(&view.line)).color(theme::SECONDARY));
         // The summary: pass, fail, not counted, then "N of M checks pass".
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.spacing_mut().item_spacing.x = SP_SM;
             theme::chip(ui, &crate::lang::trs(format!("{} pass", view.pass)), theme::Chip::Green);
             if view.fail > 0 {
@@ -289,10 +301,11 @@ impl ScheduleHealth {
     fn table(&mut self, ui: &mut egui::Ui, view: &View) {
         egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.;
-            kit::heading_band(ui, &TABLE);
+            let (places, cols) = columns(ui);
+            kit::heading_band(ui, &cols);
             for (i, check) in view.checks.iter().enumerate() {
                 let selected = i == self.selected;
-                let response = kit::table_row(ui, &TABLE, selected, |ui, col| match col {
+                let response = kit::table_row(ui, &cols, selected, |ui, col| match places[col] {
                     0 => {
                         ui.label(check.number.to_string());
                     }
@@ -343,11 +356,13 @@ impl ScheduleHealth {
     fn detail(&mut self, ui: &mut egui::Ui, detail: &Detail) {
         kit::rule(ui);
         let width = ui.available_width();
-        let left = (width - SP_SM * 2.) * 0.46;
-        ui.horizontal_top(|ui| {
+        // On a phone the check's list stands under what it means, not beside it.
+        let stacked = kit::upright(ui);
+        let left = if stacked { width } else { (width - SP_SM * 2.) * 0.46 };
+        let mut parts = |ui: &mut egui::Ui| {
             ui.spacing_mut().item_spacing.x = SP_SM * 2.;
             ui.vertical(|ui| {
-                ui.set_width(left);
+                crate::kit::set_width(ui, left);
                 theme::strong(ui, told(&detail.heading));
                 ui.label(theme::paragraph(told(&detail.meaning)));
                 if !detail.fix.is_empty() {
@@ -359,7 +374,7 @@ impl ScheduleHealth {
             ui.vertical(|ui| {
                 let right = ui.available_width();
                 if !detail.figures.is_empty() {
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         for f in &detail.figures {
                             figure(ui, f);
                         }
@@ -376,7 +391,7 @@ impl ScheduleHealth {
                     let rows = detail.items.len().clamp(4, 8) as f32;
                     egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
                         ui.spacing_mut().item_spacing.y = 0.;
-                        kit::heading_band(ui, &cols);
+                        kit::list_headings(ui, &cols);
                         egui::ScrollArea::vertical().id_salt(("health-items", self.selected)).max_height(rows * kit::ROW_H).min_scrolled_height(rows * kit::ROW_H).show(ui, |ui| {
                             for (i, item) in detail.items.iter().enumerate() {
                                 let tinted: Vec<(&str, egui::Color32)> = item.cells.iter().map(|(t, tone)| (t.as_str(), tone.colour())).collect();
@@ -396,7 +411,8 @@ impl ScheduleHealth {
                     ui.label(egui::RichText::new(told(&detail.caption)).color(theme::SECONDARY));
                 }
             });
-        });
+        };
+        if stacked { ui.vertical(&mut parts); } else { ui.horizontal_top(&mut parts); }
     }
 }
 
@@ -425,16 +441,16 @@ fn review(ui: &mut egui::Ui, view: &View) {
             theme::strong(ui, tr("Review items, not counted in the 14 (a reviewer will ask about them)"));
             let width = ui.available_width();
             for line in &view.review {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.set_min_height(22.);
                     let text_w = (width - 220.).max(200.);
                     let left = egui::Layout::left_to_right(egui::Align::Center);
                     ui.allocate_ui_with_layout(egui::vec2(text_w, 20.), left, |ui| {
-                        ui.set_width(text_w);
+                        crate::kit::set_width(ui, text_w);
                         ui.add(egui::Label::new(told(&line.text)).truncate());
                     });
                     ui.allocate_ui_with_layout(egui::vec2(120., 20.), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.set_width(120.);
+                        crate::kit::set_width(ui, 120.);
                         ui.label(told(&line.count));
                     });
                     ui.add_space(SP_SM);
@@ -456,7 +472,7 @@ fn figure(ui: &mut egui::Ui, f: &Figure) {
 .show(ui, |ui| {
             // A frame takes the layout of the row it sits in: stacked explicitly, as the frame's figure boxes are.
             ui.vertical(|ui| {
-                ui.set_min_width(120.);
+                crate::kit::set_min_width(ui, 120.);
                 ui.spacing_mut().item_spacing.y = 2.;
                 ui.label(egui::RichText::new(told(&f.label)).color(theme::SECONDARY));
                 ui.label(egui::RichText::new(told(&f.value)).font(theme::semibold(18.)).color(f.tone.colour()));
@@ -509,10 +525,10 @@ impl HealthMark {
         let mut close = false;
         let mut outcome = None;
         theme::heading(ui, "Mark as Deliberate");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(440.);
+                crate::kit::set_width(ui, 440.);
                 ui.label(egui::RichText::new(trs(format!("{} · counted in {}", self.label, self.check_name))).color(theme::SECONDARY));
                 let caption = ui.label(tr("Why it is deliberate"));
                 ui.add(egui::TextEdit::multiline(&mut self.reason).desired_rows(5).desired_width(f32::INFINITY)).labelled_by(caption.id);
@@ -608,10 +624,10 @@ impl HealthExport {
         let mut close = false;
         let mut outcome = None;
         theme::heading(ui, "Export Schedule Health");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(520.);
+                crate::kit::set_width(ui, 520.);
                 kit::option_group(ui, "Format", |ui| {
                     let before = self.format;
                     ui.radio_value(&mut self.format, Format::Html, tr("HTML page, to read, print or send"));
@@ -634,7 +650,7 @@ impl HealthExport {
 );
                 });
                 ui.add_space(SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Export Schedule Health", w).labelled_by(caption.id);

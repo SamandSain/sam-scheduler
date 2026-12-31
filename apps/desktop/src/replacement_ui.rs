@@ -64,7 +64,7 @@ pub fn picker_with_preset(
                 chosen = id.clone();
             }
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Replacement"));
             egui::ComboBox::from_id_salt(("replacement-picker", salt))
 .selected_text(told(if chosen.is_empty() { "Choose\u{2026}".to_string() } else { chosen.clone() }))

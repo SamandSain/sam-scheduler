@@ -229,7 +229,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     crate::theme::heading(ui, "Resource Shifts");
     ui.label(trs(format!("Resource: {}", d.resource_id)));
     let mut close_early: Option<bool> = None;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.selectable_value(&mut d.mode, Mode::Define, tr("Define a shift"));
         let material = d.material;
         ui.add_enabled_ui(!material, |ui| ui.selectable_value(&mut d.mode, Mode::Assign, tr("This resource's shift")));
@@ -251,7 +251,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 ui.end_row();
             });
             let mut hours: Vec<String> = d.new_starts.split([',', ' ', ';']).filter(|p| !p.is_empty()).map(str::to_owned).collect();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Add")).clicked() {
                     let next = hours.last().and_then(|h| h.parse::<u8>().ok()).map_or(0, |h| (h + 1).min(23));
                     hours.push(next.to_string());
@@ -357,14 +357,14 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 });
             d.choose(pick);
             if d.chosen.is_some() {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("Currency"));
                     ui.add(egui::TextEdit::singleline(&mut d.currency).desired_width(60.)).labelled_by(caption.id);
                 });
                 let mut remove = None;
                 for (i, set) in d.sets.iter_mut().enumerate() {
                     crate::layout::group(ui, |ui| {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             let caption = ui.label(tr("Effective"));
                             ui.add(crate::date_picker::DateEdit::new(&mut set.effective, crate::date_picker::Kind::DateTime).name("Effective")).labelled_by(caption.id);
                             if ui.small_button(tr("Remove set")).clicked() {

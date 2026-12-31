@@ -33,7 +33,7 @@ pub(crate) fn show(ui: &mut egui::Ui, s: &mut ScheduleSettings, c: Ctx) {
 fn threshold(ui: &mut egui::Ui, s: &mut ScheduleSettings, c: Ctx) {
     let shown = crate::rate_display::float_hours(i64::from(s.critical_threshold_hours));
     let error_key = egui::Id::unique("schedule-options-threshold-error");
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.add_space(crate::layout::SP_XL);
         let enabled = c.editable && s.critical_method == "total_float";
         if let Some(typed) = crate::compat_fields::commit_field(ui, "schedule-options-threshold", &shown, "Total Float threshold", 90., enabled) {

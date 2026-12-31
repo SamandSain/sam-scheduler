@@ -666,6 +666,9 @@ SAM Scheduler {}\nİşletim sistemi: Web tarayıcısı
 Version {}
 Sürüm {}
 
+Made for {}
+{} için hazırlandı
+
 Plan, schedule and track projects.
 Projeleri planlayın, programlayın ve takip edin.
 
@@ -3135,11 +3138,11 @@ Bir Program Kontrolü görünümü açık: yalnızca kontrolün işaretlediği a
 No activities match this check.
 Bu kontrole uyan aktivite yok.
 
-Not scheduled yet. Press F9 to schedule.
-Henüz programlanmadı. Programlamak için F9 tuşuna basın.
-
 Not scheduled yet. Tap here to schedule.
 Henüz programlanmadı. Programlamak için buraya dokunun.
+
+Not scheduled yet. Press F9 to schedule.
+Henüz programlanmadı. Programlamak için F9 tuşuna basın.
 
 Apply Actuals
 Fiili Değerleri Uygula
@@ -5708,6 +5711,9 @@ Proje Web Sitesi Yayımla bir web sayfaları klasörü yazar; tarayıcı bunu ya
 
 Opening a database file is not available in the browser.
 Veritabanı dosyası açma tarayıcıda kullanılamaz.
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+Veritabanı ağınızın içindedir ve tarayıcı ona ulaşamaz. SAM'i oradaki bir bilgisayarda kullanın; projeler yine SAM Cloud'a ulaşır.
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 Projeyi Gönder bu bilgisayarın posta programını açar; tarayıcı bunu yapamaz. Dosya > Dışa Aktar...'ı kullanıp indirileni bir e-postaya ekleyin.
@@ -9342,6 +9348,12 @@ WBS değişiklikleri işlendi. Görmek için projeyi yenileyin ({}).
 Committed {} WBS row changes.
 {} WBS satır değişikliği işlendi.
 
+Not imported:
+İçe aktarılmayanlar:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+Bu sunucuda SAM'in daha eski bir sürümü var; bu tür bir dosyayla projeyi değiştiremez. Kopya olarak ekle'yi seçin veya sunucunun güncellenmesini isteyin.
+
 Choose a file name for the export.
 Dışa aktarım için bir dosya adı seçin.
 
@@ -9399,9 +9411,6 @@ Choose the file to import.
 A project with that ID already exists. Import does not overwrite existing projects.
 Bu ID'ye sahip bir proje zaten var. İçe aktarma mevcut projelerin üzerine yazmaz.
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} bu çalışma alanında zaten var; bu nedenle bu kopya {} adlı yeni bir proje olarak eklendi.
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} aktivite, {} ilişki, {} takvim, WBS olarak {} özet görev
 
@@ -9453,6 +9462,21 @@ SAM projesi, program tablosu ve kaynak dosyalar...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Bu proje paylaşılıyor: dosya, işlemediğiniz düzenlemelerden değil, kayıtlı sürümünden yazılır.
 
+All tasks with other dates: {}
+Tarihleri farklı olan tüm görevler: {}
+
+Task
+Görev
+
+In the file
+Dosyada
+
+In SAM
+SAM'de
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: dosyada {} - {}, SAM'de {} - {}
+
 Fields of the file that SAM does not use: {}
 Dosyanın SAM tarafından kullanılmayan alanları: {}
 
@@ -9480,26 +9504,11 @@ Dosyayı veya ayarları değiştirin
 Import Project
 Projeyi İçe Aktar
 
-Created {}.
-{} oluşturuldu.
-
-In the file
-Dosyada
-
-All tasks with other dates: {}
-Tarihleri farklı olan tüm görevler: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: dosyada {} - {}, SAM'de {} - {}
-
 Replaced {}. Revision History keeps the version before.
 {} değiştirildi. Revizyon Geçmişi önceki sürümü saklar.
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-Bu sunucuda SAM'in daha eski bir sürümü var; bu tür bir dosyayla projeyi değiştiremez. Kopya olarak ekle'yi seçin veya sunucunun güncellenmesini isteyin.
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-Temel planlarıyla proje, SAM'in sakladığından daha büyük olurdu. Önce bir temel planı silin veya dosyayı kopya olarak ekleyin.
+Created {}.
+{} oluşturuldu.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF yalnızca mevcut programı içerir. Temel planlarınız SAM'de kalır.
@@ -12123,6 +12132,12 @@ Başlarken
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 Kısayollar: Ctrl+N Yeni, Ctrl+O Aç, F9 Programla, F10 İşle, Ctrl+W Kapat, Insert Ekle, Delete Kaldır, Ctrl+Z Geri Al, Ctrl+Y Yinele.\n\nÇalışma alanı projelerinizi tutan bir klasördür. Proje oluşturmak için Dosya > Yeni'yi, yeniden açmak için Dosya > Aç'ı kullanın. Dört ana görünüm Projeler, Aktiviteler, WBS ve Kaynaklar'dır; üstteki sekmeler aralarında geçiş yapar. Her şey bu bilgisayarda çalışır.
 
+Coming from Microsoft Project
+Microsoft Project'ten geliyorsanız
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+Dosyanızı Dosya > İçe aktar > Microsoft Project ile açın veya pencerenin üzerine bırakın. Dosya > Dışa Aktar yeniden .mpp yazar; böylece başkaları Microsoft Project'te devam edebilir.\n\nAynı şeylerin burada başka adları vardır. Görev, aktivitedir. Özet görev bir WBS öğesidir ve çubuğu altındakileri kapsar. Durum tarihi, veri tarihidir. Kaynak sayfası Kaynaklar görünümüdür; bir göreve çift tıklayınca gördükleriniz tablonun altında yer alır.\n\nTabloya alıştığınız gibi yazın: Enter aşağı gider, Tab sağa gider, F2 düzenler, Insert ekler, Delete kaldırır. 0 süre bir kilometre taşı oluşturur. Ctrl+D aşağı doğru doldurur; Excel'de kopyalanan satırlar yapıştırılabilir. Ctrl+C ile kopyalanan görevler, seçtiğiniz görevin grubuna yapıştırılır.\n\nBağlantılar: Öncüller sütununa 3FS+2d yazın; buradaki 3 bir Aktivite ID veya satır numarasıdır. Birden fazlası arasına virgül koyun. Microsoft Project'ten gelen bir dosyada her görev oradaki kimliğini Aktivite ID olarak korur. Görünüm > Sütunlar > Özelleştir bu sütunu, Görünüm > Satır Numaraları numaraları gösterir. Ctrl+F2 seçili görevleri art arda bağlar, Ctrl+Shift+F2 bağlantıları kaldırır; grafikte de bir çubuktan diğerine bağlantı çizersiniz.\n\nKaynaklar: Kaynaklar sütununa adları, aralarına virgül koyarak yazın. Crew[50%] zamanın yarısında çalışır, Concrete[20] bir malzeme miktarıdır; henüz kimsede olmayan bir ad ise SAM'in kaydetmeden önce size gösterdiği yeni bir kaynaktır.\n\nÖzetler: görevleri seçin ve Alt+Shift+Sağ tuşlarına basın. Üstlerindeki görev onların özeti olur ve bağlantıları altındaki görevlere geçer. Alt+Shift+Sol onları yeniden çıkarır. Alt+Shift+Eksi bir özeti kapatır, Alt+Shift+Artı açar.\n\nSon tarihler: son tarih, Birincil Kısıt sütunundaki Şu Tarihte veya Önce Bitir kısıtıdır; tarihi Birincil Kısıt Tarihi sütunundadır. Geciken iş o zaman negatif bolluk gösterir.\n\nTarihler: Microsoft Project'ten gelen bir proje her değişiklikten sonra tarihlerini kendiliğinden kaydırır. SAM'de oluşturulan bir projede F9'a basın veya Programlama Seçenekleri'nde Bir değişiklik tarihleri etkilediğinde otomatik programla seçeneğini belirleyin. Ctrl+/ zaman ölçeğinde daha küçük birimleri, Ctrl+* daha büyüklerini gösterir.\n\nKaydetme: Ctrl+S veya F10 projeyi SAM'de tutar. .mpp dosyanız siz dışa aktarana kadar olduğu gibi kalır.
+
 Reporting a problem
 Sorun bildirme
 
@@ -12320,6 +12335,12 @@ Proje içe aktarma
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 Dosya türünü, sonra neyin alınacağını (projeler, yalnızca kaynaklar veya yalnızca roller), sonra dosyayı seçin. SAM herhangi bir şey eklenmeden önce dosyanın içeriğini gösterir; taşıyamadıkları atılmaz, listelenir. İçe aktarmayı onaylayana kadar hiçbir şey değişmez. SAM her içe aktarmadan önce tüm çalışma alanının denetlenmiş bir kopyasını yanındaki backups\automatic klasörüne, zaman ve öncesinde ne olduğuyla adlandırarak kaydeder ve en yeni on tanesini tutar. Dosya > Son İçe Aktarmayı Geri Al en son içe aktarmayı geri alır: eklediği proje kaldırılır, değiştirdiği proje, sonradan geri yükleyebileceğiniz yeni bir revizyon olarak eski haline döner. Önce dosyayı ve zamanı belirterek sorar; içe aktarmadan bu yana biri o projelerden birini değiştirdiyse, sonraki çalışma kaybolmasın diye nedenini söyleyerek reddeder. UTF-8 dosyası Windows-1252 seçilmiş olsa bile UTF-8 olarak okunur ve içe aktarma notları bunu belirtir; not içindeki satır sonu notun parçası olarak okunur ve notlarda sayılır.
+
+Import from a Database
+Veritabanından İçe Aktar
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+Veritabanının yerini seçin, ardından Projeleri Listele'ye basın. İstediğiniz projeleri işaretleyin: listede her birinin faaliyet sayısı, bitişi ve son değişikliği görünür. Temel planları da birlikte gelir. SAM Cloud'a gönder, bunları şirketinizin içe aktarma sayfasına koyar. Orada hangilerinin içe aktarılacağını ve kimlerin açabileceğini seçer, her bitişi SAM'inkinin yanında görürsünüz. Ya da dosya olarak kaydedip Dosya > İçe Aktar ile açın. SAM veritabanını yalnızca okur ve parolayı saklamaz.
 
 Exporting a project
 Proje dışa aktarma
@@ -14928,6 +14949,27 @@ Gantt ayarlarını sıfırla
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 Temel plan çubuğu projenin temel planını kullanır. Ayarlar yerleşimle kaydedilir ve proje verisini değiştirmez.
 
+The list holds every bar SAM can add
+Listede SAM'in ekleyebileceği tüm çubuklar var
+
+Delete the chosen bar from this layout
+Seçilen çubuğu bu yerleşimden sil
+
+Copy From...
+Şuradan Kopyala...
+
+Copy the bars of another layout into this list
+Başka bir yerleşimin çubuklarını bu listeye kopyala
+
+Draw the chosen bar earlier (under the bars after it)
+Seçilen çubuğu daha önce çiz (sonraki çubukların altında)
+
+Draw the chosen bar later (over the bars before it)
+Seçilen çubuğu daha sonra çiz (önceki çubukların üstünde)
+
+Back to SAM's default bars
+SAM'in varsayılan çubuklarına dön
+
 User Start Date
 Kullanıcı Başlangıç Tarihi
 
@@ -15032,27 +15074,6 @@ Aktivite çalışma dışı aralıkları
 
 Draw the {} bar thin across the activity's suspended time
 {} çubuğunu aktivitenin askıya alındığı sürede ince çiz
-
-The list holds every bar SAM can add
-Listede SAM'in ekleyebileceği tüm çubuklar var
-
-Delete the chosen bar from this layout
-Seçilen çubuğu bu yerleşimden sil
-
-Copy From...
-Şuradan Kopyala...
-
-Copy the bars of another layout into this list
-Başka bir yerleşimin çubuklarını bu listeye kopyala
-
-Draw the chosen bar earlier (under the bars after it)
-Seçilen çubuğu daha önce çiz (sonraki çubukların altında)
-
-Draw the chosen bar later (over the bars before it)
-Seçilen çubuğu daha sonra çiz (önceki çubukların üstünde)
-
-Back to SAM's default bars
-SAM'in varsayılan çubuklarına dön
 
 Position
 Konum
@@ -15936,6 +15957,15 @@ Hide the {} Toolbar
 No activities to show in the network.
 Ağda gösterilecek aktivite yok.
 
+Zoom out
+Uzaklaştır
+
+Zoom in
+Yakınlaştır
+
+Show All
+Tümünü Göster
+
 The wizard choice applies to this session only; it was not saved: {}
 Sihirbaz seçimi yalnızca bu oturum için geçerli; kaydedilmedi: {}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 Ana bilgisayar[:bağlantı noktası]/hizmet adı
 
+Read timeout for locks (seconds)
+Kilitler için okuma zaman aşımı (saniye)
+
 Open Enterprise database
 Kurumsal veritabanını aç
 
@@ -16613,9 +16646,6 @@ Bağımsız SQLite
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-Kilitler için okuma zaman aşımı (saniye)
 
 List Projects
 Projeleri Listele
@@ -16691,6 +16721,63 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 
 Enterprise database read ended before returning a result
 Kurumsal veritabanı okuması sonuç döndürmeden sona erdi
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+Bu sunucuda SAM'in daha eski bir sürümü var; aynı anda birden fazla projeyi alamaz. Bunun yerine dosya olarak kaydedin.
+
+Projects sent to {}: {}. Choose there which ones to import.
+{} konumuna gönderilen projeler: {}. Hangilerinin içe aktarılacağını orada seçin.
+
+Projects saved in {}: {}
+{} içine kaydedilen projeler: {}
+
+Could not be read: {}
+Okunamayanlar: {}
+
+Back to the list
+Listeye dön
+
+SAM only reads the database. Nothing in it changes.
+SAM veritabanını yalnızca okur. İçindeki hiçbir şey değişmez.
+
+Database file
+Veritabanı dosyası
+
+{} of {}
+{} / {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM bu tür veritabanını tanımıyor. Planlama programınızın veritabanını seçin.
+
+There is no such file.
+Böyle bir dosya yok.
+
+Find a project
+Proje bul
+
+Clear selection
+Seçimi temizle
+
+Select All
+Tümünü Seç
+
+Last changed
+Son değişiklik
+
+Projects selected: {}
+Seçilen projeler: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+Bunları SAM Cloud'a göndermek için SAM Cloud programını açıp oturum açın.
+
+Send to SAM Cloud
+SAM Cloud'a gönder
+
+Save as files instead
+Bunun yerine dosya olarak kaydet
+
+Save the files
+Dosyaları kaydet
 
 Chart View
 Grafik Görünümü
@@ -17973,9 +18060,6 @@ Bu ölçekte bir satır için sayfa çok kısa; ölçeği veya kenar boşluklar�
 The margins, header and footer leave less than one inch of paper to print on.
 Kenar boşlukları, üst ve alt bilgi yazdırmak için bir inçten az kâğıt bırakıyor.
 
-Task
-Görev
-
 Milestone
 Kilometre taşı
 
@@ -18242,12 +18326,6 @@ Sonraki sayfa
 
 Last page
 Son sayfa
-
-Zoom in
-Yakınlaştır
-
-Zoom out
-Uzaklaştır
 
 Page {} of {}
 Sayfa {} / {}
@@ -18665,9 +18743,6 @@ Sahadan
 
 From the sheet
 Sayfadan
-
-In SAM
-SAM'de
 
 {} {} ({}, row {}): {}
 {} {} ({}, {}. satır): {}
@@ -21525,8 +21600,14 @@ Temel plan, sunum
 Add to Submission &Pack
 Sunum &Paketine Ekle
 
+The Submission Pack holds SAM's own reports.
+Sunum Paketi, SAM'in kendi raporlarını içerir.
+
 {} goes into this project's next Submission Pack.
 {} bu projenin bir sonraki Sunum Paketi'ne eklenir.
+
+Run asks where to save the .{} file.
+Çalıştır, .{} dosyasının nereye kaydedileceğini sorar.
 
 Since the last submission
 Son sunumdan beri
@@ -21611,6 +21692,9 @@ Gerçek &Boyut
 
 Save as &PDF...
 &PDF olarak kaydet...
+
+Choose a report first.
+Önce bir rapor seçin.
 
 Project(s) to schedule
 Programlanacak projeler
@@ -21873,6 +21957,9 @@ Oturum açılmadı
 Signed out of {}.
 {} oturumu kapatıldı.
 
+Signing in…
+Oturum açılıyor…
+
 Signed in to {} as {}.
 {} sunucusunda {} olarak oturum açıldı.
 
@@ -21911,9 +21998,6 @@ Yalnızca sunucunuz dizinle oturum açmaya ayarlıysa; emin değilseniz bilgi i�
 
 Finish signing in in your browser, then come back here.
 Oturum açmayı tarayıcınızda tamamlayıp buraya dönün.
-
-Signing in…
-Oturum açılıyor…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 Parola sunucuya şifreli bağlantısı üzerinden gider ve bu bilgisayarda tutulmaz.
@@ -23541,99 +23625,6 @@ Proje kopyalama ve silme
 Using reflection projects
 Yansıma projelerini kullanma
 
-Review Status, then F10 commits the results.
-Durum'u inceleyin, sonra F10 sonuçları işler.
-
-Review Status; the results are kept in this browser.
-Durum'u inceleyin; sonuçlar bu tarayıcıda tutulur.
-
-F9 recalculates; F10 commits.
-F9 yeniden hesaplar; F10 işler.
-
-F9 recalculates; your work is kept in this browser.
-F9 yeniden hesaplar; çalışmanız bu tarayıcıda tutulur.
-
-F9 recalculates and F10 commits
-F9 yeniden hesaplar ve F10 işler
-
-F9 recalculates and your work is kept in this browser
-F9 yeniden hesaplar ve çalışmanız bu tarayıcıda tutulur
-
-F10 commits them together.
-F10 bunları birlikte işler.
-
-They are kept in this browser.
-Bunlar bu tarayıcıda tutulur.
-
-Review it, then Commit saves it;
-İnceleyin, ardından İşle kaydeder;
-
-Review it; it is kept in this browser;
-İnceleyin; bu tarayıcıda tutulur;
-
-Review it, then Commit saves.
-İnceleyin, ardından İşle kaydeder.
-
-Review it; the change is kept in this browser.
-İnceleyin; değişiklik bu tarayıcıda tutulur.
-
-Commit (F10) saves it;
-İşle (F10) kaydeder;
-
-It is kept in this browser;
-Bu tarayıcıda tutulur;
-
-Commit (F10) saves them;
-İşle (F10) bunları kaydeder;
-
-They are kept in this browser;
-Bunlar bu tarayıcıda tutulur;
-
-Commit (F10) saves it.
-İşle (F10) kaydeder.
-
-It is kept in this browser.
-Bu tarayıcıda tutulur.
-
-Commit saves it;
-İşle kaydeder;
-
-Commit saves them;
-İşle bunları kaydeder;
-
-Commit saves it.
-İşle kaydeder.
-
-Commit saves them.
-İşle bunları kaydeder.
-
-Commit saves the project.
-İşle projeyi kaydeder.
-
-The project is kept in this browser.
-Proje bu tarayıcıda tutulur.
-
-Commit saves changes
-İşle değişiklikleri kaydeder
-
-The change is kept in this browser
-Değişiklik bu tarayıcıda tutulur
-
-Commit saves.
-İşle kaydeder.
-
-Commit to keep it.
-Kalıcı olması için İşle'yi seçin.
-
-Commit to keep them.
-Kalıcı olmaları için İşle'yi seçin.
-
-Commit keeps it.
-İşle korur.
-
-Commit keeps them.
-İşle bunları korur.
-
 F10 commits
 F10 işler
 
@@ -23642,6 +23633,9 @@ Commit saves
 
 Commit keeps
 İşle korur
+
+Your work is kept in this browser.
+Çalışmanız bu tarayıcıda tutulur.
 
 Managing projects and backups
 Projeleri ve yedekleri yönetme
@@ -23667,6 +23661,9 @@ Revizyon geçmişini kullanma
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 Bu tarayıcı çalışmanızı SAM için tutmadı (gizli gezinme buna neden olabilir). SAM çalışır ancak ayrıldığınızda hiçbir şey tutulmaz.
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+{} samandsain.com adresinden alınamadı. Bağlantıyı yeniden açın veya kendi dosyanızı açın.
+
 Nothing to refresh: the project is held in this browser.
 Yenilenecek bir şey yok: proje bu tarayıcıda tutuluyor.
 
@@ -23675,6 +23672,12 @@ SAM'den çıkmak için bu tarayıcı sekmesini kapatın. Çalışmanız bu taray
 
 {} could not be opened: {}
 {} açılamadı: {}
+
+The page you came from is closed. Open the exercise there again.
+Geldiğiniz sayfa kapalı. Alıştırmayı orada yeniden açın.
+
+Handed in. The page you came from has your schedule.
+Teslim edildi. Geldiğiniz sayfa iş programınızı aldı.
 
 Created {}. It is kept in this browser as you work.
 {} oluşturuldu. Siz çalıştıkça bu tarayıcıda tutulur.
@@ -24927,8 +24930,11 @@ Hesaplama
 Step 3 of 3 · How each update is calculated and how each window is split
 Adım 3 / 3 · Her güncellemenin nasıl hesaplandığı ve her pencerenin nasıl ayrıldığı
 
-{}: the analysis is ready and {}.
-{}: analiz hazır ve {}.
+{}: the analysis is ready and kept in this browser.
+{}: analiz hazır ve bu tarayıcıda tutuluyor.
+
+{}: the analysis is ready and saved with the workspace.
+{}: analiz hazır ve çalışma alanıyla birlikte kaydedildi.
 
 {} is shown but could not be saved: {}
 {} gösteriliyor ancak kaydedilemedi: {}
@@ -25650,63 +25656,6 @@ Import...
 Import from a Database...
 Veritabanından İçe Aktar...
 
-Import from a Database
-Veritabanından İçe Aktar
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM bu tür veritabanını tanımıyor. Planlama programınızın veritabanını seçin.
-
-There is no such file.
-Böyle bir dosya yok.
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-Veritabanının yerini seçin, ardından Projeleri Listele'ye basın. İstediğiniz projeleri işaretleyin: listede her birinin faaliyet sayısı, bitişi ve son değişikliği görünür. Temel planları da birlikte gelir. SAM Cloud'a gönder, bunları şirketinizin içe aktarma sayfasına koyar. Orada hangilerinin içe aktarılacağını ve kimlerin açabileceğini seçer, her bitişi SAM'inkinin yanında görürsünüz. Ya da dosya olarak kaydedip Dosya > İçe Aktar ile açın. SAM veritabanını yalnızca okur ve parolayı saklamaz.
-
-SAM only reads the database. Nothing in it changes.
-SAM veritabanını yalnızca okur. İçindeki hiçbir şey değişmez.
-
-Database file
-Veritabanı dosyası
-
-Find a project
-Proje bul
-
-Clear selection
-Seçimi temizle
-
-Last changed
-Son değişiklik
-
-Projects selected: {}
-Seçilen projeler: {}
-
-Send to SAM Cloud
-SAM Cloud'a gönder
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-Bunları SAM Cloud'a göndermek için SAM Cloud programını açıp oturum açın.
-
-Save as files instead
-Bunun yerine dosya olarak kaydet
-
-Save the files
-Dosyaları kaydet
-
-Projects sent to {}: {}. Choose there which ones to import.
-{} konumuna gönderilen projeler: {}. Hangilerinin içe aktarılacağını orada seçin.
-
-Projects saved in {}: {}
-{} içine kaydedilen projeler: {}
-
-Could not be read: {}
-Okunamayanlar: {}
-
-Back to the list
-Listeye dön
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-Bu sunucuda SAM'in daha eski bir sürümü var; aynı anda birden fazla projeyi alamaz. Bunun yerine dosya olarak kaydedin.
-
 Undo Last Import...
 Son İçe Aktarmayı Geri Al...
 
@@ -25823,9 +25772,6 @@ Aktiviteleri İçeri Al
 
 Outdent Activities
 Aktiviteleri Dışarı Al
-
-Select All
-Tümünü Seç
 
 Replace...
 Değiştir...
@@ -25988,9 +25934,6 @@ Proje kodu 24
 
 Add Curtain
 Perde Ekle
-
-Show All
-Tümünü Göster
 
 Hide All
 Tümünü Gizle
@@ -26684,6 +26627,9 @@ Bu bir XER veya XML programı değil. Planlama programınızdan bir tane dışa 
 
 The file holds no project.
 Dosyada hiç proje yok.
+
+Check a file first.
+Önce bir dosyayı denetleyin.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Aktivite/süre tipi değişiklikleri Önizleme ve İşle gerektirir: workspace preview-resources / commit-resources komutlarını kullanın (veya lan preview-resources / commit-resources)
@@ -29067,6 +29013,39 @@ Geçmiş proje temel planı başvurusu eksik
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 Bilinmeyen temel plan anlık görüntü ID'si {}: bu projede o ID'li temel plan yok. workspace baselines DB PROJECT_ID bunları listeler.
 
+{}: the archive cannot be opened ({}).
+{}: arşiv açılamıyor ({}).
+
+{}: the archive cannot be read ({}).
+{}: arşiv okunamıyor ({}).
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: arşivdeki bir dosyanın adı okunamıyor ({}).
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: arşivdeki dosyalar birlikte çok büyük. Arşivi açıp klasörü seçin.
+
+{} more cells could not be read.
+{} hücre daha okunamadı.
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+SAM burada .mpp, .mpx, .xml, .xer, .schd, .xlsx ve .csv dosyalarını okur.
+
+Its baselines were left out: {}
+Temel planları dışarıda bırakıldı: {}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+Bu, SAM'in okuyabildiği bir program değil.
+
+Sheet
+Sayfa
+
+SAM could not calculate the dates yet.
+SAM tarihleri henüz hesaplayamadı.
+
 To {}
 Kime: {}
 
@@ -29474,6 +29453,9 @@ Activity {} is not in project {}
 
 Select a not started or in progress activity to show its critical paths.
 Kritik yollarını göstermek için başlamamış veya devam eden bir aktivite seçin.
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+Bu proje kritik aktiviteleri toplam bolluğa göre belirler. En uzun yol bu rapor için aynı programdan hesaplandı; projede hiçbir şey değiştirilmedi.
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 En uzun yol önce bir Programlama gerektirir: projeyi programlayın, ardından en uzun yolu okuyun.
@@ -30014,9 +29996,6 @@ Okunacak en az bir alan belirtin
 
 OrderBy takes a field and an optional asc or desc
 OrderBy bir alan ve isteğe bağlı asc veya desc alır
-
-Id
-Id
 
 Timesheet
 Zaman çizelgesi
@@ -31758,6 +31737,12 @@ E-Posta ayarları bu Önizlemeden sonra değişti. Değişikliği yeniden incele
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}. Dosya içe aktarılmadı.
 
+Baselines read from the file: {}. The first one is the project's baseline.
+Dosyadan okunan temel planlar: {}. İlki projenin temel planıdır.
+
+The file's baselines were left out: {}.
+Dosyanın temel planları dışarıda bırakıldı: {}.
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 Efor Düzeyi ve WBS Özeti aktiviteleri sürelerini Programlamadan alır: önce projeyi programlayın (kayıtlı hesaplaması eksik veya güncel değil); Programla projeyi reddederse önce belirttiği şey düzeltilmelidir. Hiçbir şey yazılmadı.
 
@@ -31901,6 +31886,12 @@ Her {} satırı için mevcut bir aktivite seçin veya satırı kaldırın.
 
 Confirm the displayed Planned Start before reviewing the project.
 Projeyi incelemeden önce gösterilen Planlanan Başlangıcı onaylayın.
+
+The file is project {}, not {}.
+Dosya {} projesine ait, {} projesine değil.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+Temel planlarıyla proje, SAM'in sakladığından daha büyük olurdu. Önce bir temel planı silin veya dosyayı kopya olarak ekleyin.
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} dosyadaki bir proje değil, bu yüzden kopya olarak eklenemez.
@@ -32120,6 +32111,9 @@ Dönüştürme Önizlemesi uyuşmuyor. Dönüştürmeyi yeniden önizleyin.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 Kurumsal veritabanı Önizleme profili dışındaki programlama seçenekleri için SAM varsayılanları
+
+Choose a project first.
+Önce bir proje seçin.
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 Bu tür kurumsal veritabanının test parmak izi yok, bu yüzden test veritabanı olarak işaretlenemez.
@@ -32399,9 +32393,6 @@ Kalan (gün)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 Projenin varsayılan takviminde çalışma gününde hiç saat yok, bu yüzden kalan günler sayılamıyor. Önce takvimi düzeltin.
-
-Sheet
-Sayfa
 
 The workbook could not be written: {}
 Çalışma kitabı yazılamadı: {}
@@ -35139,9 +35130,6 @@ Bitiş sapması
 Milestones late
 Geciken kilometre taşları
 
-{} of {}
-{} / {}
-
 Finish at this pace
 Bu tempoyla bitiş
 
@@ -37436,6 +37424,9 @@ Import action chosen for {}, which is not a project in the file.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 {} projesi bu çalışma alanında zaten var. Onun için Yeni Proje Oluştur (kopyayı {}-1 olarak ekler), Projeyi Değiştir veya İçe aktarmanın dışında bırak'ı seçin; hiçbir şey içe aktarılmadı. Komut satırında workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json kullanın; CHOICES.json proje ID'si başına bir seçim tutar, örneğin {"{}": "replace"} (create_new, replace veya exclude).
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} bu çalışma alanında zaten var; bu nedenle bu kopya {} adlı yeni bir proje olarak eklendi.
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 {} projesi bu çalışma alanında yok, bu yüzden değiştirilecek bir şey yok. Yeni Proje Oluştur veya İçe aktarmanın dışında bırak'ı seçin.
@@ -44931,6 +44922,9 @@ Bu bilgisayarda SAM ayarları için bir klasör yok.
 SAM could not write {}: {}
 SAM {} konumuna yazamadı: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+Mac'in anahtar zinciri yanıt vermedi. Kilidini açıp yeniden deneyin.
+
 The answer from Sam&Sain Cloud was not valid.
 Sam&Sain Cloud'dan gelen yanıt geçerli değildi.
 
@@ -45038,6 +45032,9 @@ shared:NAME veya personal:NAME kullanın.
 
 Excel catalog template {} was not found.
 {} Excel katalog şablonu bulunamadı.
+
+The server's address cannot be used.
+Sunucunun adresi kullanılamıyor.
 
 Read the layout file from the server: {}
 Yerleşim dosyasını sunucudan okuyun: {}
@@ -45734,6 +45731,42 @@ Bu sunucuda {} projesi yok. Silinen bir projeyi geri getirmek için yedeğin tam
 
 Project revisions exhausted.
 Proje revizyonları tükendi.
+
+Your projects are still on their way. Wait until they are here, then bring more.
+Projeleriniz hâlâ yolda. Gelmelerini bekleyin, sonra diğerlerini getirin.
+
+A file has a name SAM cannot keep. Rename it and try again.
+Bir dosyanın adı SAM'in saklayamayacağı bir ad. Yeniden adlandırıp tekrar deneyin.
+
+At most {} files can be brought at once. Bring the rest afterwards.
+Bir seferde en çok {} dosya getirilebilir. Kalanları sonra getirin.
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+Bu dosyalar birlikte SAM'in bir seferde aldığından büyük. Kalanları sonra getirin.
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+Sunucuda bunlardan birinin kimliğini taşıyan başka bir proje var. Onu kopya olarak getirin veya dışarıda bırakın.
+
+Projects that are tied to each other cannot be brought as copies.
+Birbirine bağlı projeler kopya olarak getirilemez.
+
+Tick at least one project.
+En az bir proje işaretleyin.
+
+There is no table in this file.
+Bu dosyada tablo yok.
+
+SAM could not read this file to its end.
+SAM bu dosyayı sonuna kadar okuyamadı.
+
+There is no project in it.
+İçinde proje yok.
+
+The same project is in {}, with the same data date.
+Aynı proje {} içinde de var, veri tarihi de aynı.
+
+Dig
+Kazı
 
 The saved Admin Categories failed their integrity check.
 Kayıtlı Yönetici Kategorileri bütünlük denetiminden geçemedi.
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 Liman Caddesi
 
-Dig
-Kazı
-
 A project write came in on a route that needs no write privilege.
 Yazma yetkisi gerektirmeyen bir yoldan proje yazma isteği geldi.
 
@@ -48246,14 +48276,8 @@ Resource {} MaxUnits
 Resource {} StandardRate
 {} kaynağı StandardRate
 
-Resource {} ({}): calendar {} is not a calendar of the file
-{} kaynağı ({}): {} takvimi dosyanın takvimlerinden biri değil
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-{} kaynak takvimi: ana takvimi {} dosyanın ana takvimlerinden biri değil
-
-Resource calendar {}: base calendar {} is missing
-{} kaynak takvimi: {} ana takvimi eksik
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM, {} kaynağının takvimini kullanamadı. Kaynak proje takvimine göre çalışır.
 
 Resource {} ({}): {}
 {} kaynağı ({}): {}
@@ -48731,9 +48755,6 @@ Dosyada projenin belirttiği takvim yok; ilk ana takvimi kullanıldı.
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 Dosyada şunun takvimi yok {}: {}. Proje takvimini kullanıyorlar.
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-SAM, {} kaynağının takvimini kullanamadı. Kaynak proje takvimine göre çalışır.
 
 {} left out with {} links: {}.{}
 {0} ({1} bağlantılarıyla birlikte) dışarıda bırakıldı: {2}.{3}
@@ -51846,6 +51867,48 @@ Yerleşik: Klasik program
 Choose an external application first; the project's name or identifier is typed in the box.
 Önce bir harici uygulama seçin; projenin adı veya tanımlayıcısı kutuya yazılır.
 
+Commit (F10) saves it.
+İşle (F10) kaydeder.
+
+Commit (F10) saves it;
+İşle (F10) kaydeder;
+
+Commit (F10) saves them;
+İşle (F10) bunları kaydeder;
+
+Commit keeps it.
+İşle korur.
+
+Commit keeps them.
+İşle bunları korur.
+
+Commit saves changes
+İşle değişiklikleri kaydeder
+
+Commit saves it.
+İşle kaydeder.
+
+Commit saves it;
+İşle kaydeder;
+
+Commit saves the project.
+İşle projeyi kaydeder.
+
+Commit saves them.
+İşle bunları kaydeder.
+
+Commit saves them;
+İşle bunları kaydeder;
+
+Commit saves.
+İşle kaydeder.
+
+Commit to keep it.
+Kalıcı olması için İşle'yi seçin.
+
+Commit to keep them.
+Kalıcı olmaları için İşle'yi seçin.
+
 Compared with: nothing (the first submission)\n
 Karşılaştırılan: hiçbiri (ilk sunum)\n
 
@@ -51912,6 +51975,21 @@ Microsoft Project {} dışa aktarıldı ({} aktivite, {} özet görev, {} ilişk
 External Project Name/Identifier Browse
 Harici Proje Adı/Tanımlayıcısı Gözat
 
+F10 commits them together.
+F10 bunları birlikte işler.
+
+F9 recalculates and F10 commits
+F9 yeniden hesaplar ve F10 işler
+
+F9 recalculates and your work is kept in this browser
+F9 yeniden hesaplar ve çalışmanız bu tarayıcıda tutulur
+
+F9 recalculates; F10 commits.
+F9 yeniden hesaplar; F10 işler.
+
+F9 recalculates; your work is kept in this browser.
+F9 yeniden hesaplar; çalışmanız bu tarayıcıda tutulur.
+
 Finishing later than the baseline finish
 Temel plan bitişinden daha geç bitiyor
 
@@ -51929,6 +52007,12 @@ Yardım > Çevrimiçi Yardım, yöneticinizin Yönetim Tercihleri'nde Seçenekle
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 Tarayıcı denemesinde çalışmanız ilerledikçe bu tarayıcıda tutulur. Dosya olarak kaydetmek için SAM'i ücretsiz kurun veya abone olun.
+
+It is kept in this browser.
+Bu tarayıcıda tutulur.
+
+It is kept in this browser;
+Bu tarayıcıda tutulur;
 
 Keep this project on your computer, or share it with your team.
 Bu projeyi bilgisayarınızda tutun veya ekibinizle paylaşın.
@@ -52020,8 +52104,35 @@ Relationships: set them in Activity Details > Relationships.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 Her birini mantıkla değiştirin. Tarih bir sözleşme tarihiyse, gecikme negatif bolluk olarak görünsün diye Şu Tarihte veya Önce Bitir (veya Şu Tarihte veya Sonra Başla) kısıtı kullanın ya da gerekçesiyle bilinçli olarak işaretleyin.
 
+Resource calendar {}: base calendar {} is missing
+{} kaynak takvimi: {} ana takvimi eksik
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+{} kaynak takvimi: ana takvimi {} dosyanın ana takvimlerinden biri değil
+
+Resource {} ({}): calendar {} is not a calendar of the file
+{} kaynağı ({}): {} takvimi dosyanın takvimlerinden biri değil
+
 Resources: assign them in Activity Details > Resources.
 Kaynaklar: Aktivite Ayrıntıları > Kaynaklar'da atayın.
+
+Review Status, then F10 commits the results.
+Durum'u inceleyin, sonra F10 sonuçları işler.
+
+Review Status; the results are kept in this browser.
+Durum'u inceleyin; sonuçlar bu tarayıcıda tutulur.
+
+Review it, then Commit saves it;
+İnceleyin, ardından İşle kaydeder;
+
+Review it, then Commit saves.
+İnceleyin, ardından İşle kaydeder.
+
+Review it; it is kept in this browser;
+İnceleyin; bu tarayıcıda tutulur;
+
+Review it; the change is kept in this browser.
+İnceleyin; değişiklik bu tarayıcıda tutulur.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nTarayıcıda deneme
@@ -52155,6 +52266,9 @@ SAM oturum açma isteği durdu.
 The XER file for project {} is attached.\n\n
 {} projesinin XER dosyası ektedir.\n\n
 
+The change is kept in this browser
+Değişiklik bu tarayıcıda tutulur
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 En uzun yol kullanılamıyor: bu proje kritik aktiviteleri toplam bolluğa göre bulur. critical_method programlama seçeneğini longest_path olarak ayarlayıp yeniden programlayın, ardından en uzun yolu okuyun.
 
@@ -52164,6 +52278,9 @@ The online help location is not known yet. An administrator sets it in Admin Pre
 The project has no Project Forecast Start Date.
 Projenin Proje Tahmini Başlangıç Tarihi yok.
 
+The project is kept in this browser.
+Proje bu tarayıcıda tutulur.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Proje bitiş tarihinden geriye programlanmış; SAM bunu içe aktarmaz. Hiçbir şey içe aktarılmadı.
 
@@ -52172,6 +52289,12 @@ Proje bitiş tarihinden geriye programlanmış; SAM yalnızca ileriye programlan
 
 The request stopped before the server answered. Close this window and open it again.
 Sunucu yanıt vermeden istek durdu. Bu pencereyi kapatıp yeniden açın.
+
+They are kept in this browser.
+Bunlar bu tarayıcıda tutulur.
+
+They are kept in this browser;
+Bunlar bu tarayıcıda tutulur;
 
 This report's definition is not available yet
 Bu raporun tanımı henüz kullanılamıyor
@@ -52278,17 +52401,5 @@ yayımlanmış 14 maddelik standart
 {} was downloaded.
 {} indirildi.
 
-The Submission Pack holds SAM's own reports.
-Sunum Paketi, SAM'in kendi raporlarını içerir.
-
-Made for {}
-{} için hazırlandı
-
-Run asks where to save the .{} file.
-Çalıştır, .{} dosyasının nereye kaydedileceğini sorar.
-
-Handed in. The page you came from has your schedule.
-Teslim edildi. Geldiğiniz sayfa iş programınızı aldı.
-
-The page you came from is closed. Open the exercise there again.
-Geldiğiniz sayfa kapalı. Alıştırmayı orada yeniden açın.
+{}: the analysis is ready and {}.
+{}: analiz hazır ve {}.

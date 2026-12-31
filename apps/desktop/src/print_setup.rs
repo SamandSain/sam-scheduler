@@ -246,16 +246,16 @@ impl App {
         }
         let (mut ok, mut cancel) = (false, false);
         let shown = crate::theme::Modal::new(egui::Id::new("compat-print-setup")).show(ctx, |ui| {
-            ui.set_min_width(420.);
+            crate::kit::set_min_width(ui, 420.);
             crate::theme::heading(ui, "Print Setup");
             match &w.printers {
-                None => { ui.horizontal(|ui| { ui.spinner(); ui.label(tr("Looking for the printers installed on this computer…")); }); }
+                None => { crate::kit::row(ui, |ui| { ui.spinner(); ui.label(tr("Looking for the printers installed on this computer…")); }); }
                 Some(Err(e)) => { ui.colored_label(crate::theme::CRITICAL, told(e)); }
                 Some(Ok(p)) if p.names.is_empty() => { ui.label(tr("No printer is installed in Windows. Save PDF still works from the Print window.")); }
                 Some(Ok(p)) => {
                     let current = w.chosen.clone().or_else(|| p.default.clone());
                     let caption = ui.label(tr("Name"));
-                    egui::ComboBox::from_id_salt("print-setup-printer").width(300.)
+                    egui::ComboBox::from_id_salt("print-setup-printer").width(crate::kit::within(ui, 300.))
 .selected_text(current.clone().unwrap_or_else(|| "Windows default printer".into()))
 .show_ui(ui, |ui| {
                             for name in &p.names {

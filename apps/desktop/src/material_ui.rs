@@ -100,7 +100,7 @@ fn input(ui: &mut egui::Ui, caption: &str, text: &mut String, multiline: bool) {
     } else {
         egui::TextEdit::singleline(text)
     };
-    ui.add(edit.desired_width(crate::layout::W_LONG)).labelled_by(label.id);
+    ui.add(edit.desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(label.id);
 }
 
 pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, String>>, bool) {
@@ -158,7 +158,7 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
             input(ui, "Remaining units", remaining, false);
         }
     }
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let command = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Apply"), crate::kit::cmd("Apply")).clicked().then(|| draft.command());
         (command, crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked())
     }).inner
@@ -188,7 +188,7 @@ impl App {
         } else {
             ui.label(tr("Define a base unit before assigning this Material resource."));
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(allowed, crate::kit::cmd("Edit Material Units")).clicked() {
                 let draft = Draft::Units {
                     resource: resource.into(),

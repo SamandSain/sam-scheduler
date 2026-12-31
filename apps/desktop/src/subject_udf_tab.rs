@@ -51,7 +51,7 @@ crate::layout::table_grid(("subject-udf-rows", subject.label())).num_columns(4).
 });
             }
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add(crate::kit::cmd("Customize User Defined Fields")).clicked() {
                 open_manager = true;
             }

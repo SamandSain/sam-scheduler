@@ -70,7 +70,7 @@ impl Draft {
 fn style_combo(ui: &mut egui::Ui, salt: &str, name: &str, style: &mut LineStyle) {
     egui::ComboBox::from_id_salt(("bar-chart-options-style", salt))
 .selected_text(told(style.label()))
-.width(110.)
+.width(crate::kit::within(ui, 110.))
 .show_ui(ui, |ui| {
             for s in LineStyle::ALL {
                 ui.selectable_value(style, s, told(s.label()));
@@ -87,7 +87,7 @@ fn every(ui: &mut egui::Ui, name: &str, value: &mut u16) {
 /// The standard indented "Style" line under a sight-line switch: the caption and the line-style list, greyed with the switch off
 ///.
 fn style_row(ui: &mut egui::Ui, on: bool, salt: &str, name: &str, style: &mut LineStyle) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.add_space(crate::layout::SP_XL);
         ui.label(tr("Style"));
         ui.add_enabled_ui(on, |ui| style_combo(ui, salt, name, style));
@@ -134,7 +134,7 @@ fn vertical_row(ui: &mut egui::Ui, salt: &str, caption: &str, lines: &mut Option
 pub fn body(ui: &mut egui::Ui, draft: &mut Draft) -> Option<bool> {
     crate::theme::heading(ui, "Bar Chart Options");
     let tabs: &[Tab] = if draft.projects { &Tab::PROJECTS } else { &Tab::ALL };
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for &tab in tabs {
             if crate::theme::tab(ui, draft.tab == tab, tab.label()).clicked() {
                 draft.tab = tab;
@@ -148,7 +148,7 @@ pub fn body(ui: &mut egui::Ui, draft: &mut Draft) -> Option<bool> {
                 ui.checkbox(&mut draft.relationships, tr("Show Relationships"));
             }
             ui.checkbox(&mut o.show_legend, tr("Show Legend"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let kept = egui::Id::new("bar-chart-options-label-limit");
                 let remembered: Option<u16> = ui.data(|d| d.get_temp(kept));
                 let mut on = o.label_limit.is_some();
@@ -186,14 +186,14 @@ pub fn body(ui: &mut egui::Ui, draft: &mut Draft) -> Option<bool> {
                 if ui.radio(bands, tr("Collapse to grouping bands")).clicked() {
                     o.collapse_to = CollapseTo::GroupingBands;
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_space(crate::layout::SP_LG);
                     ui.add_enabled(bands, egui::Checkbox::new(&mut o.collapsed_relationships, tr("Show relationships for collapsed bars")));
                 });
                 if ui.radio(!bands, tr("Collapse to individual bars to minimize space")).clicked() {
                     o.collapse_to = CollapseTo::IndividualBars;
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_space(crate::layout::SP_LG);
                     ui.add_enabled(!bands, egui::Checkbox::new(&mut o.collapsed_overlap_labels, tr("Allow overlapping of bar labels")));
                 });
@@ -207,7 +207,7 @@ pub fn body(ui: &mut egui::Ui, draft: &mut Draft) -> Option<bool> {
             // Both groups as wide as the tab, as the standard behaviour draws them (SAM's dump picture: each shrank to its own rows).
             let wide = ui.available_width();
             crate::layout::section(ui, "Horizontal Lines", |ui| {
-                ui.set_width(wide - 14.);
+                crate::kit::set_width(ui, wide - 14.);
                 crate::layout::form_grid("bar-chart-options-horizontal").num_columns(3).show(ui, |ui| {
                     let mut on = o.major_rows.is_some();
                     if ui.checkbox(&mut on, tr("Show Major Lines")).changed() {
@@ -236,7 +236,7 @@ pub fn body(ui: &mut egui::Ui, draft: &mut Draft) -> Option<bool> {
                 });
             });
             crate::layout::section(ui, "Vertical Lines", |ui| {
-                ui.set_width(wide - 14.);
+                crate::kit::set_width(ui, wide - 14.);
                 let major = VerticalLines { every: 1, interval: SightInterval::Quarter, style: LineStyle::Solid, from: "PS".into() };
                 let minor = VerticalLines { every: 1, interval: SightInterval::Month, style: LineStyle::Dot, from: "PS".into() };
                 crate::layout::form_grid("bar-chart-options-vertical").num_columns(3).show(ui, |ui| {
@@ -342,12 +342,14 @@ fn dialog_id() -> egui::Id {
 
 /// their text's width and Help stood under a separator).
 fn column_modal(ui: &mut egui::Ui, draft: &mut Draft) -> Option<bool> {
-    const WIDTH: f32 = 520.;
-    ui.set_min_width(WIDTH);
-    ui.set_max_width(WIDTH + 16. + crate::dialogs::COLUMN_BUTTON.x);
-    crate::dialogs::column_start(ui, ui.max_rect().left() + WIDTH + 16.);
+    // On a phone the window is as wide as the screen leaves it, and its parts end there.
+    let width = if crate::kit::in_bar(ui) { (crate::dialogs::dialog_room(ui).x - 14.).min(520.) } else { 520. };
+    crate::kit::window_edge(ui, width);
+    ui.set_min_width(width);
+    ui.set_max_width(width + 16. + crate::dialogs::COLUMN_BUTTON.x);
+    crate::dialogs::column_start(ui, ui.max_rect().left() + width + 16.);
     let answer = ui.scope(|ui| {
-        ui.set_max_width(WIDTH);
+        ui.set_max_width(width);
         body(ui, draft)
     }).inner;
     // The standard Bar Chart Options carries a Help button, under OK and Cancel.

@@ -25,7 +25,7 @@ impl App {
             ui.spacing_mut().button_padding = egui::vec2(8., 8.);
             let name = egui::RichText::new(told(self.view.caption())).font(crate::theme::semibold(crate::theme::BODY));
             ui.menu_button((egui::Atom::from(name), crate::theme::caret_atom(true)), |ui| {
-                ui.set_min_width(240.);
+                crate::kit::set_min_width(ui, 240.);
                 egui::ScrollArea::vertical().max_height((ctx.content_rect().height() - 150.).max(180.)).show(ui, |ui| {
                     for tool in BARS.iter().filter(|bar| bar.dock == Dock::Left).flat_map(|bar| bar.tools).filter(|t| crate::menus::shown(t.cmd)) {
                         let enabled = self.command_available(tool.cmd) && self.enabled(tool.when);

@@ -135,13 +135,13 @@ impl ScheduleReports {
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, _ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         let mut close = false;
         theme::heading(ui, "Schedule Reports");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 820.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 820.));
                 ui.label(egui::RichText::new(trs(format!("{} · reports read the project as it is now; nothing is changed", self.project_line))).color(theme::SECONDARY));
                 ui.add_space(SP_SM);
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     ui.spacing_mut().item_spacing.x = 14.;
                     self.list(ui);
                     ui.vertical(|ui| {
@@ -177,7 +177,7 @@ impl ScheduleReports {
     /// The list: name in semibold, what it shows, the job in small capitals; under SAM's six a company's own, with its name there.
     fn list(&mut self, ui: &mut egui::Ui) {
         egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| ui.vertical(|ui| {
-            ui.set_width(300.);
+            crate::kit::set_width(ui, 300.);
             ui.spacing_mut().item_spacing.y = 0.;
             let own = self.own.pieces.iter().map(|piece| (piece.name, piece.about, self.own.company));
             for (i, (name, what, job)) in REPORTS.iter().map(|(_, name, what, job)| (*name, *what, *job)).chain(own).enumerate() {
@@ -187,7 +187,7 @@ impl ScheduleReports {
 .inner_margin(egui::Margin::symmetric(10, 6))
 .show(ui, |ui| {
                         ui.vertical(|ui| {
-                            ui.set_width(280.);
+                            crate::kit::set_width(ui, 280.);
                             ui.spacing_mut().item_spacing.y = 1.;
                             theme::strong(ui, name);
                             ui.add(egui::Label::new(egui::RichText::new(told(what)).color(theme::SECONDARY).size(12.)).wrap());
@@ -228,13 +228,13 @@ impl ScheduleReports {
                 if kind == Some(ReportKind::ProgressThisPeriod) {
                     ui.radio_value(&mut self.when, When::Since, tr("Since the last submission"));
                 } else {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.radio_value(&mut self.when, When::Three, tr("The next 3 weeks from the data date"));
                         ui.label(egui::RichText::new(trs(format!("from {}", crate::rate_display::date(&self.data_date)))).color(theme::SECONDARY));
                     });
                     ui.radio_value(&mut self.when, When::Six, tr("The next 6 weeks"));
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.radio_value(&mut self.when, When::FromTo, tr("From"));
                     ui.add_enabled(self.when == When::FromTo, egui::TextEdit::singleline(&mut self.from).hint_text(tr("03-May-27")).desired_width(90.)).accessible_name(tr("From"));
                     ui.label(tr("to"));
@@ -246,7 +246,7 @@ impl ScheduleReports {
             ui.checkbox(&mut self.group_by_wbs, tr("Group by WBS"));
             ui.add_enabled_ui(kind == Some(ReportKind::LookAhead), |ui| ui.checkbox(&mut self.bars, tr("Bars on a daily timescale")));
             ui.checkbox(&mut self.only_unfinished, tr("Only unfinished work"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.add_enabled_ui(self.baseline.is_some() && kind == Some(ReportKind::LookAhead), |ui| ui.checkbox(&mut self.baseline_bars, tr("Baseline bars")));
                 let note = match &self.baseline {
                     Some(b) => format!("(Project Baseline: {b})"),
@@ -264,9 +264,9 @@ impl ScheduleReports {
             ui.radio_value(&mut self.out, Out::Pdf, tr("PDF"));
             ui.radio_value(&mut self.out, Out::Html, tr("HTML page"));
             ui.radio_value(&mut self.out, Out::Excel, tr("Excel workbook"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Paper"));
-                egui::ComboBox::from_id_salt("sr-paper").selected_text(told(self.paper.words())).width(220.).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("sr-paper").selected_text(told(self.paper.words())).width(crate::kit::within(ui, 220.)).show_ui(ui, |ui| {
                     for size in [PaperSize::A3, PaperSize::A4, PaperSize::Letter, PaperSize::Tabloid] {
                         for landscape in [true, false] {
                             let p = Paper { size, landscape };
@@ -363,11 +363,11 @@ impl ReportPreview {
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, _ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         let mut close = false;
         theme::heading(ui, format!("Print Preview: {}", self.name));
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 let width = kit::beside_commands(ui, 1040.);
-                ui.set_width(width);
+                crate::kit::set_width(ui, width);
                 if let Some(page) = self.laid.get(self.page) {
                     // Actual size reads like the printed page; Fit Width shows the whole width of it at once.
                     let zoom = if self.actual { 4. / 3. } else { fit(page.width, page.height, width, ui.spacing().scroll.allocated_width()) };

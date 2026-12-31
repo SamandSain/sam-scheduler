@@ -261,7 +261,7 @@ pub(crate) fn message_box(ctx: &egui::Context, id: &str, title: &str, text: &str
 .show(ctx, |ui| {
             ui.label(told(text));
             ui.add_space(crate::layout::SP_SM);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 for b in buttons {
                     let name = match b {
                         Answer::Ok => "OK",

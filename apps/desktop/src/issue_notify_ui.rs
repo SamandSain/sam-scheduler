@@ -94,7 +94,7 @@ impl App {
                 crate::theme::strong(ui, tr("To"));
                 let mut remove = None;
                 for (index, address) in notify.to.iter().enumerate() {
-                    ui.horizontal(|ui| { ui.label(address); if ui.add(crate::kit::cmd("Remove")).clicked() { remove = Some(index); } });
+                    crate::kit::row(ui, |ui| { ui.label(address); if ui.add(crate::kit::cmd("Remove")).clicked() { remove = Some(index); } });
                 }
                 if let Some(index) = remove { notify.to.remove(index); }
                 if notify.to.is_empty() { ui.label(tr("No recipients yet.")); }
@@ -108,7 +108,7 @@ impl App {
                     }
                 });
                 if let Some(address) = picked { notify.add(&address); }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let label = ui.label(tr("Other address"));
                     ui.text_edit_singleline(&mut notify.manual).labelled_by(label.id);
                     if ui.add(crate::kit::cmd("Add Address")).clicked() {
@@ -116,10 +116,10 @@ impl App {
                         notify.add(&typed);
                     }
                 });
-                ui.horizontal(|ui| { let label = ui.label(tr("Subject")); ui.text_edit_singleline(&mut notify.subject).labelled_by(label.id); });
+                crate::kit::row(ui, |ui| { let label = ui.label(tr("Subject")); ui.text_edit_singleline(&mut notify.subject).labelled_by(label.id); });
                 let label = ui.label(tr("Message"));
                 ui.text_edit_multiline(&mut notify.body).labelled_by(label.id);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add(crate::kit::cmd("Record Notification")).clicked() {
                         operation = Some(Operation::Send(Notify { issue_id: notify.issue_id.clone(), to: notify.to.clone(),
                             subject: notify.subject.clone(), body: notify.body.clone() }));

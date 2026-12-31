@@ -282,7 +282,7 @@ impl DatabaseConfiguration {
             Page::PublicLogin => self.public_login_page(ui),
         });
         if self.busy() {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spinner();
                 ui.label(tr("Working..."));
             });
@@ -308,7 +308,7 @@ impl DatabaseConfiguration {
     fn start_page(&mut self, ui: &mut egui::Ui) -> bool {
         ui.label(RichText::new(tr("SAM keeps your projects in one file on this computer. No account and no password.")).font(crate::theme::semibold(crate::theme::BODY)));
         ui.add_space(crate::layout::SP_SM);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("File"));
             crate::file_picker::path_box(ui, &mut self.draft.new.file, crate::file_picker::Kind::Save, "Your projects file", 430.).labelled_by(label.id);
         });
@@ -321,7 +321,7 @@ impl DatabaseConfiguration {
             ui.label(trs(format!("{} opens right after this step.", file)));
             ui.add_space(crate::layout::SP_SM);
         }
-        if ui.add_sized([160., 34.], crate::theme::main_button("Start SAM", true)).clicked() {
+        if ui.add_sized([crate::kit::within(ui, 160.), 34.], crate::theme::main_button("Start SAM", true)).clicked() {
             let (file, samples) = (self.draft.new.file.trim().to_owned(), self.draft.new.load_sample);
             self.error = None;
             self.starting = true;
@@ -364,7 +364,7 @@ impl DatabaseConfiguration {
         });
         ui.add_space(crate::layout::SP_SM);
         let selected = self.selected.clone().filter(|name| self.book.get(name).is_some());
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let add = if self.book.aliases.is_empty() { primary(ui, "Add...", true) } else { ui.add(crate::kit::cmd("Add...")).clicked() };
             if add {
                 self.draft = Draft::add(&self.book, &self.drivers);
@@ -387,7 +387,7 @@ impl DatabaseConfiguration {
             }
         });
         if let Some(name) = self.confirm_delete.clone() {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(trs(format!("Delete the alias {name}? The database itself is not deleted.")));
                 if ui.add(crate::kit::cmd("Delete alias")).clicked() {
                     self.book.remove(&name);
@@ -417,7 +417,7 @@ impl DatabaseConfiguration {
             let label = ui.label(tr("Driver Type"));
             egui::ComboBox::from_id_salt("driver-type-list")
 .selected_text(told(self.draft.driver.label()))
-.width(300.)
+.width(crate::kit::within(ui, 300.))
 .show_ui(ui, |ui| {
                     // Only the installed drivers (the installer's Drivers branch); Modify keeps the alias's own type.
                     for driver in &self.drivers {
@@ -517,7 +517,7 @@ impl DatabaseConfiguration {
 
     fn new_file_page(&mut self, ui: &mut egui::Ui) {
         let before = (self.draft.new.file.clone(), self.draft.new.load_sample);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("File Name"));
             crate::file_picker::path_box(ui, &mut self.draft.new.file, crate::file_picker::Kind::Save, "New standalone database", 330.)
 .labelled_by(label.id);
@@ -551,7 +551,7 @@ impl DatabaseConfiguration {
 
     fn existing_file_page(&mut self, ui: &mut egui::Ui) {
         let before = self.draft.existing_file.clone();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("File Name"));
             crate::file_picker::path_box(ui, &mut self.draft.existing_file, crate::file_picker::Kind::Open, "Existing standalone database", 330.)
 .labelled_by(label.id);
@@ -660,7 +660,7 @@ impl DatabaseConfiguration {
 }
 
 fn title_row(ui: &mut egui::Ui, title: &str) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let (rect, _) = ui.allocate_exact_size(egui::vec2(22., 22.), egui::Sense::hover());
         crate::icons::paint(ui.painter(), rect, crate::icons::IconId::AppMark, true);
         ui.label(RichText::new(told(title)).font(crate::theme::semibold(crate::theme::HEADING)).color(BLUE_DEEP));
@@ -670,7 +670,7 @@ fn title_row(ui: &mut egui::Ui, title: &str) {
 
 fn labelled_text(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str, password: bool, width: f32) {
     let label = ui.label(told(label));
-    ui.add(egui::TextEdit::singleline(value).password(password).hint_text(told(hint)).desired_width(width)).labelled_by(label.id);
+    ui.add(egui::TextEdit::singleline(value).password(password).hint_text(told(hint)).desired_width(crate::kit::within(ui, width))).labelled_by(label.id);
 }
 
 fn keystore(ui: &mut egui::Ui, keystore: &mut Keystore) {
@@ -679,13 +679,13 @@ fn keystore(ui: &mut egui::Ui, keystore: &mut Keystore) {
     ui.indent("keystore", |ui| {
         ui.checkbox(&mut keystore.use_default, tr("Use default database keystore"));
         ui.add_enabled_ui(!keystore.use_default, |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("Keystore file"));
                 crate::file_picker::path_box(ui, &mut keystore.file, crate::file_picker::Kind::Open, "Keystore file", 250.).labelled_by(label.id);
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("Key Name"));
-                ui.add(egui::TextEdit::singleline(&mut keystore.key_name).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
+                ui.add(egui::TextEdit::singleline(&mut keystore.key_name).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(label.id);
             });
         });
     });
@@ -828,15 +828,15 @@ impl SignInWindow {
         let checking = self.checking.is_some();
         ui.add_enabled_ui(!checking, |ui| crate::layout::form_grid("sign-in").num_columns(2).show(ui, |ui| {
             let label = ui.label(tr("Login Name"));
-            ui.add(egui::TextEdit::singleline(&mut self.login).cell_width(250.)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut self.login).cell_width(crate::kit::within(ui, 250.))).labelled_by(label.id);
             ui.end_row();
             let label = ui.label(tr("Password"));
-            ui.add(egui::TextEdit::singleline(&mut self.password).password(true).cell_width(250.)).labelled_by(label.id);
+            ui.add(egui::TextEdit::singleline(&mut self.password).password(true).cell_width(crate::kit::within(ui, 250.))).labelled_by(label.id);
             ui.end_row();
             let label = ui.label(tr("Database"));
             egui::ComboBox::from_id_salt("sign-in-database")
 .selected_text(word(self.alias.as_str()))
-.width(250.)
+.width(crate::kit::within(ui, 250.))
 .show_ui(ui, |ui| {
                     for alias in &self.book.aliases {
                         ui.selectable_value(&mut self.alias, alias.name.clone(), &alias.name);
@@ -855,7 +855,7 @@ impl SignInWindow {
             }
         }));
         if checking {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spinner();
                 ui.label(tr("the enterprise Integration API is checking the Login Name and password..."));
             });

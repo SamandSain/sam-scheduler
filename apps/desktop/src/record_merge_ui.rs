@@ -141,7 +141,7 @@ impl RecordMerge {
             ui.colored_label(crate::theme::CRITICAL, told(status));
         }
         let mut close = saved;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(!busy, crate::kit::cmd("Preview Merge")).clicked() {
                 self.status = None;
                 let (id, request) = (self.project.clone(), self.request());

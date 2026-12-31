@@ -244,10 +244,10 @@ impl TiaWizard {
             }
         }
         theme::heading(ui, "New Time Impact Analysis");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 820.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 820.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 steps(ui, self.step);
                 crate::dialogs::wizard_pages(ui, "time-impact", 3, self.step, |ui, page| {
@@ -261,7 +261,7 @@ impl TiaWizard {
                     }
                 });
                 if self.running.is_some() {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.spinner();
                         ui.label(tr("Calculating the update with and without the event..."));
                     });
@@ -328,13 +328,13 @@ impl TiaWizard {
     fn page_event(&mut self, app: &mut App, ui: &mut egui::Ui) {
         crate::layout::form_grid("tia-event").show(ui, |ui| {
             let caption = kit::label_cell(ui, "Event");
-            ui.add(egui::TextEdit::singleline(&mut self.event).hint_text(tr("Revised pump specification (RFI 118)")).desired_width(520.)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut self.event).hint_text(tr("Revised pump specification (RFI 118)")).desired_width(crate::kit::within(ui, 520.))).labelled_by(caption.id);
             ui.end_row();
             let caption = kit::label_cell(ui, "Notice given");
-            ui.add(egui::TextEdit::singleline(&mut self.notice).hint_text(tr("12-May-27")).desired_width(160.)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut self.notice).hint_text(tr("12-May-27")).desired_width(crate::kit::within(ui, 160.))).labelled_by(caption.id);
             ui.end_row();
             let caption = kit::label_cell(ui, "Milestones");
-            ui.add(egui::TextEdit::singleline(&mut self.milestones).hint_text(tr("All milestones; or IDs, such as M300, M400")).desired_width(520.)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut self.milestones).hint_text(tr("All milestones; or IDs, such as M300, M400")).desired_width(crate::kit::within(ui, 520.))).labelled_by(caption.id);
             ui.end_row();
         });
         kit::option_group(ui, "Inserted into: the last update before the event", |ui| {
@@ -347,7 +347,7 @@ impl TiaWizard {
             });
             ui.radio_value(&mut self.into, Into::File, tr("An XER or XML file of the update (read only)"));
             if self.into == Into::File {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_space(22.);
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut self.file, crate::file_picker::Kind::Open, "Update file", w);
@@ -357,10 +357,10 @@ impl TiaWizard {
                 ui.radio_value(&mut self.into, Into::Baseline, tr("A baseline of the open project"));
             });
             if self.into == Into::Baseline {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_space(22.);
                     let shown = self.baselines.iter().find(|(id, _)| *id == self.baseline).map(|(id, n)| format!("{id} {n}")).unwrap_or_else(|| "Choose...".into());
-                    egui::ComboBox::from_id_salt("tia-baseline").selected_text(word(shown)).width(320.).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("tia-baseline").selected_text(word(shown)).width(crate::kit::within(ui, 320.)).show_ui(ui, |ui| {
                         for (id, name) in &self.baselines {
                             ui.selectable_value(&mut self.baseline, id.clone(), format!("{id} {name}"));
                         }
@@ -407,7 +407,7 @@ impl TiaWizard {
         let mut remove_act = None;
         let clicked = kit::option_group(ui, "New activities", |ui| {
             let mut clicked = false;
-            frame_list(ui, &act_cols, 4, |ui| {
+            frame_list(ui, kit::heading_band, &act_cols, 4, |ui| {
                 for (i, row) in self.acts.iter_mut().enumerate() {
                     let r = kit::table_row(ui, &act_cols, false, |ui, c| match c {
                         0 => {
@@ -421,7 +421,7 @@ impl TiaWizard {
                         }
                         _ => {
                             let shown = if row.calendar.is_empty() { "Project default".to_owned() } else { sam_domain::calendars::display_name(&row.calendar).to_owned() };
-                            egui::ComboBox::from_id_salt(("tia-cal", i)).selected_text(word(shown)).width(150.).show_ui(ui, |ui| {
+                            egui::ComboBox::from_id_salt(("tia-cal", i)).selected_text(word(shown)).width(crate::kit::within(ui, 150.)).show_ui(ui, |ui| {
                                 ui.selectable_value(&mut row.calendar, String::new(), tr("Project default"));
                                 for c in &calendars {
                                     ui.selectable_value(&mut row.calendar, c.clone(), word(sam_domain::calendars::display_name(c)));
@@ -451,7 +451,7 @@ impl TiaWizard {
         let mut remove_tie = None;
         let clicked = kit::option_group(ui, "How they tie in", |ui| {
             let mut clicked = false;
-            frame_list(ui, &tie_cols, 4, |ui| {
+            frame_list(ui, kit::heading_band, &tie_cols, 4, |ui| {
                 for (i, row) in self.ties.iter_mut().enumerate() {
                     let r = kit::table_row(ui, &tie_cols, false, |ui, c| match c {
                         0 => {
@@ -524,7 +524,7 @@ impl TiaWizard {
 
 /// The wizard's three steps, the current one highlighted (the frame's step pills).
 fn steps(ui: &mut egui::Ui, now: usize) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 6.;
         for (i, text) in ["1 · The event", "2 · The fragment", "3 · Calculate"].iter().enumerate() {
             theme::chip(ui, text, if i == now { theme::Chip::Blue } else { theme::Chip::Slate });
@@ -533,12 +533,12 @@ fn steps(ui: &mut egui::Ui, now: usize) {
 }
 
 /// A framed list of `rows` rows' height with the columns' heading band.
-fn frame_list(ui: &mut egui::Ui, cols: &[Col], rows: usize, add: impl FnOnce(&mut egui::Ui)) {
+fn frame_list(ui: &mut egui::Ui, headings: fn(&mut egui::Ui, &[Col]), cols: &[Col], rows: usize, add: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.;
-        kit::heading_band(ui, cols);
+        headings(ui, cols);
         egui::ScrollArea::vertical().id_salt(cols.first().map(|c| c.title)).max_height(rows as f32 * kit::ROW_H).min_scrolled_height(rows as f32 * kit::ROW_H).show(ui, |ui| {
-            ui.set_width(kit::cols_width(cols));
+            crate::kit::set_width(ui, kit::cols_width(cols));
             add(ui);
         });
     });
@@ -586,10 +586,10 @@ impl TiaResult {
         let mut close = false;
         let r = self.report.clone();
         theme::heading(ui, format!("Time Impact Analysis: {}", r.event));
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 880.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 880.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.label(
                     egui::RichText::new(trs(format!(
@@ -603,7 +603,7 @@ impl TiaResult {
                 for refusal in &r.refusals {
                     ui.colored_label(theme::CRITICAL, told(refusal));
                 }
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     let day = |d: &Option<String>| d.as_deref().map(crate::rate_display::date).unwrap_or_else(|| "none".into());
                     fig(ui, "Forecast finish without the event", &day(&r.finish_without), "", theme::INK);
                     let late = r.delay.is_some_and(|d| d.minutes > 0);
@@ -616,7 +616,7 @@ impl TiaResult {
                 kit::option_group(ui, "Milestones", |ui| {
                     let w = ui.available_width() - 4.;
                     let cols = [Col::new("Milestone", w - 330.), Col::new("Without", 120.), Col::new("With", 120.), Col::new("Moved", 90.)];
-                    frame_list(ui, &cols, r.milestones.len().clamp(3, 6), |ui| {
+                    frame_list(ui, kit::list_headings, &cols, r.milestones.len().clamp(3, 6), |ui| {
                         for m in &r.milestones {
                             let moved = m.moved.as_ref().map(crate::window_analysis_ui::signed).unwrap_or_default();
                             let tone = match m.moved.map(|a| a.minutes.signum()) {
@@ -720,7 +720,7 @@ fn fig(ui: &mut egui::Ui, label: &str, value: &str, note: &str, colour: egui::Co
     egui::Frame::new().stroke(egui::Stroke::new(1., theme::GRID_LINE)).corner_radius(3).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
         // A frame takes the layout of the row it sits in: stacked explicitly, as the frame's figure boxes are.
         ui.vertical(|ui| {
-            ui.set_min_width(150.);
+            crate::kit::set_min_width(ui, 150.);
             ui.spacing_mut().item_spacing.y = 2.;
             ui.label(egui::RichText::new(told(label)).color(theme::SECONDARY));
             ui.label(egui::RichText::new(value).font(theme::semibold(18.)).color(colour));

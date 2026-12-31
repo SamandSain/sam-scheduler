@@ -164,7 +164,7 @@ fn price_typed(text: &str) -> String {
 /// The detail tabs for the assignment `app.selected_assignment` names ("activity\nresource").
 pub(crate) fn details(app: &mut App, ui: &mut egui::Ui, tab: &mut Tab) {
     crate::kit::rule(ui);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (t, caption) in Tab::ALL {
             if crate::theme::tab(ui, *tab == t, caption).clicked() {
                 *tab = t;
@@ -197,7 +197,7 @@ pub(crate) fn details(app: &mut App, ui: &mut egui::Ui, tab: &mut Tab) {
                     vec![("Actual Units", info.actual.as_str())],
                     vec![("Remaining Early Units", info.remaining.as_str()), ("Remaining Units / Time", remaining_rate), ("Remaining Duration", info.remaining_duration.as_str())],
                 ] {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         for (caption, value) in row {
                             above(ui, caption, |ui| compat_fields::shown_field(ui, value, caption, 160.));
                             ui.add_space(crate::layout::SP_LG);
@@ -218,16 +218,16 @@ fn general(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, inf
     let mut pricing: Option<(u8, Option<Money>)> = None;
     let mut open_pricing = false;
     above(ui, "Activity Name", |ui| {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.spacing_mut().item_spacing.x = 2.;
             compat_fields::shown_field(ui, &info.activity_name, "Activity Name", 560.);
             compat_fields::lookup_button(ui, "Select Activity", false);
         });
     });
     ui.add_space(crate::layout::SP_XS);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         above(ui, "Resource", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 2.;
                 compat_fields::shown_field(ui, &info.resource, "Resource", 300.);
                 compat_fields::lookup_button(ui, "Select Resource", false);
@@ -235,7 +235,7 @@ fn general(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, inf
         });
         ui.add_space(crate::layout::SP_XL);
         above(ui, "Role", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 2.;
                 compat_fields::shown_field(ui, &info.role, "Role", 300.);
                 open_pricing = compat_fields::lookup_button(ui, "Select Role", editable);
@@ -251,7 +251,7 @@ fn general(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, inf
 .unwrap_or_default();
     let mut picked_account: Option<Option<String>> = None;
     above(ui, "Cost Account", |ui| {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.spacing_mut().item_spacing.x = 2.;
             compat_fields::shown_field(ui, &info.cost_account, "Cost Account", 300.);
             ui.add_enabled_ui(editable && !accounts.is_empty(), |ui| {
@@ -284,7 +284,7 @@ fn general(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, inf
         app.report(result);
     }
     ui.add_space(crate::layout::SP_XS);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.add_enabled_ui(enabled, |ui| {
             above(ui, "Price / Unit", |ui| {
                 if let Some(typed) = compat_fields::commit_field(ui, ("assignment-price", activity, resource), &price_shown(&info.price), "Price / Unit", 160., editable) {

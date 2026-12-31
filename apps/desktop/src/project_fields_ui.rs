@@ -328,7 +328,7 @@ impl App {
 
     pub(crate) fn project_fields_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Project Details");
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for (tab, caption) in [(Tab::General, "General"), (Tab::Notebook, "Notebook"), (Tab::Dates, "Dates"), (Tab::Defaults, "Defaults"), (Tab::Resources, "Resources"), (Tab::Settings, "Settings"), (Tab::Calculations, "Calculations"), (Tab::Managers, "Responsible Managers")] {
                 if crate::theme::tab(ui, draft.tab == tab, caption).clicked() { draft.tab = tab; }
             }
@@ -356,7 +356,7 @@ impl App {
                         let mut choice = current.clone();
                         row(ui, &label, |ui| {
                             egui::ComboBox::from_id_salt(("manager", &key))
-.width(260.)
+.width(crate::kit::within(ui, 260.))
 .selected_text(current.as_deref().map(|id| tree.iter().find(|t| t.1 == id).map(|t| t.2.clone()).unwrap_or_else(|| format!("{id} (not in the OBS)"))).unwrap_or_else(|| "(none)".into()))
 .show_ui(ui, |ui| {
                                     ui.selectable_value(&mut choice, None, tr("(none)"));
@@ -376,8 +376,8 @@ impl App {
                 None => {}
             },
             Tab::General => {
-                row(ui, "Project ID", |ui| ui.add(egui::TextEdit::singleline(&mut draft.project_id).cell_width(310.)));
-                row(ui, "Project Name", |ui| ui.add(egui::TextEdit::singleline(&mut draft.name).cell_width(310.)));
+                row(ui, "Project ID", |ui| ui.add(egui::TextEdit::singleline(&mut draft.project_id).cell_width(crate::kit::within(ui, 310.))));
+                row(ui, "Project Name", |ui| ui.add(egui::TextEdit::singleline(&mut draft.name).cell_width(crate::kit::within(ui, 310.))));
                 row(ui, "Status", |ui| {
                     egui::ComboBox::from_id_salt("project-status")
 .selected_text(told(draft.status.label()))
@@ -388,7 +388,7 @@ impl App {
                         })
 .response.accessible_name(tr("Status"))});
                 row(ui, "Leveling Priority", |ui| ui.add(egui::TextEdit::singleline(&mut draft.priority).cell_width(80.)));
-                row(ui, "Project Web Site URL", |ui| ui.add(egui::TextEdit::singleline(&mut draft.web_site_url).cell_width(310.)));
+                row(ui, "Project Web Site URL", |ui| ui.add(egui::TextEdit::singleline(&mut draft.web_site_url).cell_width(crate::kit::within(ui, 310.))));
             }
             Tab::Dates => {
                 row(ui, "Planned Start", |ui| ui.add(DateEdit::new(&mut draft.planned_start, Kind::DateTime).name("Planned Start").width(310.).default_time(8, 0)));
@@ -426,8 +426,8 @@ impl App {
             Tab::Notebook => {
                 let mut remove = None;
                 for (i, note) in draft.notebook.iter_mut().enumerate() {
-                    row(ui, &format!("Topic {}", i + 1), |ui| ui.add(egui::TextEdit::singleline(&mut note.topic).cell_width(310.)));
-                    row(ui, &format!("Notes {}", i + 1), |ui| ui.add(egui::TextEdit::multiline(&mut note.text).desired_width(crate::layout::W_LONG).desired_rows(4)));
+                    row(ui, &format!("Topic {}", i + 1), |ui| ui.add(egui::TextEdit::singleline(&mut note.topic).cell_width(crate::kit::within(ui, 310.))));
+                    row(ui, &format!("Notes {}", i + 1), |ui| ui.add(egui::TextEdit::multiline(&mut note.text).desired_width(crate::kit::within(ui, crate::layout::W_LONG)).desired_rows(4)));
                     row(ui, "", |ui| { let b = ui.button(trs(format!("Remove Topic {}", i + 1))); if b.clicked() { remove = Some(i); } b });
                 }
                 if let Some(i) = remove { draft.notebook.remove(i); }
@@ -554,7 +554,7 @@ impl App {
         if draft.tab == Tab::Calculations && draft.confirm_link_budget {
             crate::kit::rule(ui);
             ui.label(tr("All of the Remaining Cost and Unit values for not started activities will be recalculated from the Budgeted Cost and Units. Do you wish to continue?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Yes")).clicked() { draft.options.link_budget_at_completion = true; draft.confirm_link_budget = false; }
                 if ui.add(crate::kit::cmd("No")).clicked() { draft.confirm_link_budget = false; }
             });

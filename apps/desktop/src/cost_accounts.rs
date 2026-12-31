@@ -332,7 +332,7 @@ impl App {
                     command = Some(delete);
                 }
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui
 .add_enabled(support.is_ok() && free, crate::kit::cmd("Remove account"))
 .clicked()
@@ -371,16 +371,18 @@ impl App {
             let (mut left, mut right) = (false, false);
             let mut clicked: Option<String> = None;
             let height = (ui.ctx().content_rect().height() - 420.).clamp(100., 175.);
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
-                    ui.set_width(413.);
+                    crate::kit::set_width(ui, 413.);
                     if let Err(e) = &rows {
                         ui.colored_label(CRITICAL, told(e));
                     }
                     let frame = crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_min_width(401.);
+                        crate::kit::set_min_width(ui, 401.);
+                        // On a phone held upright the names have more of the list.
+                        let id_w = if crate::kit::upright(ui) { 130. } else { 180. };
                         ui.horizontal(|ui| {
-                            crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new(tr("Cost Account ID")).family(crate::theme::semibold_family())));
+                            crate::theme::left_cell(ui, [id_w, 18.], egui::Label::new(egui::RichText::new(tr("Cost Account ID")).family(crate::theme::semibold_family())));
                             ui.label(egui::RichText::new(tr("Cost Account Name")).family(crate::theme::semibold_family()));
                         });
                         // r18: the list keeps its height with few rows (it shrank to one line beside the full button column).
@@ -412,7 +414,7 @@ impl App {
                                                 }
                                             }
                                         }
-                                        let id = ui.add_sized([(170. - 14. * depth as f32).max(60.), row_height], egui::Button::selectable(on, (crate::table_style::text(&look, &row.id), egui::Atom::grow())).truncate()).accessible_name(row.id.clone());
+                                        let id = ui.add_sized([(id_w - 10. - 14. * depth as f32).max(60.), row_height], egui::Button::selectable(on, (crate::table_style::text(&look, &row.id), egui::Atom::grow())).truncate()).accessible_name(row.id.clone());
                                         ui.add(egui::Label::new(crate::table_style::text(&look, &row.name)).truncate());
                                         if id.clicked() {
                                             clicked = Some(row.id.clone());
@@ -421,8 +423,8 @@ impl App {
                                 });
                             }
                             if pending_new {
-                                ui.horizontal(|ui| {
-                                    let _ = ui.add_sized([170., 18.], egui::Button::selectable(true, (tr("(New)"), egui::Atom::grow())));
+                                crate::kit::row(ui, |ui| {
+                                    let _ = ui.add_sized([crate::kit::within(ui, 170.), 18.], egui::Button::selectable(true, (tr("(New)"), egui::Atom::grow())));
                                 });
                             }
                             if rows_ok.is_empty() && !pending_new {
@@ -462,7 +464,7 @@ impl App {
             let mut leave_cells = false;
             if crate::compat_dictionary::details_shown(ui.ctx(), "cost-accounts") {
                 let editable = support.is_ok() && !chosen_in_workspace && m.cells.is_some();
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     ui.vertical(|ui| {
                         let l = ui.label(tr("Cost Account ID"));
                         let mut blank = String::new();
@@ -474,7 +476,7 @@ impl App {
                         let l = ui.label(tr("Cost Account Name"));
                         let mut blank = String::new();
                         let text = m.cells.as_mut().map_or(&mut blank, |c| &mut c.name);
-                        let r = ui.add_enabled(editable, egui::TextEdit::singleline(text).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                        let r = ui.add_enabled(editable, egui::TextEdit::singleline(text).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                         leave_cells |= r.lost_focus();
                     });
                 });

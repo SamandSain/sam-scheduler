@@ -75,7 +75,7 @@ impl App {
             for (side, ui) in cols.iter_mut().enumerate() {
                 let from_resource = side == 1;
                 let kind = if from_resource { FeedbackKind::ResourceFeedback } else { FeedbackKind::NoteToResource };
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     crate::theme::strong(ui, if from_resource { tr("Feedback from Resources") } else { tr("Notes to Resources") });
                     if from_resource {
                         let unread = records.iter().any(|r| matches!(r, Record::Feedback { activity_id: o, direction, unread: true, .. }

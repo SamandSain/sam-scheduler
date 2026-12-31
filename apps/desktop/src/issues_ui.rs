@@ -185,9 +185,9 @@ impl App {
         }
         egui::ScrollArea::both().id_salt("issue-details").auto_shrink([false, false]).show(ui, |ui| match tab {
             0 => {
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     crate::theme::group_box(ui, |ui| {
-                        ui.set_width(560.);
+                        crate::kit::set_width(ui, 560.);
                         above(ui, "Issue Name", |ui| {
                             if let Some(title) = compat_fields::commit_field(ui, ("issue-name", &shown.id), &shown.title, "Issue Name", 540., on) {
                                 draft.title = title.trim().to_owned();
@@ -195,7 +195,7 @@ impl App {
                             }
                         });
                         ui.add_space(crate::layout::SP_SM);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             above(ui, "Responsible Manager", |ui| {
                                 manager_pick = pick(ui, &manager, "Responsible Manager", 230., on, || self.obs_choices());
                             });
@@ -207,7 +207,7 @@ impl App {
                             });
                         });
                         ui.add_space(crate::layout::SP_SM);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             above(ui, "Tracking Layout", |ui| {
                                 let current = shown.tracking.tracking_layout.clone().unwrap_or_default();
                                 if let Some(l) = pick(ui, &current, "Tracking Layout", 230., on, || std::iter::once((String::new(), String::new())).chain(layouts.iter().map(|l| (l.clone(), l.clone()))).collect()) {
@@ -225,7 +225,7 @@ impl App {
                         });
                     });
                     crate::theme::group_box(ui, |ui| {
-                        ui.set_width(250.);
+                        crate::kit::set_width(ui, 250.);
                         above(ui, "Status", |ui| {
                             if let Some(s) = compat_fields::commit_choice(ui, ("issue-status", &shown.id), status_words(shown.status), &STATUSES, "Status", 230., on).as_deref().and_then(status_of) {
                                 draft.status = s;
@@ -248,7 +248,7 @@ impl App {
             1 => {
                 // The standard Details tab (capplan C04 c04-issues-details): the threshold box, then the Applies to box.
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         above(ui, "Threshold Parameter", |ui| {
                             let current = shown.tracking.threshold_parameter.as_deref().and_then(|p| th::Parameter::parse(p).ok()).map(|p| p.label().to_owned()).unwrap_or_default();
                             if let Some(p) = pick(ui, &current, "Threshold Parameter", 250., on, || {
@@ -281,7 +281,7 @@ impl App {
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         above(ui, "Applies to WBS", |ui| {
                             let current = shown.tracking.wbs_id.clone().unwrap_or_default();
                             if let Some(w) = pick(ui, &current, "Applies to WBS", 420., on, || std::iter::once((String::new(), String::new())).chain(wbs.iter().cloned()).collect()) {
@@ -297,7 +297,7 @@ impl App {
                             }
                         });
                     });
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         // names one activity; SAM keeps any further links behind the first.
                         let first = shown.activity_ids.first().cloned().unwrap_or_default();
                         above(ui, "Activity ID", |ui| compat_fields::shown_field(ui, &first, "Activity ID", 180.));
@@ -312,7 +312,7 @@ impl App {
                             }
                         });
                     });
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         // SAM's own: the resource that owns the issue, and Notify (a shared project's E-Mail settings).
                         above(ui, "Issue Owner", |ui| {
                             let current = shown.owner_resource_id.clone().unwrap_or_default();
@@ -332,7 +332,7 @@ impl App {
                     draft.description = text;
                     committed = true;
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     // The notes are typed in the box above and saved when it is left.
                     if ui.add_enabled(!shown.description.is_empty(), crate::kit::cmd("Copy")).clicked() {
                         ui.ctx().copy_text(shown.description.clone());

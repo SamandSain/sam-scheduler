@@ -126,6 +126,7 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "086-updates.sql",
     "087-class-groups.sql",
     "088-files-brought.sql",
+    "089-sheet-columns.sql",
 ];
 /// The EPS every server starts with when it has none: the namespace, and its one root node.
 pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";

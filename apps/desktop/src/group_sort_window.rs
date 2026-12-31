@@ -109,7 +109,7 @@ fn set_levels(layout: &mut ActivityLayout, levels: Vec<GroupLevel>) {
 /// A cell of the grid: `width` wide, its widget centred on the row's line.
 fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     ui.allocate_ui_with_layout(egui::vec2(width, kit::ROW_H + 4.), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-        ui.set_width(width);
+        crate::kit::set_width(ui, width);
         ui.add_space(SP_XS);
         add(ui)
     })
@@ -176,10 +176,10 @@ impl App {
             crate::theme::heading(ui, "Group and Sort");
             // The sections are as wide as the Group By grid inside its frame (the frame's border and inner margin).
             let width = kit::cols_width(&COLS) + 2. + 2. * SP_SM;
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 ui.vertical(|ui| {
-                    ui.set_width(width);
+                    crate::kit::set_width(ui, width);
                     ui.spacing_mut().item_spacing.y = SP_SM;
                     display_options(ui, &mut g.layout, width);
                     group_by_grid(ui, &mut levels, &mut g.level, &choices, width);
@@ -281,7 +281,7 @@ impl App {
                 |ui| {
                     for (i, key) in keys.iter_mut().enumerate() {
                         let bg = ui.painter().add(egui::Shape::Noop);
-                        let row = ui.horizontal(|ui| {
+                        let row = crate::kit::row(ui, |ui| {
                             ui.spacing_mut().item_spacing.x = 0.;
                             cell(ui, SORT_COLS[0].width, |ui| {
                                 egui::ComboBox::from_id_salt(("group-sort-field", i))
@@ -375,7 +375,7 @@ fn display_options(ui: &mut egui::Ui, layout: &mut ActivityLayout, width: f32) {
         if kit::mn_checkbox(ui, &mut totals, "Show Group &Totals").changed() {
             d.hide_group_totals = !totals;
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add_space(SP_XL);
             ui.vertical(|ui| {
                 ui.add_enabled_ui(totals, |ui| {
@@ -389,7 +389,7 @@ fn display_options(ui: &mut egui::Ui, layout: &mut ActivityLayout, width: f32) {
 
 /// "Group By": one row per level and an empty row that adds one; a click on a row chooses it for Group By Options.
 fn group_by_grid(ui: &mut egui::Ui, levels: &mut Vec<GroupLevel>, chosen: &mut usize, choices: &[Choice], width: f32) {
-    kit::band_section(ui, "Group By", width, |ui| {
+    kit::band_section(ui, "Group By", width, |ui| kit::sideways(ui, "group-by-grid", |ui| {
         ui.spacing_mut().item_spacing.y = 0.;
         kit::heading_band(ui, &COLS);
         for (i, level) in levels.iter_mut().enumerate() {
@@ -474,7 +474,7 @@ fn group_by_grid(ui: &mut egui::Ui, levels: &mut Vec<GroupLevel>, chosen: &mut u
             });
         }
         ui.add_space(SP_XS);
-    });
+    }));
 }
 
 /// "Group By Options" of the chosen level: Hide if empty, Sort bands alphabetically, and what its headings show.

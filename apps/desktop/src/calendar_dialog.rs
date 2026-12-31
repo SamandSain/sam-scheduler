@@ -301,11 +301,11 @@ fn type_and_base(
     resources: &[sam_domain::workspace::LocalResource],
 ) {
     crate::kit::rule(ui);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let label = ui.label(tr("Calendar type"));
         egui::ComboBox::from_id_salt("calendar-type")
 .selected_text(told(type_label(calendar)))
-.width(160.)
+.width(crate::kit::within(ui, 160.))
 .show_ui(ui, |ui| {
                 for (kind, text) in [
                     (None, "Unclassified"),
@@ -333,12 +333,12 @@ fn type_and_base(
         ui.colored_label(crate::theme::CRITICAL, told(problem));
     }
     {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             // The standard words and its "(none)" choice.
             let label = ui.label(tr("Inherit holidays and exceptions from Global Calendar"));
             egui::ComboBox::from_id_salt("calendar-base")
 .selected_text(calendar.base_calendar_id.as_deref().map_or("(none)".to_owned(), |b| sam_domain::calendars::display_label(input, b)))
-.width(280.)
+.width(crate::kit::within(ui, 280.))
 .show_ui(ui, |ui| {
                     ui.selectable_value(&mut calendar.base_calendar_id, None, tr("(none)"));
                     let inherits = matches!(calendar.calendar_type, Some(CalendarType::Project | CalendarType::Resource));

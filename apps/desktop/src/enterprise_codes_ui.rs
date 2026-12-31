@@ -195,7 +195,7 @@ fn form(ui: &mut egui::Ui, salt: &str, rows: Vec<(&str, &mut String)>) {
     crate::layout::form_grid(salt.to_owned()).show(ui, |ui| {
         for (label, text) in rows {
             let l = ui.label(told(label));
-            ui.add(egui::TextEdit::singleline(text).cell_width(260.)).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(text).cell_width(crate::kit::within(ui, 260.))).labelled_by(l.id);
             ui.end_row();
         }
     });
@@ -277,7 +277,7 @@ impl CodeFilter {
         let previous = self.code.clone();
         let options = std::iter::once((String::new(), "(none)".into()))
 .chain(types.map(|row| (row.id.clone(), row.name.clone()))).collect::<Vec<_>>();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(tr("Code"));
             choose(ui, "Code", "directory-code", "(none)", &mut self.code, &options, 150.);
         });
@@ -286,7 +286,7 @@ impl CodeFilter {
             self.value.clear();
         }
         let options = std::iter::once((String::new(), "(all values)".into())).chain(value_options(code)).collect::<Vec<_>>();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.label(tr("Filter value"));
             choose(ui, "Filter value", "directory-value", "(all values)", &mut self.value, &options, 150.);
             ui.checkbox(&mut self.group, tr("Group by value"));
@@ -404,7 +404,7 @@ impl App {
         // The standard code window is one pane: the tab strip shows only on SAM's own Assign and Enterprise dictionary
         // pages, which the code pane reaches with two buttons under its grid.
         if m.tab != Tab::Types {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 for (tab, label) in [(Tab::Types, "Code types and values"), (Tab::Assign, "Assign"), (Tab::Enterprise, "Enterprise dictionary")] {
                     if crate::theme::tab(ui, m.tab == tab, label).clicked() { m.tab = tab; }
                 }
@@ -539,7 +539,7 @@ impl App {
                 if holders.is_empty() {
                     ui.label(trs(format!("This project has no {noun}s. Add them in Enterprise > {} first.", if subject == Subject::Resource { "Resources" } else { "Roles" })));
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(noun.to_owned());
                     choose(ui, &noun.to_owned(), "ec-holder", &format!("Select a {noun}"), &mut m.holder, &holders, 320.);
                 });
@@ -559,7 +559,7 @@ impl App {
                                 pick.clone_from(held);
                             }
                         }
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(format!("{} | {}", t.id, t.name));
                             choose(ui, &format!("Value for {}", t.name), &format!("ec-pick-{}", t.id), "Select a value", pick, &value_options(t), 240.);
                             let ready = !pick.is_empty() && held.as_deref() != Some(pick.as_str());
@@ -603,7 +603,7 @@ impl App {
                         };
                         ui.collapsing(trs(format!("{} | {} (value length {}{}) - {state}", t.id, t.name, t.max_length, if t.secure { ", secure" } else { "" })), |ui| {
                             for v in tree_order(t) {
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     ui.add_space(14. * depth_of(t, &v.id) as f32);
                                     if ui.small_button(tr("Up")).clicked() {
                                         draft_edit = Some(Draft::MoveValue { code_id: t.id.clone(), id: v.id.clone(), direction: Direction::Up });
@@ -624,7 +624,7 @@ impl App {
                                     }
                                 });
                             }
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 if m.draft.is_none() && ui.button(if own.is_some() { tr("Replace this project's type with it") } else { tr("Copy to this project") }).clicked() {
                                     if shared {
                                         changes.push(Change::UseEnterpriseCodeType { subject, id: t.id.clone(), expected_dictionary_revision: Some(saved.revision) });
@@ -672,12 +672,12 @@ impl App {
                 }
                 let ent_options: Vec<(String, String)> = rows.iter().map(|t| (t.id.clone(), format!("{} | {}", t.id, t.name))).collect();
                 crate::theme::strong(ui, tr("New enterprise code value"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Code type"));
                     choose(ui, "Code type", "ec-ent-value-type", "Select a code type", &mut m.ent_value_type, &ent_options, 260.);
                 });
                 form(ui, "ec-ent-value", vec![("ID", &mut m.ent_value_id), ("Value", &mut m.ent_value_name), ("Description", &mut m.ent_value_description)]);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Parent value"));
                     choose(ui, "Parent value", "ec-ent-value-parent", "(top value)", &mut m.ent_value_parent, &parent_options(rows.iter().find(|t| t.id == m.ent_value_type)), 260.);
                 });
@@ -695,7 +695,7 @@ impl App {
                 }
                 if m.draft.is_some() {
                     crate::kit::rule(ui);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         review = ui.add(crate::kit::cmd("Review dictionary changes")).clicked();
                         if ui.add_enabled(m.reviewed.is_some(), crate::kit::cmd("Save dictionary")).clicked() {
                             save = true;
@@ -715,7 +715,7 @@ impl App {
         if m.discard {
             crate::kit::rule(ui);
             ui.colored_label(COPPER_TEXT, tr("Discard the unsaved entry and dictionary edits?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Discard entry")).clicked() {
                     m.clear_forms();
                     m.draft = None;
@@ -730,7 +730,7 @@ impl App {
         } else if m.tab != Tab::Types {
             // SAM's Assign and Enterprise dictionary pages: back to the standard code window, or Close.
             crate::kit::rule(ui);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Back"), crate::kit::cmd("Back")).clicked() {
                     m.tab = Tab::Types;
                 }

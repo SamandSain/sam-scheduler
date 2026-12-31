@@ -691,7 +691,7 @@ fn choose(
     };
     egui::ComboBox::from_id_salt(label)
 .selected_text(word(shown))
-.width(310.)
+.width(crate::kit::within(ui, 310.))
 .show_ui(ui, |ui| {
             for (id, name) in items {
                 ui.selectable_value(value, id.clone(), format!("{id}  {name}"));
@@ -710,7 +710,7 @@ fn choose_named(ui: &mut egui::Ui, label: &str, value: &mut String, items: impl 
     } else {
         items.iter().find(|(id, _)| id == value).map_or_else(|| value.clone(), |(_, name)| name.clone())
     };
-    egui::ComboBox::from_id_salt(label).selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(label).selected_text(word(shown)).width(crate::kit::within(ui, 310.)).show_ui(ui, |ui| {
         for (id, name) in items {
             ui.selectable_value(value, id, word(name));
         }
@@ -732,7 +732,7 @@ pub(crate) fn global_data_actions(ui: &mut egui::Ui, a: &mut sam_exchange::proje
         ui.end_row();
         for (name, id, slot) in [("Calendars", "xer-global-calendars", &mut a.calendars), ("Resources", "xer-global-resources", &mut a.resources), ("Roles", "xer-global-roles", &mut a.roles), ("Currencies", "xer-global-currencies", &mut a.currencies)] {
             let label = ui.label(told(name));
-            egui::ComboBox::from_id_salt(id).width(150.).selected_text(told(slot.label())).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(id).width(crate::kit::within(ui, 150.)).selected_text(told(slot.label())).show_ui(ui, |ui| {
                 for choice in GlobalAction::ALL {
                     ui.selectable_value(slot, choice, told(choice.label()));
                 }
@@ -796,7 +796,7 @@ pub(crate) fn button_row(ui: &mut egui::Ui, primary: &str, enabled: bool) -> (bo
     }
     let width = column_text_width(ui, primary).max(column_text_width(ui, "Cancel")).max(COLUMN_BUTTON.x).min(COLUMN_MAX);
     let size = egui::vec2(width, COLUMN_BUTTON.y);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let ok = ui.add_enabled(enabled, crate::theme::main_button(primary, enabled).min_size(size)).on_disabled_hover_text(trs(format!("{primary} is available once the window's required choices or fields are filled in."))).clicked();
         let cancel = ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked();
         (ok, cancel)
@@ -1375,10 +1375,14 @@ impl App {
             // body: it is drawn past this width and the body measures it. The width is fixed, not taken from the body as it
             // measured: fed back, a path row (its field the room, Browse after it) grew the body a little every frame.
             ui.set_min_width(DIALOG_MIN_WIDTH);
-            ui.set_max_width(TEXT_MEASURE);
+            // On a phone the room is the screen: what asks how wide it may be then fits, and nothing has to be pushed sideways.
+            // The screen's room, not the width the window had a moment ago, which would hold a narrow one narrow.
+            let across = if crate::kit::small(ui.ctx()) { TEXT_MEASURE.min(dialog_room(ui).x - 14.) } else { TEXT_MEASURE };
+            crate::kit::window_edge(ui, across);
+            ui.set_max_width(across);
             // Reading windows keep the full width (Help: its topic text at the text measure made it taller than the window and it
             // took 40 frames to settle in the r18 walk).
-            if matches!(&dialog, Dialog::BaselineComparison { .. } | Dialog::Review { .. } | Dialog::Help(_)) { ui.set_min_width(DIALOG_WIDTH.min(room.x - 8.)); }
+            if matches!(&dialog, Dialog::BaselineComparison { .. } | Dialog::Review { .. } | Dialog::Help(_)) { crate::kit::set_min_width(ui, DIALOG_WIDTH.min(room.x - 8.)); }
             if let Some(error)=&self.dialog_error {ui.colored_label(CRITICAL,told(error));crate::kit::rule(ui);}
             match &mut dialog {
                 Dialog::ActivityNumbering { prefix, base, step } => {
@@ -1426,7 +1430,7 @@ impl App {
                 Dialog::ProjectMustFinishBy { date } => {
                     crate::theme::heading(ui, "Must Finish By");
                     let finish = self.session.as_ref().and_then(|s| s.scheduled_finish()).unwrap_or_default().to_owned();
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let caption = ui.label(tr("Must Finish By"));
                         ui.add(crate::date_picker::DateEdit::new(date, crate::date_picker::Kind::DateTime).name("Must Finish By").width(240.).open_on(finish))
 .labelled_by(caption.id);
@@ -1469,15 +1473,15 @@ impl App {
                     let band = if self.view == crate::app::View::Projects { "EPS Level" } else { "WBS Level" };
                     let size = egui::vec2(89., 25.);
                     let (mut ok, mut apply) = (false, false);
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         crate::theme::group_box(ui, |ui| {
-                            ui.set_width(270.);
+                            crate::kit::set_width(ui, 270.);
                             ui.set_min_height(110.);
                             let label = ui.label(tr("Collapse groups to"));
                             let shown = if *level == 0 { "Choose a level".to_owned() } else { format!("{band} {level}") };
                             egui::ComboBox::from_id_salt("collapse-grouping-level")
 .selected_text(word(shown))
-.width(219.)
+.width(crate::kit::within(ui, 219.))
 .show_ui(ui, |ui| {
                                     for n in 1..=max_level { ui.selectable_value(level, n, format!("{band} {n}")); }
                                 }).response.labelled_by(label.id);
@@ -1553,7 +1557,7 @@ impl App {
                     crate::theme::heading(ui, "Remove Activity Expense");
                     ui.label(trs(format!("Remove {id}: {name}?")));
                     ui.label(tr("This removes the whole expense. Undo restores it; Commit saves the removal."));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Remove expense"), crate::kit::cmd("Remove expense")).clicked() {outcome=Some(self.apply(Command::RemoveExpense{id:id.clone()}).map(|()|"Expense removed; Commit saves".into()));}
                         close=crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
                     });
@@ -1705,7 +1709,7 @@ impl App {
                         tr("Positive decimal, for example 1.50. Clear the checkbox to remove the rate. Units, duration and activity type stay unchanged. Commit saves the change.")
                     });
                     crate::kit::rule(ui);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Apply"), crate::kit::cmd("Apply")).clicked() {
                             let choice=enabled.then(||rate.clone());
                             let unchanged=self.session.as_ref().is_some_and(|s|s.document().input.activities.iter().filter(|a|a.id==*activity_id).flat_map(|a|&a.resources).any(|v|sam_domain::assignments::ResourceAssignment::read(v).is_ok_and(|r|r.resource_id==*resource_id && r.fixed_units_per_hour==choice && v.get("fixed_units_per_hour").is_some()==choice.is_some())));
@@ -1761,9 +1765,9 @@ impl App {
                     // The 25.12 release's window: the
                     // Recalculation options box with its one check box, and Close and Recalculate (Help is every dialog's own).
                     crate::theme::heading(ui, "Recalculate Assignment Costs");
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         crate::layout::group_frame(ui).show(ui, |ui| {
-                            ui.set_min_width(460.);
+                            crate::kit::set_min_width(ui, 460.);
                             crate::theme::strong(ui, tr("Recalculation options"));
                             ui.checkbox(synchronize,tr("Synchronize Overtime Factor while recalculating cost"));
                         });
@@ -1915,10 +1919,10 @@ impl App {
                     let portfolio_name = self.store.as_ref().and_then(|s| s.portfolio_listing().ok())
 .and_then(|l| self.portfolio_filter.as_ref().and_then(|(id, _)| l.portfolios.iter().find(|p| &p.id == id).map(|p| p.name.clone())))
 .unwrap_or_else(|| "All Projects".into());
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.label(tr("Portfolio"));
                         let mut shown = portfolio_name.clone();
-                        ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::layout::W_LONG).interactive(false)).widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, tr("Portfolio")));
+                        ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::kit::within(ui, crate::layout::W_LONG)).interactive(false)).widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, tr("Portfolio")));
                         if ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text(tr("Choose which portfolio of projects to list")).clicked() {
                             replacement = Some(Dialog::SelectPortfolio(Box::new(crate::portfolio_select_ui::SelectPortfolio::from_open())));
                         }
@@ -2439,7 +2443,7 @@ impl App {
                         ui.label(tr("Yes saves only the options to the shared project, after you review them. Nothing is calculated, and the results of the last Schedule stay until you run Schedule again."));
                         ui.label(tr("No discards your changes."));
                         ui.add_space(crate::layout::SP_SM);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Yes"), crate::kit::cmd("Yes")).clicked() || enter_pressed(ui) {
                                 match self.apply(Command::SaveScheduleOptions { settings: (**settings).clone() }) {
                                     Ok(()) => replacement = Some(Dialog::SharedSchedule { date: date.clone(), settings: settings.clone() }),
@@ -2452,7 +2456,7 @@ impl App {
                             if crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked() { *asking = false; }
                         });
                     } else {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if crate::theme::tab(ui, !*advanced, "General").clicked() { *advanced = false; }
                         if crate::theme::tab(ui, *advanced, "Advanced").clicked() { *advanced = true; }
                     });
@@ -2463,7 +2467,7 @@ impl App {
 .show(ui, |ui| { ui.add_enabled_ui(editable, |ui| schedule_options(ui, settings, *advanced, editable, converted, critical)); }));
                     if editable {
                         ui.small(tr("OK uses these options for Schedule, which previews them. Close can save them on their own, without scheduling."));
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             if crate::dialogs::column_button(ui, crate::theme::primary_button("OK")).clicked() || crate::dialogs::enter_pressed(ui) {
                                 replacement = Some(Dialog::SharedSchedule { date: date.clone(), settings: settings.clone() });
                             }
@@ -2490,7 +2494,7 @@ impl App {
                     let code_editable=!(*existing&&parent.is_empty());
                     crate::layout::form_grid("wbs-form").show(ui,|ui|{
                         let label=ui.add_enabled(code_editable,egui::Label::new(tr("WBS Code")));
-                        ui.add_enabled_ui(code_editable,|ui|ui.add_sized([310.,ui.spacing().interact_size.y],egui::TextEdit::singleline(id))).inner.labelled_by(label.id);ui.end_row();
+                        ui.add_enabled_ui(code_editable,|ui|ui.add_sized([crate::kit::within(ui, 310.),ui.spacing().interact_size.y],egui::TextEdit::singleline(id))).inner.labelled_by(label.id);ui.end_row();
                         text(ui,"WBS Name",name,"");
                         if !(parent.is_empty()&&*existing) && let Some(s)=&self.session{choose(ui,"Parent WBS",parent,s.document().wbs_names.iter().filter(|(key,_)|*key!=id).map(|(k,v)|(k.clone(),v.clone())));}
                     });
@@ -2552,14 +2556,14 @@ impl App {
                     crate::layout::form_grid("activity-form").show(ui,|ui|{
                         text(ui,"Activity ID",id,"");
                         text(ui,"Activity Name",name,"");
-                        let label=ui.label(tr("Project")); ui.add_enabled(false, egui::TextEdit::singleline(&mut project_name.clone()).cell_width(310.)).labelled_by(label.id); ui.end_row();
+                        let label=ui.label(tr("Project")); ui.add_enabled(false, egui::TextEdit::singleline(&mut project_name.clone()).cell_width(crate::kit::within(ui, 310.))).labelled_by(label.id); ui.end_row();
                         choice_row(ui,"Activity Type",activity_type,&ACTIVITY_TYPES,true);
                         choice_row(ui,"Duration Type",duration_type,&DURATION_TYPES,true);
                         choice_row(ui,"% Complete Type",percent_complete_type,&PERCENT_COMPLETE_TYPES,true);
                         choose_named(ui,"Activity Calendar",calendar,calendars.into_iter());
                         choose(ui,"WBS",wbs,wbs_items.into_iter());
                         duration_row(ui,"Original Duration",duration,duration_open);
-                        let label=ui.label(tr("Responsible Manager")); ui.add_enabled(false, egui::TextEdit::singleline(&mut manager.clone()).cell_width(310.)).labelled_by(label.id); ui.end_row();
+                        let label=ui.label(tr("Responsible Manager")); ui.add_enabled(false, egui::TextEdit::singleline(&mut manager.clone()).cell_width(crate::kit::within(ui, 310.))).labelled_by(label.id); ui.end_row();
                     });
                     let(ok,cancel)=footer(ui,"Apply");close=cancel;if ok {
                         let form = crate::activity_form::Form {
@@ -2583,7 +2587,7 @@ impl App {
                             for (label,id) in [("Predecessor",pred.as_str()),("Successor",succ.as_str())] {
                                 let caption=ui.label(told(label));
                                 let name=self.session.as_ref().and_then(|s|s.document().activity_names.get(id)).map(String::as_str).unwrap_or("");
-                                ui.add_enabled(false, egui::TextEdit::singleline(&mut format!("{id}  {name}")).cell_width(310.)).labelled_by(caption.id);ui.end_row();
+                                ui.add_enabled(false, egui::TextEdit::singleline(&mut format!("{id}  {name}")).cell_width(crate::kit::within(ui, 310.))).labelled_by(caption.id);ui.end_row();
                             }
                         }
                         else if let Some(s)=&self.session{
@@ -2688,7 +2692,7 @@ impl App {
                         ui.label(tr("Yes saves only the options, after you review them. Nothing is calculated, and the results of your last Schedule stay until you run Schedule again."));
                         ui.label(tr("No discards your changes."));
                         ui.add_space(crate::layout::SP_SM);
-                        ui.horizontal(|ui|{
+                        crate::kit::row(ui, |ui|{
                             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Yes"), crate::kit::cmd("Yes")).clicked() || enter_pressed(ui) {match self.apply(Command::SaveScheduleOptions{settings:(**settings).clone()}) {Ok(())=>replacement=Some(Dialog::Schedule{date:date.clone(),log:String::new()}),Err(e)=>outcome=Some(Err(e)),}}
                             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "No"), crate::kit::cmd("No")).clicked(){replacement=Some(Dialog::Schedule {date:date.clone(),log:String::new()});}
                             if crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked(){*asking=false;}
@@ -2700,13 +2704,13 @@ impl App {
                         let from=self.session.as_ref().map(|s|format!("{} - {}",s.document().input.project.id,s.document().name)).unwrap_or_default();
                         let notice=self.rows.critical_notice.is_some();
                         let (mut close_pressed,mut cancel_pressed,mut default_pressed)=(false,false,false);
-                        ui.horizontal_top(|ui|{
+                        crate::kit::beside(ui, |ui|{
                             ui.vertical(|ui|{
                                 let caption=ui.label(tr("Use scheduling options from"));
-                                egui::ComboBox::from_id_salt("schedule-options-from").width(400.).selected_text(word(from.as_str()))
+                                egui::ComboBox::from_id_salt("schedule-options-from").width(crate::kit::within(ui, 400.)).selected_text(word(from.as_str()))
 .show_ui(ui,|ui|{ let _=ui.selectable_label(true,from.as_str()); }).response.labelled_by(caption.id);
                                 ui.add_space(crate::layout::SP_SM);
-                                ui.horizontal(|ui|{if crate::theme::tab(ui, !*advanced, "General").clicked() { *advanced = false; } if crate::theme::tab(ui, *advanced, "Advanced").clicked() { *advanced = true; }});
+                                crate::kit::row(ui, |ui|{if crate::theme::tab(ui, !*advanced, "General").clicked() { *advanced = false; } if crate::theme::tab(ui, *advanced, "Advanced").clicked() { *advanced = true; }});
                                 // Every project's dialog scrolls inside the window like the shared dialog, so the
                                 // Longest Path notice and the converted project's note never push the window off screen.
                                 // r18: at least as tall as the reference's window shows every General option (it opened four rows high).
@@ -2805,7 +2809,7 @@ impl App {
                         ui.checkbox(xer_inputs_only,tr("Inputs only"));
                         let old_version=self.xer_export_version.clone();
                         let default_version=self.session.as_ref().map_or(sam_exchange::xer_version::DEFAULT,|s|s.default_xer_version());
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             let label_response=ui.label(tr("Version"));
                             let shown=if self.xer_export_version.is_empty() {default_version} else {self.xer_export_version.as_str()}.to_owned();
                             egui::ComboBox::from_id_salt("xer-export-version").selected_text(word(shown)).show_ui(ui,|ui| {
@@ -3069,7 +3073,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     path_text(ui,path,crate::file_picker::Kind::Open);
                     crate::layout::form_grid("xer-import").show(ui,|ui| {
                         let label=ui.label(tr("File encoding"));
-                        egui::ComboBox::from_id_salt("encoding").width(310.).selected_text(if encoding=="windows1252"{tr("Windows-1252")}else{tr("UTF-8")}).show_ui(ui,|ui| {
+                        egui::ComboBox::from_id_salt("encoding").width(crate::kit::within(ui, 310.)).selected_text(if encoding=="windows1252"{tr("Windows-1252")}else{tr("UTF-8")}).show_ui(ui,|ui| {
                             ui.selectable_value(encoding,"windows1252".into(),tr("Windows-1252"));ui.selectable_value(encoding,"utf8".into(),tr("UTF-8"));
                         }).response.labelled_by(label.id);ui.end_row();
                     });
@@ -3225,7 +3229,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                             if let Some(revision) = expected_revision {
                                 let id = &report.project_id;
                                 let mut copy = copies.contains(id);
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     let label = ui.label(trs(format!("{id} is already in this workspace")));
                                     egui::ComboBox::from_id_salt(("xml-import-action", i)).selected_text(if copy { tr("Add as copy") } else { tr("Replace Project") }).show_ui(ui, |ui| {
                                         ui.selectable_value(&mut copy, false, tr("Replace Project"));
@@ -3275,7 +3279,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                         for (i, (id, revision)) in held.iter().enumerate() {
                             crate::kit::rule(ui);
                             let mut copy = copies.contains(id);
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 let label = ui.label(trs(format!("{id} is already on the server")));
                                 egui::ComboBox::from_id_salt(("shared-import-action", i)).selected_text(if copy { tr("Add as copy") } else { tr("Replace Project") }).show_ui(ui, |ui| {
                                     ui.selectable_value(&mut copy, false, tr("Replace Project"));
@@ -3320,7 +3324,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                             let report = &project.report;
                             let id = &report.project_id;
                             let selected = choices.get_mut(id).expect("each XER project has an action");
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 let label = ui.label(format!("{id} · {}", project.document.name));
                                 let before = *selected;
                                 egui::ComboBox::from_id_salt(("xer-import-action", i)).selected_text(told(selected.label())).show_ui(ui, |ui| {
@@ -3435,7 +3439,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::Unsaved=>{
                     crate::theme::heading(ui, "Commit Changes?");ui.label(tr("The open project has uncommitted changes."));ui.add_space(crate::layout::SP_MD);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add(crate::kit::cmd("Commit and Continue")).clicked() {
                             if self.lan.active() {
                                 outcome = Some(self.start_shared_commit(ctx));

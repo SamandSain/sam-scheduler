@@ -93,17 +93,17 @@ impl SubmissionPack {
         let mut close = false;
         let mut closing: Option<String> = None;
         theme::heading(ui, format!("Submission Pack: {}", self.setup.title));
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 760.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 760.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 self.form(ui);
                 self.what_goes_in(ui, app);
                 // The browser has no folder: the pack always leaves as one.zip download.
                 #[cfg(not(target_arch = "wasm32"))]
                 {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let caption = kit::label_cell(ui, "Save to");
                         let w = crate::layout::Width::Long.points(ui);
                         crate::file_picker::path_box(ui, &mut self.request.folder, crate::file_picker::Kind::Folder, "Folder for the pack", w).labelled_by(caption.id);
@@ -189,18 +189,18 @@ impl SubmissionPack {
     fn form(&mut self, ui: &mut egui::Ui) {
         crate::layout::form_grid("sp-form").show(ui, |ui| {
             let caption = kit::label_cell(ui, "Pack");
-            let first = ui.add(egui::TextEdit::singleline(&mut self.request.name).desired_width(420.)).labelled_by(caption.id);
+            let first = ui.add(egui::TextEdit::singleline(&mut self.request.name).desired_width(crate::kit::within(ui, 420.))).labelled_by(caption.id);
             crate::kit::first_field(ui, &first);
             ui.end_row();
             kit::label_cell(ui, "The update");
-            ui.label(told(&self.setup.update_line));
+            kit::held_text(ui, &told(&self.setup.update_line));
             ui.end_row();
             let caption = kit::label_cell(ui, "Compared with");
             let shown = match &self.request.compared_with {
                 Some(name) => self.setup.submissions.iter().find(|s| &s.name == name).map(|s| s.line.clone()).unwrap_or_else(|| name.clone()),
                 None => "Nothing: this is the first submission".to_owned(),
             };
-            egui::ComboBox::from_id_salt("sp-compared").selected_text(word(shown)).width(420.).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("sp-compared").selected_text(word(shown)).truncate().width(crate::kit::within(ui, 420.)).show_ui(ui, |ui| {
                 for s in &self.setup.submissions {
                     ui.selectable_value(&mut self.request.compared_with, Some(s.name.clone()), &s.line);
                 }
@@ -218,7 +218,7 @@ impl SubmissionPack {
         let (project_layouts, chosen) = (&self.project_layouts, &mut self.chosen);
         let layout = app.layout_report.as_ref().and_then(|r| r.as_ref().ok()).and_then(|r| r.layout_name.clone()).unwrap_or_else(|| "the Activities layout".to_owned());
         kit::option_group(ui, "What goes in", |ui| {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.checkbox(&mut s.xer, tr("Schedule file (XER), in the version the owner asked for"));
                 egui::ComboBox::from_id_salt("sp-xer").selected_text(word(s.xer_version.clone())).width(90.).show_ui(ui, |ui| {
                     for v in &self.setup.xer_versions {
@@ -346,16 +346,16 @@ impl PackBuilt {
         let mut outcome = None;
         let b = &self.built;
         theme::heading(ui, "Submission Pack built");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 600.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 600.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.label(egui::RichText::new(told(&b.summary)).color(theme::SECONDARY));
                 let cols = [Col::new("File", 380.), Col::new("Size", 80.), Col::new("SHA-256", 120.)];
                 egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = 0.;
-                    kit::heading_band(ui, &cols);
+                    kit::list_headings(ui, &cols);
                     egui::ScrollArea::vertical().id_salt("sp-done").max_height(10. * kit::ROW_H).show(ui, |ui| {
                         for f in &b.files {
                             let short = short_hash(&f.sha256);

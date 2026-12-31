@@ -404,7 +404,7 @@ pub(crate) fn topic_text(ui: &mut egui::Ui, id: &'static str) {
 .pivot(pivot)
 .default_width(width)
 .show(&ctx, |ui| {
-            ui.set_width(width);
+            crate::kit::set_width(ui, width);
             topic_body(ui, t, (screen.height() - 120.).max(120.));
         });
     if !open {

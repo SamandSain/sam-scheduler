@@ -666,6 +666,9 @@ SAM Scheduler {}\n操作系统：Web 浏览器
 Version {}
 版本 {}
 
+Made for {}
+为 {} 定制
+
 Plan, schedule and track projects.
 编制、排定并跟踪项目进度。
 
@@ -3135,11 +3138,11 @@ A Check Schedule view is on: only the activities the check flags are listed. Cho
 No activities match this check.
 没有符合此检查的作业。
 
-Not scheduled yet. Press F9 to schedule.
-尚未进度计算。按 F9 进行进度计算。
-
 Not scheduled yet. Tap here to schedule.
 尚未进度计算。点按此处进行进度计算。
+
+Not scheduled yet. Press F9 to schedule.
+尚未进度计算。按 F9 进行进度计算。
 
 Apply Actuals
 应用实际值
@@ -5708,6 +5711,9 @@ Publish Project Website writes a folder of web pages, which the browser cannot. 
 
 Opening a database file is not available in the browser.
 浏览器中不支持打开数据库文件。
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+数据库位于您的网络内部，浏览器无法访问。请在该网络中的计算机上使用 SAM；项目同样会到达 SAM Cloud。
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 “发送项目”会打开本机邮件程序，浏览器无法做到。请用“文件 > 导出...”并将下载的文件添加为邮件附件。
@@ -9342,6 +9348,12 @@ Committed WBS changes. Refresh the project to see them ({}).
 Committed {} WBS row changes.
 已提交 {} 行 WBS 更改。
 
+Not imported:
+未导入：
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+此服务器上的 SAM 版本较旧，无法用这类文件替换项目。请选择“作为副本添加”，或要求更新服务器。
+
 Choose a file name for the export.
 请为导出选择文件名。
 
@@ -9399,9 +9411,6 @@ Choose the file to import.
 A project with that ID already exists. Import does not overwrite existing projects.
 已存在使用该代码的项目。导入不会覆盖现有项目。
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} 已在此工作区中，因此此副本作为新项目 {} 添加。
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}（{}）：{} 个作业，{} 条逻辑关系，{} 个日历，{} 个摘要任务作为 WBS
 
@@ -9453,6 +9462,21 @@ SAM 项目、进度计划表和源文件...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 此项目为共享项目：文件按其已保存版本写出，不含您尚未提交的编辑。
 
+All tasks with other dates: {}
+日期不同的所有任务：{}
+
+Task
+任务
+
+In the file
+文件中
+
+In SAM
+SAM 中
+
+{}: {} to {} in the file, {} to {} in SAM
+{}：文件中为 {} 至 {}，SAM 中为 {} 至 {}
+
 Fields of the file that SAM does not use: {}
 SAM 不使用的文件字段：{}
 
@@ -9480,26 +9504,11 @@ Change the file or settings
 Import Project
 导入项目
 
-Created {}.
-已创建 {}。
-
-In the file
-文件中
-
-All tasks with other dates: {}
-日期不同的所有任务：{}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}：文件中为 {} 至 {}，SAM 中为 {} 至 {}
-
 Replaced {}. Revision History keeps the version before.
 已替换 {}。版本历史保留之前的版本。
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-此服务器上的 SAM 版本较旧，无法用这类文件替换项目。请选择“作为副本添加”，或要求更新服务器。
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-加上基线，项目会超过 SAM 可保存的大小。请先删除一个基线，或将文件作为副本添加。
+Created {}.
+已创建 {}。
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF 仅包含当前进度计划。您的基线保留在 SAM 中。
@@ -12123,6 +12132,12 @@ Getting started
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 快捷键：Ctrl+N 新建，Ctrl+O 打开，F9 进度计算，F10 提交，Ctrl+W 关闭，Insert 添加，Delete 移除，Ctrl+Z 撤消，Ctrl+Y 重做。\n\n工作区是存放您项目的文件夹。用“文件 > 新建”创建项目，用“文件 > 打开”重新打开。“项目”“作业”“WBS”和“资源”是四个主视图；顶部的选项卡用于切换。所有操作都在本机上进行。
 
+Coming from Microsoft Project
+从 Microsoft Project 转来
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+使用“文件 > 导入 > Microsoft Project”打开文件，或将文件拖放到窗口上。“文件 > 导出”会重新写出 .mpp，其他人可以继续在 Microsoft Project 中工作。\n\n相同的内容在这里名称不同。任务即作业。摘要任务即 WBS 元素，其横道覆盖其下的全部内容。可宽延时间即浮时。状态日期即数据日期。资源工作表即“资源”视图；双击任务后看到的内容位于表格下方。\n\n像往常一样在表格中输入：Enter 向下，Tab 向右，F2 编辑，Insert 添加，Delete 移除。工期为 0 即成为里程碑。Ctrl+D 向下填充，也可以粘贴在 Excel 中复制的行。用 Ctrl+C 复制的任务会粘贴到所选任务所在的组中。\n\n链接：在“紧前作业”栏位中输入 3FS+2d，其中 3 是作业代码或行号，多个链接之间用逗号分隔。在来自 Microsoft Project 的文件中，每个任务保留原来的标识号作为作业代码。“视图 > 栏位 > 自定义”可显示该栏位，“视图 > 行号”可显示行号。Ctrl+F2 依次链接所选任务，Ctrl+Shift+F2 取消链接；在图中可从一个横道拖到另一个横道来绘制链接。\n\n资源：在“资源”栏位中输入名称，多个名称之间用逗号分隔。Crew[50%] 表示投入一半时间，Concrete[20] 表示材料数量；尚不存在的名称是新资源，SAM 会在保存前向您显示。\n\n摘要：选择任务并按 Alt+Shift+向右键。其上方的任务成为它们的摘要，其链接转到下方的任务。Alt+Shift+向左键将它们移出。Alt+Shift+减号折叠摘要，Alt+Shift+加号展开摘要。\n\n期限：期限即“主要限制条件”栏位中的“完成不晚于”，其日期在“主要限制条件日期”中。延误的工作随后会显示负浮时。\n\n日期：来自 Microsoft Project 的项目在每次更改后会自动移动日期。在 SAM 中创建的项目，请按 F9，或在“进度计算选项”中选择“当更改影响日期时自动进度计算”。Ctrl+/ 在时间标尺上显示较小的单位，Ctrl+* 显示较大的单位。\n\n保存：Ctrl+S 或 F10 将项目保存在 SAM 中。在您导出之前，.mpp 文件保持原样。
+
 Reporting a problem
 报告问题
 
@@ -12320,6 +12335,12 @@ Importing a project
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 先选择文件种类，再选择要带入的内容（项目、仅资源或仅角色），最后选择文件本身。SAM 在添加任何内容前显示文件内容，无法带入的内容会列出而不是丢弃。确认导入前不做任何更改。每次导入前，SAM 会在工作区旁的 backups\automatic 文件夹中保存整个工作区的校验副本，以时间和导入前内容命名，并保留最新的十个。“文件 > 撤消上次导入”撤回最近一次导入：它添加的项目被移除，它替换的项目恢复原状，并作为以后可还原的新版本。它会先询问并列出文件和时间；如果导入后有人更改过这些项目中的任何一个，它会拒绝并说明原因，以免丢失之后的工作。即使选择了 Windows-1252，UTF-8 文件仍按 UTF-8 读取，导入备注中会说明；备注内的换行按备注的一部分读取并计入备注数。
+
+Import from a Database
+从数据库导入
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+选择数据库的位置，然后按“列出项目”。勾选所需的项目：列表会显示每个项目的作业数量、完成日期和上次更改时间。其基线会一并带来。“发送到 SAM Cloud”会把它们放到贵公司的导入页面，您可以在那里选择导入哪些项目、谁可以打开，并看到每个完成日期与 SAM 的完成日期并列。您也可以将其保存为文件，再用“文件 > 导入”打开。SAM 只读取数据库，不会保存密码。
 
 Exporting a project
 导出项目
@@ -14928,6 +14949,27 @@ Reset Gantt settings
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 基线横道使用项目基线。设置随布局保存，不更改任何项目数据。
 
+The list holds every bar SAM can add
+列表包含 SAM 可添加的所有横道
+
+Delete the chosen bar from this layout
+从本布局删除所选横道
+
+Copy From...
+复制自...
+
+Copy the bars of another layout into this list
+将另一布局的横道复制到此列表
+
+Draw the chosen bar earlier (under the bars after it)
+将所选横道提前绘制（在其后横道之下）
+
+Draw the chosen bar later (over the bars before it)
+将所选横道延后绘制（在其前横道之上）
+
+Back to SAM's default bars
+恢复 SAM 默认横道
+
 User Start Date
 用户开始日期
 
@@ -15032,27 +15074,6 @@ Activity nonwork intervals
 
 Draw the {} bar thin across the activity's suspended time
 在作业暂停期间将 {} 横道画细
-
-The list holds every bar SAM can add
-列表包含 SAM 可添加的所有横道
-
-Delete the chosen bar from this layout
-从本布局删除所选横道
-
-Copy From...
-复制自...
-
-Copy the bars of another layout into this list
-将另一布局的横道复制到此列表
-
-Draw the chosen bar earlier (under the bars after it)
-将所选横道提前绘制（在其后横道之下）
-
-Draw the chosen bar later (over the bars before it)
-将所选横道延后绘制（在其前横道之上）
-
-Back to SAM's default bars
-恢复 SAM 默认横道
 
 Position
 位置
@@ -15936,6 +15957,15 @@ Hide the {} Toolbar
 No activities to show in the network.
 网络图中没有可显示的作业。
 
+Zoom out
+缩小
+
+Zoom in
+放大
+
+Show All
+全部显示
+
 The wizard choice applies to this session only; it was not saved: {}
 向导选项仅适用于本会话；未保存：{}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 Host[:port]/service name
 
+Read timeout for locks (seconds)
+锁读取超时（秒）
+
 Open Enterprise database
 打开企业数据库
 
@@ -16613,9 +16646,6 @@ Standalone SQLite
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-锁读取超时（秒）
 
 List Projects
 列出项目
@@ -16691,6 +16721,63 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 
 Enterprise database read ended before returning a result
 企业数据库读取在返回结果前结束
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+此服务器上的 SAM 版本较旧，无法一次接收多个项目。请改为保存为文件。
+
+Projects sent to {}: {}. Choose there which ones to import.
+已发送到 {} 的项目：{}。请在那里选择要导入的项目。
+
+Projects saved in {}: {}
+已保存到 {} 的项目：{}
+
+Could not be read: {}
+无法读取：{}
+
+Back to the list
+返回列表
+
+SAM only reads the database. Nothing in it changes.
+SAM 只读取数据库，不会更改其中任何内容。
+
+Database file
+数据库文件
+
+{} of {}
+{1} 中的 {0}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM 不认识这种数据库。请选择您的进度计划软件的数据库。
+
+There is no such file.
+没有这个文件。
+
+Find a project
+查找项目
+
+Clear selection
+清除选择
+
+Select All
+全选
+
+Last changed
+上次更改
+
+Projects selected: {}
+已选项目：{}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+要发送到 SAM Cloud，请打开 SAM Cloud 程序并登录。
+
+Send to SAM Cloud
+发送到 SAM Cloud
+
+Save as files instead
+改为保存为文件
+
+Save the files
+保存文件
 
 Chart View
 图表视图
@@ -17973,9 +18060,6 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 页边距、页眉和页脚留给打印的纸张不足一英寸。
 
-Task
-任务
-
 Milestone
 里程碑
 
@@ -18242,12 +18326,6 @@ Next page
 
 Last page
 最后一页
-
-Zoom in
-放大
-
-Zoom out
-缩小
 
 Page {} of {}
 第 {} / {} 页
@@ -18665,9 +18743,6 @@ From the site
 
 From the sheet
 表中
-
-In SAM
-SAM 中
 
 {} {} ({}, row {}): {}
 {} {}（{}，第 {} 行）：{}
@@ -21525,8 +21600,14 @@ Baseline, submission
 Add to Submission &Pack
 添加到报审资料包
 
+The Submission Pack holds SAM's own reports.
+报审资料包包含 SAM 自带的报告。
+
 {} goes into this project's next Submission Pack.
 {} 进入本项目的下一个报审资料包。
+
+Run asks where to save the .{} file.
+点击“运行”后选择 .{} 文件的保存位置。
 
 Since the last submission
 自上次报审以来
@@ -21611,6 +21692,9 @@ This is the last page.
 
 Save as &PDF...
 另存为 PDF...
+
+Choose a report first.
+请先选择一个报表。
 
 Project(s) to schedule
 要进行进度计算的项目
@@ -21873,6 +21957,9 @@ Not signed in
 Signed out of {}.
 已退出 {}。
 
+Signing in…
+正在登录…
+
 Signed in to {} as {}.
 已以 {1} 身份登录 {0}。
 
@@ -21911,9 +21998,6 @@ Only when your server is set up for directory sign-in; ask IT if you are not sur
 
 Finish signing in in your browser, then come back here.
 请在浏览器中完成登录，然后回到此处。
-
-Signing in…
-正在登录…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 密码通过加密连接发送到服务器，不会保存在本机。
@@ -23541,99 +23625,6 @@ Copying and deleting projects
 Using reflection projects
 使用映像项目
 
-Review Status, then F10 commits the results.
-请审阅“状态”，然后按 F10 提交结果。
-
-Review Status; the results are kept in this browser.
-请审阅“状态”；结果保存在此浏览器中。
-
-F9 recalculates; F10 commits.
-F9 重新计算；F10 提交。
-
-F9 recalculates; your work is kept in this browser.
-F9 重新计算；您的工作保存在此浏览器中。
-
-F9 recalculates and F10 commits
-F9 重新计算，F10 提交
-
-F9 recalculates and your work is kept in this browser
-F9 重新计算，您的工作保存在此浏览器中
-
-F10 commits them together.
-F10 一并提交。
-
-They are kept in this browser.
-它们保存在此浏览器中。
-
-Review it, then Commit saves it;
-请审阅，然后“提交”保存；
-
-Review it; it is kept in this browser;
-请审阅；它保存在此浏览器中；
-
-Review it, then Commit saves.
-请审阅，然后“提交”保存。
-
-Review it; the change is kept in this browser.
-请审阅；更改保存在此浏览器中。
-
-Commit (F10) saves it;
-提交 (F10) 后保存；
-
-It is kept in this browser;
-它保存在此浏览器中；
-
-Commit (F10) saves them;
-提交 (F10) 后保存；
-
-They are kept in this browser;
-它们保存在此浏览器中；
-
-Commit (F10) saves it.
-提交 (F10) 后保存。
-
-It is kept in this browser.
-它保存在此浏览器中。
-
-Commit saves it;
-“提交”后保存；
-
-Commit saves them;
-“提交”后保存它们；
-
-Commit saves it.
-“提交”后保存。
-
-Commit saves them.
-“提交”后保存它们。
-
-Commit saves the project.
-“提交”后保存项目。
-
-The project is kept in this browser.
-项目保存在此浏览器中。
-
-Commit saves changes
-“提交”后保存更改
-
-The change is kept in this browser
-更改保存在此浏览器中
-
-Commit saves.
-“提交”后保存。
-
-Commit to keep it.
-提交后保留。
-
-Commit to keep them.
-提交后保留它们。
-
-Commit keeps it.
-提交后保留。
-
-Commit keeps them.
-提交后保留它们。
-
 F10 commits
 F10 提交
 
@@ -23642,6 +23633,9 @@ Commit saves
 
 Commit keeps
 提交后保留
+
+Your work is kept in this browser.
+您的工作保存在此浏览器中。
 
 Managing projects and backups
 管理项目和备份
@@ -23667,6 +23661,9 @@ Using revision history
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 此浏览器无法为 SAM 保留您的工作（无痕浏览可能导致此情况）。SAM 可以使用，但离开后不保留任何内容。
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+无法从 samandsain.com 获取 {}。请重新打开链接，或打开您自己的文件。
+
 Nothing to refresh: the project is held in this browser.
 无需刷新：项目保存在此浏览器中。
 
@@ -23675,6 +23672,12 @@ Close this browser tab to leave SAM. Your work is kept in this browser.
 
 {} could not be opened: {}
 无法打开 {}：{}
+
+The page you came from is closed. Open the exercise there again.
+您来自的页面已关闭。请在该页面重新打开练习。
+
+Handed in. The page you came from has your schedule.
+已提交。您来自的页面已收到您的进度计划。
 
 Created {}. It is kept in this browser as you work.
 已创建 {}。您工作期间它保存在此浏览器中。
@@ -24927,8 +24930,11 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 第 3 步，共 3 步 · 各更新的计算方式和各窗口的拆分方式
 
-{}: the analysis is ready and {}.
-{}：分析已就绪并{}。
+{}: the analysis is ready and kept in this browser.
+{}：分析已就绪，并保存在此浏览器中。
+
+{}: the analysis is ready and saved with the workspace.
+{}：分析已就绪，并已随工作区保存。
 
 {} is shown but could not be saved: {}
 {} 已显示但无法保存：{}
@@ -25650,63 +25656,6 @@ Import...
 Import from a Database...
 从数据库导入...
 
-Import from a Database
-从数据库导入
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM 不认识这种数据库。请选择您的进度计划软件的数据库。
-
-There is no such file.
-没有这个文件。
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-选择数据库的位置，然后按“列出项目”。勾选所需的项目：列表会显示每个项目的作业数量、完成日期和上次更改时间。其基线会一并带来。“发送到 SAM Cloud”会把它们放到贵公司的导入页面，您可以在那里选择导入哪些项目、谁可以打开，并看到每个完成日期与 SAM 的完成日期并列。您也可以将其保存为文件，再用“文件 > 导入”打开。SAM 只读取数据库，不会保存密码。
-
-SAM only reads the database. Nothing in it changes.
-SAM 只读取数据库，不会更改其中任何内容。
-
-Database file
-数据库文件
-
-Find a project
-查找项目
-
-Clear selection
-清除选择
-
-Last changed
-上次更改
-
-Projects selected: {}
-已选项目：{}
-
-Send to SAM Cloud
-发送到 SAM Cloud
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-要发送到 SAM Cloud，请打开 SAM Cloud 程序并登录。
-
-Save as files instead
-改为保存为文件
-
-Save the files
-保存文件
-
-Projects sent to {}: {}. Choose there which ones to import.
-已发送到 {} 的项目：{}。请在那里选择要导入的项目。
-
-Projects saved in {}: {}
-已保存到 {} 的项目：{}
-
-Could not be read: {}
-无法读取：{}
-
-Back to the list
-返回列表
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-此服务器上的 SAM 版本较旧，无法一次接收多个项目。请改为保存为文件。
-
 Undo Last Import...
 撤消上次导入...
 
@@ -25823,9 +25772,6 @@ Indent Activities
 
 Outdent Activities
 升级作业
-
-Select All
-全选
 
 Replace...
 替换...
@@ -25988,9 +25934,6 @@ Project code 24
 
 Add Curtain
 添加帷幕
-
-Show All
-全部显示
 
 Hide All
 全部隐藏
@@ -26684,6 +26627,9 @@ This is neither an XER nor an XML schedule. Export one from your planning progra
 
 The file holds no project.
 该文件中没有项目。
+
+Check a file first.
+请先检查一个文件。
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 作业类型或工期类型的更改需要预览和提交：请使用 workspace preview-resources / commit-resources（或 lan preview-resources / commit-resources）
@@ -29067,6 +29013,39 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 未知基线快照代码 {}：本项目没有该标识的基线。可用 workspace baselines DB PROJECT_ID 列出基线。
 
+{}: the archive cannot be opened ({}).
+{}：无法打开压缩包（{}）。
+
+{}: the archive cannot be read ({}).
+{}：无法读取压缩包（{}）。
+
+{}: the name of a file in the archive cannot be read ({}).
+{}：无法读取压缩包中某个文件的名称（{}）。
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}：压缩包中的文件合计过大。请解压后选择文件夹。
+
+{} more cells could not be read.
+另有 {} 个单元格无法读取。
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+SAM 在此可读取 .mpp、.mpx、.xml、.xer、.schd、.xlsx 和 .csv 文件。
+
+Its baselines were left out: {}
+其基线未包含在内：{}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+这不是 SAM 能读取的进度计划。
+
+Sheet
+工作表
+
+SAM could not calculate the dates yet.
+SAM 尚未能计算日期。
+
 To {}
 致 {}
 
@@ -29474,6 +29453,9 @@ Activity {} is not in project {}
 
 Select a not started or in progress activity to show its critical paths.
 请选择未开始或进行中的作业以显示其关键路径。
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+此项目按总浮时确定关键作业。其最长路径是为此报表根据同一进度计划算出的；项目中没有任何更改。
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 查看最长路径前需要先进行进度计算：请对项目进行进度计算，然后查看最长路径。
@@ -30014,9 +29996,6 @@ Name at least one field to read
 
 OrderBy takes a field and an optional asc or desc
 OrderBy 接受一个字段以及可选的 asc 或 desc
-
-Id
-Id
 
 Timesheet
 工时表
@@ -31758,6 +31737,12 @@ The E-Mail settings changed since this Preview. Review the change again. Nothing
 Microsoft Project: {}. The file was not imported.
 Microsoft Project：{}。文件未导入。
 
+Baselines read from the file: {}. The first one is the project's baseline.
+从文件读取的基线：{}。第一个是项目的基线。
+
+The file's baselines were left out: {}.
+文件中的基线未包含在内：{}。
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 配合作业和 WBS 汇总作业的工期取自进度计算：请先对项目进行进度计算（其已保存的计算结果缺失或已过时）；如果进度计算拒绝该项目，须先修复其指出的问题。未写入任何内容。
 
@@ -31901,6 +31886,12 @@ Choose an existing activity for every {} row, or remove the row.
 
 Confirm the displayed Planned Start before reviewing the project.
 审阅项目前请确认显示的计划开始日期。
+
+The file is project {}, not {}.
+该文件是项目 {}，不是 {}。
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+加上基线，项目会超过 SAM 可保存的大小。请先删除一个基线，或将文件作为副本添加。
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} 不是文件中的项目，因此无法作为副本添加。
@@ -32120,6 +32111,9 @@ Conversion Preview mismatch. Preview the conversion again.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 企业数据库预览配置以外进度计算选项的 SAM 默认值
+
+Choose a project first.
+请先选择一个项目。
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 此类企业数据库没有测试指纹，因此无法标记为测试数据库。
@@ -32399,9 +32393,6 @@ Remaining (days)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 项目默认日历的工作日中没有工作小时，因此无法统计尚需天数。请先修正日历。
-
-Sheet
-工作表
 
 The workbook could not be written: {}
 无法写入工作簿：{}
@@ -35139,9 +35130,6 @@ Finish variance
 Milestones late
 延迟里程碑
 
-{} of {}
-{1} 中的 {0}
-
 Finish at this pace
 按此进度的完成时间
 
@@ -37436,6 +37424,9 @@ Import action chosen for {}, which is not a project in the file.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 项目 {} 已存在于此工作区中。请为其选择“创建新项目”（添加名为 {}-1 的副本）、“替换项目”或“从导入中排除”；未导入任何内容。在命令行中请使用 workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json，其中 CHOICES.json 为每个项目代码给出一个选择，例如 {"{}": "replace"}（create_new、replace 或 exclude）。
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} 已在此工作区中，因此此副本作为新项目 {} 添加。
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 项目 {} 不在此工作区中，因此没有可替换的内容。请选择“创建新项目”或“从导入中排除”。
@@ -44931,6 +44922,9 @@ This computer has no folder for SAM's settings.
 SAM could not write {}: {}
 SAM 无法写入 {}：{}
 
+The Mac's keychain did not answer. Unlock it and try again.
+Mac 的钥匙串没有响应。请解锁后重试。
+
 The answer from Sam&Sain Cloud was not valid.
 Sam&Sain Cloud 的应答无效。
 
@@ -45038,6 +45032,9 @@ Use shared:NAME or personal:NAME.
 
 Excel catalog template {} was not found.
 未找到 Excel 目录模板 {}。
+
+The server's address cannot be used.
+无法使用该服务器地址。
 
 Read the layout file from the server: {}
 从服务器读取布局文件：{}
@@ -45734,6 +45731,42 @@ This server has no project {}. Restore the whole backup into a new database to b
 
 Project revisions exhausted.
 项目版本号已用尽。
+
+Your projects are still on their way. Wait until they are here, then bring more.
+您的项目仍在传送中。请等它们到达后再传送其他项目。
+
+A file has a name SAM cannot keep. Rename it and try again.
+有一个文件的名称 SAM 无法保留。请重命名后重试。
+
+At most {} files can be brought at once. Bring the rest afterwards.
+一次最多可传送 {} 个文件。其余的请随后传送。
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+这些文件合计超过 SAM 一次可接收的大小。其余的请随后传送。
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+服务器上有另一个项目使用了其中一个项目的代码。请将其作为副本传送，或将其略去。
+
+Projects that are tied to each other cannot be brought as copies.
+相互关联的项目不能作为副本传送。
+
+Tick at least one project.
+请至少勾选一个项目。
+
+There is no table in this file.
+此文件中没有表格。
+
+SAM could not read this file to its end.
+SAM 未能完整读取此文件。
+
+There is no project in it.
+其中没有项目。
+
+The same project is in {}, with the same data date.
+同一项目也在 {} 中，数据日期相同。
+
+Dig
+开挖
 
 The saved Admin Categories failed their integrity check.
 已保存的管理类别未通过完整性检查。
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 海港街
 
-Dig
-开挖
-
 A project write came in on a route that needs no write privilege.
 项目写入经由不需要写入权限的途径进入。
 
@@ -48246,14 +48276,8 @@ Resource {} MaxUnits
 Resource {} StandardRate
 资源 {} StandardRate
 
-Resource {} ({}): calendar {} is not a calendar of the file
-资源 {}（{}）：日历 {} 不是该文件中的日历
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-资源日历 {}：其基准日历 {} 不是该文件的基准日历
-
-Resource calendar {}: base calendar {} is missing
-资源日历 {}：缺少基准日历 {}
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM 无法使用资源 {} 的日历，该资源使用项目日历。
 
 Resource {} ({}): {}
 资源 {}（{}）：{}
@@ -48731,9 +48755,6 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 文件中没有{}的日历：{}。它们使用项目日历。
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-SAM 无法使用资源 {} 的日历，该资源使用项目日历。
 
 {} left out with {} links: {}.{}
 已略去{}及{}链接：{}。{}
@@ -51846,6 +51867,48 @@ Built-in: Classic schedule
 Choose an external application first; the project's name or identifier is typed in the box.
 请先选择外部应用程序；在框中输入项目的名称或标识。
 
+Commit (F10) saves it.
+提交 (F10) 后保存。
+
+Commit (F10) saves it;
+提交 (F10) 后保存；
+
+Commit (F10) saves them;
+提交 (F10) 后保存；
+
+Commit keeps it.
+提交后保留。
+
+Commit keeps them.
+提交后保留它们。
+
+Commit saves changes
+“提交”后保存更改
+
+Commit saves it.
+“提交”后保存。
+
+Commit saves it;
+“提交”后保存；
+
+Commit saves the project.
+“提交”后保存项目。
+
+Commit saves them.
+“提交”后保存它们。
+
+Commit saves them;
+“提交”后保存它们；
+
+Commit saves.
+“提交”后保存。
+
+Commit to keep it.
+提交后保留。
+
+Commit to keep them.
+提交后保留它们。
+
 Compared with: nothing (the first submission)\n
 对比对象：无（首次报审）\n
 
@@ -51909,6 +51972,21 @@ Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships
 External Project Name/Identifier Browse
 外部项目名称/标识浏览
 
+F10 commits them together.
+F10 一并提交。
+
+F9 recalculates and F10 commits
+F9 重新计算，F10 提交
+
+F9 recalculates and your work is kept in this browser
+F9 重新计算，您的工作保存在此浏览器中
+
+F9 recalculates; F10 commits.
+F9 重新计算；F10 提交。
+
+F9 recalculates; your work is kept in this browser.
+F9 重新计算；您的工作保存在此浏览器中。
+
 Finishing later than the baseline finish
 完成晚于基线完成日期
 
@@ -51926,6 +52004,12 @@ Help > Online Help opens the help location your administrator keeps in Administr
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 在浏览器试用版中，您的工作随时保存在此浏览器中。若要另存为文件，请免费安装 SAM 或订阅。
+
+It is kept in this browser.
+它保存在此浏览器中。
+
+It is kept in this browser;
+它保存在此浏览器中；
 
 Keep this project on your computer, or share it with your team.
 将此项目保存在您的计算机上，或与团队共享。
@@ -52014,8 +52098,35 @@ Relationships: set them in Activity Details > Relationships.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 请用逻辑关系替换每个硬限制。当日期为合同日期时，使用“完成不晚于”限制条件（或“开始不早于”），使延迟显示为负浮时，或附理由标记为有意。
 
+Resource calendar {}: base calendar {} is missing
+资源日历 {}：缺少基准日历 {}
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+资源日历 {}：其基准日历 {} 不是该文件的基准日历
+
+Resource {} ({}): calendar {} is not a calendar of the file
+资源 {}（{}）：日历 {} 不是该文件中的日历
+
 Resources: assign them in Activity Details > Resources.
 资源：请在“作业详情 > 资源”中分配。
+
+Review Status, then F10 commits the results.
+请审阅“状态”，然后按 F10 提交结果。
+
+Review Status; the results are kept in this browser.
+请审阅“状态”；结果保存在此浏览器中。
+
+Review it, then Commit saves it;
+请审阅，然后“提交”保存；
+
+Review it, then Commit saves.
+请审阅，然后“提交”保存。
+
+Review it; it is kept in this browser;
+请审阅；它保存在此浏览器中；
+
+Review it; the change is kept in this browser.
+请审阅；更改保存在此浏览器中。
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n浏览器试用版
@@ -52137,6 +52248,9 @@ The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Ac
 The XER file for project {} is attached.\n\n
 随附项目 {} 的 XER 文件。\n\n
 
+The change is kept in this browser
+更改保存在此浏览器中
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 最长路径不可用：本项目按总浮时确定关键作业。请将进度计算选项 critical_method 设为 longest_path 并重新进行进度计算，然后查看最长路径。
 
@@ -52146,6 +52260,9 @@ The online help location is not known yet. An administrator sets it in Admin Pre
 The project has no Project Forecast Start Date.
 项目没有项目预测开始日期。
 
+The project is kept in this browser.
+项目保存在此浏览器中。
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 项目从完成日期开始排定，SAM 不导入此类项目。未导入任何内容。
 
@@ -52154,6 +52271,12 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 
 The request stopped before the server answered. Close this window and open it again.
 请求在服务器应答前已停止。请关闭此窗口后重新打开。
+
+They are kept in this browser.
+它们保存在此浏览器中。
+
+They are kept in this browser;
+它们保存在此浏览器中；
 
 This report's definition is not available yet
 此报表的定义暂不可用
@@ -52260,17 +52383,5 @@ the published 14-point standard
 {} was downloaded.
 {} 已下载。
 
-The Submission Pack holds SAM's own reports.
-报审资料包包含 SAM 自带的报告。
-
-Made for {}
-为 {} 定制
-
-Run asks where to save the .{} file.
-点击“运行”后选择 .{} 文件的保存位置。
-
-Handed in. The page you came from has your schedule.
-已提交。您来自的页面已收到您的进度计划。
-
-The page you came from is closed. Open the exercise there again.
-您来自的页面已关闭。请在该页面重新打开练习。
+{}: the analysis is ready and {}.
+{}：分析已就绪并{}。

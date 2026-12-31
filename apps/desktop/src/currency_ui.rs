@@ -264,7 +264,7 @@ impl Currencies {
             egui::ScrollArea::vertical().id_salt("units-review").max_height(300.).show(ui, |ui| {
                 for line in &lines { ui.label(told(line)); }
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Confirm"), |ui: &mut eframe::egui::Ui| ui.add_enabled(!self.committing, crate::kit::cmd("Confirm"))).clicked() {
                     self.committing = true;
                     operation = Some(Operation::Commit(PreviewCommit { request: reviewed, preview_sha256: sha }));
@@ -274,7 +274,7 @@ impl Currencies {
         } else if let Some(draft) = self.draft.as_mut() {
             units_page(ui, draft, &mut self.unit_selected, None);
             if self.changed() {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add(crate::kit::cmd("Review Changes…")).clicked() {
                         match self.request() {
                             Ok(request) => operation = Some(Operation::Preview(request)),
@@ -342,7 +342,7 @@ impl Currencies {
             ui.add_space(crate::layout::SP_MD);
             crate::kit::rule(ui);
             let changed = self.saved.as_ref().zip(self.draft.as_ref()).is_some_and(|(s, d)| s.dictionary != *d);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add_enabled(changed, crate::kit::cmd("Review Changes…")).clicked() {
                     match self.request() {
                         Ok(request) => operation = Some(Operation::Preview(request)),
@@ -376,9 +376,9 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
         if ui.add(crate::kit::cmd("Print Preview")).clicked() { display.preview = true; ui.close(); }
     });
     if display.find_open {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = ui.label(tr("Find"));
-            let edit = ui.add(egui::TextEdit::singleline(&mut display.find).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
+            let edit = ui.add(egui::TextEdit::singleline(&mut display.find).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id);
             if (ui.add(crate::kit::cmd("Find Next")).clicked() || (edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))) && !display.find.trim().is_empty() { find_next = true; }
             if ui.add(crate::kit::cmd("Close Find")).clicked() { display.find_open = false; }
         });
@@ -402,11 +402,11 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
     let (mut pick, mut make_base) = (None, None);
     let (mut add, mut delete) = (false, false);
     let deletable = selected.filter(|&i| d.currencies.get(i).is_some_and(|c| c.id != d.base));
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
     // r18 (window rule 3): a framed list of fixed height, the note under its headings (it sat beside the grid).
     crate::layout::group_frame(ui).show(ui, |ui| {
-    ui.set_min_size(egui::vec2(440., 220.));
-    egui::ScrollArea::vertical().max_height(220.).max_width(660.).auto_shrink([false, false]).id_salt("cur-grid-scroll").show(ui, |ui| {
+    crate::kit::set_min_size(ui, egui::vec2(440., 220.));
+    egui::ScrollArea::new([crate::kit::in_bar(ui), true]).max_height(220.).max_width(crate::kit::within(ui, 660.)).auto_shrink([false, false]).id_salt("cur-grid-scroll").show(ui, |ui| {
         let _rows = crate::kit::ListRows::begin(ui);
         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("cur-grid").num_columns(5).striped(true).show(ui, |ui| {
             for title in ["Base", "Currency ID", "Currency Name", "Currency Symbol", "Exchange Rate"] { crate::theme::strong(ui, told(title)); }
@@ -455,7 +455,7 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
         *selected = Some(i.min(d.currencies.len().saturating_sub(1)));
     }
     crate::kit::rule(ui);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if crate::theme::tab(ui, *detail == Detail::General, "General").clicked() { *detail = Detail::General; }
         if crate::theme::tab(ui, *detail == Detail::Appearance, "Appearance").clicked() { *detail = Detail::Appearance; }
     });
@@ -513,7 +513,7 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
 
 fn field(ui: &mut egui::Ui, label: &str, value: &mut String, width: f32, enabled: bool) {
     let caption = ui.label(told(label));
-    ui.add_enabled(enabled, egui::TextEdit::singleline(value).desired_width(width)).labelled_by(caption.id);
+    ui.add_enabled(enabled, egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, width))).labelled_by(caption.id);
     ui.end_row();
 }
 
@@ -537,12 +537,12 @@ fn units_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<usize
     let (mut add, mut delete, mut up, mut down) = (false, false, false, false);
     let len = d.units.len();
     let sel = selected.filter(|&i| i < len);
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(297.);
+            crate::kit::set_width(ui, 297.);
             crate::display_menu::display_menu(ui, "Units of Measure");
             crate::layout::group_frame(ui).show(ui, |ui| {
-                ui.set_min_size(egui::vec2(285., 294.));
+                crate::kit::set_min_size(ui, egui::vec2(285., 294.));
                 egui::ScrollArea::vertical().max_height(294.).id_salt("unit-grid-scroll").show(ui, |ui| {
                     let _rows = crate::kit::ListRows::begin(ui);
                     crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("unit-grid").num_columns(2).striped(true).show(ui, |ui| {

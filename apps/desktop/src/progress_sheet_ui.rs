@@ -100,10 +100,10 @@ impl ProgressExport {
         let (given_label, given_count) = count("given");
         let chosen = Self::chosen_ids(app);
         let given_count = if chosen.is_empty() { given_count } else { crate::window_analysis_ui::count(chosen.len(), "activity", "activities") };
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(540.);
+                crate::kit::set_width(ui, 540.);
                 kit::option_group(ui, "Activities", |ui| {
                     choice(ui, &mut self.which, Which::StartingBy, &starting_label, &starting_count);
                     choice(ui, &mut self.which, Which::All, &all_label, &all_count);
@@ -118,7 +118,7 @@ impl ProgressExport {
                     ui.checkbox(&mut self.columns.notes, tr("A notes column"));
                 });
                 ui.add_space(SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Export Progress Sheet", w).labelled_by(caption.id);
@@ -153,7 +153,7 @@ impl ProgressExport {
 
 /// One radio choice with its count after it, quiet.
 fn choice(ui: &mut egui::Ui, value: &mut Which, this: Which, label: &str, count: &str) {
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.radio_value(value, this, told(label));
         ui.label(egui::RichText::new(told(count)).color(theme::SECONDARY));
     });
@@ -213,12 +213,12 @@ impl ProgressImport {
         let mut read = false;
         let mut chosen = self.choosing.take().unwrap_or_default();
         theme::heading(ui, "Import Progress Sheet");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 880.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 880.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut chosen, crate::file_picker::Kind::Open, "Import Progress Sheet", w).labelled_by(caption.id);
@@ -262,10 +262,10 @@ impl ProgressImport {
             Some((_, sent)) => theme::heading(ui, &trs(format!("Progress from {}", sent.from))),
             None => theme::heading(ui, "Import Progress Sheet"),
         };
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::beside_commands(ui, 880.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, 880.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 if phone { if let Ok(p) = &self.preview { ui.label(egui::RichText::new(told(&p.belongs.text)).color(theme::SECONDARY)); } }
                 else { crate::layout::form_grid("xp-import").show(ui, |ui| {
@@ -274,7 +274,7 @@ impl ProgressImport {
                     ui.end_row();
                     if let Ok(p) = &self.preview {
                         kit::label_cell(ui, "Belongs to");
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             if p.refused.is_none() && p.belongs.this_project {
                                 theme::chip(ui, "This project", theme::Chip::Green);
                             } else {
@@ -308,7 +308,7 @@ impl ProgressImport {
                             };
                             ui.colored_label(colour, told(&note.text));
                         }
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.spacing_mut().item_spacing.x = SP_SM;
                             theme::chip(ui, &crate::lang::trs(format!("{} values change", p.counts.values_change)), theme::Chip::Green);
                             theme::chip(ui, &crate::lang::trs(format!("{} unchanged", p.counts.unchanged)), theme::Chip::Slate);
@@ -381,7 +381,7 @@ fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool, phone: bool)
         ui.spacing_mut().item_spacing.y = 0.;
         kit::heading_band(ui, &cols);
         egui::ScrollArea::vertical().id_salt("xp-import-rows").max_height(8. * kit::ROW_H * 1.5).min_scrolled_height(6. * kit::ROW_H).show(ui, |ui| {
-            ui.set_width(kit::cols_width(&cols));
+            crate::kit::set_width(ui, kit::cols_width(&cols));
             let shown: Vec<_> = if only_needs_you { p.needs_you().collect() } else { p.rows.iter().collect() };
             for r in shown {
                 let (field, result) = (crate::lang::word(r.field.as_str()), result_words(&r.result));

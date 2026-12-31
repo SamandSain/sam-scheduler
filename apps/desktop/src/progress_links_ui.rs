@@ -197,15 +197,15 @@ impl Window {
         let Some(mut draft) = self.draft.take() else { return };
         let (busy, mut keep, mut make) = (self.busy(), true, false);
         theme::heading(ui, "Ask for Progress");
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 // As wide as the list this page takes the place of, so the window and its buttons stay where they are.
-                ui.set_width(kit::beside_commands(ui, COLS.iter().map(|c| c.width).sum::<f32>() + 11.));
+                crate::kit::set_width(ui, kit::beside_commands(ui, COLS.iter().map(|c| c.width).sum::<f32>() + 11.));
                 ui.spacing_mut().item_spacing.y = SP_SM;
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("Who is it for?"));
-                    let field = ui.add_sized([260., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.person).char_limit(60).hint_text(tr("Marco, site superintendent"))).labelled_by(caption.id);
+                    let field = ui.add_sized([crate::kit::within(ui, 260.), ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.person).char_limit(60).hint_text(tr("Marco, site superintendent"))).labelled_by(caption.id);
                     if draft.person.is_empty() && !ui.ctx().memory(|m| m.focused().is_some()) { field.request_focus(); }
                 });
                 kit::option_group(ui, "Activities", |ui| {

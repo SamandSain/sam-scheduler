@@ -221,17 +221,17 @@ impl App {
             let title = if d.replace { format!("Resource Curve: {}", d.name.trim()) } else { "Resource Curve: (new curve)".to_owned() };
             let editor = crate::theme::Modal::new(egui::Id::new("project-curve-definition")).show(ui.ctx(), |ui| {
                 crate::theme::heading(ui, title);
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     ui.spacing_mut().item_spacing.x = crate::kit::COLUMN_GAP;
                     ui.vertical(|ui| {
-                        ui.set_max_width(560.);
+                        crate::kit::set_max_width(ui, 560.);
                         crate::layout::form_grid("curve-fields").show(ui, |ui| {
                             let l = ui.label(tr("Curve ID"));
-                            let first = ui.add_enabled(!d.replace, egui::TextEdit::singleline(&mut d.id).desired_width(crate::layout::W_MEDIUM)).labelled_by(l.id);
+                            let first = ui.add_enabled(!d.replace, egui::TextEdit::singleline(&mut d.id).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(l.id);
                             crate::kit::first_field(ui, &first);
                             ui.end_row();
                             let l = ui.label(tr("Curve Name"));
-                            ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                            ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                             ui.end_row();
                         });
                         ui.add_space(crate::layout::SP_SM);
@@ -257,7 +257,7 @@ impl App {
                         }
                         if d.discard {
                             ui.colored_label(COPPER_TEXT, tr("Discard this unsaved curve?"));
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 if ui.add(crate::kit::cmd("Discard curve draft")).clicked() {
                                     back = true;
                                 }
@@ -302,7 +302,7 @@ impl App {
                 ui.label(trs(format!("Delete curve {id}?")));
                 ui.weak(tr("Assignments that already use this curve keep their own copy of it."));
                 ui.add_space(crate::layout::SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.spacing_mut().item_spacing.x = crate::layout::SP_SM;
                     let yes = crate::kit::button(ui, crate::kit::Btn::new("&Delete").default().enabled(ok));
                     if crate::kit::pressed(ui, &yes) {

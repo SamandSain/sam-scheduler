@@ -137,7 +137,7 @@ impl Profiles {
         if let Some((_, preview)) = &self.review {
             crate::theme::strong(ui, trs(format!("Review · {}", preview.scope.label())));
             for line in &preview.lines { ui.label(told(line)); }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 commit = ui.add(crate::kit::cmd("Commit")).clicked();
                 cancel = ui.add(crate::kit::cmd("Cancel Preview")).clicked();
             });
@@ -365,14 +365,14 @@ impl Panel {
         });
         if filter.operator.takes_value() {
             if filter.field == Column::DateAdded {
-                ui.horizontal(|ui| { crate::dialogs::date_field(ui, "Date (YYYY-MM-DD)", &mut filter.value, crate::date_picker::Kind::Date); });
+                crate::kit::row(ui, |ui| { crate::dialogs::date_field(ui, "Date (YYYY-MM-DD)", &mut filter.value, crate::date_picker::Kind::Date); });
             } else {
                 crate::dialogs::text_field(ui, "Value", &mut filter.value);
             }
         } else { filter.value.clear(); }
         if filter.operator.takes_high_value() {
             if filter.field == Column::DateAdded {
-                ui.horizontal(|ui| { crate::dialogs::date_field(ui, "Through (YYYY-MM-DD)", &mut filter.high_value, crate::date_picker::Kind::Date); });
+                crate::kit::row(ui, |ui| { crate::dialogs::date_field(ui, "Through (YYYY-MM-DD)", &mut filter.high_value, crate::date_picker::Kind::Date); });
             } else {
                 crate::dialogs::text_field(ui, "Through (YYYY-MM-DD)", &mut filter.high_value);
             }
@@ -393,7 +393,7 @@ impl Panel {
         if self.assignments {
             // The standard Resource Assignments window bar: "Layout: <name>" opens a saved layout, "Display" the totals.
             let shown = self.selection.as_ref().map_or("Standard".to_owned(), |s| s.name.clone());
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.menu_button(trs(format!("Layout: {shown}")), |ui| {
                     if ui.selectable_label(self.selection.is_none(), tr("Standard")).clicked() {
                         self.selection = None;
@@ -473,7 +473,7 @@ impl Panel {
             ui.collapsing(tr("Columns"), |ui| {
                 let mut movement = None;
                 for (index, column) in self.layout.columns.iter().enumerate() {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.label(told(column.label()));
                         if index > 0 && ui.small_button(tr("Up")).clicked() { movement = Some((index, Some(index - 1))); }
                         if self.layout.columns.len() > 1 && ui.small_button(tr("Remove")).clicked() { movement = Some((index, None)); }
@@ -512,7 +512,7 @@ impl Panel {
                 if layout.sort.is_none() { layout.sort_then.clear(); }
                 let mut remove = None;
                 for (index, key) in layout.sort_then.iter_mut().enumerate() {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let mut next = Some(key.column);
                         field(ui, view, &codes, &format!("Then Sort By {}", index + 1), &mut next);
                         if let Some(selected) = next { key.column = selected; } else { remove = Some(index); }

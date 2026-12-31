@@ -33,7 +33,7 @@ pub(crate) fn offers_the_cloud(ui: &egui::Ui) -> bool {
 /// What SAM Cloud is, in one sentence, and the button to its page: here and in Open Shared Project (open_shared_ui.rs).
 pub(crate) fn cloud_offer(ui: &mut egui::Ui, size: egui::Vec2) {
     ui.allocate_ui_with_layout(egui::vec2(size.x, 0.), egui::Layout::top_down(egui::Align::Min), |ui| {
-        ui.set_width(size.x);
+        crate::kit::set_width(ui, size.x);
         ui.label(tr("Your schedules on any computer, backed up every night, alone or with your team."));
     });
     ui.add_space(crate::layout::SP_XS);

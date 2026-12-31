@@ -666,6 +666,9 @@ SAM Scheduler {}\nسیستم‌عامل: مرورگر وب
 Version {}
 نسخه {}
 
+Made for {}
+ساخته‌شده برای {}
+
 Plan, schedule and track projects.
 برنامه‌ریزی، زمان‌بندی و پیگیری پروژه‌ها.
 
@@ -3135,11 +3138,11 @@ A Check Schedule view is on: only the activities the check flags are listed. Cho
 No activities match this check.
 هیچ فعالیتی با این بررسی مطابقت ندارد.
 
-Not scheduled yet. Press F9 to schedule.
-هنوز زمان‌بندی نشده است. برای زمان‌بندی F9 را فشار دهید.
-
 Not scheduled yet. Tap here to schedule.
 هنوز زمان‌بندی نشده است. برای زمان‌بندی اینجا را لمس کنید.
+
+Not scheduled yet. Press F9 to schedule.
+هنوز زمان‌بندی نشده است. برای زمان‌بندی F9 را فشار دهید.
 
 Apply Actuals
 اعمال مقادیر واقعی
@@ -5708,6 +5711,9 @@ Publish Project Website writes a folder of web pages, which the browser cannot. 
 
 Opening a database file is not available in the browser.
 باز کردن فایل پایگاه داده در مرورگر در دسترس نیست.
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+پایگاه داده درون شبکه شماست و مرورگر به آن دسترسی ندارد. SAM را روی رایانه‌ای در همان شبکه به کار ببرید؛ پروژه‌ها به همان شکل به SAM Cloud می‌رسند.
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 «ارسال پروژه» برنامه ایمیل این رایانه را باز می‌کند که مرورگر نمی‌تواند. از فایل > خروجی گرفتن... استفاده کنید و فایل دانلودشده را به ایمیل پیوست کنید.
@@ -9339,6 +9345,12 @@ Committed WBS changes. Refresh the project to see them ({}).
 Committed {} WBS row changes.
 {} تغییر ردیف WBS ثبت شد.
 
+Not imported:
+وارد نشده:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+این سرور نسخه قدیمی‌تری از SAM دارد که نمی‌تواند پروژه را با این نوع فایل جایگزین کند. «افزودن به‌صورت نسخه» را انتخاب کنید یا بخواهید سرور به‌روزرسانی شود.
+
 Choose a file name for the export.
 نام فایلی برای خروجی انتخاب کنید.
 
@@ -9396,9 +9408,6 @@ Choose the file to import.
 A project with that ID already exists. Import does not overwrite existing projects.
 پروژه‌ای با آن شناسه از قبل وجود دارد. وارد کردن، پروژه‌های موجود را بازنویسی نمی‌کند.
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{} از قبل در این فضای کار هست، بنابراین این نسخه به صورت پروژه جدید {} افزوده می‌شود.
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} فعالیت، {} رابطه، {} تقویم، {} کار خلاصه به صورت WBS
 
@@ -9450,6 +9459,21 @@ SAM project, schedule table and source files...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 این پروژه مشترک است: فایل از نسخه ذخیره‌شده آن نوشته می‌شود، نه از ویرایش‌هایی که ثبت نکرده‌اید.
 
+All tasks with other dates: {}
+همه وظایف با تاریخ‌های متفاوت: {}
+
+Task
+کار
+
+In the file
+در فایل
+
+In SAM
+در SAM
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: {} تا {} در فایل، {} تا {} در SAM
+
 Fields of the file that SAM does not use: {}
 فیلدهای فایل که SAM استفاده نمی‌کند: {}
 
@@ -9477,26 +9501,11 @@ Change the file or settings
 Import Project
 وارد کردن پروژه
 
-Created {}.
-{} ایجاد شد.
-
-In the file
-در فایل
-
-All tasks with other dates: {}
-همه وظایف با تاریخ‌های متفاوت: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: {} تا {} در فایل، {} تا {} در SAM
-
 Replaced {}. Revision History keeps the version before.
 {} جایگزین شد. «تاریخچه بازنگری» نسخه قبلی را نگه می‌دارد.
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-این سرور نسخه قدیمی‌تری از SAM دارد که نمی‌تواند پروژه را با این نوع فایل جایگزین کند. «افزودن به‌صورت نسخه» را انتخاب کنید یا بخواهید سرور به‌روزرسانی شود.
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-پروژه با خط‌های مبنایش بزرگ‌تر از اندازه‌ای می‌شود که SAM نگه می‌دارد. ابتدا یک خط مبنا را حذف کنید یا فایل را به‌صورت نسخه بیفزایید.
+Created {}.
+{} ایجاد شد.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF فقط برنامه زمان‌بندی فعلی را دارد. خطوط مبنای شما در SAM می‌مانند.
@@ -12120,6 +12129,12 @@ Getting started
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 میانبرها: Ctrl+N جدید، Ctrl+O باز کردن، F9 زمان‌بندی، F10 ثبت، Ctrl+W بستن، Insert افزودن، Delete برداشتن، Ctrl+Z واگرد، Ctrl+Y ازنو.\n\nفضای کار پوشه‌ای است که پروژه‌های شما را نگه می‌دارد. برای ایجاد پروژه از فایل > جدید و برای باز کردن دوباره آن از فایل > باز کردن استفاده کنید. پروژه‌ها، فعالیت‌ها، WBS و منابع چهار نمای اصلی هستند؛ زبانه‌های بالا میان آن‌ها جابه‌جا می‌شوند. همه چیز روی همین رایانه کار می‌کند.
 
+Coming from Microsoft Project
+اگر از Microsoft Project می‌آیید
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+فایل خود را با فایل > وارد کردن > Microsoft Project باز کنید یا آن را روی پنجره رها کنید. فایل > خروجی گرفتن دوباره .mpp می‌نویسد تا دیگران بتوانند در Microsoft Project ادامه دهند.\n\nهمان چیزها اینجا نام‌های دیگری دارند. تسک همان فعالیت است. تسک خلاصه یک عنصر WBS است و میله آن آنچه را زیر آن است دربر می‌گیرد. تاریخ وضعیت همان تاریخ داده‌ها است. برگه منابع همان نمای منابع است و آنچه پس از دوبار کلیک روی تسک می‌بینید زیر جدول قرار دارد.\n\nمانند همیشه در جدول تایپ کنید: Enter به پایین می‌رود، Tab به خانه بعدی می‌رود، F2 ویرایش می‌کند، Insert اضافه می‌کند و Delete حذف می‌کند. مدت 0 یک مایلستون می‌سازد. Ctrl+D رو به پایین پر می‌کند و ردیف‌های کپی‌شده در Excel را می‌توان چسباند. تسک‌هایی که با Ctrl+C کپی شده‌اند در گروه تسک انتخاب‌شده چسبانده می‌شوند.\n\nپیوندها: در ستون پیش‌نیازها بنویسید 3FS+2d که در آن 3 شناسه فعالیت یا شماره سطر است و میان چند پیوند ویرگول بگذارید. در فایلی از Microsoft Project هر تسک شناسه آنجا را به عنوان شناسه فعالیت نگه می‌دارد. نمایش > ستون‌ها > سفارشی‌سازی آن ستون را نشان می‌دهد و نمایش > شماره سطرها شماره‌ها را. Ctrl+F2 تسک‌های انتخاب‌شده را یکی پس از دیگری پیوند می‌دهد، Ctrl+Shift+F2 پیوندها را برمی‌دارد و در نمودار پیوند را از یک میله به میله دیگر می‌کشید.\n\nمنابع: نام‌ها را در ستون منابع بنویسید و میان آن‌ها ویرگول بگذارید. Crew[50%] نیمی از زمان کار می‌کند، Concrete[20] مقدار یک مصالح است و نامی که هنوز وجود ندارد منبعی تازه است که SAM پیش از ذخیره به شما نشان می‌دهد.\n\nخلاصه‌ها: تسک‌ها را انتخاب کنید و Alt+Shift+Right را بزنید. تسک بالای آن‌ها خلاصه آن‌ها می‌شود و پیوندهایش به تسک‌های زیر آن می‌رود. Alt+Shift+Left دوباره آن‌ها را بیرون می‌آورد. Alt+Shift+Minus خلاصه را می‌بندد و Alt+Shift+Plus آن را باز می‌کند.\n\nمهلت‌ها: مهلت همان پایان در یا پیش از در ستون قید اصلی است و تاریخ آن در تاریخ قید اصلی می‌آید. آنگاه کار دیرشده شناوری منفی نشان می‌دهد.\n\nتاریخ‌ها: پروژه‌ای از Microsoft Project پس از هر تغییر تاریخ‌هایش را خودش جابه‌جا می‌کند. در پروژه‌ای که در SAM ساخته شده F9 را بزنید یا در گزینه‌های زمان‌بندی، زمان‌بندی خودکار وقتی تغییری بر تاریخ‌ها اثر بگذارد را انتخاب کنید. Ctrl+/ واحدهای کوچک‌تر مقیاس زمان را نشان می‌دهد و Ctrl+* واحدهای بزرگ‌تر را.\n\nذخیره: Ctrl+S یا F10 پروژه را در SAM نگه می‌دارد. فایل .mpp شما تا وقتی خروجی بگیرید همان‌گونه که بود می‌ماند.
+
 Reporting a problem
 گزارش مشکل
 
@@ -12317,6 +12332,12 @@ Importing a project
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 نوع فایل، سپس آنچه باید وارد شود (پروژه‌ها، فقط منابع یا فقط نقش‌ها) و سپس خود فایل را انتخاب کنید. SAM پیش از افزودن هر چیزی محتوای فایل را نشان می‌دهد و هر چیزی که نتواند نگه دارد فهرست می‌شود و حذف نمی‌شود. تا وارد کردن را تأیید نکنید چیزی تغییر نمی‌کند. پیش از هر وارد کردن، SAM یک کپی بررسی‌شده از کل فضای کار را در پوشه backups\automatic کنار آن ذخیره می‌کند، با نامی شامل زمان و آنچه پیش از آن بوده، و ده مورد آخر را نگه می‌دارد. فایل > واگرد آخرین وارد کردن، تازه‌ترین وارد کردن را پس می‌گیرد: پروژه‌ای که افزوده برداشته می‌شود و پروژه‌ای که جایگزین کرده به وضع قبل برمی‌گردد، به صورت بازنگری جدیدی که بعداً می‌توانید بازیابی کنید. ابتدا با ذکر نام فایل و زمان می‌پرسد و اگر کسی پس از وارد کردن یکی از آن پروژه‌ها را تغییر داده باشد، با ذکر دلیل خودداری می‌کند تا کار بعدی از دست نرود. فایل UTF-8 حتی وقتی Windows-1252 انتخاب شده باشد به صورت UTF-8 خوانده می‌شود و یادداشت‌های وارد کردن این را اعلام می‌کنند؛ شکست سطر درون یادداشت، جزئی از یادداشت خوانده و در یادداشت‌ها شمرده می‌شود.
+
+Import from a Database
+وارد کردن از پایگاه داده
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+محل پایگاه داده را انتخاب کنید و دکمه فهرست پروژه‌ها را بزنید. پروژه‌های دلخواه را علامت بزنید: فهرست تعداد فعالیت‌ها، تاریخ پایان و آخرین تغییر هر پروژه را نشان می‌دهد. خطوط مبنای آن‌ها هم همراهشان می‌آیند. «ارسال به SAM Cloud» آن‌ها را به صفحه وارد کردن شرکت شما می‌برد؛ آنجا انتخاب می‌کنید کدام‌ها وارد شوند و چه کسی بتواند بازشان کند، و پایان هر پروژه را کنار پایان SAM می‌بینید. یا آن‌ها را به‌صورت فایل ذخیره کنید و با فایل > وارد کردن باز کنید. SAM پایگاه داده را فقط می‌خواند و گذرواژه را نگه نمی‌دارد.
 
 Exporting a project
 خروجی گرفتن پروژه
@@ -14925,6 +14946,27 @@ Reset Gantt settings
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 میله خط مبنا از خط مبنای پروژه استفاده می‌کند. تنظیمات همراه چیدمان ذخیره می‌شوند و هیچ داده‌ای از پروژه را تغییر نمی‌دهند.
 
+The list holds every bar SAM can add
+فهرست همه میله‌هایی را دارد که SAM می‌تواند بیفزاید
+
+Delete the chosen bar from this layout
+حذف میله انتخاب‌شده از این چیدمان
+
+Copy From...
+کپی از...
+
+Copy the bars of another layout into this list
+کپی میله‌های چیدمان دیگر در این فهرست
+
+Draw the chosen bar earlier (under the bars after it)
+رسم میله انتخاب‌شده زودتر (زیر میله‌های پس از آن)
+
+Draw the chosen bar later (over the bars before it)
+رسم میله انتخاب‌شده دیرتر (روی میله‌های پیش از آن)
+
+Back to SAM's default bars
+بازگشت به میله‌های پیش‌فرض SAM
+
 User Start Date
 تاریخ شروع کاربر
 
@@ -15029,27 +15071,6 @@ Activity nonwork intervals
 
 Draw the {} bar thin across the activity's suspended time
 رسم میله {} به‌صورت باریک در زمان تعلیق فعالیت
-
-The list holds every bar SAM can add
-فهرست همه میله‌هایی را دارد که SAM می‌تواند بیفزاید
-
-Delete the chosen bar from this layout
-حذف میله انتخاب‌شده از این چیدمان
-
-Copy From...
-کپی از...
-
-Copy the bars of another layout into this list
-کپی میله‌های چیدمان دیگر در این فهرست
-
-Draw the chosen bar earlier (under the bars after it)
-رسم میله انتخاب‌شده زودتر (زیر میله‌های پس از آن)
-
-Draw the chosen bar later (over the bars before it)
-رسم میله انتخاب‌شده دیرتر (روی میله‌های پیش از آن)
-
-Back to SAM's default bars
-بازگشت به میله‌های پیش‌فرض SAM
 
 Position
 موقعیت
@@ -15933,6 +15954,15 @@ Hide the {} Toolbar
 No activities to show in the network.
 فعالیتی برای نمایش در شبکه نیست.
 
+Zoom out
+کوچک‌نمایی
+
+Zoom in
+بزرگ‌نمایی
+
+Show All
+نمایش همه
+
 The wizard choice applies to this session only; it was not saved: {}
 انتخاب راهنمای گام‌به‌گام فقط برای همین نشست است؛ ذخیره نشد: {}
 
@@ -16599,6 +16629,9 @@ Easy connect
 Host[:port]/service name
 Host[:port]/service name
 
+Read timeout for locks (seconds)
+مهلت خواندن برای قفل‌ها (ثانیه)
+
 Open Enterprise database
 باز کردن پایگاه داده سازمانی
 
@@ -16610,9 +16643,6 @@ SQLite مستقل
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-مهلت خواندن برای قفل‌ها (ثانیه)
 
 List Projects
 فهرست پروژه‌ها
@@ -16688,6 +16718,63 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 
 Enterprise database read ended before returning a result
 خواندن پایگاه داده سازمانی پیش از بازگرداندن نتیجه پایان یافت
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+این سرور نسخه قدیمی‌تری از SAM دارد که نمی‌تواند چند پروژه را هم‌زمان بپذیرد. به‌جای آن آن‌ها را به‌صورت فایل ذخیره کنید.
+
+Projects sent to {}: {}. Choose there which ones to import.
+پروژه‌های ارسال‌شده به {}: {}. آنجا انتخاب کنید کدام‌ها وارد شوند.
+
+Projects saved in {}: {}
+پروژه‌های ذخیره‌شده در {}: {}
+
+Could not be read: {}
+خوانده نشد: {}
+
+Back to the list
+بازگشت به فهرست
+
+SAM only reads the database. Nothing in it changes.
+SAM پایگاه داده را فقط می‌خواند. چیزی در آن تغییر نمی‌کند.
+
+Database file
+فایل پایگاه داده
+
+{} of {}
+{} از {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM این نوع پایگاه داده را نمی‌شناسد. پایگاه داده برنامه زمان‌بندی خود را انتخاب کنید.
+
+There is no such file.
+چنین فایلی وجود ندارد.
+
+Find a project
+جستجوی پروژه
+
+Clear selection
+لغو انتخاب
+
+Select All
+انتخاب همه
+
+Last changed
+آخرین تغییر
+
+Projects selected: {}
+پروژه‌های انتخاب‌شده: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+برای ارسال آن‌ها به SAM Cloud، برنامه SAM Cloud را باز کنید و وارد شوید.
+
+Send to SAM Cloud
+ارسال به SAM Cloud
+
+Save as files instead
+به‌جای آن ذخیره به‌صورت فایل
+
+Save the files
+ذخیره فایل‌ها
 
 Chart View
 نمای نمودار
@@ -17970,9 +18057,6 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 حاشیه‌ها، سرصفحه و پاصفحه کمتر از یک اینچ کاغذ برای چاپ باقی می‌گذارند.
 
-Task
-کار
-
 Milestone
 مایلستون
 
@@ -18239,12 +18323,6 @@ Next page
 
 Last page
 صفحه آخر
-
-Zoom in
-بزرگ‌نمایی
-
-Zoom out
-کوچک‌نمایی
 
 Page {} of {}
 صفحه {} از {}
@@ -18662,9 +18740,6 @@ From the site
 
 From the sheet
 از برگه
-
-In SAM
-در SAM
 
 {} {} ({}, row {}): {}
 {} {} ({}، ردیف {}): {}
@@ -21522,8 +21597,14 @@ Baseline, submission
 Add to Submission &Pack
 افزودن به بسته ارائه
 
+The Submission Pack holds SAM's own reports.
+بسته ارائه گزارش‌های خود SAM را در بر دارد.
+
 {} goes into this project's next Submission Pack.
 {} در بسته ارائه بعدی این پروژه قرار می‌گیرد.
+
+Run asks where to save the .{} file.
+اجرا می‌پرسد فایل .{} کجا ذخیره شود.
 
 Since the last submission
 از آخرین ارائه
@@ -21608,6 +21689,9 @@ This is the last page.
 
 Save as &PDF...
 ذخیره به صورت PDF...
+
+Choose a report first.
+نخست یک گزارش انتخاب کنید.
 
 Project(s) to schedule
 پروژه(ها) برای زمان‌بندی
@@ -21870,6 +21954,9 @@ Not signed in
 Signed out of {}.
 از {} خارج شدید.
 
+Signing in…
+در حال ورود…
+
 Signed in to {} as {}.
 با نام {1} وارد {0} شدید.
 
@@ -21908,9 +21995,6 @@ Only when your server is set up for directory sign-in; ask IT if you are not sur
 
 Finish signing in in your browser, then come back here.
 ورود را در مرورگر کامل کنید و سپس به اینجا برگردید.
-
-Signing in…
-در حال ورود…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 گذرواژه از طریق اتصال رمزگذاری‌شده به سرور فرستاده می‌شود و روی این رایانه نگه داشته نمی‌شود.
@@ -23538,99 +23622,6 @@ Copying and deleting projects
 Using reflection projects
 استفاده از پروژه‌های بازتابی
 
-Review Status, then F10 commits the results.
-وضعیت را بازبینی کنید، سپس F10 نتایج را ثبت می‌کند.
-
-Review Status; the results are kept in this browser.
-وضعیت را بازبینی کنید؛ نتایج در این مرورگر نگه داشته می‌شوند.
-
-F9 recalculates; F10 commits.
-F9 دوباره محاسبه می‌کند؛ F10 ثبت می‌کند.
-
-F9 recalculates; your work is kept in this browser.
-F9 دوباره محاسبه می‌کند؛ کار شما در این مرورگر نگه داشته می‌شود.
-
-F9 recalculates and F10 commits
-F9 دوباره محاسبه و F10 ثبت می‌کند
-
-F9 recalculates and your work is kept in this browser
-F9 دوباره محاسبه می‌کند و کار شما در این مرورگر نگه داشته می‌شود
-
-F10 commits them together.
-F10 آن‌ها را با هم ثبت می‌کند.
-
-They are kept in this browser.
-آن‌ها در این مرورگر نگه داشته می‌شوند.
-
-Review it, then Commit saves it;
-آن را بازبینی کنید، سپس «ثبت» آن را ذخیره می‌کند؛
-
-Review it; it is kept in this browser;
-آن را بازبینی کنید؛ در این مرورگر نگه داشته می‌شود؛
-
-Review it, then Commit saves.
-آن را بازبینی کنید، سپس «ثبت» ذخیره می‌کند.
-
-Review it; the change is kept in this browser.
-آن را بازبینی کنید؛ تغییر در این مرورگر نگه داشته می‌شود.
-
-Commit (F10) saves it;
-«ثبت» (F10) آن را ذخیره می‌کند؛
-
-It is kept in this browser;
-در این مرورگر نگه داشته می‌شود؛
-
-Commit (F10) saves them;
-«ثبت» (F10) آن‌ها را ذخیره می‌کند؛
-
-They are kept in this browser;
-آن‌ها در این مرورگر نگه داشته می‌شوند؛
-
-Commit (F10) saves it.
-«ثبت» (F10) آن را ذخیره می‌کند.
-
-It is kept in this browser.
-در این مرورگر نگه داشته می‌شود.
-
-Commit saves it;
-«ثبت» آن را ذخیره می‌کند؛
-
-Commit saves them;
-«ثبت» آن‌ها را ذخیره می‌کند؛
-
-Commit saves it.
-«ثبت» آن را ذخیره می‌کند.
-
-Commit saves them.
-«ثبت» آن‌ها را ذخیره می‌کند.
-
-Commit saves the project.
-«ثبت» پروژه را ذخیره می‌کند.
-
-The project is kept in this browser.
-پروژه در این مرورگر نگه داشته می‌شود.
-
-Commit saves changes
-«ثبت» تغییرات را ذخیره می‌کند
-
-The change is kept in this browser
-تغییر در این مرورگر نگه داشته می‌شود
-
-Commit saves.
-«ثبت» ذخیره می‌کند.
-
-Commit to keep it.
-برای نگه داشتن آن «ثبت» کنید.
-
-Commit to keep them.
-برای نگه داشتن آن‌ها «ثبت» کنید.
-
-Commit keeps it.
-«ثبت» آن را نگه می‌دارد.
-
-Commit keeps them.
-«ثبت» آن‌ها را نگه می‌دارد.
-
 F10 commits
 F10 ثبت می‌کند
 
@@ -23639,6 +23630,9 @@ Commit saves
 
 Commit keeps
 «ثبت» نگه می‌دارد
+
+Your work is kept in this browser.
+کار شما در این مرورگر نگه داشته می‌شود.
 
 Managing projects and backups
 مدیریت پروژه‌ها و نسخه‌های پشتیبان
@@ -23664,6 +23658,9 @@ Using revision history
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 این مرورگر کار شما را برای SAM نگه نمی‌دارد (مرور خصوصی ممکن است چنین کند). SAM کار می‌کند، اما هنگام خروج چیزی نگه داشته نمی‌شود.
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+{} از samandsain.com دریافت نشد. پیوند را دوباره باز کنید یا فایلی از خودتان باز کنید.
+
 Nothing to refresh: the project is held in this browser.
 چیزی برای تازه‌سازی نیست: پروژه در این مرورگر نگه داشته شده است.
 
@@ -23672,6 +23669,12 @@ Close this browser tab to leave SAM. Your work is kept in this browser.
 
 {} could not be opened: {}
 {} باز نشد: {}
+
+The page you came from is closed. Open the exercise there again.
+صفحه‌ای که از آن آمدید بسته است. تمرین را دوباره در آن صفحه باز کنید.
+
+Handed in. The page you came from has your schedule.
+تحویل شد. صفحه‌ای که از آن آمدید برنامه شما را دارد.
 
 Created {}. It is kept in this browser as you work.
 {} ساخته شد. هنگام کار در این مرورگر نگه داشته می‌شود.
@@ -24924,8 +24927,11 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 مرحله 3 از 3 · هر به‌روزرسانی چگونه محاسبه و هر پنجره چگونه تفکیک می‌شود
 
-{}: the analysis is ready and {}.
-{}: تحلیل آماده است و {}.
+{}: the analysis is ready and kept in this browser.
+{}: تحلیل آماده است و در این مرورگر نگه داشته می‌شود.
+
+{}: the analysis is ready and saved with the workspace.
+{}: تحلیل آماده است و همراه فضای کار ذخیره شد.
 
 {} is shown but could not be saved: {}
 {} نشان داده شده اما ذخیره آن ممکن نشد: {}
@@ -25647,63 +25653,6 @@ Import...
 Import from a Database...
 وارد کردن از پایگاه داده...
 
-Import from a Database
-وارد کردن از پایگاه داده
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM این نوع پایگاه داده را نمی‌شناسد. پایگاه داده برنامه زمان‌بندی خود را انتخاب کنید.
-
-There is no such file.
-چنین فایلی وجود ندارد.
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-محل پایگاه داده را انتخاب کنید و دکمه فهرست پروژه‌ها را بزنید. پروژه‌های دلخواه را علامت بزنید: فهرست تعداد فعالیت‌ها، تاریخ پایان و آخرین تغییر هر پروژه را نشان می‌دهد. خطوط مبنای آن‌ها هم همراهشان می‌آیند. «ارسال به SAM Cloud» آن‌ها را به صفحه وارد کردن شرکت شما می‌برد؛ آنجا انتخاب می‌کنید کدام‌ها وارد شوند و چه کسی بتواند بازشان کند، و پایان هر پروژه را کنار پایان SAM می‌بینید. یا آن‌ها را به‌صورت فایل ذخیره کنید و با فایل > وارد کردن باز کنید. SAM پایگاه داده را فقط می‌خواند و گذرواژه را نگه نمی‌دارد.
-
-SAM only reads the database. Nothing in it changes.
-SAM پایگاه داده را فقط می‌خواند. چیزی در آن تغییر نمی‌کند.
-
-Database file
-فایل پایگاه داده
-
-Find a project
-جستجوی پروژه
-
-Clear selection
-لغو انتخاب
-
-Last changed
-آخرین تغییر
-
-Projects selected: {}
-پروژه‌های انتخاب‌شده: {}
-
-Send to SAM Cloud
-ارسال به SAM Cloud
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-برای ارسال آن‌ها به SAM Cloud، برنامه SAM Cloud را باز کنید و وارد شوید.
-
-Save as files instead
-به‌جای آن ذخیره به‌صورت فایل
-
-Save the files
-ذخیره فایل‌ها
-
-Projects sent to {}: {}. Choose there which ones to import.
-پروژه‌های ارسال‌شده به {}: {}. آنجا انتخاب کنید کدام‌ها وارد شوند.
-
-Projects saved in {}: {}
-پروژه‌های ذخیره‌شده در {}: {}
-
-Could not be read: {}
-خوانده نشد: {}
-
-Back to the list
-بازگشت به فهرست
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-این سرور نسخه قدیمی‌تری از SAM دارد که نمی‌تواند چند پروژه را هم‌زمان بپذیرد. به‌جای آن آن‌ها را به‌صورت فایل ذخیره کنید.
-
 Undo Last Import...
 واگرد آخرین واردسازی...
 
@@ -25820,9 +25769,6 @@ Indent Activities
 
 Outdent Activities
 بیرون‌رفتگی فعالیت‌ها
-
-Select All
-انتخاب همه
 
 Replace...
 جایگزینی...
@@ -25985,9 +25931,6 @@ Project code 24
 
 Add Curtain
 افزودن پرده
-
-Show All
-نمایش همه
 
 Hide All
 پنهان کردن همه
@@ -26681,6 +26624,9 @@ This is neither an XER nor an XML schedule. Export one from your planning progra
 
 The file holds no project.
 فایل هیچ پروژه‌ای ندارد.
+
+Check a file first.
+نخست یک فایل را بررسی کنید.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 تغییر نوع فعالیت/مدت به پیش‌نمایش و ثبت نیاز دارد: از workspace preview-resources / commit-resources (یا lan preview-resources / commit-resources) استفاده کنید
@@ -29064,6 +29010,39 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 شناسه اسنپ‌شات خط مبنای ناشناخته {}: این پروژه خط مبنایی با این شناسه ندارد. فرمان workspace baselines DB PROJECT_ID آن‌ها را فهرست می‌کند.
 
+{}: the archive cannot be opened ({}).
+{}: بایگانی باز نمی‌شود ({}).
+
+{}: the archive cannot be read ({}).
+{}: بایگانی خوانده نمی‌شود ({}).
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: نام فایلی در بایگانی خوانده نمی‌شود ({}).
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: فایل‌های بایگانی روی هم بیش از حد بزرگ‌اند. آن را از حالت فشرده خارج کنید و پوشه را انتخاب کنید.
+
+{} more cells could not be read.
+{} خانه دیگر خوانده نشد.
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+SAM در اینجا فایل‌های .mpp، .mpx، .xml، .xer، .schd، .xlsx و .csv را می‌خواند.
+
+Its baselines were left out: {}
+خطوط مبنای آن کنار گذاشته شد: {}
+
+Id
+شناسه
+
+It is not a schedule SAM reads.
+این زمان‌بندی‌ای نیست که SAM بتواند بخواند.
+
+Sheet
+برگه
+
+SAM could not calculate the dates yet.
+SAM هنوز نتوانسته تاریخ‌ها را محاسبه کند.
+
 To {}
 به {}
 
@@ -29471,6 +29450,9 @@ Activity {} is not in project {}
 
 Select a not started or in progress activity to show its critical paths.
 برای نمایش مسیرهای بحرانی، یک فعالیت شروع‌نشده یا در حال انجام انتخاب کنید.
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+این پروژه فعالیت‌های بحرانی را با شناوری کل پیدا می‌کند. طولانی‌ترین مسیر آن برای این گزارش از همان زمان‌بندی محاسبه شد؛ چیزی در پروژه تغییر نکرد.
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 طولانی‌ترین مسیر ابتدا به زمان‌بندی نیاز دارد: پروژه را زمان‌بندی کنید، سپس طولانی‌ترین مسیر را بخوانید.
@@ -30008,9 +29990,6 @@ Name at least one field to read
 
 OrderBy takes a field and an optional asc or desc
 OrderBy یک فیلد و به‌دلخواه asc یا desc می‌گیرد
-
-Id
-شناسه
 
 Timesheet
 برگه ساعت کار
@@ -31752,6 +31731,12 @@ The E-Mail settings changed since this Preview. Review the change again. Nothing
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}. فایل وارد نشد.
 
+Baselines read from the file: {}. The first one is the project's baseline.
+خطوط مبنای خوانده‌شده از فایل: {}. نخستین آن‌ها خط مبنای پروژه است.
+
+The file's baselines were left out: {}.
+خطوط مبنای فایل کنار گذاشته شد: {}.
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 فعالیت‌های سطح تلاش و خلاصه WBS مدت خود را از زمان‌بندی می‌گیرند: ابتدا پروژه را زمان‌بندی کنید (محاسبه ذخیره‌شده آن موجود نیست یا قدیمی است)؛ اگر زمان‌بندی پروژه را نپذیرفت، ابتدا آنچه می‌گوید باید رفع شود. چیزی نوشته نشد.
 
@@ -31895,6 +31880,12 @@ Choose an existing activity for every {} row, or remove the row.
 
 Confirm the displayed Planned Start before reviewing the project.
 پیش از بررسی پروژه، شروع برنامه‌ریزی‌شده نمایش‌داده‌شده را تأیید کنید.
+
+The file is project {}, not {}.
+فایل مربوط به پروژه {} است، نه {}.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+پروژه با خط‌های مبنایش بزرگ‌تر از اندازه‌ای می‌شود که SAM نگه می‌دارد. ابتدا یک خط مبنا را حذف کنید یا فایل را به‌صورت نسخه بیفزایید.
 
 {} is not a project in the file, so it cannot be added as a copy.
 {} پروژه‌ای در فایل نیست، بنابراین نمی‌توان آن را به‌عنوان کپی افزود.
@@ -32114,6 +32105,9 @@ Conversion Preview mismatch. Preview the conversion again.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 پیش‌فرض‌های SAM برای گزینه‌های زمان‌بندی خارج از حالت پیش‌نمایش پایگاه داده سازمانی
+
+Choose a project first.
+نخست یک پروژه انتخاب کنید.
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 این نوع پایگاه داده سازمانی اثرانگشت آزمایشی ندارد، بنابراین نمی‌توان آن را پایگاه داده آزمایشی علامت زد.
@@ -32393,9 +32387,6 @@ Remaining (days)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 تقویم پیش‌فرض پروژه در روز کاری ساعتی ندارد، بنابراین روزهای باقی‌مانده قابل شمارش نیست. ابتدا تقویم را اصلاح کنید.
-
-Sheet
-برگه
 
 The workbook could not be written: {}
 کارپوشه نوشته نشد: {}
@@ -35133,9 +35124,6 @@ Finish variance
 Milestones late
 مایلستون‌های دیرکرده
 
-{} of {}
-{} از {}
-
 Finish at this pace
 پایان با این آهنگ
 
@@ -37433,6 +37421,9 @@ Import action chosen for {}, which is not a project in the file.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 پروژه {} از پیش در این فضای کار هست. برای آن «ساختن پروژه جدید» (یک کپی با نام {}-1 می‌افزاید)، «جایگزینی پروژه» یا «کنار گذاشتن از وارد کردن» را انتخاب کنید؛ چیزی وارد نشد. در خط فرمان از workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json استفاده کنید که CHOICES.json برای هر شناسه پروژه یک انتخاب دارد، برای نمونه {"{}": "replace"} (create_new، replace یا exclude).
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{} از قبل در این فضای کار هست، بنابراین این نسخه به صورت پروژه جدید {} افزوده می‌شود.
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 پروژه {} در این فضای کار نیست، پس چیزی برای جایگزینی وجود ندارد. «ساختن پروژه جدید» یا «کنار گذاشتن از وارد کردن» را انتخاب کنید.
@@ -44928,6 +44919,9 @@ This computer has no folder for SAM's settings.
 SAM could not write {}: {}
 SAM نتوانست {} را بنویسد: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+دسته‌کلید مک پاسخ نداد. قفل آن را باز کنید و دوباره امتحان کنید.
+
 The answer from Sam&Sain Cloud was not valid.
 پاسخ Sam&Sain Cloud معتبر نبود.
 
@@ -45035,6 +45029,9 @@ Use shared:NAME or personal:NAME.
 
 Excel catalog template {} was not found.
 الگوی کاتالوگ Excel {} پیدا نشد.
+
+The server's address cannot be used.
+نشانی سرور قابل استفاده نیست.
 
 Read the layout file from the server: {}
 فایل چیدمان را از سرور بخوانید: {}
@@ -45731,6 +45728,42 @@ This server has no project {}. Restore the whole backup into a new database to b
 
 Project revisions exhausted.
 شماره‌های بازنگری پروژه تمام شده است.
+
+Your projects are still on their way. Wait until they are here, then bring more.
+پروژه‌های شما هنوز در راه‌اند. صبر کنید تا برسند، سپس بقیه را بیاورید.
+
+A file has a name SAM cannot keep. Rename it and try again.
+نام یکی از فایل‌ها را SAM نمی‌تواند نگه دارد. نام آن را عوض کنید و دوباره امتحان کنید.
+
+At most {} files can be brought at once. Bring the rest afterwards.
+هر بار حداکثر {} فایل را می‌توان آورد. بقیه را پس از آن بیاورید.
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+این فایل‌ها روی هم بزرگ‌تر از آن‌اند که SAM یک‌باره بپذیرد. بقیه را پس از آن بیاورید.
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+سرور پروژه دیگری با شناسه یکی از این‌ها دارد. آن را به صورت رونوشت بیاورید یا کنار بگذارید.
+
+Projects that are tied to each other cannot be brought as copies.
+پروژه‌هایی را که به هم وابسته‌اند نمی‌توان به صورت رونوشت آورد.
+
+Tick at least one project.
+دست‌کم یک پروژه را علامت بزنید.
+
+There is no table in this file.
+در این فایل جدولی نیست.
+
+SAM could not read this file to its end.
+SAM نتوانست این فایل را تا پایان بخواند.
+
+There is no project in it.
+پروژه‌ای در آن نیست.
+
+The same project is in {}, with the same data date.
+همین پروژه در {} هست، با همان تاریخ داده‌ها.
+
+Dig
+گودبرداری
 
 The saved Admin Categories failed their integrity check.
 بررسی یکپارچگی رده‌های مدیریتی ذخیره‌شده ناموفق بود.
@@ -47367,9 +47400,6 @@ Dana Reid
 Harbour Street
 Harbour Street
 
-Dig
-گودبرداری
-
 A project write came in on a route that needs no write privilege.
 یک نوشتن پروژه از مسیری رسید که به اختیار نوشتن نیاز ندارد.
 
@@ -48243,14 +48273,8 @@ MaxUnits منبع {}
 Resource {} StandardRate
 StandardRate منبع {}
 
-Resource {} ({}): calendar {} is not a calendar of the file
-منبع {} ({}): تقویم {} تقویم فایل نیست
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-تقویم منبع {}: تقویم پایه آن {} تقویم پایه فایل نیست
-
-Resource calendar {}: base calendar {} is missing
-تقویم منبع {}: تقویم پایه {} وجود ندارد
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+SAM نتوانست از تقویم منبع {} استفاده کند. این منبع با تقویم پروژه کار می‌کند.
 
 Resource {} ({}): {}
 منبع {} ({}): {}
@@ -48728,9 +48752,6 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 تقویم {} در فایل نیست: {}. آن‌ها از تقویم پروژه استفاده می‌کنند.
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-SAM نتوانست از تقویم منبع {} استفاده کند. این منبع با تقویم پروژه کار می‌کند.
 
 {} left out with {} links: {}.{}
 {} همراه با {} پیوند کنار گذاشته شد: {}.{}
@@ -51825,6 +51846,48 @@ The {} record is too large.
 Built-in: Classic schedule
 داخلی: زمان‌بندی کلاسیک
 
+Commit (F10) saves it.
+«ثبت» (F10) آن را ذخیره می‌کند.
+
+Commit (F10) saves it;
+«ثبت» (F10) آن را ذخیره می‌کند؛
+
+Commit (F10) saves them;
+«ثبت» (F10) آن‌ها را ذخیره می‌کند؛
+
+Commit keeps it.
+«ثبت» آن را نگه می‌دارد.
+
+Commit keeps them.
+«ثبت» آن‌ها را نگه می‌دارد.
+
+Commit saves changes
+«ثبت» تغییرات را ذخیره می‌کند
+
+Commit saves it.
+«ثبت» آن را ذخیره می‌کند.
+
+Commit saves it;
+«ثبت» آن را ذخیره می‌کند؛
+
+Commit saves the project.
+«ثبت» پروژه را ذخیره می‌کند.
+
+Commit saves them.
+«ثبت» آن‌ها را ذخیره می‌کند.
+
+Commit saves them;
+«ثبت» آن‌ها را ذخیره می‌کند؛
+
+Commit saves.
+«ثبت» ذخیره می‌کند.
+
+Commit to keep it.
+برای نگه داشتن آن «ثبت» کنید.
+
+Commit to keep them.
+برای نگه داشتن آن‌ها «ثبت» کنید.
+
 Compared with: nothing (the first submission)\n
 در مقایسه با: هیچ (نخستین ارائه)\n
 
@@ -51864,8 +51927,29 @@ Display: Projects
 Display: Resource Curves
 نمایش: منحنی‌های منابع
 
+F10 commits them together.
+F10 آن‌ها را با هم ثبت می‌کند.
+
+F9 recalculates and F10 commits
+F9 دوباره محاسبه و F10 ثبت می‌کند
+
+F9 recalculates and your work is kept in this browser
+F9 دوباره محاسبه می‌کند و کار شما در این مرورگر نگه داشته می‌شود
+
+F9 recalculates; F10 commits.
+F9 دوباره محاسبه می‌کند؛ F10 ثبت می‌کند.
+
+F9 recalculates; your work is kept in this browser.
+F9 دوباره محاسبه می‌کند؛ کار شما در این مرورگر نگه داشته می‌شود.
+
 Held by
 در اختیار
+
+It is kept in this browser.
+در این مرورگر نگه داشته می‌شود.
+
+It is kept in this browser;
+در این مرورگر نگه داشته می‌شود؛
 
 No {}
 بدون {}
@@ -51896,6 +51980,33 @@ Project Forecast Start Date
 
 Project: {} {}\n
 پروژه: {} {}\n
+
+Resource calendar {}: base calendar {} is missing
+تقویم منبع {}: تقویم پایه {} وجود ندارد
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+تقویم منبع {}: تقویم پایه آن {} تقویم پایه فایل نیست
+
+Resource {} ({}): calendar {} is not a calendar of the file
+منبع {} ({}): تقویم {} تقویم فایل نیست
+
+Review Status, then F10 commits the results.
+وضعیت را بازبینی کنید، سپس F10 نتایج را ثبت می‌کند.
+
+Review Status; the results are kept in this browser.
+وضعیت را بازبینی کنید؛ نتایج در این مرورگر نگه داشته می‌شوند.
+
+Review it, then Commit saves it;
+آن را بازبینی کنید، سپس «ثبت» آن را ذخیره می‌کند؛
+
+Review it, then Commit saves.
+آن را بازبینی کنید، سپس «ثبت» ذخیره می‌کند.
+
+Review it; it is kept in this browser;
+آن را بازبینی کنید؛ در این مرورگر نگه داشته می‌شود؛
+
+Review it; the change is kept in this browser.
+آن را بازبینی کنید؛ تغییر در این مرورگر نگه داشته می‌شود.
 
 SAM Sign-In
 ورود به SAM
@@ -51932,6 +52043,18 @@ The SAM sign-in request stopped.
 
 The XER file for project {} is attached.\n\n
 فایل XER پروژه {} پیوست است.\n\n
+
+The change is kept in this browser
+تغییر در این مرورگر نگه داشته می‌شود
+
+The project is kept in this browser.
+پروژه در این مرورگر نگه داشته می‌شود.
+
+They are kept in this browser.
+آن‌ها در این مرورگر نگه داشته می‌شوند.
+
+They are kept in this browser;
+آن‌ها در این مرورگر نگه داشته می‌شوند؛
 
 This report's definition is not available yet
 تعریف این گزارش هنوز در دسترس نیست
@@ -51975,17 +52098,5 @@ the published 14-point standard
 {} was downloaded.
 {} دانلود شد.
 
-The Submission Pack holds SAM's own reports.
-بسته ارائه گزارش‌های خود SAM را در بر دارد.
-
-Made for {}
-ساخته‌شده برای {}
-
-Run asks where to save the .{} file.
-اجرا می‌پرسد فایل .{} کجا ذخیره شود.
-
-Handed in. The page you came from has your schedule.
-تحویل شد. صفحه‌ای که از آن آمدید برنامه شما را دارد.
-
-The page you came from is closed. Open the exercise there again.
-صفحه‌ای که از آن آمدید بسته است. تمرین را دوباره در آن صفحه باز کنید.
+{}: the analysis is ready and {}.
+{}: تحلیل آماده است و {}.

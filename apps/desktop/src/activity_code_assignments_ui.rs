@@ -167,7 +167,7 @@ impl App {
         });
         // An empty table is the standard "no codes assigned". Assign opens the standard Assign Activity Codes window for this activity
         //; Remove takes the picked row's value off at once (Undo restores).
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add(crate::kit::cmd("Assign")).clicked() {
                 self.open_assign_activity_codes(vec![activity.to_owned()]);
             }
@@ -302,7 +302,7 @@ impl App {
         crate::kit::rule(ui);
         if draft.discard {
             ui.colored_label(COPPER_TEXT, tr("Discard this unsaved code assignment?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Discard assignment draft")).clicked() {
                     close = true;
                 }
@@ -312,7 +312,7 @@ impl App {
             });
         } else {
             let mut apply = false;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = if draft.clear {
                     "Confirm clear"
                 } else if draft.original.is_some() {

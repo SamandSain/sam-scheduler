@@ -98,7 +98,7 @@ impl Draft {
 fn text(ui: &mut egui::Ui, label: &str, value: &mut String, enabled: bool) {
     let l = ui.label(told(label));
     ui.add_enabled_ui(enabled, |ui| {
-        ui.add_sized([310., 24.], egui::TextEdit::singleline(value))
+        ui.add_sized([crate::kit::within(ui, 310.), 24.], egui::TextEdit::singleline(value))
     })
 .inner
 .labelled_by(l.id);
@@ -152,7 +152,7 @@ impl App {
         if let Err(e) = &support {
             ui.colored_label(CRITICAL, told(e));
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(support.is_ok(), crate::kit::cmd("Add")).clicked() {
                 self.open_dialog(Dialog::Expense { draft: Box::new(Draft::new(activity.into(), None)) });
             }
@@ -173,7 +173,7 @@ impl App {
                     let cost = |m: Option<&Money>| crate::rate_display::money_or(m, "");
                     let item = format!("{} | {}", r.id, r.name);
                     let fill = crate::file_grid::RowFill::begin(ui);
-                    let resp = ui.horizontal(|ui| {
+                    let resp = crate::kit::row(ui, |ui| {
                         let resp = fill.cell(ui, picked.as_deref() == Some(r.id.as_str()), item);
                         if ui.add_enabled(support.is_ok(), egui::Button::new(trs(format!("Edit {}…", r.id)))).clicked() {
                             self.open_dialog(Dialog::Expense { draft: Box::new(Draft::new(activity.into(), Some(r))) });
@@ -235,7 +235,7 @@ impl App {
                             let rows =
                                 sam_domain::expense_categories::recognized_rows(s.document());
                             egui::ComboBox::from_id_salt("expense-category")
-.width(310.)
+.width(crate::kit::within(ui, 310.))
 .selected_text(word(crate::expense_categories::label(
                                     s.document(),
                                     d.fields.category.as_ref(),
@@ -271,7 +271,7 @@ impl App {
                                 crate::cost_accounts::merged_rows(&workspace_accounts, &own).into_iter().map(|(_, a)| a).collect::<Vec<_>>()
                             });
                             egui::ComboBox::from_id_salt("expense-cost-account")
-.width(310.)
+.width(crate::kit::within(ui, 310.))
 .selected_text(word(crate::cost_accounts::label_with(
                                     s.document(),
                                     &workspace_accounts,
@@ -302,7 +302,7 @@ impl App {
                         }
                         let label = ui.label(tr("Accrual type"));
                         egui::ComboBox::from_id_salt("expense-accrual-type")
-.width(310.)
+.width(crate::kit::within(ui, 310.))
 .selected_text(
                                 told(d.fields
 .accrual_type
@@ -346,7 +346,7 @@ impl App {
         let (mut close, mut outcome) = (false, None);
         if d.discard {
             ui.colored_label(COPPER_TEXT, tr("Discard this unsaved expense draft?"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Discard draft")).clicked() {
                     close = true;
                 }
@@ -355,7 +355,7 @@ impl App {
                 }
             });
         } else {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui
 .button(if d.replace {
                         tr("Replace expense")
@@ -489,7 +489,7 @@ impl App {
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New expense report path", f32::INFINITY).labelled_by(l.id);
         ui.small(tr("JSON includes every activity row and the inputs behind it. An existing file is never overwritten."));
         let (mut close, mut outcome) = (false, None);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(valid.is_ok(), crate::kit::cmd("Export expenses"))
 .clicked()

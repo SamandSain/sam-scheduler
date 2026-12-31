@@ -5,15 +5,17 @@
 use crate::{Result, activity_network::Change, editing_batches::{Before, NewActivity}};
 use chrono::{Days, NaiveDate};
 use sam_domain::{schedule::{Calendar, Hours, SignedHours}, workspace::ProjectDocument};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// The most rows one paste adds, so a whole sheet marked by mistake does not become a project.
 pub const MOST_ROWS: usize = 2_000;
-const MOST_COLUMNS: usize = 60;
+pub(crate) const MOST_COLUMNS: usize = 60;
 const DAY: &str = "%Y-%m-%d";
 
 /// What a column holds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Kind { Unused, Number, Id, Name, Duration, Predecessors, Start, Finish }
 
 impl Kind {
@@ -28,7 +30,8 @@ impl Kind {
 }
 
 /// What a plain number in the Duration column counts.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Unit { Hours, Days, Weeks }
 
 /// One copied row that holds something. `at` is its place in what was copied, empty rows counted, because people name rows by
@@ -84,6 +87,12 @@ impl Pasted {
     /// What SAM takes the columns for: by their headings, and where there are none by what stands in them. `day_first` is how the
     /// person writes dates, for the ones that could be read both ways.
     pub fn guess(&self, day_first: bool) -> Reading {
+        let all = self.told(day_first);
+        Reading { kinds: used(all.kinds), ..all }
+    }
+
+    /// `guess`, with the dates SAM has no use for too: what a person starts from who says it themselves.
+    pub(crate) fn told(&self, day_first: bool) -> Reading {
         let named: Vec<Option<(Kind, Option<Unit>)>> = self.lines[0].cells.iter().map(|cell| heading(cell)).collect();
         // One word that is a heading somewhere can also be an activity's name, so a row of headings has two, or is all there is.
         let filled = self.lines[0].cells.iter().filter(|cell| !cell.is_empty()).count();
@@ -134,15 +143,30 @@ impl Pasted {
                 if free(&kinds, Kind::Id) && each.len() == cells.len() && cells.iter().all(|cell| (1..=20).contains(&cell.chars().count()) && !cell.contains(' ') && cell.chars().any(|c| c.is_ascii_digit())) { kinds[n] = Kind::Id; }
             }
         }
-        // Dates follow from durations and links. They are used only where those are missing.
-        let (long, linked) = (kinds.contains(&Kind::Duration), kinds.contains(&Kind::Predecessors));
-        let whole = kinds.contains(&Kind::Start) && kinds.contains(&Kind::Finish);
-        for kind in &mut kinds {
-            if *kind == Kind::Finish && (long || !whole) || *kind == Kind::Start && linked && (long || !whole) { *kind = Kind::Unused; }
-        }
         let unit = unit.unwrap_or(Unit::Days);
         let day_first = self.day_first(&kinds, headings).unwrap_or(day_first);
         Reading { kinds, headings, unit, day_first }
+    }
+
+    /// Rows under headings SAM has few words for or none: a word it knows counts, and for the other columns what stands in them. A column that
+    /// numbers the rows is no duration.
+    pub(crate) fn told_below(&self, day_first: bool) -> Reading {
+        let below = Self { lines: self.lines[1..].to_vec(), columns: self.columns };
+        let mut reading = below.told(day_first);
+        let long = reading.kinds.contains(&Kind::Duration);
+        for (n, cell) in self.lines[0].cells.iter().enumerate() {
+            let Some((kind, unit)) = heading(cell) else { continue };
+            for other in &mut reading.kinds { if *other == kind { *other = Kind::Unused; } }
+            reading.kinds[n] = kind;
+            if let Some(unit) = unit { reading.unit = unit; }
+        }
+        if let Some(n) = reading.kinds.iter().position(|kind| *kind == Kind::Duration) && !reading.kinds.contains(&Kind::Number) && counts(below.column(n, false)) { reading.kinds[n] = Kind::Number; }
+        if long && !reading.kinds.contains(&Kind::Duration) {
+            let numbers = |n: usize| { let mut cells = below.column(n, false).filter(|cell| !cell.is_empty()).peekable(); cells.peek().is_some() && cells.all(|cell| span(cell, 1., 1., 1., 1.).is_some()) };
+            if let Some(n) = (0..self.columns).find(|n| matches!(reading.kinds[*n], Kind::Unused | Kind::Id) && heading(&self.lines[0].cells[*n]).is_none() && numbers(*n)) { reading.kinds[n] = Kind::Duration; }
+        }
+        reading.headings = true;
+        reading
     }
 
     /// What the headings say each column is, all of them, the ones `guess` has no use for too.
@@ -163,26 +187,65 @@ impl Pasted {
     /// Whether dates here have the day first, as the dates say themselves.
     pub(crate) fn days_first(&self) -> Option<bool> { self.day_first(&self.headed(), true) }
 
-    /// The dates each row has under headings for them, by its place, whether or not they were used.
-    pub(crate) fn dates(&self, reading: &Reading) -> Vec<(usize, Option<NaiveDate>, Option<NaiveDate>)> {
-        let kinds = self.headed();
+    /// The dates each row has in the columns that hold them (`told`), by its place, whether or not they were used.
+    pub(crate) fn dates(&self, kinds: &[Kind], reading: &Reading) -> Vec<(usize, Option<NaiveDate>, Option<NaiveDate>)> {
         let [start, finish] = [Kind::Start, Kind::Finish].map(|kind| kinds.iter().position(|k| *k == kind));
-        self.lines.iter().skip(1).map(|line| { let of = |column: Option<usize>| column.and_then(|n| day(&line.cells[n], reading.day_first)); (line.at, of(start), of(finish)) }).collect()
+        self.lines.iter().skip(usize::from(reading.headings)).map(|line| { let of = |column: Option<usize>| column.and_then(|n| day(&line.cells[n], reading.day_first)); (line.at, of(start), of(finish)) }).collect()
     }
 
     /// Whether the dates say themselves which number is the day: one of them is over twelve.
-    fn day_first(&self, kinds: &[Kind], headings: bool) -> Option<bool> {
-        for (n, _) in kinds.iter().enumerate().filter(|(_, kind)| matches!(kind, Kind::Start | Kind::Finish)) {
-            for cell in self.column(n, headings) {
-                let parts = date_parts(cell);
-                let [Ok(a), Ok(b), Ok(_)] = [0, 1, 2].map(|n| parts.get(n).map_or(Err(()), |part| part.parse::<u32>().map_err(|_| ()))) else { continue };
-                if a > 31 { continue; }
-                if a > 12 { return Some(true); }
-                if b > 12 { return Some(false); }
-                if cell.contains('.') { return Some(true); }
+    pub(crate) fn day_first(&self, kinds: &[Kind], headings: bool) -> Option<bool> {
+        kinds.iter().enumerate().filter(|(_, kind)| matches!(kind, Kind::Start | Kind::Finish)).find_map(|(n, _)| self.days(n, headings).1)
+    }
+
+    /// Which way dates are meant that can all be read both ways: the way in which each start fits what comes before it and each row its own
+    /// length, and where nothing tells that, the way in which they lie closer together. The other way moves work by months. None: both fit alike.
+    pub(crate) fn day_first_by_fit(&self, doc: &ProjectDocument, reading: &Reading) -> Option<bool> {
+        const DAY_MINUTES: i64 = 480;
+        let [day, month] = [true, false].map(|day_first| {
+            let reading = Reading { day_first, ..reading.clone() };
+            let dates: HashMap<usize, (Option<NaiveDate>, Option<NaiveDate>)> = self.dates(&reading.kinds, &reading).into_iter().map(|(line, start, finish)| (line, (start, finish))).collect();
+            let all = || dates.values().flat_map(|(start, finish)| [*start, *finish]).flatten();
+            let span = (all().max()? - all().min()?).num_days();
+            let (mut told, mut misfit) = (0, 0);
+            let calendar = &doc.input.calendar;
+            // The work between two days against what it should be; a day that lies before the one it follows is as wrong as it is early.
+            let mut hold = |from: NaiveDate, until: NaiveDate, should: i64| {
+                told += 1;
+                misfit += if until < from { (from - until).num_days() * DAY_MINUTES + should } else { (working(calendar, from, until).unwrap_or(0) - should).abs() };
+            };
+            let plan = self.plan(doc, &reading).ok()?;
+            let rows: HashMap<&str, &Row> = plan.rows.iter().map(|row| (row.id.as_str(), row)).collect();
+            for row in &plan.rows {
+                let Some((Some(start), finish)) = dates.get(&row.line).copied() else { continue };
+                let length = i64::from(row.duration.minutes());
+                if let Some(finish) = finish && !row.usual && reading.kinds.contains(&Kind::Duration) { hold(start, finish, length); }
+                for link in row.links.iter().filter(|link| link.kind == "FS" && link.lag.minutes() == 0) {
+                    let Some(before) = rows.get(link.from.as_str()).filter(|before| !before.usual) else { continue };
+                    let (Some((Some(from), _)), Some(eve)) = (dates.get(&before.line).copied(), start.pred_opt()) else { continue };
+                    hold(from, eve, i64::from(before.duration.minutes()));
+                }
             }
+            Some((told, misfit, span))
+        });
+        let (day, month) = (day?, month?);
+        if day.0.max(month.0) > 0 && day.1 != month.1 { return Some(day.1 < month.1); }
+        (day.2 != month.2).then_some(day.2 < month.2)
+    }
+
+    /// The dates of a column: one that can be read both ways, and whether the day stands first, where one of them says so.
+    pub(crate) fn days(&self, n: usize, headings: bool) -> (Option<&str>, Option<bool>) {
+        let mut either = None;
+        for cell in self.column(n, headings) {
+            let parts = date_parts(cell);
+            let [Ok(a), Ok(b), Ok(_)] = [0, 1, 2].map(|n| parts.get(n).map_or(Err(()), |part| part.parse::<u32>().map_err(|_| ()))) else { continue };
+            if a > 31 { continue; }
+            if a > 12 { return (either, Some(true)); }
+            if b > 12 { return (either, Some(false)); }
+            if cell.contains('.') { return (either, Some(true)); }
+            if a != b && either.is_none() { either = Some(cell); }
         }
-        None
+        (either, None)
     }
 
     /// The activities these rows would add to `doc`, read as `reading` says.
@@ -302,6 +365,16 @@ impl Plan {
     pub fn links(&self) -> usize { self.rows.iter().map(|row| row.links.len()).sum() }
     pub fn renumbered(&self) -> usize { self.rows.iter().filter(|row| row.renumbered.is_some()).count() }
     pub fn unread(&self) -> usize { self.rows.iter().map(|row| row.problems.len()).sum() }
+}
+
+/// Dates follow from durations and links. They are used only where those are missing.
+pub(crate) fn used(mut kinds: Vec<Kind>) -> Vec<Kind> {
+    let (long, linked) = (kinds.contains(&Kind::Duration), kinds.contains(&Kind::Predecessors));
+    let whole = kinds.contains(&Kind::Start) && kinds.contains(&Kind::Finish);
+    for kind in &mut kinds {
+        if *kind == Kind::Finish && (long || !whole) || *kind == Kind::Start && linked && (long || !whole) { *kind = Kind::Unused; }
+    }
+    kinds
 }
 
 /// New Activity IDs in the project's own sequence, and the ones the rows bring.

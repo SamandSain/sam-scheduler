@@ -71,7 +71,7 @@ impl SendProject {
         ui.checkbox(&mut self.how_to_open, tr("Say in the email how to look at the file without SAM"));
         if let Some(status) = &self.status { ui.label(told(status.as_str())); }
         let mut close = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Create Email"), crate::kit::cmd("Create Email")).clicked() { outcome = Some(self.create(app)); }
             if crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked() { close = true; }
         });

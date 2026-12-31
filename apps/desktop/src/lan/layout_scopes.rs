@@ -305,7 +305,7 @@ impl Panel {
         crate::dialogs::text_field(ui, "File path", &mut self.file_path);
         if admin {
             ui.strong(tr("Save the editor's layout, or import a file"));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(&mut self.scope, Scope::Global, tr("All users"));
                 ui.radio_value(&mut self.scope, Scope::Account, tr("One user"));
             });
@@ -347,7 +347,7 @@ impl Panel {
             });
             let mut approve = false;
             let mut cancel = false;
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 approve = ui.add_enabled(!self.busy(), egui::Button::new(tr("Approve and save"))).clicked();
                 cancel = ui.button(tr("Cancel review")).clicked();
             });
@@ -367,7 +367,7 @@ impl Panel {
             ui.small(told(notice));
         }
         ui.separator();
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.button(tr("Reload layouts")).clicked() && !self.busy() {
                 self.refresh(&ctx, client.clone());
             }

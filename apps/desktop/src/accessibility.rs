@@ -58,10 +58,20 @@ pub fn load(dir: &Path) -> Settings {
 
 fn known(code: &str) -> Option<&'static str> { crate::lang::LANGUAGES.iter().find(|l| l.code == code).map(|l| l.code) }
 
+/// The language a link asks for, `/try/?lang=fa&open=...`: whoever comes from a page in Persian reads SAM in Persian too, though their browser
+/// is in English (31 Dec 2026). A choice made in SAM before goes first, and the link's is not kept.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn asked_in(search: &str) -> Option<&'static str> {
+    let asked = search.trim_start_matches('?').split('&').find_map(|part| part.strip_prefix("lang="))?;
+    let found = crate::lang::for_locale(asked);
+    (found != crate::lang::ENGLISH || asked.to_ascii_lowercase().starts_with("en")).then_some(found.code)
+}
+
 /// The language chosen before any workspace is open, or the computer's own. Called once, when the program starts.
 pub fn start_language(ctx: Option<&egui::Context>) {
     #[cfg(target_arch = "wasm32")]
-    let chosen = crate::browser_storage::get("language").as_deref().and_then(known);
+    let chosen = crate::browser_storage::get("language").as_deref().and_then(known)
+.or_else(|| web_sys::window().and_then(|w| w.location().search().ok()).as_deref().and_then(asked_in));
     #[cfg(not(target_arch = "wasm32"))]
     let chosen = crate::kept_choices::of_the_person(FILE).and_then(|v| v.get("language").and_then(serde_json::Value::as_str).and_then(known));
     let code = chosen.unwrap_or_else(|| sys_locale::get_locale().map_or(crate::lang::ENGLISH, |l| crate::lang::for_locale(&l)).code);
@@ -172,6 +182,14 @@ fn contrast(ctx: &egui::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_link_may_ask_for_a_language() {
+        for (search, code) in [("?lang=fa&open=/assets/templates/a.xer", Some("fa")), ("?open=/assets/a.mpp&lang=pt", Some("pt-BR")), ("?lang=es", Some("es")), ("?lang=PT-br", Some("pt-BR")), ("?lang=en", Some("en")),
+            ("", None), ("?open=/assets/a.xer", None), ("?lang=", None), ("?lang=xx", None), ("?language=fa", None)] {
+            assert_eq!(asked_in(search), code, "{search}");
+        }
+    }
 
     #[test]
     fn steps_stop_at_both_ends() {

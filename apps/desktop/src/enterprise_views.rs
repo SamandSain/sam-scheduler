@@ -254,10 +254,10 @@ impl App {
         let items = self.projects.items.clone();
         let mut node: String = ui.data(|d| d.get_temp::<String>(key)).filter(|id| items.iter().any(|r| &r.id == id)).or_else(|| items.first().map(|r| r.id.clone())).unwrap_or_default();
         let height = ui.available_height().max(200.);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             // Left: Display: Projects over the EPS tree.
             ui.allocate_ui_with_layout(egui::vec2(290., height), egui::Layout::top_down(egui::Align::Min), |ui| {
-                ui.set_width(290.);
+                crate::kit::set_width(ui, 290.);
                 crate::kit::display_caption(ui, "Projects");
                 egui::ScrollArea::both().id_salt("tracking-eps").auto_shrink([false, false]).show(ui, |ui| {
                     crate::layout::table_grid("tracking-eps-grid").num_columns(2).striped(true).show(ui, |ui| {
@@ -312,7 +312,7 @@ impl App {
         let names = self.session.as_ref().map(|s| s.tracking_layout_names()).unwrap_or_default();
         let mut chosen: Option<String> = ui.data(|d| d.get_temp::<String>(key)).filter(|n| names.contains(n));
         let mut open_dialog = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let caption = ui.label(tr("Layout Name"));
             let shown = chosen.clone().unwrap_or_else(|| "(Untitled Layout)".to_owned());
             crate::compat_fields::shown_field(ui, &shown, "Layout Name", 160.).labelled_by(caption.id);
@@ -456,7 +456,7 @@ impl App {
             ui.label(tr("Report Scope"));
             ui.end_row();
             crate::compat_fields::shown_field(ui, current.as_ref().map_or("", |r| r.name.as_str()), "Report Name", 360.);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.add_enabled_ui(false, |ui| {
                     egui::ComboBox::from_id_salt("reports-view-scope").selected_text(current.as_ref().map_or("", |r| r.scope.as_str())).show_ui(ui, |_| {}).response.accessible_name(tr("Report Scope"));
                 });
@@ -471,7 +471,7 @@ impl App {
             ui.label(tr("Report Group"));
             ui.label(tr("Last Run Date"));
             ui.end_row();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let group = current.as_ref().map_or(String::new(), |r| r.group.clone());
                 crate::compat_fields::shown_field(ui, &group, "Report Group", 340.);
                 // The standard "..." beside the group; SAM files a report of the open project anew.
@@ -539,7 +539,7 @@ impl App {
             }
             ui.label(tr("File name"));
             crate::file_picker::path_box(ui, &mut draft.path, crate::file_picker::Kind::Save, "File name", 360.);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ok = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), crate::kit::cmd("OK")).clicked();
                 cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
             });

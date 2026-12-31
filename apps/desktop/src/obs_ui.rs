@@ -399,7 +399,7 @@ impl Obs {
         let on = self.selected.is_some();
         let (mut add, mut delete, mut cut, mut copy, mut paste) = (false, false, false, false, false);
         let (mut left, mut right, mut up, mut down) = (false, false, false, false);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
                 let frame = crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(380.);
@@ -447,14 +447,14 @@ impl Obs {
                     crate::list_dialog::tabs(ui, &mut 0, &["General"]);
                     let id = self.selected.clone();
                     let note = id.as_ref().and_then(|id| self.draft.nodes.get(id)).map(|n| n.description.clone()).unwrap_or_default();
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let l = ui.label(tr("OBS Name"));
                         match id.as_ref().and_then(|id| self.draft.nodes.get_mut(id)) {
                             Some(n) => {
-                                ui.add(egui::TextEdit::singleline(&mut n.name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                                ui.add(egui::TextEdit::singleline(&mut n.name).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                             }
                             None => {
-                                ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                                ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                             }
                         }
                     });
@@ -638,7 +638,7 @@ impl Obs {
             }
             let tree = self.draft.tree();
             for (key, name) in self.eps.clone() {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(format!("{name} ({key})"));
                     let current = self.draft.eps_managers.get(&key).cloned();
                     let mut choice = current.clone();
@@ -670,7 +670,7 @@ impl Obs {
         } else if let Some(n) = &self.note {
             ui.label(n);
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let dirty = self.draft != self.saved || !self.removed.is_empty();
             if ui.add_enabled(dirty, crate::kit::cmd("Save")).clicked() {
                 self.save(app);

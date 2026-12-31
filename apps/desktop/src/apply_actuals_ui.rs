@@ -96,11 +96,11 @@ impl App {
         let can_apply = self.can_edit_project();
 
         let (mut apply, mut cancel) = (false, false);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(480.);
+                crate::kit::set_width(ui, 480.);
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(468.);
+                    crate::kit::set_width(ui, 468.);
                     ui.label(tr("Project(s) to be updated:"));
                     egui::ScrollArea::both().id_salt("apply-actuals-projects").max_height(170.).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
@@ -129,11 +129,11 @@ impl App {
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(468.);
+                    crate::kit::set_width(ui, 468.);
                     ui.label(tr("A new data date is used when actuals are applied."));
                     ui.radio_value(&mut draft.same, false, tr("Each project uses its own new data date"));
                     ui.radio_value(&mut draft.same, true, tr("The same new data date is used for all projects"));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.add_space(crate::layout::SP_XL);
                         // With "Each project uses its own new data date" The standard date pane stays enabled while its text and
                         // "..." are greyed (C07 c07-apply-actuals: TCCalendarDBEdit enabled, its TCDBEdit and TBitBtn
@@ -148,7 +148,7 @@ impl App {
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_width(468.);
+                    crate::kit::set_width(ui, 468.);
                     ui.label(tr("When actuals are applied, calculate activity remaining durations:"));
                     // Both choices are live. The 25.12 release gave the same results for "Based on activity duration type" as for
                     // "Always recalculate" on a clean four-duration-type test, so the command

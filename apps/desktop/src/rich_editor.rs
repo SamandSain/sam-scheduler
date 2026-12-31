@@ -220,23 +220,23 @@ pub fn show(ui: &mut egui::Ui, id_salt: &str, state: &mut EditorState, text: &mu
             }
         }
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let link = ui.label(tr("Link address"));
-        ui.add(egui::TextEdit::singleline(&mut state.link_url).hint_text(tr("https://")).desired_width(crate::layout::W_MEDIUM)).labelled_by(link.id);
+        ui.add(egui::TextEdit::singleline(&mut state.link_url).hint_text(tr("https://")).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(link.id);
         if ui.small_button(tr("Insert link")).clicked() && !state.link_url.trim().is_empty() {
             pending = Some(Format::Link(state.link_url.trim().to_owned()));
         }
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let src = ui.label(tr("Image address"));
-        ui.add(egui::TextEdit::singleline(&mut state.image_src).hint_text(tr("https://")).desired_width(crate::layout::W_MEDIUM)).labelled_by(src.id);
+        ui.add(egui::TextEdit::singleline(&mut state.image_src).hint_text(tr("https://")).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(src.id);
         let alt = ui.label(tr("Description"));
-        ui.add(egui::TextEdit::singleline(&mut state.image_alt).desired_width(crate::layout::W_MEDIUM)).labelled_by(alt.id);
+        ui.add(egui::TextEdit::singleline(&mut state.image_alt).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(alt.id);
         if ui.small_button(tr("Insert image")).clicked() && !state.image_src.trim().is_empty() {
             pending = Some(Format::Image { src: state.image_src.trim().to_owned(), alt: state.image_alt.trim().to_owned() });
         }
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let (mut r, mut c) = (state.rows(), state.cols());
         let rows_label = ui.label(tr("Table rows"));
         ui.add(egui::DragValue::new(&mut r).range(1..=20)).labelled_by(rows_label.id);
@@ -249,7 +249,7 @@ pub fn show(ui: &mut egui::Ui, id_salt: &str, state: &mut EditorState, text: &mu
         }
     });
     let mut changed = false;
-    let output = egui::TextEdit::multiline(text).id(id).desired_rows(rows).desired_width(480.0).code_editor().show(ui);
+    let output = egui::TextEdit::multiline(text).id(id).desired_rows(rows).desired_width(crate::kit::within(ui, 480.0)).code_editor().show(ui);
     // The text box is named for assistive technology (and for a test that looks it up).
     output.response.clone().widget_info(|| egui::WidgetInfo::labeled(egui::Role::MultilineTextInput, true, tr("HTML note text")));
     changed |= output.response.changed();

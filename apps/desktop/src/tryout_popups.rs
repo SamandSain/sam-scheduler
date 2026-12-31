@@ -53,7 +53,7 @@ pub(crate) fn in_canada(zone: &str, languages: &[String]) -> bool {
     zone.starts_with("Canada/") || zone.strip_prefix("America/").is_some_and(|city| CANADA.split(' ').any(|z| z == city)) || languages.iter().any(|l| l.to_ascii_uppercase().ends_with("-CA"))
 }
 
-/// The words for a pop-up: `Save`, `Replace`, or a locked feature named by `what` ("Opening a shared project").
+/// The words for a pop-up (`what` is said in the language spoken already, because what stands in a sentence's place stays as it is): `Save`, `Replace`, or a locked feature named by `what` ("Opening a shared project").
 pub(crate) fn words(kind: Kind<'_>) -> Words {
     let price = from_price(here());
     match kind {
@@ -86,7 +86,7 @@ pub(crate) fn words(kind: Kind<'_>) -> Words {
             dismiss: "Close",
         },
         Kind::Full(what) => Words {
-            title: format!("{what} comes with the full SAM"),
+            title: format!("{} comes with the full SAM", crate::lang::tr(what)),
             lead: "Have it in SAM Cloud, or free on your own computer.",
             actions: vec![
                 (Action::Cloud, "Get SAM Cloud", format!("Your projects on any computer, backed up every night. From {price} a month.")),
@@ -95,13 +95,13 @@ pub(crate) fn words(kind: Kind<'_>) -> Words {
             dismiss: "Close",
         },
         Kind::App(what) => Words {
-            title: format!("{what} comes with the app"),
+            title: format!("{} comes with the app", crate::lang::tr(what)),
             lead: "Install SAM to use this feature on your computer.",
             actions: vec![(Action::Install, "Install for free", "Windows and Mac, free.".into())],
             dismiss: "Close",
         },
         Kind::Cloud(what) => Words {
-            title: format!("{what} comes with SAM Cloud"),
+            title: format!("{} comes with SAM Cloud", crate::lang::tr(what)),
             lead: "One place for your schedules, your team and your settings.",
             actions: vec![(Action::Cloud, "Get SAM Cloud", format!("For one person or a whole team. From {price} a month."))],
             dismiss: "Close",
@@ -384,7 +384,7 @@ mod web {
         // A phone is narrower than the card.
         let width = WIDTH.min(ctx.content_rect().width() - 20.);
         let modal = egui::Modal::new(egui::Id::new("sam-tryout-popup")).frame(card).show(ctx, |ui| {
-            ui.set_width(width);
+            crate::kit::set_width(ui, width);
             ui.spacing_mut().item_spacing = Vec2::new(0., 0.);
             // The navy header with SAM's mark, the title and the lead line.
             let title_galley = ui.painter().layout(crate::lang::trs(words.title.clone()), crate::theme::semibold(19.), Color32::WHITE, width - 110.);

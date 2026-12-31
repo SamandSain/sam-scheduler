@@ -419,7 +419,7 @@ impl Held {
     }
 
     fn choose(&mut self, ui: &mut egui::Ui, id: &str, server: bool) {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(trs(if server { format!("{id} is already on the server") } else { format!("{id} is already in this workspace") }));
             egui::ComboBox::from_id_salt("import-held").selected_text(if self.as_copy { tr("Add as copy") } else { tr("Replace Project") }).show_ui(ui, |ui| {
                 ui.selectable_value(&mut self.as_copy, false, tr("Replace Project"));
@@ -812,7 +812,7 @@ impl Page {
             let types = msp_types(self.direction);
             let version = (self.direction == Direction::Export && self.format == Format::MspXml).then_some(self.msp_version);
             let mut chosen = (self.format, version);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Type"));
                 let shown = types.iter().find(|(_, f, v)| (*f, *v) == chosen).map_or("", |(name, _, _)| *name);
                 egui::ComboBox::from_id_salt("msp-type").selected_text(word(shown)).show_ui(ui, |ui| {
@@ -862,10 +862,10 @@ impl Page {
                                 let one = |text: &String| if hours { crate::gantt::display_date_time(text, false) } else { crate::gantt::display_date(text, false) };
                                 format!("{} – {}", one(start), one(finish))
                             };
-                            let row = |ui: &mut egui::Ui, cells: [String; 3], strong: bool| ui.horizontal(|ui| for (cell, width) in cells.into_iter().zip(WIDTHS) {
+                            let row = |ui: &mut egui::Ui, cells: [String; 3], strong: bool| crate::kit::row(ui, |ui| for (cell, width) in cells.into_iter().zip(WIDTHS) {
                                 let text = egui::RichText::new(cell);
                                 ui.allocate_ui_with_layout(egui::vec2(width, ui.text_style_height(&egui::TextStyle::Body)), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                                    ui.set_min_width(width);
+                                    crate::kit::set_min_width(ui, width);
                                     ui.add(egui::Label::new(if strong { text.strong() } else { text }).truncate());
                                 });
                             }).response;

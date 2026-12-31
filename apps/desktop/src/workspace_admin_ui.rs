@@ -97,7 +97,7 @@ impl WorkspaceAdmin {
                 crate::theme::strong(ui, tr("Rotated backups"));
                 ui.label(tr("Folder"));
                 crate::file_picker::path_box(ui, &mut self.rotate_folder, crate::file_picker::Kind::Folder, "Backup folder", f32::INFINITY);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("Keep"));
                     ui.add(egui::TextEdit::singleline(&mut self.keep).desired_width(40.)).accessible_name(tr("Keep"));
                     ui.label(tr("backups"));
@@ -148,7 +148,7 @@ impl WorkspaceAdmin {
             ui.label(tr("No workspaces opened yet."));
         }
         for path in recents {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(path.display().to_string());
                 if ui.small_button(tr("Open")).clicked() { open_recent = Some(path.clone()); }
             });

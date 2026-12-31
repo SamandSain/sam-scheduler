@@ -35,7 +35,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Vec<Command>, bool) {
     crate::theme::heading(ui, "Assignment Pricing");
     ui.label(trs(format!("Activity {} / Resource {}", d.activity_id, d.resource_id)));
     ui.small(tr("The price type picks which of the resource's prices applies to this assignment each working hour. An override price replaces the rates on every date. An empty price type means unknown, not zero."));
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         // The standard Rate Type list: Admin Preferences' five titles, Price / Unit to Price / Unit5 by default.
         let titles = crate::rate_display::rate_types();
         let title = |t: u8| titles.get(usize::from(t.clamp(1, 5)) - 1).cloned().unwrap_or_default();
@@ -51,7 +51,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Vec<Command>, bool) {
 .labelled_by(label.id);
     });
     // The standard Rate Source.
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.label(tr("Rate Source"));
         ui.selectable_value(&mut d.source, RateSource::Resource, tr("Resource"));
         ui.add_enabled_ui(!d.roles.is_empty(), |ui| ui.selectable_value(&mut d.source, RateSource::Role, tr("Role")))
@@ -61,7 +61,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Vec<Command>, bool) {
     });
     d.override_on = d.source == RateSource::Override;
     if d.source == RateSource::Role {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Role"));
             let shown = d.roles.iter().find(|(id, _)| *id == d.role).map_or_else(|| "Choose a role".to_owned(), |(id, name)| format!("{id} | {name}"));
             egui::ComboBox::from_id_salt("assignment-rate-role")
@@ -77,15 +77,15 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Vec<Command>, bool) {
         ui.small(tr("The role's dated prices price this assignment, never the resource's."));
     }
     ui.add_enabled_ui(d.override_on, |ui| {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let currency = ui.label(tr("Currency"));
             ui.add_sized([70., 24.], egui::TextEdit::singleline(&mut d.currency)).labelled_by(currency.id);
             let amount = ui.label(tr("Override price per hour"));
-            ui.add_sized([120., 24.], egui::TextEdit::singleline(&mut d.amount)).labelled_by(amount.id);
+            ui.add_sized([crate::kit::within(ui, 120.), 24.], egui::TextEdit::singleline(&mut d.amount)).labelled_by(amount.id);
         });
     });
     crate::kit::rule(ui);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let factor = ui.label(tr("Overtime factor"));
         ui.add_sized([80., 24.], egui::TextEdit::singleline(&mut d.factor)).labelled_by(factor.id);
         let hours = ui.label(tr("Actual overtime hours"));
@@ -93,7 +93,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Vec<Command>, bool) {
     });
     ui.small(tr("Overtime cost = overtime hours x the average daily price over the actual period x the overtime factor. A blank factor gives no overtime cost. Recalculate Assignment Costs copies the resource's factor here. Leave a box empty to clear it."));
     let (mut commands, mut cancel) = (Vec::new(), false);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui.add(crate::kit::cmd("Apply")).clicked() {
             let blank = |s: &str| s.trim().is_empty();
             commands.push(Command::SetAssignmentPricing {

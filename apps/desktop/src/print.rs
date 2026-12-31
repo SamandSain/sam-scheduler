@@ -2108,9 +2108,9 @@ pub(crate) fn printer_outcome(result: Result<Option<usize>, String>) -> (bool, O
 /// A Page Setup timescale date box: empty for the printed activities' own dates, else a date or a relative date.
 pub(crate) fn timescale_box(ui: &mut egui::Ui, label: &str, value: &mut Option<String>) {
     let mut text = value.clone().unwrap_or_default();
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let caption = ui.label(format!("{}:", told(label)));
-        ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_MEDIUM).hint_text(if label.contains("Start") { tr("earliest start") } else { tr("latest finish") }))
+        ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).hint_text(if label.contains("Start") { tr("earliest start") } else { tr("latest finish") }))
 .labelled_by(caption.id)
 .on_hover_text(tr("YYYY-MM-DD, or PS, PF, DD, CD, CW or CM. Empty: the earliest start or latest finish of the activities printed."));
     });
@@ -2224,16 +2224,16 @@ impl App {
         // r18: the same captioned boxes and radio buttons as Page Setup (the options were toggle buttons, the paper's caption
         // after its box and the margins a button reading "12.7 mm margins").
         crate::layout::section(ui, "Orientation", |ui| {
-            ui.set_min_width(380.);
-            ui.horizontal(|ui| {
+            crate::kit::set_min_width(ui, 380.);
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(&mut setup.landscape, false, tr("Portrait"));
                 ui.radio_value(&mut setup.landscape, true, tr("Landscape"));
             });
         });
         crate::layout::section(ui, "Paper", |ui| {
-            ui.set_min_width(380.);
+            crate::kit::set_min_width(ui, 380.);
             // Window rule 9: on the window's columns, as the Scaling rows below.
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = crate::kit::label_cell(ui, "Paper size:");
                 egui::ComboBox::from_id_salt("print-paper").selected_text(told(setup.paper.label())).show_ui(ui, |ui| {
                     for paper in Paper::ALL {
@@ -2241,23 +2241,23 @@ impl App {
                     }
                 }).response.labelled_by(caption.id);
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let margins = crate::kit::label_cell(ui, "Margins:");
                 crate::kit::align_cell(ui, 1, |ui| ui.add(egui::DragValue::new(&mut setup.margin_mm).range(5.0..=50.0).suffix(" mm")).labelled_by(margins.id));
             });
         });
         crate::layout::section(ui, "Scaling", |ui| {
-            ui.set_min_width(380.);
+            crate::kit::set_min_width(ui, 380.);
             crate::planner_print::scaling(ui, setup, true)
         });
         crate::layout::section(ui, "Print", |ui| {
-            ui.set_min_width(380.);
-            ui.horizontal(|ui| {
+            crate::kit::set_min_width(ui, 380.);
+            crate::kit::row(ui, |ui| {
                 ui.radio_value(&mut setup.part, Part::TableAndChart, tr("Table and chart"));
                 ui.radio_value(&mut setup.part, Part::TableOnly, tr("Table only"));
                 ui.radio_value(&mut setup.part, Part::ChartOnly, tr("Chart only"));
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Page order:"));
                 ui.radio_value(&mut setup.order, Order::DownThenOver, tr("Down, then over"));
                 ui.radio_value(&mut setup.order, Order::OverThenDown, tr("Over, then down"));

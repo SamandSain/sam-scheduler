@@ -27,19 +27,19 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         "Add Resource"
     });
     crate::theme::strong(ui, tr("General"));
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let label = ui.label(tr("Resource ID"));
         // The 25.12 release help, "General tab - Resource Details": "You can type a new ID".
-        ui.add(egui::TextEdit::singleline(&mut d.id).desired_width(crate::layout::W_LONG))
+        ui.add(egui::TextEdit::singleline(&mut d.id).desired_width(crate::kit::within(ui, crate::layout::W_LONG)))
 .labelled_by(label.id);
     });
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         let label = ui.label(tr("Resource Name"));
-        ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(crate::layout::W_LONG))
+        ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(crate::kit::within(ui, crate::layout::W_LONG)))
 .labelled_by(label.id);
     });
     crate::theme::strong(ui, tr("Details"));
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.label(tr("Resource Type"));
         for kind in [
             ResourceType::Labor,
@@ -59,7 +59,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         tr("A new Resource ID carries to every record that names the resource (assignments, prices, codes, fields, issues). Apply makes the changes; Commit saves the project."),
 );
     crate::kit::rule(ui);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui.add(crate::kit::cmd("Apply")).clicked() {
             command = Some(if d.existing {
                 Command::EditResource {
@@ -159,7 +159,7 @@ impl App {
         if let Some(codes) = grouped {
             shown.sort_by_key(|r| codes.group_of(&r.id).0);
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(guard.is_ok(), crate::kit::cmd("Add Resource"))
 .clicked()
@@ -339,7 +339,7 @@ impl App {
             // Active and Save General, so the General tab stays as short as the standard.
             let edit = |ui: &mut egui::Ui, label: &str, text: &mut String| {
                 let caption = ui.label(told(label));
-                ui.add_enabled(allowed, egui::TextEdit::singleline(text).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
+                ui.add_enabled(allowed, egui::TextEdit::singleline(text).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id);
             };
             let mut save = false;
             // Resource ID and Resource Name are edited in place, as the standard are: a new ID through the reviewed rename
@@ -411,7 +411,7 @@ impl App {
             let period_key = ui.make_persistent_id(("resource-shift-period", r.id.as_str()));
             let mut period: u32 = ui.data(|m| m.get_temp::<u32>(period_key)).unwrap_or(1).clamp(1, periods.len().max(1) as u32);
             let can_shift = allowed && (self.can_edit_project());
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Shift Calendar:"));
                 crate::compat_fields::shown_field(ui, &shift_name, "Details Shift Calendar", 160.);
                 pick_shift = crate::compat_fields::lookup_button(ui, "Select Shift Calendar", can_shift);
@@ -471,7 +471,7 @@ impl App {
                     }
                 }).as_grid(ui, "Resource Shift Rates");
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let local = selected
                     && sam_commands::require_capacity_edit(self.session.as_ref().unwrap().document())
 .is_ok();
@@ -538,7 +538,7 @@ impl App {
                 && r.resource_type != ResourceType::Material
                 && sam_commands::require_cost_edit(self.session.as_ref().unwrap().document())
 .is_ok();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui
 .add_enabled(cost_allowed, crate::kit::cmd("Edit Price"))
 .clicked()
@@ -579,7 +579,7 @@ impl App {
                 crate::compat_fields::shown_field(ui, &currency, "Details Currency", 200.);
                 ui.end_row();
                 ui.label(tr("Calendar"));
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     crate::compat_fields::shown_field(ui, sam_domain::calendars::display_name(r.calendar_id.as_deref().unwrap_or("")), "Details Resource Calendar", 200.);
                     select_calendar = crate::compat_fields::lookup_button(ui, "Select Calendar", allowed && r.resource_type != ResourceType::Material);
                 });
@@ -600,7 +600,7 @@ impl App {
             let others: Vec<String> = self.session.as_ref().map(|s| s.document().resource_directory.iter().filter(|x| x.id != r.id).map(|x| x.id.clone()).collect()).unwrap_or_default();
             let key = ui.make_persistent_id(("resource-parent", r.id.clone()));
             let mut parent: Option<String> = ui.data_mut(|d| d.get_temp::<Option<String>>(key)).unwrap_or_else(|| r.parent_id.clone());
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Parent resource"));
                 egui::ComboBox::from_id_salt(("resource-parent-pick", r.id.clone())).selected_text(parent.clone().unwrap_or_else(|| "(none)".into())).show_ui(ui, |ui| {
                     ui.selectable_value(&mut parent, None, tr("(none)"));
@@ -617,7 +617,7 @@ impl App {
             // and the three check boxes the standard behaviour greys out here (Admin Preferences and the project's Calculations settings
             // govern them): SAM always computes actuals and costs from units, and overtime is allowed when the
             // resource has an overtime factor.
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 ui.label(tr("Resource Type"));
                 for kind in [ResourceType::Labor, ResourceType::Nonlabor, ResourceType::Material] {
                     ui.add_enabled(false, egui::RadioButton::new(r.resource_type == kind, told(kind.label())));
@@ -671,7 +671,7 @@ impl App {
                 ui.data_mut(|d| d.insert_temp(notes_key, notes));
             }
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .add_enabled(allowed, crate::kit::cmd("Edit Resource"))
 .clicked()
@@ -771,7 +771,7 @@ impl App {
                 let current = held(&t.id);
                 let shown = current.as_ref().and_then(|v| t.values.iter().find(|x| &x.id == v)).map_or_else(String::new, |v| format!("{} | {}", v.name, v.description));
                 egui::ComboBox::from_id_salt(("resource-code-value", resource_id, t.id.as_str()))
-.width(240.)
+.width(crate::kit::within(ui, 240.))
 .selected_text(word(shown))
 .show_ui(ui, |ui| {
                         for v in &t.values {
@@ -827,7 +827,7 @@ impl App {
         let mut chosen = ui.ctx().data(|d| d.get_temp::<String>(key)).unwrap_or_default();
         let mut commands: Vec<sam_commands::Command> = vec![];
         let save = |record: Record, replace: bool| sam_commands::Command::EditResourceDetails { edit: Edit::Save { record, replace } };
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             crate::layout::table_grid(("resource-roles-grid", resource_id)).num_columns(4).striped(true).show(ui, |ui| {
                 for title in ["Role ID", "Role Name", "Proficiency", "Primary Role"] {
                     crate::theme::strong(ui, told(title));

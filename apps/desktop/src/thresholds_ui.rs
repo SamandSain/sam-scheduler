@@ -179,7 +179,7 @@ impl App {
         egui::ScrollArea::both().id_salt("threshold-details").auto_shrink([false, false]).show(ui, |ui| match tab {
             0 => {
                 crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         above(ui, "Threshold Parameter", |ui| {
                             if let Some(p) = pick(ui, &parameter, "Threshold Parameter", 470., on, || {
                                 PARAMETERS.iter().map(|p| (p.name().to_owned(), parameter_words(*p))).collect()
@@ -203,9 +203,9 @@ impl App {
                         });
                     });
                 });
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     crate::theme::group_box(ui, |ui| {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             above(ui, "WBS to Monitor", |ui| {
                                 if let Some(w) = pick(ui, &blank(&shown.wbs_id), "WBS to Monitor", 250., on, || wbs.clone()) {
                                     draft.wbs_id = w;
@@ -221,7 +221,7 @@ impl App {
                             });
                         });
                         ui.add_space(crate::layout::SP_SM);
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             above(ui, "Responsible Manager", |ui| {
                                 manager_pick = pick(ui, &manager, "Responsible Manager", 250., on, || self.obs_choices());
                             });
@@ -260,9 +260,9 @@ impl App {
                 });
             }
             _ => {
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     crate::theme::group_box(ui, |ui| {
-                        ui.set_width(320.);
+                        crate::kit::set_width(ui, 320.);
                         crate::theme::strong(ui, tr("Monitor Time Window"));
                         above(ui, "From Date", |ui| {
                             if let Some(d) = compat_fields::commit_date(ui, ("threshold-from", &shown.id), &shown.window_from, "From Date", crate::date_picker::Kind::DateTime, on, None) {
@@ -292,7 +292,7 @@ impl App {
                         });
                     });
                     crate::theme::group_box(ui, |ui| {
-                        ui.set_min_width(460.);
+                        crate::kit::set_min_width(ui, 460.);
                         crate::theme::strong(ui, tr("Threshold Issues"));
                         egui::ScrollArea::vertical().id_salt("threshold-issues").max_height(120.).show(ui, |ui| {
                             crate::layout::table_grid("threshold-issues-grid").striped(true).num_columns(4).min_col_width(96.).show(ui, |ui| {
@@ -315,7 +315,7 @@ impl App {
                                 }
                             }).as_grid(ui, "Threshold Issues");
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             go_to = ui.add_enabled(picked_issue.is_some(), crate::kit::cmd("Go To")).clicked();
                             delete_issue = ui.add_enabled(on && picked_issue.is_some(), crate::kit::cmd("Delete")).clicked();
                         });

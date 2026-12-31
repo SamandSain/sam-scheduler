@@ -182,20 +182,20 @@ impl App {
         let mut close = false;
         ui.add_enabled_ui(!busy, |ui| {
             crate::layout::section(ui, "Select Projects", |ui| {
-                ui.set_width(WIDTH);
-                ui.horizontal_top(|ui| {
+                crate::kit::set_width(ui, WIDTH);
+                crate::kit::beside(ui, |ui| {
                     // Available Projects: the search box over the EPS root and its projects.
                     ui.vertical(|ui| {
-                        ui.set_width((WIDTH - 56.) / 2.);
+                        crate::kit::set_width(ui, (WIDTH - 56.) / 2.);
                         ui.vertical_centered(|ui| { ui.label(tr("Available Projects")); });
-                        ui.add(egui::TextEdit::singleline(&mut draft.search).desired_width(crate::layout::W_LONG).hint_text(""))
+                        ui.add(egui::TextEdit::singleline(&mut draft.search).desired_width(crate::kit::within(ui, crate::layout::W_LONG)).hint_text(""))
 .accessible_name(tr("Available Projects"));
                         if let Some(Err(error)) = &draft.available {
                             ui.colored_label(crate::theme::CRITICAL, told(error.as_str()));
                         }
                         egui::ScrollArea::both().id_salt("checker-available").max_height(LIST_H - 32.).min_scrolled_height(LIST_H - 32.).show(ui, |ui| {
                             egui::Grid::new("checker-available-grid").num_columns(2).min_col_width(150.).spacing([4., 2.]).show(ui, |ui| {
-                                ui.horizontal(|ui| {
+                                crate::kit::row(ui, |ui| {
                                     if crate::theme::tree_toggle(ui, !draft.open).clicked() {
                                         draft.open = !draft.open;
                                     }
@@ -207,7 +207,7 @@ impl App {
                                     for (id, name) in shown_projects(&names, &draft.search, &draft.selected) {
                                         let on = draft.picked.as_deref() == Some(id.as_str());
                                         let fill = crate::file_grid::RowFill::begin(ui);
-                                        let row = ui.horizontal(|ui| {
+                                        let row = crate::kit::row(ui, |ui| {
                                             ui.add_space(crate::layout::SP_LG);
                                             fill.cell(ui, on, id.as_str())
                                         }).inner;
@@ -241,10 +241,10 @@ impl App {
                     });
                     // Selected Projects.
                     ui.vertical(|ui| {
-                        ui.set_width((WIDTH - 56.) / 2.);
+                        crate::kit::set_width(ui, (WIDTH - 56.) / 2.);
                         ui.vertical_centered(|ui| { ui.label(tr("Selected Projects")); });
                         egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
-                            ui.set_width((WIDTH - 56.) / 2. - 6.);
+                            crate::kit::set_width(ui, (WIDTH - 56.) / 2. - 6.);
                             ui.set_min_height(LIST_H);
                             egui::ScrollArea::both().id_salt("checker-selected").max_height(LIST_H).show(ui, |ui| {
                                 crate::layout::form_grid("checker-selected-grid").num_columns(2).min_col_width(150.).show(ui, |ui| {
@@ -278,8 +278,8 @@ impl App {
                 });
             });
             crate::layout::section(ui, "Options", |ui| {
-                ui.set_width(WIDTH);
-                ui.horizontal(|ui| {
+                crate::kit::set_width(ui, WIDTH);
+                crate::kit::row(ui, |ui| {
                     for category in Category::ALL {
                         let mut on = choices.options.categories.contains(&category);
                         let size = egui::vec2(258., ui.spacing().interact_size.y);
@@ -296,18 +296,18 @@ impl App {
                 });
             });
             crate::layout::section(ui, "Report", |ui| {
-                ui.set_width(WIDTH);
-                ui.horizontal(|ui| {
+                crate::kit::set_width(ui, WIDTH);
+                crate::kit::row(ui, |ui| {
                     let caption = ui.label(tr("Save Report To"));
                     ui.spacing_mut().item_spacing.x = 2.;
-                    ui.add(egui::TextEdit::singleline(&mut choices.output).desired_width(500.)).labelled_by(caption.id);
+                    ui.add(egui::TextEdit::singleline(&mut choices.output).desired_width(crate::kit::within(ui, 500.))).labelled_by(caption.id);
                     if crate::compat_fields::lookup_button(ui, "Save Report To", true)
                         && let Some(chosen) = crate::file_picker::pick(crate::file_picker::Kind::Save, "Project Checker report", &choices.output)
                     {
                         choices.output = chosen;
                     }
                 });
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     for (label, on) in [
                         ("Group By Options", &mut choices.options.group_by_options),
                         ("Overwrite Existing", &mut choices.overwrite),
@@ -323,8 +323,8 @@ impl App {
             });
         });
         ui.add_space(crate::layout::SP_SM);
-        ui.horizontal(|ui| {
-            if !crate::kit::in_bar(ui) { ui.set_width(WIDTH + 12.); }
+        crate::kit::row(ui, |ui| {
+            if !crate::kit::in_bar(ui) { crate::kit::set_width(ui, WIDTH + 12.); }
             // On a phone the two stand in the bar, which takes what stands in a column.
             let layout = if crate::kit::in_bar(ui) { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::right_to_left(egui::Align::Center) };
             ui.with_layout(layout, |ui| {

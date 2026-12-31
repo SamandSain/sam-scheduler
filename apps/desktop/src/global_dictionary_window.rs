@@ -633,7 +633,7 @@ impl App {
         let project_open = self.session.is_some();
         let modal = crate::theme::Modal::new(egui::Id::new("compat-global-dictionary")).show(ctx, |ui| {
             if w.review.is_some() || !matches!(w.kind, Kind::Curves | Kind::Shifts | Kind::Fields) {
-                ui.set_min_width(640.);
+                crate::kit::set_min_width(ui, 640.);
             }
             crate::theme::heading(ui, w.kind.title());
             if let Some(review) = &w.review {
@@ -647,7 +647,7 @@ impl App {
                     ui.colored_label(crate::theme::CRITICAL, told(m));
                 }
                 crate::kit::rule(ui);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     confirm = ui.add(crate::kit::cmd("Confirm")).clicked();
                     back = ui.add(crate::kit::cmd("Back")).clicked();
                 });
@@ -847,7 +847,7 @@ impl App {
                 let last = *starts.last().unwrap_or(&0);
                 let next = last + (24 - last) / 2;
                 ui.add_space(crate::layout::SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.spacing_mut().item_spacing.x = crate::layout::SP_SM;
                     let add = crate::kit::button(ui, Btn::new("Add").enabled(next > last).why("The last period is one hour long: there is no room for another."));
                     if crate::kit::pressed(ui, &add) {
@@ -894,7 +894,7 @@ impl App {
                 let what = if kind == Kind::Curves { "Resource Curve" } else { "User Defined Field" };
                 let shown = if r.name.trim().is_empty() { "(new)".to_owned() } else { r.name.trim().to_owned() };
                 crate::theme::heading(ui, format!("{what}: {shown}"));
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     ui.vertical(|ui| {
                         crate::layout::form_grid("dictionary-entry").show(ui, |ui| {
                             crate::layout::text_row(ui, "ID", &mut r.id, crate::layout::Width::Medium);
@@ -903,7 +903,7 @@ impl App {
                                 let c = ui.label(extra);
                                 // A field's data type is one of the reference's types, picked, not typed.
                                 egui::ComboBox::from_id_salt("dictionary-entry-type")
-.width(crate::layout::W_MEDIUM)
+.width(crate::kit::within(ui, crate::layout::W_MEDIUM))
 .selected_text(told(data_type_label(&r.extra)))
 .show_ui(ui, |ui| {
                                         for (value, label) in DATA_TYPES {
@@ -916,7 +916,7 @@ impl App {
                             }
                         });
                         ui.add_space(crate::layout::SP_SM);
-                        crate::layout::stacked(ui, kind.detail_caption(), |ui| ui.add(egui::TextEdit::singleline(&mut r.detail).desired_width(crate::layout::W_LONG + crate::layout::LABEL_COLUMN)));
+                        crate::layout::stacked(ui, kind.detail_caption(), |ui| ui.add(egui::TextEdit::singleline(&mut r.detail).desired_width(crate::kit::within(ui, crate::layout::W_LONG + crate::layout::LABEL_COLUMN))));
                     });
                     ui.add_space(crate::kit::COLUMN_GAP);
                     crate::kit::command_column(ui, |col| {
@@ -1188,12 +1188,12 @@ fn cost_accounts_pane(
     let (mut close, mut add, mut delete, mut cut, mut copy, mut paste) = (false, false, false, false, false, false);
     let (mut left, mut right, mut up, mut down) = (false, false, false, false);
     let siblings = |rows: &[Row], i: usize| -> Vec<usize> { (0..rows.len()).filter(|&n| parent_of(&rows[n]) == parent_of(&rows[i])).collect() };
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(413.);
+            crate::kit::set_width(ui, 413.);
             let frame = crate::layout::group_frame(ui).show(ui, |ui| {
-                ui.set_min_size(egui::vec2(401., 163.));
-                ui.horizontal(|ui| {
+                crate::kit::set_min_size(ui, egui::vec2(401., 163.));
+                crate::kit::row(ui, |ui| {
                     crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new(tr("Cost Account ID")).family(crate::theme::semibold_family())));
                     ui.label(egui::RichText::new(tr("Cost Account Name")).family(crate::theme::semibold_family()));
                 });
@@ -1262,7 +1262,7 @@ fn cost_accounts_pane(
     // The selected account under the tree: Cost Account ID and Cost Account Name over
     // their boxes, then the Cost Account Description with Modify, Print and Copy.
     if crate::compat_dictionary::details_shown(ui.ctx(), "ws-cost-accounts") {
-        ui.horizontal_top(|ui| match chosen {
+        crate::kit::beside(ui, |ui| match chosen {
             Some(i) => {
                 let before = w.rows[i].id.clone();
                 ui.vertical(|ui| {
@@ -1279,7 +1279,7 @@ fn cost_accounts_pane(
                 });
                 ui.vertical(|ui| {
                     let l = ui.label(tr("Cost Account Name"));
-                    ui.add(egui::TextEdit::singleline(&mut w.rows[i].name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                    ui.add(egui::TextEdit::singleline(&mut w.rows[i].name).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                 });
             }
             None => {
@@ -1289,7 +1289,7 @@ fn cost_accounts_pane(
                 });
                 ui.vertical(|ui| {
                     let l = ui.label(tr("Cost Account Name"));
-                    ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                    ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                 });
             }
         });
@@ -1441,13 +1441,13 @@ pub(crate) fn templates_pane(
 .collect();
         *print_page = Some(("step-templates", crate::compat_dictionary::print_html("Activity Step Templates", &["Step Template Name", "Step Count", "Step Weight"], &rows)));
     }
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(490.);
+            crate::kit::set_width(ui, 490.);
             let mut picked: Option<usize> = None;
             crate::list_dialog::caption(ui, "Step templates");
             let frame = crate::layout::group_frame(ui).show(ui, |ui| {
-                ui.set_min_size(egui::vec2(478., 165.));
+                crate::kit::set_min_size(ui, egui::vec2(478., 165.));
                 egui::ScrollArea::vertical().id_salt("ws-step-templates-grid").max_height(165.).show(ui, |ui| {
                     let _rows = crate::kit::ListRows::begin(ui);
                     crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("ws-step-templates-rows").num_columns(2).striped(true).min_col_width(80.).show(ui, |ui| {
@@ -1460,7 +1460,7 @@ pub(crate) fn templates_pane(
                         }
                         for (i, t) in lists.templates.iter_mut().enumerate() {
                             if lists.template_at == Some(i) {
-                                ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(320.)).accessible_name(tr("Step Template Name"));
+                                ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(crate::kit::within(ui, 320.))).accessible_name(tr("Step Template Name"));
                             } else if ui.selectable_label(false, &t.name).clicked() {
                                 picked = Some(i);
                             }
@@ -1495,13 +1495,13 @@ pub(crate) fn templates_pane(
         (Some(t), Some(s)) => lists.templates[t].steps[s].description.clone(),
         _ => String::new(),
     };
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(292.);
+            crate::kit::set_width(ui, 292.);
             let mut picked: Option<usize> = None;
             crate::list_dialog::caption(ui, "Steps of the chosen template");
             let frame = crate::layout::group_frame(ui).show(ui, |ui| {
-                ui.set_min_size(egui::vec2(280., 155.));
+                crate::kit::set_min_size(ui, egui::vec2(280., 155.));
                 egui::ScrollArea::vertical().id_salt("ws-template-steps-grid").max_height(155.).show(ui, |ui| {
                     let _rows = crate::kit::ListRows::begin(ui);
                     crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("ws-template-steps-rows").num_columns(2).striped(true).min_col_width(70.).show(ui, |ui| {
@@ -1536,7 +1536,7 @@ pub(crate) fn templates_pane(
             }
             let step = lists.step_at;
             let count = ti.map_or(0, |t| lists.templates[t].steps.len());
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let small = egui::vec2(84., 21.);
                 step_add = crate::dialogs::side_button(ui, ti.is_some(), crate::kit::cmd("Add").min_size(small)).clicked();
                 step_delete = crate::dialogs::side_button(ui, step.is_some(), crate::kit::cmd("Delete").min_size(small)).clicked();
@@ -1708,7 +1708,7 @@ fn scope_choice(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, project_open:
     let mut to_project = false;
     match w.kind {
         Kind::ActivityCodes => {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.radio(w.filter.is_empty(), tr("Global")).clicked() {
                     w.filter.clear();
                 }
@@ -1741,7 +1741,7 @@ fn scope_choice(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, project_open:
             });
         }
         Kind::Fields => {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("Subject area"));
                 egui::ComboBox::from_id_salt("global-dictionary-area")
 .selected_text(word(w.filter.clone()))
@@ -1809,12 +1809,12 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
     let (mut close, mut add, mut delete, mut cut, mut copy, mut paste) = (false, false, false, false, false, false);
     let (mut left, mut right, mut up, mut down) = (false, false, false, false);
     let siblings = |rows: &[Row], i: usize| -> Vec<usize> { (0..rows.len()).filter(|&n| role_parent(&rows[n]) == role_parent(&rows[i])).collect() };
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(413.);
+            crate::kit::set_width(ui, 413.);
             let frame = crate::layout::group_frame(ui).show(ui, |ui| {
-                ui.set_min_size(egui::vec2(401., 163.));
-                ui.horizontal(|ui| {
+                crate::kit::set_min_size(ui, egui::vec2(401., 163.));
+                crate::kit::row(ui, |ui| {
                     crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new(tr("Role ID")).family(crate::theme::semibold_family())));
                     ui.label(egui::RichText::new(tr("Role Name")).family(crate::theme::semibold_family()));
                 });
@@ -1883,10 +1883,10 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
     // The selected role's General tab under the tree (the standard details): Role ID and Role Name over their boxes, then the
     // Responsibilities note with Modify, Print and Copy. With no role selected the boxes are empty and greyed.
     if crate::compat_dictionary::details_shown(ui.ctx(), "ws-roles") {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let _ = crate::theme::tab(ui, true, "General");
         });
-        ui.horizontal_top(|ui| match chosen {
+        crate::kit::beside(ui, |ui| match chosen {
             Some(i) => {
                 let before = w.rows[i].id.clone();
                 ui.vertical(|ui| {
@@ -1903,7 +1903,7 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
                 });
                 ui.vertical(|ui| {
                     let l = ui.label(tr("Role Name"));
-                    ui.add(egui::TextEdit::singleline(&mut w.rows[i].name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                    ui.add(egui::TextEdit::singleline(&mut w.rows[i].name).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                 });
             }
             None => {
@@ -1913,7 +1913,7 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
                 });
                 ui.vertical(|ui| {
                     let l = ui.label(tr("Role Name"));
-                    ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
+                    ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::kit::within(ui, crate::layout::W_LONG))).labelled_by(l.id);
                 });
             }
         });

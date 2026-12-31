@@ -18,8 +18,11 @@ pub enum Kind {
 /// A text box for a path with a "Browse..." button that fills it from the system picker. `width` is the text box's
 /// width (`f32::INFINITY` takes the rest of the row less the button).
 pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, width: f32) -> egui::Response {
-    ui.horizontal(|ui| {
-        let button_room = 90.;
+    let button_room = 90.;
+    // On a phone the box stays on the screen: as wide as its room, the button in the next line where both do not fit beside each other.
+    let room = if crate::kit::in_bar(ui) { crate::kit::within(ui, f32::INFINITY) } else { f32::INFINITY };
+    let under = room < 260.;
+    let add = |ui: &mut egui::Ui| {
         let width = if width.is_finite() {
             // Long paths keep their file name visible: the box grows to the text, up to 520 points.
             let font = egui::TextStyle::Body.resolve(ui.style());
@@ -28,8 +31,7 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
         } else {
             (ui.available_width() - button_room).max(120.)
         };
-        // On a phone the button beside the box stays on the screen.
-        let width = if crate::kit::in_bar(ui) { width.min(crate::kit::beside_commands(ui, f32::INFINITY) - button_room - 16.) } else { width };
+        let width = width.min(if under { room - 16. } else { room - button_room - 16. });
         // The picker title names the box for a screen reader.
         let hint = if kind == Kind::Open { "Choose a file with Browse..." } else { "" };
         #[cfg(target_arch = "wasm32")]
@@ -43,7 +45,7 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
         if kind != Kind::Open && let Some(rest) = value.strip_prefix("./") {
             *value = rest.to_owned();
         }
-        let response = ui.add(egui::TextEdit::singleline(value).desired_width(width).hint_text(told(hint))).accessible_name(told(title));
+        let response = ui.add(egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, width)).hint_text(told(hint))).accessible_name(told(title));
         #[cfg(not(target_arch = "wasm32"))]
         if ui.add(crate::kit::cmd("Browse...")).on_hover_text(tr("Choose with this computer's file picker")).clicked() {
             if let Some(chosen) = pick(kind, title, value) {
@@ -77,8 +79,8 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
             }
         }
         response
-    })
-.inner
+    };
+    if under { ui.vertical(add) } else { crate::kit::row(ui, add) }.inner
 }
 
 /// The browser's side of the file box: the file chooser and the answer it leaves for the box to take on the next frame.

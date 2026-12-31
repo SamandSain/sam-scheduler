@@ -250,7 +250,7 @@ impl History {
         self.tools(ui, ctx, wide, unsaved, &mut shown);
         match self.restore.clone() {
             Some(preview) => restoring(ui, &preview, self.when(preview.revision).as_deref(), wide),
-            None => ui.horizontal_top(|ui| {
+            None => crate::kit::beside(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 if let Some(id) = self.body(ui, ctx, wide) { shown.go = Some(id); }
             }).inner,
@@ -277,7 +277,7 @@ impl History {
     /// Above the list: whose changes, and at the right the window's commands.
     fn tools(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, wide: f32, unsaved: bool, shown: &mut Shown) {
         ui.allocate_ui_with_layout(egui::vec2(wide, kit::BUTTON_H + SP_XS), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.set_width(wide);
+            crate::kit::set_width(ui, wide);
             ui.spacing_mut().item_spacing.x = SP_SM;
             if let Some(preview) = self.restore.clone() {
                 let saving = self.saving.is_some();
@@ -342,7 +342,7 @@ impl History {
                 kit::list_row_tinted(ui, &cols, false, None, &cells);
             });
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if let Some(error) = &self.error { ui.label(egui::RichText::new(told(error.as_str())).color(theme::CRITICAL)); return; }
             if waiting && !rows.is_empty() { ui.spinner(); ui.label(tr("Reading older versions…")); return; }
             if !waiting && self.lines.len() > self.looked && ui.add(kit::cmd("Look Further Back")).clicked() { self.looked += LOOK; }
@@ -358,14 +358,14 @@ impl History {
         let bar = { let scroll = &ui.spacing().scroll; scroll.bar_width + scroll.bar_inner_margin + scroll.bar_outer_margin };
         egui::Frame::new().stroke(Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
             ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                ui.set_width(LIST_W);
+                crate::kit::set_width(ui, LIST_W);
                 ui.set_height(BODY_H);
                 ui.spacing_mut().item_spacing = egui::Vec2::ZERO;
-                if self.lines.is_empty() && self.error.is_none() { ui.add_space(SP_SM); ui.horizontal(|ui| { ui.add_space(SP_SM); ui.label(tr("Reading the versions from the server...")); }); }
+                if self.lines.is_empty() && self.error.is_none() { ui.add_space(SP_SM); crate::kit::row(ui, |ui| { ui.add_space(SP_SM); ui.label(tr("Reading the versions from the server...")); }); }
                 let original = theme::solid_bars(ui);
                 egui::ScrollArea::vertical().id_salt("history-lines").auto_shrink([false, false]).show(ui, |ui| {
                     ui.set_style(original);
-                    ui.set_width(LIST_W - bar);
+                    crate::kit::set_width(ui, LIST_W - bar);
                     let (today, clip) = (chrono::Local::now().date_naive(), ui.clip_rect());
                     let mut day = None;
                     let mut pick = None;
@@ -379,7 +379,7 @@ impl History {
                     }
                     if self.history.as_ref().is_some_and(|h| h.more) {
                         ui.add_space(SP_SM);
-                        ui.horizontal(|ui| { ui.add_space(SP_SM); ui.add(egui::Label::new(egui::RichText::new(tr("Older versions are on the server and not listed here.")).size(theme::SMALL).color(theme::SECONDARY)).wrap()); });
+                        crate::kit::row(ui, |ui| { ui.add_space(SP_SM); ui.add(egui::Label::new(egui::RichText::new(tr("Older versions are on the server and not listed here.")).size(theme::SMALL).color(theme::SECONDARY)).wrap()); });
                     }
                     if let Some(revision) = pick { self.picked = revision; self.error = None; }
                 });
@@ -393,7 +393,7 @@ impl History {
         let line = self.lines.iter().find(|line| line.last.revision == self.picked)?.clone();
         let right = wide - LIST_W - kit::COLUMN_GAP;
         ui.vertical(|ui| {
-            ui.set_width(right);
+            crate::kit::set_width(ui, right);
             ui.spacing_mut().item_spacing.y = SP_XS;
             let (who, person) = by(&line);
             let when = self.when(self.picked).unwrap_or_default();
@@ -502,7 +502,7 @@ fn entry(ui: &mut egui::Ui, line: &HistoryLine, at: &str, did: &str, picked: boo
 fn restoring(ui: &mut egui::Ui, preview: &Preview, when: Option<&str>, wide: f32) {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = SP_XS;
-        ui.set_width(wide);
+        crate::kit::set_width(ui, wide);
         theme::strong(ui, match when { Some(when) => trs(format!("Bring back version {}, {when}?", preview.revision)), None => trs(format!("Bring back version {}?", preview.revision)) });
         ui.add(egui::Label::new(tr("It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.")).wrap());
         if !preview.kept.is_empty() {

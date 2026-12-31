@@ -290,14 +290,14 @@ impl App {
                 ui.selectable_value(&mut setup.paper, paper, told(paper.label()));
             }
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.selectable_value(&mut setup.landscape, true, tr("Landscape"));
             ui.selectable_value(&mut setup.landscape, false, tr("Portrait"));
         });
         ui.add(egui::DragValue::new(&mut setup.margin_mm).range(5.0..=50.0).suffix(" mm margins"));
         // The standard Page tab Scaling, shared with the Activities print (printlane).
         crate::planner_print::scaling(ui, setup, true);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.selectable_value(&mut setup.order, Order::DownThenOver, tr("Down, then over"));
             ui.selectable_value(&mut setup.order, Order::OverThenDown, tr("Over, then down"));
         });

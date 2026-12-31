@@ -273,7 +273,7 @@ pub fn show(
     copy: &mut CopyInfo,
     compat: &mut State,
 ) -> (Option<Command>, bool) {
-    ui.set_width(650.);
+    crate::kit::set_width(ui, 650.);
     ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
     if !compat.started {
         compat.started = true;
@@ -325,7 +325,7 @@ pub(crate) fn other_kinds_note(input: &ProjectSnapshot, shown: Kind) -> Option<S
 fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &ProjectDocument, copy: &mut CopyInfo, compat: &mut State) -> (Option<Command>, bool) {
     let input = &doc.input;
     crate::theme::heading(ui, "Calendars");
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for kind in [Kind::Global, Kind::Resource, Kind::Project] {
             let pick = ui.add_enabled(!(compat.catalog && kind == Kind::Project), egui::RadioButton::new(compat.kind == kind, told(kind.word())));
             if pick.clicked() {
@@ -358,7 +358,7 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
         ui.small(told(note));
     }
     if let Some(text) = &mut compat.find {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Find"));
             ui.text_edit_singleline(text).labelled_by(label.id);
             if ui.add(crate::kit::cmd("Close Find")).clicked() {
@@ -379,12 +379,12 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
     let mut close = false;
     // The standard Calendars window: the list on the left and one column of buttons right of it, Close,
     // sweep: SAM had them in a row under the list, Close at the foot and Help in the frame).
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(470.);
+            crate::kit::set_width(ui, 470.);
             // r18 (window rule 3): a framed list of fixed height, one note under its headings (there were two).
             crate::layout::group_frame(ui).show(ui, |ui| {
-            ui.set_min_size(egui::vec2(456., 220.));
+            crate::kit::set_min_size(ui, egui::vec2(456., 220.));
             egui::ScrollArea::vertical().id_salt("calendar-list").max_height(220.).auto_shrink([false, false]).show(ui, |ui| {
                 let _rows = crate::kit::ListRows::begin(ui);
                 crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("calendar-list-grid").striped(true).num_columns(3).min_col_width(80.).show(ui, |ui| {
@@ -489,7 +489,7 @@ fn copy_from(
     ui.add_space(crate::layout::SP_MD);
     crate::kit::rule(ui);
     let (mut select, mut cancel) = (false, false);
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         select = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Select"), |ui: &mut eframe::egui::Ui| ui.add_enabled(chosen.is_some(), crate::kit::cmd("Select"))).clicked();
         cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
     });
@@ -532,7 +532,7 @@ fn confirm_delete(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocum
         }
         ui.add_space(crate::layout::SP_MD);
         crate::kit::rule(ui);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add_enabled(!unknown, crate::kit::cmd("Yes")).clicked() {
                 command = Some(Command::DeleteCalendar { id: calendar.id.clone() });
             }
@@ -604,7 +604,7 @@ pub(crate) fn used_by_rows(doc: &ProjectDocument, calendar_id: &str, resources: 
 /// <calendar>" (or "Resources using <calendar>") and Help and Close at the foot.
 fn used_by(ui: &mut egui::Ui, calendar: &Calendar, doc: &ProjectDocument, compat: &mut State) -> Option<Command> {
     crate::theme::heading(ui, "Calendar Used By");
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.radio_value(&mut compat.used_by_resources, false, tr("Projects"));
         ui.add_space(120.);
         ui.radio_value(&mut compat.used_by_resources, true, tr("Resources"));
@@ -613,7 +613,7 @@ fn used_by(ui: &mut egui::Ui, calendar: &Calendar, doc: &ProjectDocument, compat
     let what = if resources { "Resources" } else { "Projects" };
     let rows = used_by_rows(doc, &calendar.id, resources, compat.catalog);
     crate::layout::group_frame(ui).show(ui, |ui| {
-        ui.set_min_size(egui::vec2(320., 200.));
+        crate::kit::set_min_size(ui, egui::vec2(320., 200.));
         crate::theme::strong(ui, trs(format!("{what} using {}", sam_domain::calendars::display_label(&doc.input, &calendar.id))));
         egui::ScrollArea::vertical().id_salt("calendar-used-by").max_height(180.).show(ui, |ui| {
             let _rows = crate::kit::ListRows::begin(ui);
@@ -672,7 +672,7 @@ fn day_hours_box(ui: &mut egui::Ui, slot: usize, value: &mut u32, label: egui::I
 fn workweek(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocument, compat: &mut State, mut hours: [u32; 7]) -> Option<Command> {
     crate::theme::heading(ui, "Calendar Weekly Hours");
     let mut valid = true;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         for (slot, name) in ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].into_iter().enumerate() {
             ui.vertical(|ui| {
                 let label = ui.label(told(name));
@@ -767,7 +767,7 @@ fn modify(
     egui::ScrollArea::vertical().id_salt("calendar-modify").max_height(height).auto_shrink([false, true])
 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).show(ui, |ui| {
         if *adding {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("New Calendar ID"));
                 ui.text_edit_singleline(&mut calendar.id).labelled_by(label.id);
             });
@@ -776,14 +776,14 @@ fn modify(
                 ui.colored_label(crate::theme::NEGATIVE_FLOAT, trs(format!("{} unrecognized records not copied. The original calendar and source remain unchanged.", copy.excluded)));
             }
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.radio_value(&mut compat.detailed, false, tr("Total work hours/day"));
             ui.radio_value(&mut compat.detailed, true, tr("Detailed work hours/day"));
         });
         month_grid(ui, calendar, input, compat);
         day_panel(ui, calendar, input, compat);
         ui.add_space(crate::layout::SP_XS);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             for (fill, text) in [(nonwork_fill(ui), "Nonwork day"), (exception_fill(), "Exception to the workweek")] {
                 let (rect, _) = ui.allocate_exact_size(egui::vec2(15., 15.), egui::Sense::hover());
                 ui.painter().rect_filled(rect, 2., fill);
@@ -865,7 +865,7 @@ fn month_grid(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapsho
         }
     }
     let (year, month) = compat.month.unwrap_or((2026, 1));
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         if ui.button("<").clicked() {
             compat.month = Some(shift_month(year, month, -1));
         }
@@ -969,7 +969,7 @@ fn day_panel(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapshot
     let base = resolved(input, calendar);
     let Some(first) = dates.first().copied() else {
         if !compat.detailed {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let label = ui.label(tr("Hours"));
                 let mut none = 0.0_f64;
                 ui.add(egui::DragValue::new(&mut none).speed(1.0).range(0.0..=24.0).fixed_decimals(1)).labelled_by(label.id);
@@ -980,7 +980,7 @@ fn day_panel(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapshot
     let shifts = effective_shifts(&base, first);
     if !compat.detailed {
         let mut hours = f64::from(shift_minutes(&shifts)) / 60.;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Hours"));
             let response = ui.add(egui::DragValue::new(&mut hours).speed(1.0).range(0.0..=24.0).fixed_decimals(1)).labelled_by(label.id);
             if response.changed() {

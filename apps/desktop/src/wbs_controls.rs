@@ -176,7 +176,7 @@ impl WbsEv {
         crate::layout::form_grid("wbs-ev-form").show(ui, |ui| {
             ui.label(tr("Percent complete technique"));
             let shown = CHOICES.iter().find(|(k, _)| *k == self.choice).map_or("Choose\u{2026}", |(_, v)| *v);
-            egui::ComboBox::from_id_salt("wbs-ev-technique").selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("wbs-ev-technique").selected_text(word(shown)).width(crate::kit::within(ui, 310.)).show_ui(ui, |ui| {
                 for (key, words) in CHOICES {
                     ui.selectable_value(&mut self.choice, key.to_string(), told(words));
                 }
@@ -189,7 +189,7 @@ impl WbsEv {
             }
             ui.label(tr("Estimate to complete technique"));
             let shown = ETC_CHOICES.iter().find(|(method, _)| *method == self.etc).map_or("", |(_, label)| *label);
-            egui::ComboBox::from_id_salt("wbs-etc-technique").selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("wbs-etc-technique").selected_text(word(shown)).width(crate::kit::within(ui, 310.)).show_ui(ui, |ui| {
                 for (method, label) in ETC_CHOICES {
                     ui.selectable_value(&mut self.etc, method, told(label));
                 }
@@ -218,7 +218,7 @@ impl WbsEv {
             }
             for record in &mine {
                 let Record::WbsMilestone { id, name, weight, activity_id, .. } = record else { continue };
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     let share = if total == 0 { 0.0 } else { f64::from(weight.to_owned()) * 100.0 / total as f64 };
                     ui.label(trs(format!(
                         "{id}  {name}  weight {weight} ({share:.1}%)  activity {}",
@@ -239,14 +239,14 @@ impl WbsEv {
                 crate::kit::first_field(ui, &first);
                 ui.end_row();
                 ui.label(tr("Milestone name"));
-                ui.add(egui::TextEdit::singleline(&mut self.name).cell_width(310.));
+                ui.add(egui::TextEdit::singleline(&mut self.name).cell_width(crate::kit::within(ui, 310.)));
                 ui.end_row();
                 ui.label(tr("Weight"));
                 ui.add(egui::TextEdit::singleline(&mut self.weight).cell_width(100.));
                 ui.end_row();
                 ui.label(tr("Done when activity completes"));
                 let shown = if self.activity.is_empty() { "None yet" } else { self.activity.as_str() };
-                egui::ComboBox::from_id_salt("wbs-ev-activity").selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("wbs-ev-activity").selected_text(word(shown)).width(crate::kit::within(ui, 310.)).show_ui(ui, |ui| {
                     ui.selectable_value(&mut self.activity, String::new(), tr("None yet"));
                     for (id, name) in &activities {
                         ui.selectable_value(&mut self.activity, id.clone(), format!("{id}  {name}"));

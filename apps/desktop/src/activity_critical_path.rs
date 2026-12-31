@@ -165,7 +165,7 @@ impl App {
         let (mut ok, mut cancel) = (false, false);
         let modal = crate::theme::Modal::new(egui::Id::new("compat-critical-paths-select")).show(ctx, |ui| {
             crate::theme::heading(ui, "Select Paths to Show");
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Number of paths to show"));
                 ui.add(egui::DragValue::new(&mut n).range(1..=MAX_PATHS)).labelled_by(caption.id);
             });

@@ -237,9 +237,9 @@ impl Jobs {
         if !self.loaded {
             self.reload(app);
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             egui::ScrollArea::vertical().id_salt("jobs-list").max_height(220.).show(ui, |ui| {
-                ui.set_width(300.);
+                crate::kit::set_width(ui, 300.);
                 if self.jobs.is_empty() {
                     crate::file_grid::empty_note(ui, "There are no scheduled jobs yet. Fill in the job form and save it to add one.");
                 }
@@ -325,7 +325,7 @@ impl Jobs {
                         ui.end_row();
                         if f.every == "weekly" {
                             ui.label(tr("On"));
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 for (i, name) in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].iter().enumerate() {
                                     ui.checkbox(&mut f.days[i], word(*name));
                                 }
@@ -358,7 +358,7 @@ impl Jobs {
                 }
             });
         });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.add(crate::kit::cmd("New")).clicked() {
                 self.form = Form::default();
                 self.selected = None;
@@ -439,7 +439,7 @@ impl Jobs {
             for r in self.runs.clone() {
                 let id = r["run_id"].as_i64().unwrap_or(0);
                 let state = r["state"].as_str().unwrap_or_default().to_string();
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(format!(
                         "#{id} {} {} {}  {}",
                         r["job_id"].as_str().unwrap_or_default(),

@@ -95,7 +95,7 @@ impl Draft {
         let label = ui.label(tr("SAM Server"));
         ui.add(egui::TextEdit::singleline(&mut self.origin)).labelled_by(label.id);
         let before = self.action;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if crate::theme::tab(ui, self.action == Action::SignIn, "Sign In").clicked() { self.action = Action::SignIn; }
             if crate::theme::tab(ui, self.action == Action::ChangePassword, "Change Password").clicked() { self.action = Action::ChangePassword; }
             if crate::theme::tab(ui, self.action == Action::SignOut, "Sign Out").clicked() { self.action = Action::SignOut; }

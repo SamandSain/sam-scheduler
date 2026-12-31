@@ -278,13 +278,13 @@ fn number_box(ui: &mut egui::Ui, value: &str, name: &str) {
 
 /// A units edit (Estimated Units, the percent), right-aligned as the standard.
 fn number_edit(ui: &mut egui::Ui, value: &mut String, name: &str, width: f32, enabled: bool) -> egui::Response {
-    ui.add_enabled(enabled, egui::TextEdit::singleline(value).desired_width(width).align(egui::Align2::RIGHT_TOP)).accessible_name(told(name))
+    ui.add_enabled(enabled, egui::TextEdit::singleline(value).desired_width(crate::kit::within(ui, width)).align(egui::Align2::RIGHT_TOP)).accessible_name(told(name))
 }
 
 /// One of the standard titled groups: a bold title strip over a framed area.
 fn group(ui: &mut egui::Ui, title: &str, add: impl FnOnce(&mut egui::Ui)) {
     crate::layout::group_frame(ui).show(ui, |ui| {
-        ui.set_width(486.);
+        crate::kit::set_width(ui, 486.);
         crate::theme::strong(ui, told(title));
         crate::kit::rule(ui);
         add(ui);
@@ -323,19 +323,20 @@ impl App {
         let point_units = d.points.as_ref().map_or(Ok(0), FunctionPoints::estimated_units);
         let mut act: Option<Act> = None;
         let mut close = false;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(500.);
+                crate::kit::set_width(ui, 500.);
                 group(ui, "Resource Units To Estimate", |ui| {
-                    ui.horizontal(|ui| {
-                        ui.add_space(crate::layout::SP_XL);
+                    crate::kit::row(ui, |ui| {
+                        let upright = crate::kit::upright(ui);
+                        if !upright { ui.add_space(crate::layout::SP_XL); }
                         ui.radio_value(&mut d.kind, UnitKind::Labor, tr("Estimate Labor"));
-                        ui.add_space(60.);
+                        if !upright { ui.add_space(60.); }
                         ui.radio_value(&mut d.kind, UnitKind::Nonlabor, tr("Estimate Nonlabor"));
                     });
                 });
                 group(ui, "Activities To Estimate", |ui| {
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.add_sized([70., 20.], egui::Label::new(tr("WBS")));
                         ui.spacing_mut().item_spacing.x = 2.;
                         if let Some(typed) = compat_fields::commit_field(ui, "top-down-wbs", &label(&doc.wbs_names, &d.scope), "WBS", 236., true) {
@@ -345,12 +346,12 @@ impl App {
                             d.sub = Some(Sub::SelectWbs { chosen: d.scope.clone() });
                         }
                         ui.spacing_mut().item_spacing.x = 8.;
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        crate::kit::at_right(ui, |ui| {
                             number_box(ui, &summary.as_ref().map(|s| s.total_activities.to_string()).unwrap_or_default(), "Total Activities");
                             ui.label(tr("Total Activities"));
                         });
                     });
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.add_sized([70., 20.], egui::Label::new(tr("Resource")));
                         ui.spacing_mut().item_spacing.x = 2.;
                         let shown = d.resource.as_deref().map(|r| resource_label(doc, r)).unwrap_or_default();
@@ -361,7 +362,7 @@ impl App {
                             d.sub = Some(Sub::SelectResource { chosen: d.resource.clone().unwrap_or_default() });
                         }
                         ui.spacing_mut().item_spacing.x = 8.;
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        crate::kit::at_right(ui, |ui| {
                             number_box(ui, &summary.as_ref().map(|s| units_shown(s.current_units)).unwrap_or_default(), "Current Units");
                             ui.label(tr("Current Units"));
                         });
@@ -369,19 +370,19 @@ impl App {
                 });
                 group(ui, "Estimation Method", |ui| {
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_width(470.);
-                        ui.horizontal(|ui| {
+                        crate::kit::set_width(ui, 470.);
+                        crate::kit::row(ui, |ui| {
                             ui.radio_value(&mut d.method, Method::PriorExperience, tr("Prior Experience"));
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            crate::kit::at_right(ui, |ui| {
                                 ui.add_space(36.);
                                 // The standard behaviour leaves this box open under Function Point too.
                                 number_edit(ui, &mut d.units, "Prior Experience Estimated Units", NUMBER_WIDTH, true);
                                 ui.label(tr("Estimated Units"));
                             });
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.radio_value(&mut d.method, Method::FunctionPoint, tr("Function Point"));
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            crate::kit::at_right(ui, |ui| {
                                 ui.add_space(36.);
                                 number_box(ui, &shown_or_blank(&point_units), "Function Point Estimated Units");
                                 let function = d.method == Method::FunctionPoint;
@@ -393,19 +394,19 @@ impl App {
                             });
                         });
                     });
-                    ui.horizontal(|ui| {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    crate::kit::row(ui, |ui| {
+                        crate::kit::at_right(ui, |ui| {
                             number_box(ui, &shown_or_blank(&method_units), "Total Estimated Units");
                             ui.label(tr("Total Estimated Units"));
                         });
                     });
                     crate::kit::rule(ui);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.checkbox(&mut d.adjust, tr("Apply adjustment"));
                         ui.add_space(crate::layout::SP_LG);
                         number_edit(ui, &mut d.percent, "Adjustment percent", 34., true);
                         ui.label("%");
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        crate::kit::at_right(ui, |ui| {
                             number_box(ui, &shown_or_blank(&adjusted), "Adjusted Units");
                             ui.label(tr("Adjusted Units"));
                         });
@@ -507,7 +508,7 @@ impl App {
                         }
                     });
                     crate::kit::rule(ui);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Select"), |ui: &mut eframe::egui::Ui| ui.add_enabled(!chosen.is_empty(), crate::kit::cmd("Select"))).clicked() {
                             pick = Some(chosen.clone());
                         }
@@ -544,7 +545,7 @@ impl App {
                         }
                     });
                     crate::kit::rule(ui);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Select"), |ui: &mut eframe::egui::Ui| ui.add_enabled(!chosen.is_empty(), crate::kit::cmd("Select"))).clicked() {
                             pick = Some(chosen.clone());
                         }
@@ -565,25 +566,25 @@ impl App {
                 let units = points.estimated_units();
                 let shown = crate::theme::Modal::new(egui::Id::unique("top-down-function-points")).show(ctx, |ui| {
                     crate::theme::heading(ui, "Function Point Estimation");
-                    ui.set_width(470.);
+                    crate::kit::set_width(ui, 470.);
                     let final_count = points.final_count();
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_width(458.);
-                        ui.horizontal(|ui| {
+                        crate::kit::set_width(ui, 458.);
+                        crate::kit::row(ui, |ui| {
                             ui.add_sized([230., 22.], egui::Label::new(tr("Unadjusted Function Point Count (UFP)")));
                             if crate::dialogs::side_button(ui, true, crate::kit::cmd("Calculate...").min_size(egui::vec2(92., 25.))).clicked() {
                                 *calculator = Some(Calculator::Count(Default::default()));
                             }
                             number_edit(ui, &mut points.unadjusted_count, "Unadjusted Function Point Count (UFP)", NUMBER_WIDTH, true);
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.add_sized([230., 22.], egui::Label::new(tr("Total Degree of Influence (TDI)")));
                             if crate::dialogs::side_button(ui, true, crate::kit::cmd("Characteristics...").min_size(egui::vec2(92., 25.))).clicked() {
                                 *calculator = Some(Calculator::Influence { ratings: [top_down::DEFAULT_RATING; 14], chosen: 0 });
                             }
                             number_edit(ui, &mut points.total_degree_of_influence, "Total Degree of Influence (TDI)", NUMBER_WIDTH, true);
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.add_space(crate::layout::SP_MD);
                             ui.label(tr("UFP"));
                             ui.add_space(160.);
@@ -591,32 +592,32 @@ impl App {
                             ui.add_space(crate::layout::SP_LG);
                             ui.label(tr("Final FP Count"));
                         });
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.add_space(40.);
                             ui.add_sized([230., 22.], egui::Label::new(told(formula_line(points))));
                             number_box(ui, &final_count.as_ref().map(|c| units_shown(*c)).unwrap_or_default(), "Final FP Count");
                         });
                     });
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_width(458.);
-                        ui.horizontal(|ui| {
+                        crate::kit::set_width(ui, 458.);
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("Final Adjusted Function Point Count"));
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            crate::kit::at_right(ui, |ui| {
                                 number_box(ui, &final_count.as_ref().map(|c| units_shown(*c)).unwrap_or_default(), "Final Adjusted Function Point Count");
                             });
                         });
                     });
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.label(tr("Average Productivity ( Function Points / Person Month )"));
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        crate::kit::at_right(ui, |ui| {
                             number_edit(ui, &mut points.average_productivity, "Average Productivity", NUMBER_WIDTH, true);
                         });
                     });
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                        ui.set_width(458.);
-                        ui.horizontal(|ui| {
+                        crate::kit::set_width(ui, 458.);
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("Estimated Units"));
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            crate::kit::at_right(ui, |ui| {
                                 number_box(ui, &shown_or_blank(&units), "Estimated Units");
                             });
                         });
@@ -625,7 +626,7 @@ impl App {
                         ui.colored_label(CRITICAL, told(e));
                     }
                     crate::kit::rule(ui);
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    crate::kit::at_right(ui, |ui| {
                         close = crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(BUTTON)).clicked();
                         crate::dialog_help::column_button(ui, "dlg-costs", BUTTON);
                     });
@@ -650,7 +651,7 @@ impl App {
                                     for (r, (row, (name, weights))) in typed.iter_mut().zip(top_down::FUNCTION_TYPES).enumerate() {
                                         ui.label(name);
                                         for (i, cell) in row.iter_mut().enumerate() {
-                                            ui.horizontal(|ui| {
+                                            crate::kit::row(ui, |ui| {
                                                 number_edit(ui, cell, &format!("{name} {} Complexity", top_down::COMPLEXITY[i]), 46., true);
                                                 ui.label(if i == 2 { format!("X {} =", weights[i]) } else { format!("X {}", weights[i]) });
                                             });
@@ -662,7 +663,7 @@ impl App {
                                 })
 .as_grid(ui, "Function Point Estimation - Data & Transactions");
                             let count = counts.as_ref().map(top_down::unadjusted_count);
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 ui.add_space(260.);
                                 crate::theme::strong(ui, tr("Unadjusted Function Point Count"));
                                 ui.add_space(40.);
@@ -672,7 +673,7 @@ impl App {
                                 ui.colored_label(CRITICAL, told(e.as_str()));
                             }
                             crate::kit::rule(ui);
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            crate::kit::at_right(ui, |ui| {
                                 if crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(BUTTON)).clicked() {
                                     if let Ok(n) = count {
                                         points.unadjusted_count = n.to_string();
@@ -689,9 +690,9 @@ impl App {
                             // The 25.12 release TfrmEstCmplx.
                             crate::theme::heading(ui, "Function Point Estimation - System Characteristics");
                             let total = top_down::degree_of_influence(ratings);
-                            ui.horizontal_top(|ui| {
+                            crate::kit::beside(ui, |ui| {
                                 ui.vertical(|ui| {
-                                    ui.set_width(266.);
+                                    crate::kit::set_width(ui, 266.);
                                     crate::layout::table_grid("top-down-system-characteristics").num_columns(2).striped(true)
 .show(ui, |ui| {
                                             crate::theme::strong(ui, tr("System Characteristic"));
@@ -712,20 +713,20 @@ impl App {
                                     let i = (*chosen).min(13);
                                     let (about, value_text) = characteristic_text(i, ratings[i]);
                                     crate::layout::group_frame(ui).show(ui, |ui| {
-                                        ui.set_width(300.);
+                                        crate::kit::set_width(ui, 300.);
                                         crate::theme::strong(ui, top_down::SYSTEM_CHARACTERISTICS[i]);
                                         ui.add_sized([300., 90.], egui::Label::new(told(about)).wrap());
                                     });
-                                    ui.horizontal_top(|ui| {
+                                    crate::kit::beside(ui, |ui| {
                                         crate::theme::group_box(ui, |ui| {
-                                            ui.set_width(70.);
+                                            crate::kit::set_width(ui, 70.);
                                             crate::theme::strong(ui, tr("Value"));
                                             for v in 0..=5u8 {
                                                 ui.radio_value(&mut ratings[i], v, v.to_string());
                                             }
                                         });
                                         crate::theme::group_box(ui, |ui| {
-                                            ui.set_width(220.);
+                                            crate::kit::set_width(ui, 220.);
                                             crate::theme::strong(ui, tr("Value Description"));
                                             ui.add_sized([220., 130.], egui::Label::new(told(value_text)).wrap());
                                         });
@@ -733,7 +734,7 @@ impl App {
                                 });
                             });
                             crate::kit::rule(ui);
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            crate::kit::at_right(ui, |ui| {
                                 if crate::dialogs::side_button(ui, true, crate::kit::cmd("Close").min_size(BUTTON)).clicked() {
                                     if let Ok(n) = total {
                                         points.total_degree_of_influence = n.to_string();
@@ -764,19 +765,19 @@ impl App {
                 let adjusted = input.adjusted_units().map(units_shown).unwrap_or_default();
                 let shown = crate::theme::Modal::new(egui::Id::unique("top-down-save-as")).show(ctx, |ui| {
                     crate::theme::heading(ui, "Save Estimate");
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         crate::theme::group_box(ui, |ui| {
-                            ui.set_width(372.);
+                            crate::kit::set_width(ui, 372.);
                             crate::theme::strong(ui, tr("Top Down Estimate"));
                             crate::kit::rule(ui);
                             ui.label(tr("Estimate Name"));
-                            let first = ui.add(egui::TextEdit::singleline(name).desired_width(crate::layout::W_LONG).char_limit(top_down::MAX_NAME_CHARS)).accessible_name(tr("Estimate Name"));
+                            let first = ui.add(egui::TextEdit::singleline(name).desired_width(crate::kit::within(ui, crate::layout::W_LONG)).char_limit(top_down::MAX_NAME_CHARS)).accessible_name(tr("Estimate Name"));
                             crate::kit::first_field(ui, &first);
                             ui.label(tr("Assumptions and Notes"));
-                            ui.add(egui::TextEdit::multiline(notes).desired_width(crate::layout::W_LONG).desired_rows(6).char_limit(top_down::MAX_NOTES_CHARS))
+                            ui.add(egui::TextEdit::multiline(notes).desired_width(crate::kit::within(ui, crate::layout::W_LONG)).desired_rows(6).char_limit(top_down::MAX_NOTES_CHARS))
 .accessible_name(tr("Assumptions and Notes"));
-                            ui.horizontal(|ui| {
-                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            crate::kit::row(ui, |ui| {
+                                crate::kit::at_right(ui, |ui| {
                                     number_box(ui, &adjusted, "Adjusted Units");
                                     ui.label(tr("Adjusted Units"));
                                 });
@@ -810,9 +811,9 @@ impl App {
                     if let Err(e) = &store {
                         ui.colored_label(CRITICAL, told(e));
                     }
-                    ui.horizontal_top(|ui| {
+                    crate::kit::beside(ui, |ui| {
                         ui.vertical(|ui| {
-                            ui.set_width(556.);
+                            crate::kit::set_width(ui, 556.);
                             egui::ScrollArea::both().id_salt("top-down-history-list").max_height(157.).show(ui, |ui| {
                                 ui.set_min_height(150.);
                                 crate::layout::table_grid("top-down-history-grid").num_columns(HISTORY_COLUMNS.len()).striped(true)
@@ -835,13 +836,13 @@ impl App {
                                     })
 .as_grid(ui, "Estimation History");
                             });
-                            ui.horizontal(|ui| {
+                            crate::kit::row(ui, |ui| {
                                 ui.selectable_value(tab, HistoryTab::General, tr("General"));
                                 ui.selectable_value(tab, HistoryTab::Detail, tr("Detail"));
                                 ui.selectable_value(tab, HistoryTab::Notes, tr("Assumptions and Notes"));
                             });
                             crate::layout::group_frame(ui).show(ui, |ui| {
-                                ui.set_width(544.);
+                                crate::kit::set_width(ui, 544.);
                                 ui.set_min_height(140.);
                                 let picked = history.iter().find(|h| chosen.as_deref() == Some(h.id.as_str()));
                                 history_tab(ui, doc, picked, *tab);
@@ -901,7 +902,7 @@ impl App {
                     ui.set_max_width(420.);
                     ui.label(told(text.as_str()));
                     crate::kit::rule(ui);
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         yes = ui.add(crate::kit::cmd("Yes")).clicked();
                         done |= ui.add(crate::kit::cmd("No")).clicked();
                     });
@@ -952,18 +953,18 @@ fn history_tab(ui: &mut egui::Ui, doc: &ProjectDocument, h: Option<&SavedEstimat
         ui.vertical(|ui| {
             ui.label(told(caption));
             let mut text = value.to_owned();
-            ui.add_enabled(false, egui::TextEdit::singleline(&mut text).desired_width(width)).accessible_name(told(caption));
+            ui.add_enabled(false, egui::TextEdit::singleline(&mut text).desired_width(crate::kit::within(ui, width))).accessible_name(told(caption));
         });
     };
     match tab {
         HistoryTab::General => {
             let v = h.map(|h| history_general(doc, h)).unwrap_or_default();
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 boxed(ui, "Estimate Name", &v[0], 290.);
                 ui.add_space(crate::layout::SP_XS);
                 boxed(ui, "Method", &v[1], 120.);
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 boxed(ui, "WBS", &v[2], 110.);
                 boxed(ui, "Resource", &v[3], 110.);
                 boxed(ui, "Total Activities", &v[4], 80.);
@@ -973,12 +974,12 @@ fn history_tab(ui: &mut egui::Ui, doc: &ProjectDocument, h: Option<&SavedEstimat
         HistoryTab::Detail => {
             let units = h.map(history_units).unwrap_or_default();
             let details = h.map(history_details).unwrap_or_default();
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 crate::theme::group_box(ui, |ui| {
-                    ui.set_width(300.);
+                    crate::kit::set_width(ui, 300.);
                     crate::theme::strong(ui, tr("Units"));
                     for (caption, value, suffix) in [("Units", &units[0], ""), ("Adjustment", &units[1], "%"), ("Adjusted Units", &units[2], "")] {
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.add_sized([170., 22.], egui::Label::new(told(caption)));
                             number_box(ui, value, caption);
                             ui.label(suffix);
@@ -986,7 +987,7 @@ fn history_tab(ui: &mut egui::Ui, doc: &ProjectDocument, h: Option<&SavedEstimat
                     }
                 });
                 crate::theme::group_box(ui, |ui| {
-                    ui.set_width(220.);
+                    crate::kit::set_width(ui, 220.);
                     if details.is_empty() {
                         crate::theme::strong(ui, tr("No Details"));
                     } else {
@@ -1003,7 +1004,7 @@ fn history_tab(ui: &mut egui::Ui, doc: &ProjectDocument, h: Option<&SavedEstimat
         }
         HistoryTab::Notes => {
             let mut text = h.map(|h| h.notes.clone()).unwrap_or_default();
-            ui.add_enabled(false, egui::TextEdit::multiline(&mut text).desired_width(530.).desired_rows(6)).accessible_name(tr("Assumptions and Notes"));
+            ui.add_enabled(false, egui::TextEdit::multiline(&mut text).desired_width(crate::kit::within(ui, 530.)).desired_rows(6)).accessible_name(tr("Assumptions and Notes"));
         }
     }
 }

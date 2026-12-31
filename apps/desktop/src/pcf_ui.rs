@@ -38,7 +38,7 @@ impl App {
         ui.label(tr("Export the project's Global Change rules to a file, or import rules from one. A rule that uses a field or test the file format cannot hold is rejected, and the rule is named."));
         let mut outcome = None;
         let mut close = false;
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let l = ui.label(tr("File"));
             crate::file_picker::path_box(ui, &mut draft.path, crate::file_picker::Kind::Save, "Global Change file", f32::INFINITY).labelled_by(l.id);
         });
@@ -46,7 +46,7 @@ impl App {
             ui.label(tr("A company project can export its Global Change rules to a file here. Add rules to a company project in Global Change."));
         }
         if draft.text.is_none() {
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Export rules")).clicked() {
                     let path = PathBuf::from(draft.path.trim());
                     outcome = Some(
@@ -91,7 +91,7 @@ impl App {
                     ui.label(told(line));
                 }
             });
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 if ui.add(crate::kit::cmd("Apply import")).clicked() {
                     let text = draft.text.take().unwrap_or_default();
                     outcome = Some(self.pcf_apply(&text, draft.policy).map(|n| format!("Imported {n} global change rule(s); Commit to save.")));

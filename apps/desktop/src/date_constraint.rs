@@ -83,7 +83,7 @@ pub(crate) fn show(ui: &mut eframe::egui::Ui, prompt: &Prompt) -> Option<bool> {
     ui.small(tr("Without a constraint, the date you entered may be changed when the project is scheduled."));
     ui.add_space(crate::layout::SP_SM);
     let mut answer = None;
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         // Enter answers Yes, the question's default button as in the standard behaviour.
         if ui.add(crate::kit::cmd("Yes")).clicked() || crate::dialogs::enter_pressed(ui) {
             answer = Some(true);

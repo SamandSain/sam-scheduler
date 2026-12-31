@@ -216,9 +216,9 @@ pub(crate) fn tryout_locked(what: &str) -> Option<String> {
     }
     None
 }
-/// Words for the desktop, or the other words for the browser try-out (which has no workspace to mention).
+/// Words for the desktop, or the other words for the browser try-out (which has no workspace to mention), in the language spoken.
 pub(crate) fn words_for<'a>(desktop: &'a str, tryout: &'a str) -> &'a str {
-    if in_tryout() { tryout } else { desktop }
+    crate::lang::tr(if in_tryout() { tryout } else { desktop })
 }
 #[derive(Clone)]
 pub enum Action {
@@ -2188,7 +2188,7 @@ impl App {
     /// The menu bar on the Sam blue band: the Sam mark, then the standard menus in white. The drop-downs keep the light
     /// style (egui gives each menu its own area styled from the context, not from this band).
     fn menus(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let (frame, _) = ui.allocate_exact_size(egui::vec2(22., 22.), egui::Sense::hover());
             ui.painter().rect_filled(frame, egui::CornerRadius::same(6), crate::theme::CANVAS);
             crate::icons::paint(ui.painter(), frame.shrink(1.), crate::icons::IconId::AppMarkSmall, true);
@@ -2325,7 +2325,7 @@ impl App {
                         let reason = if enabled { String::new() } else { self.disabled_why(cmd, when) };
                         match shortcut {
                             // A switch with a key (View > Hint Help, Alt+F1): the key is drawn after the switch.
-                            Some(key) => ui.horizontal(|ui| {
+                            Some(key) => crate::kit::row(ui, |ui| {
                                 let clicked = ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, text.clone())).on_disabled_hover_text(told(reason)).clicked();
                                 ui.weak(key);
                                 clicked
@@ -2400,7 +2400,7 @@ impl App {
                     crate::kit::rule(ui);
                     ui.add_space(crate::layout::SP_XS);
                 }
-                let group = ui.horizontal(|ui| {
+                let group = crate::kit::row(ui, |ui| {
                     ui.spacing_mut().item_spacing = egui::vec2(1., 2.);
                     if !bar.tools.iter().any(|t| t.shown) {
                         crate::theme::grip(ui, &format!("{} toolbar", bar.name));
@@ -4211,7 +4211,7 @@ impl eframe::App for App {
             }
             status_line(ui, &self.message, if self.failure { CRITICAL } else { INK });
             if phone { return; }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 match self.lan.description() {
                     Some(text) => {
                         ui.small(told(text));
@@ -4313,7 +4313,7 @@ impl eframe::App for App {
         egui::CentralPanel::default().show(ui, |ui| {
             let _central = crate::probe::span("app: central panel (whole)");
             if self.lan.show_project_view(ui) { return; }
-            if !sideways { ui.horizontal(|ui| {
+            if !sideways { crate::kit::row(ui, |ui| {
                 // A phone's row names the window already.
                 if !phone {
                     ui.colored_label(BLUE, RichText::new(told(self.view.caption())).family(crate::theme::semibold_family()));
@@ -4357,7 +4357,7 @@ impl eframe::App for App {
             self.frame_strip(ui, &ctx);
             self.view_choice_strip(ui, &ctx);
             if !phone && self.view != View::Resources && !self.view.docked() {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     for &(label, pane) in crate::menus::WINDOW_TABS {
                         if crate::theme::tab(ui, self.view == view_of(pane), label).clicked() {
                             self.run(Cmd::Go(pane, false), &ctx);

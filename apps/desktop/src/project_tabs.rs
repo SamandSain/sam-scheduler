@@ -155,10 +155,10 @@ fn budget_summary_boxes(ui: &mut egui::Ui, d: &ProjectDocument, of: &Scope) {
         ("Spending Plan", vec![("Total Spending Plan", spending), ("Undistributed Current Variance", spending - spending_tally), ("Total Spending Plan Tally", spending_tally)]),
         ("Benefit Plan", vec![("Total Benefit Plan", benefit), ("Total Benefit Plan Tally", benefit_tally)]),
     ];
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         for (title, boxes) in groups {
             crate::layout::group(ui, |ui| {
-                ui.set_min_width(150.);
+                crate::kit::set_min_width(ui, 150.);
                 ui.vertical(|ui| {
                     crate::theme::strong(ui, told(title));
                     ui.add_space(crate::layout::SP_XS);
@@ -296,7 +296,7 @@ impl App {
                     // The standard behaviour shows $0.00 in each box when the element has no budget.
                     let zero = crate::rate_display::money(&crate::rate_display::base_currency(), "0");
                     let (original, current) = summary.first().map_or((zero.clone(), zero), |r| (r[0].clone(), r[1].clone()));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         ui.label(tr("Original Budget:"));
                         crate::compat_fields::shown_field(ui, &original, "Original Budget", 110.);
                         ui.label(tr("Current Budget:"));
@@ -314,7 +314,7 @@ impl App {
                 ui.add_space(crate::layout::SP_SM);
                 if body == Body::BudgetLog {
                     let target = picked.and_then(|i| row_records(d, body, &scope).into_iter().nth(i));
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         if ui.add_enabled(editable, crate::kit::cmd("Add")).clicked() { self.run(Cmd::Finance(2), ui.ctx()); }
                         if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text(tr("Select a budget change first")).clicked()
                             && let Some(t) = target
@@ -336,7 +336,7 @@ impl App {
                     }
                     _ => None,
                 }).collect();
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.label(tr("% Complete"));
                     crate::compat_fields::shown_field(ui, "0%", "% Complete", 80.);
                 });
@@ -344,7 +344,7 @@ impl App {
                 let picked = record_table(ui, "wbs-tab-milestones", &["WBS Milestone", "Weight", "Completed"], &data, "WBS Milestones");
                 let target = picked.and_then(|i| row_records(d, body, &scope).into_iter().nth(i));
                 ui.add_space(crate::layout::SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(editable, crate::kit::cmd("Add")).clicked() { self.run(Cmd::WbsEarnedValue, ui.ctx()); }
                     if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text(tr("Select a WBS milestone first")).clicked()
                         && let Some(t) = target
@@ -375,7 +375,7 @@ impl App {
                 let picked = record_table(ui, "project-tab-budget-log", &header, &data, "Budget Change Log");
                 let target = picked.and_then(|i| row_records(d, body, &Scope::Project).into_iter().nth(i));
                 ui.add_space(crate::layout::SP_SM);
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(editable, crate::kit::cmd("Add")).clicked() { self.run(Cmd::Finance(2), ui.ctx()); }
                     if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text(tr("Select a budget change first")).clicked()
                         && let Some(t) = target
@@ -391,7 +391,7 @@ impl App {
                 let picked = record_table(ui, &format!("project-tab-{name}"), &header, &data, name);
                 ui.add_space(crate::layout::SP_SM);
                 let (first, second, cmd) = if body == Body::Funding { ("Add", "Delete", Cmd::Finance(1)) } else { ("Assign", "Remove", Cmd::ProjectCodes) };
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     if ui.add_enabled(editable, crate::kit::cmd(first)).clicked() { self.run(cmd, ui.ctx()); }
                     if body == Body::Funding {
                         let target = picked.and_then(|i| row_records(d, body, &Scope::Project).into_iter().nth(i));

@@ -95,7 +95,7 @@ impl App {
         if self.notebook_draft.topics.is_none() && !self.lan.active() {
             self.notebook_draft.topics = Some(self.read_notebook_topics());
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             match &self.notebook_draft.topics {
                 None => {
                     let loading = crate::dialogs::browser_call::working(ui.ctx(), "notebook-topics");
@@ -178,9 +178,9 @@ impl App {
         let picked_row = picked.as_ref().and_then(|id| rows.iter().find(|r| r["topic_id"].as_str() == Some(id.as_str())).copied());
         let picked_note = picked_row.and_then(|r| activity_notebook::read_record(r).ok());
         let (mut add, mut delete, mut modify, mut copy) = (false, false, false, false);
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
-                ui.set_width(220.);
+                crate::kit::set_width(ui, 220.);
                 crate::theme::strong(ui, tr("Notebook Topic"));
                 {
                     let ui = &mut *ui;
@@ -198,7 +198,7 @@ impl App {
                         }
                     }
                 }
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     add = ui.add(crate::kit::cmd("Add")).clicked();
                     delete = ui.add_enabled(picked_row.is_some(), crate::kit::cmd("Delete")).clicked();
                 });
@@ -206,8 +206,8 @@ impl App {
             ui.vertical(|ui| {
                 crate::theme::strong(ui, told(match &picked_note { Some(n) => n.topic.clone(), None => "(No Notebook Topic selected)".to_owned() }));
                 let mut shown = picked_note.as_ref().map(|n| if n.html.is_some() { sam_domain::rich_text::to_plain(n.html.as_deref().unwrap_or("")) } else { n.text.clone() }).unwrap_or_default();
-                ui.add(egui::TextEdit::multiline(&mut shown).desired_rows(5).desired_width(420.).interactive(false)).accessible_name(tr("Notebook Topic text"));
-                ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::multiline(&mut shown).desired_rows(5).desired_width(crate::kit::within(ui, 420.)).interactive(false)).accessible_name(tr("Notebook Topic text"));
+                crate::kit::row(ui, |ui| {
                     modify = ui.add_enabled(picked_note.is_some(), crate::kit::cmd("Modify")).clicked();
                     copy = ui.add_enabled(picked_note.is_some(), crate::kit::cmd("Copy")).clicked();
                 });
@@ -255,7 +255,7 @@ impl App {
         ui.label(if editing { tr("Edit note") } else { tr("New note") });
         let taken: Vec<String> = rows.iter().filter(|r| r["activity_id"].as_str() == Some(activity_id)).filter_map(|r| r["topic_id"].as_str().map(str::to_owned)).collect();
         self.notebook_topic_picker(ui, &taken, editing);
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let label = ui.label(tr("Topic ID"));
             let first = ui.add_enabled(!editing, egui::TextEdit::singleline(&mut self.notebook_draft.topic_id)).labelled_by(label.id);
             crate::kit::first_field(ui, &first);
@@ -277,7 +277,7 @@ impl App {
             let draft = &mut self.notebook_draft;
             crate::rich_editor::show(ui, "notebook_rich_editor", &mut draft.editor, &mut draft.text, 6);
         } else {
-            ui.add(egui::TextEdit::multiline(&mut self.notebook_draft.text).desired_rows(5).desired_width(480.0)).labelled_by(label.id);
+            ui.add(egui::TextEdit::multiline(&mut self.notebook_draft.text).desired_rows(5).desired_width(crate::kit::within(ui, 480.0))).labelled_by(label.id);
         }
         if self.notebook_draft.rich {
             egui::CollapsingHeader::new(tr("Formatted preview")).show(ui, |ui| {
@@ -287,7 +287,7 @@ impl App {
                 }
             });
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui.button(if editing { tr("Replace note") } else { tr("Add note") }).clicked() {
                 let unchanged = self.notebook_draft.original.as_ref().is_none_or(|old| rows.iter().any(|r|
                     r["topic_id"] == old.topic_id && activity_notebook::read_record(r).is_ok_and(|current| current == *old)));

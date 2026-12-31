@@ -666,6 +666,9 @@ SAM Scheduler {}\n운영 체제: 웹 브라우저
 Version {}
 버전 {}
 
+Made for {}
+{} 전용
+
 Plan, schedule and track projects.
 프로젝트를 계획하고, 일정을 계산하고, 관리합니다.
 
@@ -3135,11 +3138,11 @@ A Check Schedule view is on: only the activities the check flags are listed. Cho
 No activities match this check.
 이 점검에 해당하는 액티비티가 없습니다.
 
-Not scheduled yet. Press F9 to schedule.
-아직 일정을 계산하지 않았습니다. 일정을 계산하려면 F9를 누르십시오.
-
 Not scheduled yet. Tap here to schedule.
 아직 일정을 계산하지 않았습니다. 일정을 계산하려면 여기를 누르십시오.
+
+Not scheduled yet. Press F9 to schedule.
+아직 일정을 계산하지 않았습니다. 일정을 계산하려면 F9를 누르십시오.
 
 Apply Actuals
 실적 적용
@@ -3385,7 +3388,7 @@ Role {} is no longer asked for on {}. Commit saves.
 {1}에서 역할 {0} 요청을 해제했습니다. 반영하면 저장됩니다.
 
 Role {} replaced by {} on {}; its hours stay. Review it, then Commit saves it; Undo and Redo are available.
-{2}에서 역할 {0}을(를) {1}(으)로 바꿨습니다. 시간은 유지됩니다. 검토한 후 반영하면 저장되며, 실행 취소와 다시 실행을 사용할 수 있습니다.
+{2}에서 역할 {0}을(를) {1}(으)로 바꿨습니다; 시간은 유지됩니다. 검토한 후 반영하면 저장되며, 실행 취소와 다시 실행을 사용할 수 있습니다.
 
 Assign Codes...
 코드 배정...
@@ -5708,6 +5711,9 @@ Publish Project Website writes a folder of web pages, which the browser cannot. 
 
 Opening a database file is not available in the browser.
 브라우저에서는 데이터베이스 파일을 열 수 없습니다.
+
+A database is inside your network, where the browser cannot reach it. Use SAM on a computer there; the projects arrive in SAM Cloud all the same.
+데이터베이스는 브라우저가 접근할 수 없는 네트워크 안에 있습니다. 그 네트워크의 컴퓨터에서 SAM을 사용하십시오. 프로젝트는 똑같이 SAM Cloud에 도착합니다.
 
 Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email.
 프로젝트 보내기는 이 컴퓨터의 메일 프로그램을 여는데, 브라우저에서는 할 수 없습니다. 파일 > 내보내기...를 사용하여 다운로드한 파일을 이메일에 첨부하십시오.
@@ -9342,6 +9348,12 @@ WBS 변경 사항을 반영했습니다. 보려면 프로젝트를 새로 고치
 Committed {} WBS row changes.
 WBS 행 변경 {}건을 반영했습니다.
 
+Not imported:
+가져오지 않음:
+
+This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
+이 서버의 SAM은 이전 버전이라 이 종류의 파일로 프로젝트를 바꿀 수 없습니다. 사본으로 추가를 선택하거나 서버 업데이트를 요청하십시오.
+
 Choose a file name for the export.
 내보낼 파일 이름을 선택하십시오.
 
@@ -9399,9 +9411,6 @@ Choose the file to import.
 A project with that ID already exists. Import does not overwrite existing projects.
 해당 ID의 프로젝트가 이미 있습니다. 가져오기는 기존 프로젝트를 덮어쓰지 않습니다.
 
-{} is already in this workspace, so this copy is added as a new project {}.
-{}은(는) 이미 이 작업공간에 있으므로 이 사본은 새 프로젝트 {}(으)로 추가됩니다.
-
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}({}): 액티비티 {}개, 연관관계 {}개, 달력 {}개, WBS로 가져온 요약 작업 {}개
 
@@ -9453,6 +9462,21 @@ SAM 프로젝트, 공정표 및 원본 파일...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 이 프로젝트는 공유 프로젝트이므로 반영하지 않은 편집이 아니라 저장된 버전으로 파일을 씁니다.
 
+All tasks with other dates: {}
+날짜가 다른 모든 작업: {}
+
+Task
+작업
+
+In the file
+파일
+
+In SAM
+SAM 값
+
+{}: {} to {} in the file, {} to {} in SAM
+{}: 파일에서는 {} ~ {}, SAM에서는 {} ~ {}
+
 Fields of the file that SAM does not use: {}
 SAM이 사용하지 않는 파일 필드: {}
 
@@ -9480,26 +9504,11 @@ Change the file or settings
 Import Project
 프로젝트 가져오기
 
-Created {}.
-{}을(를) 만들었습니다.
-
-In the file
-파일
-
-All tasks with other dates: {}
-날짜가 다른 모든 작업: {}
-
-{}: {} to {} in the file, {} to {} in SAM
-{}: 파일에서는 {} ~ {}, SAM에서는 {} ~ {}
-
 Replaced {}. Revision History keeps the version before.
 {}을(를) 바꿨습니다. 리비전 이력에 이전 버전이 보관됩니다.
 
-This server has an older version of SAM, which cannot replace a project with this kind of file. Choose Add as copy, or ask for the server to be updated.
-이 서버의 SAM은 이전 버전이라 이 종류의 파일로 프로젝트를 바꿀 수 없습니다. 사본으로 추가를 선택하거나 서버 업데이트를 요청하십시오.
-
-With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
-기준공정까지 포함하면 프로젝트가 SAM이 보관하는 크기보다 커집니다. 먼저 기준공정을 하나 삭제하거나 파일을 사본으로 추가하십시오.
+Created {}.
+{}을(를) 만들었습니다.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF에는 현재 공정표만 포함됩니다. 기준공정은 SAM에 남습니다.
@@ -12123,6 +12132,12 @@ Getting started
 Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer.
 바로 가기 키: Ctrl+N 새로 만들기, Ctrl+O 열기, F9 일정 계산, F10 반영, Ctrl+W 닫기, Insert 추가, Delete 제거, Ctrl+Z 실행 취소, Ctrl+Y 다시 실행.\n\n작업공간은 프로젝트를 담는 폴더입니다. 파일 > 새로 만들기로 프로젝트를 만들고 파일 > 열기로 다시 여십시오. 프로젝트, 액티비티, WBS, 자원이 네 가지 주요 보기이며, 위쪽 탭으로 전환합니다. 모든 작업은 이 컴퓨터에서 이루어집니다.
 
+Coming from Microsoft Project
+Microsoft Project에서 옮겨 오는 경우
+
+Open your file with File > Import > Microsoft Project, or drop it on the window. File > Export writes .mpp again, so others can go on in Microsoft Project.\n\nThe same things have other names here. A task is an activity. A summary task is a WBS element, and its bar spans what is under it. Slack is float. The status date is the data date. The resource sheet is the Resources view, and what you see after a double-click on a task stands under the table.\n\nType in the table as you are used to: Enter goes down, Tab goes right, F2 edits, Insert adds and Delete removes. A duration of 0 makes a milestone. Ctrl+D fills down, and rows copied in Excel can be pasted. Tasks copied with Ctrl+C are pasted into the group of the task you select.\n\nLinks: type 3FS+2d into the Predecessors column, where the 3 is an Activity ID or a line number, and put a comma between several. In a file from Microsoft Project each task keeps its ID from there as its Activity ID. View > Columns > Customize shows that column, View > Line Numbers the numbers. Ctrl+F2 links the selected tasks one after the other, Ctrl+Shift+F2 takes the links away, and in the chart you draw a link from one bar to another.\n\nResources: type names into the Resources column, with a comma between several. Crew[50%] works half the time, Concrete[20] is an amount of a material, and a name nobody has yet is a new resource, which SAM shows you before it saves.\n\nSummaries: select the tasks and press Alt+Shift+Right. The task above them becomes their summary, and its links go to the tasks under it. Alt+Shift+Left takes them out again. Alt+Shift+Minus folds a summary, Alt+Shift+Plus opens it.\n\nDeadlines: a deadline is Finish On or Before in the Primary Constraint column, with its date in Primary Constraint Date. Late work then shows a negative float.\n\nDates: a project from Microsoft Project moves its dates by itself after each change. In a project made in SAM, press F9, or choose Schedule automatically when a change affects dates in Schedule Options. Ctrl+/ shows smaller units on the time scale, Ctrl+* larger ones.\n\nSaving: Ctrl+S or F10 keeps the project in SAM. Your .mpp file stays as it was until you export.
+파일 > 가져오기 > Microsoft Project로 파일을 열거나 창에 끌어다 놓으십시오. 파일 > 내보내기는 다시 .mpp로 저장하므로 다른 사람이 Microsoft Project에서 계속 작업할 수 있습니다.\n\n같은 것이 여기서는 다른 이름으로 불립니다. 작업은 액티비티입니다. 요약 작업은 WBS 요소이며, 막대는 그 아래 항목 전체를 나타냅니다. 여유 시간은 여유입니다. 상태 날짜는 데이터 기준일입니다. 자원 시트는 자원 보기이며, 작업을 두 번 클릭하면 보이던 내용은 표 아래에 있습니다.\n\n표에는 평소처럼 입력하십시오. Enter는 아래로, Tab은 오른쪽으로 이동하고, F2는 편집, Insert는 추가, Delete는 제거입니다. 기간이 0이면 마일스톤이 됩니다. Ctrl+D는 아래로 채우며, Excel에서 복사한 행을 붙여 넣을 수 있습니다. Ctrl+C로 복사한 작업은 선택한 작업의 그룹에 붙여 넣어집니다.\n\n연결: 선행 액티비티 열에 3FS+2d를 입력하십시오. 3은 액티비티 ID 또는 줄 번호이며, 여러 개는 쉼표로 구분합니다. Microsoft Project에서 온 파일에서는 각 작업이 원래 ID를 액티비티 ID로 유지합니다. 보기 > 열 > 사용자 지정은 그 열을, 보기 > 줄 번호는 번호를 표시합니다. Ctrl+F2는 선택한 작업을 차례로 연결하고, Ctrl+Shift+F2는 연결을 없애며, 차트에서는 한 막대에서 다른 막대로 연결을 그립니다.\n\n자원: 자원 열에 이름을 입력하고 여러 개는 쉼표로 구분하십시오. Crew[50%]는 절반의 시간만 일하고, Concrete[20]은 자재의 수량이며, 아직 없는 이름은 새 자원으로서 SAM이 저장하기 전에 보여 줍니다.\n\n요약: 작업을 선택하고 Alt+Shift+오른쪽 화살표를 누르십시오. 그 위의 작업이 요약이 되고, 그 연결은 아래 작업으로 옮겨집니다. Alt+Shift+왼쪽 화살표는 다시 꺼냅니다. Alt+Shift+빼기는 요약을 접고, Alt+Shift+더하기는 펼칩니다.\n\n마감일: 마감일은 1차 제약조건 열의 지정일 이전 종료이며, 날짜는 1차 제약 날짜에 있습니다. 그러면 늦은 작업에 음수 여유가 표시됩니다.\n\n날짜: Microsoft Project에서 온 프로젝트는 변경할 때마다 날짜가 저절로 움직입니다. SAM에서 만든 프로젝트에서는 F9를 누르거나 일정 계산 옵션에서 변경이 날짜에 영향을 주면 자동으로 일정 계산을 선택하십시오. Ctrl+/는 시간 눈금에 더 작은 단위를, Ctrl+*는 더 큰 단위를 표시합니다.\n\n저장: Ctrl+S 또는 F10은 프로젝트를 SAM에 보관합니다. .mpp 파일은 내보낼 때까지 그대로 남아 있습니다.
+
 Reporting a problem
 문제 신고하기
 
@@ -12320,6 +12335,12 @@ Importing a project
 
 Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import. Before every import SAM saves a checked copy of the whole workspace in the backups\automatic folder beside it, named with the time and what it was before, and keeps the newest ten. File > Undo Last Import takes back the most recent import: a project it added is removed and a project it replaced goes back to how it was, as a new revision you can restore later. It asks first, naming the file and the time, and it refuses, saying why, if anyone has changed one of those projects since the import, so no later work is lost. A file in UTF-8 is read as UTF-8 even when Windows-1252 was chosen, and the import notes say so; a line break inside a note is read as part of the note and counted in the notes.
 파일 종류를 선택한 다음 가져올 항목(프로젝트, 자원만 또는 역할만)과 파일을 선택하십시오. SAM은 추가하기 전에 파일의 내용을 표시하며, 옮길 수 없는 항목은 버리지 않고 나열합니다. 가져오기를 확인하기 전까지는 아무것도 바뀌지 않습니다. SAM은 모든 가져오기 전에 작업공간 전체의 검증된 사본을 옆의 backups\automatic 폴더에 저장하고, 시각과 이전 상태를 이름에 넣으며, 최신 10개를 보관합니다. 파일 > 마지막 가져오기 실행 취소는 가장 최근 가져오기를 되돌립니다. 추가한 프로젝트는 제거하고, 바꾼 프로젝트는 이전 상태로 되돌려 나중에 복원할 수 있는 새 리비전으로 남깁니다. 먼저 파일과 시각을 표시하며 확인을 요청하고, 가져오기 이후 해당 프로젝트가 변경되었으면 이후 작업이 손실되지 않도록 사유를 알리고 거부합니다. UTF-8 파일은 Windows-1252를 선택해도 UTF-8로 읽으며 가져오기 메모에 표시합니다. 메모 안의 줄 바꿈은 메모의 일부로 읽고 메모에 개수를 표시합니다.
+
+Import from a Database
+데이터베이스에서 가져오기
+
+Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
+데이터베이스 위치를 정하고 프로젝트 나열을 누르세요. 원하는 프로젝트에 표시하세요. 목록에는 각 프로젝트의 활동 수, 종료일, 마지막 변경일이 나옵니다. 베이스라인도 함께 옵니다. SAM Cloud로 보내기를 누르면 회사의 가져오기 페이지로 전달되며, 그곳에서 가져올 프로젝트와 열 수 있는 사람을 고르고 각 종료일을 SAM의 종료일과 나란히 볼 수 있습니다. 또는 파일로 저장한 뒤 파일 > 가져오기로 여세요. SAM은 데이터베이스를 읽기만 하며 암호를 저장하지 않습니다.
 
 Exporting a project
 프로젝트 내보내기
@@ -13870,7 +13891,7 @@ Refresh the shared group and check editor access before scheduling.
 일정을 계산하기 전에 공유 그룹을 새로 고치고 편집자 권한을 확인하십시오.
 
 Schedule preview ready. Level resources during scheduling placed the group together: {} projects hold the group leveling scenario. F10 commits exactly this previewed result to the shared group.
-일정 미리 보기가 준비되었습니다. 일정 계산 시 자원 평준화로 그룹을 함께 배치했습니다. 프로젝트 {}개에 그룹 평준화 시나리오가 있습니다. F10은 미리 본 결과 그대로 공유 그룹에 반영합니다.
+일정 미리 보기가 준비되었습니다. 일정 계산 시 자원 평준화로 그룹을 함께 배치했습니다: 프로젝트 {}개에 그룹 평준화 시나리오가 있습니다. F10은 미리 본 결과 그대로 공유 그룹에 반영합니다.
 
 Schedule preview ready. F10 commits the shared group together.
 일정 미리 보기가 준비되었습니다. F10은 공유 그룹을 함께 반영합니다.
@@ -14928,6 +14949,27 @@ Reset Gantt settings
 The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.
 기준공정 막대는 프로젝트의 기준공정을 사용합니다. 설정은 레이아웃과 함께 저장되며 프로젝트 데이터를 바꾸지 않습니다.
 
+The list holds every bar SAM can add
+목록에는 SAM이 추가할 수 있는 모든 막대가 있습니다
+
+Delete the chosen bar from this layout
+선택한 막대를 이 레이아웃에서 삭제
+
+Copy From...
+다음에서 복사...
+
+Copy the bars of another layout into this list
+다른 레이아웃의 막대를 이 목록에 복사
+
+Draw the chosen bar earlier (under the bars after it)
+선택한 막대를 먼저 그리기(뒤 막대 아래)
+
+Draw the chosen bar later (over the bars before it)
+선택한 막대를 나중에 그리기(앞 막대 위)
+
+Back to SAM's default bars
+SAM 기본 막대로 되돌리기
+
 User Start Date
 사용자 시작일
 
@@ -15032,27 +15074,6 @@ Activity nonwork intervals
 
 Draw the {} bar thin across the activity's suspended time
 액티비티의 중단 시간 구간에서 {} 막대를 가늘게 그리기
-
-The list holds every bar SAM can add
-목록에는 SAM이 추가할 수 있는 모든 막대가 있습니다
-
-Delete the chosen bar from this layout
-선택한 막대를 이 레이아웃에서 삭제
-
-Copy From...
-다음에서 복사...
-
-Copy the bars of another layout into this list
-다른 레이아웃의 막대를 이 목록에 복사
-
-Draw the chosen bar earlier (under the bars after it)
-선택한 막대를 먼저 그리기(뒤 막대 아래)
-
-Draw the chosen bar later (over the bars before it)
-선택한 막대를 나중에 그리기(앞 막대 위)
-
-Back to SAM's default bars
-SAM 기본 막대로 되돌리기
 
 Position
 위치
@@ -15936,6 +15957,15 @@ Hide the {} Toolbar
 No activities to show in the network.
 네트워크에 표시할 액티비티가 없습니다.
 
+Zoom out
+축소
+
+Zoom in
+확대
+
+Show All
+모두 표시
+
 The wizard choice applies to this session only; it was not saved: {}
 마법사 선택은 이번 세션에만 적용되며 저장되지 않았습니다: {}
 
@@ -16602,6 +16632,9 @@ Easy connect
 Host[:port]/service name
 Host[:port]/service name
 
+Read timeout for locks (seconds)
+잠금 읽기 시간 제한(초)
+
 Open Enterprise database
 전사 데이터베이스 열기
 
@@ -16613,9 +16646,6 @@ Standalone SQLite
 
 SQL Server
 SQL Server
-
-Read timeout for locks (seconds)
-잠금 읽기 시간 제한(초)
 
 List Projects
 프로젝트 나열
@@ -16691,6 +16721,63 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 
 Enterprise database read ended before returning a result
 전사 데이터베이스 읽기가 결과를 반환하기 전에 종료되었습니다
+
+This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
+이 서버의 SAM은 이전 버전이라 여러 프로젝트를 한 번에 받을 수 없습니다. 대신 파일로 저장하세요.
+
+Projects sent to {}: {}. Choose there which ones to import.
+{}(으)로 보낸 프로젝트: {}. 가져올 프로젝트는 그곳에서 선택하세요.
+
+Projects saved in {}: {}
+{}에 저장한 프로젝트: {}
+
+Could not be read: {}
+읽을 수 없음: {}
+
+Back to the list
+목록으로 돌아가기
+
+SAM only reads the database. Nothing in it changes.
+SAM은 데이터베이스를 읽기만 합니다. 그 안의 내용은 바뀌지 않습니다.
+
+Database file
+데이터베이스 파일
+
+{} of {}
+{} / {}
+
+SAM does not know this kind of database. Choose the database of your scheduling program.
+SAM이 알지 못하는 종류의 데이터베이스입니다. 사용 중인 일정 프로그램의 데이터베이스를 선택하세요.
+
+There is no such file.
+그런 파일이 없습니다.
+
+Find a project
+프로젝트 찾기
+
+Clear selection
+선택 해제
+
+Select All
+모두 선택
+
+Last changed
+마지막 변경
+
+Projects selected: {}
+선택한 프로젝트: {}
+
+To send them to SAM Cloud, open the SAM Cloud program and sign in.
+SAM Cloud로 보내려면 SAM Cloud 프로그램을 열고 로그인하세요.
+
+Send to SAM Cloud
+SAM Cloud로 보내기
+
+Save as files instead
+대신 파일로 저장
+
+Save the files
+파일 저장
 
 Chart View
 차트 보기
@@ -17973,9 +18060,6 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 여백, 머리글, 바닥글을 빼면 인쇄할 용지가 1인치 미만입니다.
 
-Task
-작업
-
 Milestone
 마일스톤
 
@@ -18242,12 +18326,6 @@ Next page
 
 Last page
 마지막 페이지
-
-Zoom in
-확대
-
-Zoom out
-축소
 
 Page {} of {}
 {}/{}페이지
@@ -18665,9 +18743,6 @@ From the site
 
 From the sheet
 시트 값
-
-In SAM
-SAM 값
 
 {} {} ({}, row {}): {}
 {} {} ({}, {}행): {}
@@ -19243,7 +19318,7 @@ Calculate float based on finish date of {}
 다음의 종료일을 기준으로 여유 계산: {}
 
 Schedule {} using options from {}. Confirm applies these results to the open projects. F10 commits them together.
-{1}의 옵션으로 {0}의 일정을 계산합니다. 확인하면 결과를 열린 프로젝트에 적용하며, F10으로 함께 반영합니다.
+{1}의 옵션으로 {0}의 일정을 계산합니다. 확인하면 결과를 열린 프로젝트에 적용합니다. F10으로 함께 반영합니다.
 
 1 value changes.
 값 1개가 변경됩니다.
@@ -21525,8 +21600,14 @@ Baseline, submission
 Add to Submission &Pack
 제출 패키지에 추가
 
+The Submission Pack holds SAM's own reports.
+제출 패키지에는 SAM 기본 보고서가 들어갑니다.
+
 {} goes into this project's next Submission Pack.
 {}이(가) 이 프로젝트의 다음 제출 패키지에 포함됩니다.
+
+Run asks where to save the .{} file.
+실행하면 .{} 파일을 저장할 위치를 묻습니다.
 
 Since the last submission
 지난 제출 이후
@@ -21611,6 +21692,9 @@ This is the last page.
 
 Save as &PDF...
 PDF로 저장...
+
+Choose a report first.
+먼저 보고서를 선택하십시오.
 
 Project(s) to schedule
 일정을 계산할 프로젝트
@@ -21873,6 +21957,9 @@ Not signed in
 Signed out of {}.
 {}에서 로그아웃했습니다.
 
+Signing in…
+로그인하는 중…
+
 Signed in to {} as {}.
 {}에 {}(으)로 로그인했습니다.
 
@@ -21911,9 +21998,6 @@ Only when your server is set up for directory sign-in; ask IT if you are not sur
 
 Finish signing in in your browser, then come back here.
 브라우저에서 로그인을 마친 다음 여기로 돌아오십시오.
-
-Signing in…
-로그인하는 중…
 
 The password goes to the server over its encrypted connection and is not kept on this computer.
 암호는 암호화된 연결로 서버에 전송되며 이 컴퓨터에 보관되지 않습니다.
@@ -23541,99 +23625,6 @@ Copying and deleting projects
 Using reflection projects
 리플렉션 프로젝트 사용
 
-Review Status, then F10 commits the results.
-상태를 검토한 다음 F10으로 결과를 반영합니다.
-
-Review Status; the results are kept in this browser.
-상태를 검토하십시오. 결과는 이 브라우저에 보관됩니다.
-
-F9 recalculates; F10 commits.
-F9는 다시 계산하고, F10은 반영합니다.
-
-F9 recalculates; your work is kept in this browser.
-F9는 다시 계산하며, 작업은 이 브라우저에 보관됩니다.
-
-F9 recalculates and F10 commits
-F9는 다시 계산하고 F10은 반영합니다
-
-F9 recalculates and your work is kept in this browser
-F9는 다시 계산하며 작업은 이 브라우저에 보관됩니다
-
-F10 commits them together.
-F10으로 함께 반영합니다.
-
-They are kept in this browser.
-이 브라우저에 보관됩니다.
-
-Review it, then Commit saves it;
-검토한 후 반영하면 저장됩니다;
-
-Review it; it is kept in this browser;
-검토하십시오. 이 브라우저에 보관됩니다;
-
-Review it, then Commit saves.
-검토한 후 반영하면 저장됩니다.
-
-Review it; the change is kept in this browser.
-검토하십시오. 변경 사항은 이 브라우저에 보관됩니다.
-
-Commit (F10) saves it;
-반영(F10)하면 저장됩니다;
-
-It is kept in this browser;
-이 브라우저에 보관됩니다;
-
-Commit (F10) saves them;
-반영(F10)하면 저장됩니다;
-
-They are kept in this browser;
-이 브라우저에 보관됩니다;
-
-Commit (F10) saves it.
-반영(F10)하면 저장됩니다.
-
-It is kept in this browser.
-이 브라우저에 보관됩니다.
-
-Commit saves it;
-반영하면 저장됩니다;
-
-Commit saves them;
-반영하면 저장됩니다;
-
-Commit saves it.
-반영하면 저장됩니다.
-
-Commit saves them.
-반영하면 저장됩니다.
-
-Commit saves the project.
-반영하면 프로젝트가 저장됩니다.
-
-The project is kept in this browser.
-프로젝트는 이 브라우저에 보관됩니다.
-
-Commit saves changes
-반영하면 변경 사항이 저장됩니다
-
-The change is kept in this browser
-변경 사항은 이 브라우저에 보관됩니다
-
-Commit saves.
-반영하면 저장됩니다.
-
-Commit to keep it.
-유지하려면 반영하십시오.
-
-Commit to keep them.
-유지하려면 반영하십시오.
-
-Commit keeps it.
-반영하면 유지됩니다.
-
-Commit keeps them.
-반영하면 유지됩니다.
-
 F10 commits
 F10으로 반영
 
@@ -23642,6 +23633,9 @@ Commit saves
 
 Commit keeps
 반영하면 유지
+
+Your work is kept in this browser.
+작업은 이 브라우저에 보관됩니다.
 
 Managing projects and backups
 프로젝트 및 백업 관리
@@ -23667,6 +23661,9 @@ Using revision history
 This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.
 이 브라우저에서 SAM의 작업을 보관할 수 없습니다(시크릿 모드에서 발생할 수 있음). SAM은 작동하지만 나가면 아무것도 보관되지 않습니다.
 
+{} could not be fetched from samandsain.com. Open the link again, or open a file of your own.
+samandsain.com에서 {}을(를) 가져올 수 없습니다. 링크를 다시 열거나 가지고 있는 파일을 여십시오.
+
 Nothing to refresh: the project is held in this browser.
 새로 고칠 항목이 없습니다. 프로젝트는 이 브라우저에 보관되어 있습니다.
 
@@ -23675,6 +23672,12 @@ SAM을 종료하려면 이 브라우저 탭을 닫으십시오. 작업은 이 �
 
 {} could not be opened: {}
 {}을(를) 열 수 없습니다: {}
+
+The page you came from is closed. Open the exercise there again.
+처음 페이지가 닫혀 있습니다. 그 페이지에서 연습을 다시 여십시오.
+
+Handed in. The page you came from has your schedule.
+제출했습니다. 처음 페이지에 일정이 전달되었습니다.
 
 Created {}. It is kept in this browser as you work.
 {}을(를) 만들었습니다. 작업하는 동안 이 브라우저에 보관됩니다.
@@ -24927,8 +24930,11 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 3/3단계 · 각 업데이트의 계산 방식과 윈도우 분할 방식
 
-{}: the analysis is ready and {}.
-{}: 분석이 준비되었고 {}.
+{}: the analysis is ready and kept in this browser.
+{}: 분석이 준비되었으며 이 브라우저에 보관됩니다.
+
+{}: the analysis is ready and saved with the workspace.
+{}: 분석이 준비되었으며 작업공간과 함께 저장되었습니다.
 
 {} is shown but could not be saved: {}
 {}은(는) 표시되었지만 저장할 수 없습니다: {}
@@ -25650,63 +25656,6 @@ Import...
 Import from a Database...
 데이터베이스에서 가져오기...
 
-Import from a Database
-데이터베이스에서 가져오기
-
-SAM does not know this kind of database. Choose the database of your scheduling program.
-SAM이 알지 못하는 종류의 데이터베이스입니다. 사용 중인 일정 프로그램의 데이터베이스를 선택하세요.
-
-There is no such file.
-그런 파일이 없습니다.
-
-Choose where the database is, then press List Projects. Tick the projects you want: the list shows how many activities each one has, its finish and when it was last changed. Their baselines come along. Send to SAM Cloud puts them on your company's import page, where you choose which ones to import and who may open them, and see each finish beside SAM's. Or save them as files and open those with File > Import. SAM only reads the database, and it does not keep the password.
-데이터베이스 위치를 정하고 프로젝트 나열을 누르세요. 원하는 프로젝트에 표시하세요. 목록에는 각 프로젝트의 활동 수, 종료일, 마지막 변경일이 나옵니다. 베이스라인도 함께 옵니다. SAM Cloud로 보내기를 누르면 회사의 가져오기 페이지로 전달되며, 그곳에서 가져올 프로젝트와 열 수 있는 사람을 고르고 각 종료일을 SAM의 종료일과 나란히 볼 수 있습니다. 또는 파일로 저장한 뒤 파일 > 가져오기로 여세요. SAM은 데이터베이스를 읽기만 하며 암호를 저장하지 않습니다.
-
-SAM only reads the database. Nothing in it changes.
-SAM은 데이터베이스를 읽기만 합니다. 그 안의 내용은 바뀌지 않습니다.
-
-Database file
-데이터베이스 파일
-
-Find a project
-프로젝트 찾기
-
-Clear selection
-선택 해제
-
-Last changed
-마지막 변경
-
-Projects selected: {}
-선택한 프로젝트: {}
-
-Send to SAM Cloud
-SAM Cloud로 보내기
-
-To send them to SAM Cloud, open the SAM Cloud program and sign in.
-SAM Cloud로 보내려면 SAM Cloud 프로그램을 열고 로그인하세요.
-
-Save as files instead
-대신 파일로 저장
-
-Save the files
-파일 저장
-
-Projects sent to {}: {}. Choose there which ones to import.
-{}(으)로 보낸 프로젝트: {}. 가져올 프로젝트는 그곳에서 선택하세요.
-
-Projects saved in {}: {}
-{}에 저장한 프로젝트: {}
-
-Could not be read: {}
-읽을 수 없음: {}
-
-Back to the list
-목록으로 돌아가기
-
-This server has an older version of SAM, which cannot take several projects at once. Save them as files instead.
-이 서버의 SAM은 이전 버전이라 여러 프로젝트를 한 번에 받을 수 없습니다. 대신 파일로 저장하세요.
-
 Undo Last Import...
 마지막 가져오기 실행 취소...
 
@@ -25823,9 +25772,6 @@ Indent Activities
 
 Outdent Activities
 액티비티 내어쓰기
-
-Select All
-모두 선택
 
 Replace...
 바꾸기...
@@ -25988,9 +25934,6 @@ Project code 24
 
 Add Curtain
 커튼 추가
-
-Show All
-모두 표시
 
 Hide All
 모두 숨기기
@@ -26684,6 +26627,9 @@ XER이나 XML 공정표가 아닙니다. 사용 중인 공정관리 프로그램
 
 The file holds no project.
 파일에 프로젝트가 없습니다.
+
+Check a file first.
+먼저 파일을 확인하십시오.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 액티비티/기간 유형 변경에는 미리 보기와 반영이 필요합니다. workspace preview-resources / commit-resources(또는 lan preview-resources / commit-resources)를 사용하십시오
@@ -29067,6 +29013,39 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 알 수 없는 기준공정 스냅샷 ID {}: 이 프로젝트에는 해당 ID의 기준공정이 없습니다. workspace baselines DB PROJECT_ID로 목록을 볼 수 있습니다.
 
+{}: the archive cannot be opened ({}).
+{}: 압축 파일을 열 수 없습니다({}).
+
+{}: the archive cannot be read ({}).
+{}: 압축 파일을 읽을 수 없습니다({}).
+
+{}: the name of a file in the archive cannot be read ({}).
+{}: 압축 파일에 있는 파일의 이름을 읽을 수 없습니다({}).
+
+{}: the files in the archive are too large together. Unpack it and choose the folder.
+{}: 압축 파일에 있는 파일들의 전체 크기가 너무 큽니다. 압축을 풀고 폴더를 선택하십시오.
+
+{} more cells could not be read.
+셀 {}개를 더 읽을 수 없습니다.
+
+SAM reads .mpp, .mpx, .xml, .xer, .schd, .xlsx and .csv files here.
+여기서 SAM은 .mpp, .mpx, .xml, .xer, .schd, .xlsx, .csv 파일을 읽습니다.
+
+Its baselines were left out: {}
+기준공정은 제외되었습니다: {}
+
+Id
+Id
+
+It is not a schedule SAM reads.
+SAM이 읽을 수 있는 공정표가 아닙니다.
+
+Sheet
+시트
+
+SAM could not calculate the dates yet.
+SAM이 아직 날짜를 계산하지 못했습니다.
+
 To {}
 {}에게
 
@@ -29474,6 +29453,9 @@ Activity {} is not in project {}
 
 Select a not started or in progress activity to show its critical paths.
 주공정선을 표시하려면 미착수 또는 진행 중인 액티비티를 선택하십시오.
+
+This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.
+이 프로젝트는 총 여유로 주공정 액티비티를 찾습니다. 최장 경로는 이 보고서를 위해 같은 공정표에서 계산했으며, 프로젝트는 변경되지 않았습니다.
 
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 최장 경로에는 먼저 일정 계산이 필요합니다. 프로젝트 일정을 계산한 후 최장 경로를 읽으십시오.
@@ -30014,9 +29996,6 @@ Name at least one field to read
 
 OrderBy takes a field and an optional asc or desc
 OrderBy에는 필드와 선택적인 asc 또는 desc를 지정합니다
-
-Id
-Id
 
 Timesheet
 타임시트
@@ -31758,6 +31737,12 @@ The E-Mail settings changed since this Preview. Review the change again. Nothing
 Microsoft Project: {}. The file was not imported.
 Microsoft Project: {}. 파일을 가져오지 않았습니다.
 
+Baselines read from the file: {}. The first one is the project's baseline.
+파일에서 읽은 기준공정: {}. 첫 번째가 프로젝트의 기준공정입니다.
+
+The file's baselines were left out: {}.
+파일의 기준공정은 제외되었습니다: {}.
+
 Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.
 LOE와 WBS 요약 액티비티는 일정 계산에서 기간을 가져옵니다. 먼저 프로젝트 일정을 계산하십시오(저장된 계산이 없거나 최신이 아닙니다). 일정 계산이 프로젝트를 거부하면 안내된 내용을 먼저 해결해야 합니다. 기록된 내용이 없습니다.
 
@@ -31901,6 +31886,12 @@ Choose an existing activity for every {} row, or remove the row.
 
 Confirm the displayed Planned Start before reviewing the project.
 프로젝트를 검토하기 전에 표시된 계획 시작을 확인하십시오.
+
+The file is project {}, not {}.
+파일은 {} 프로젝트이며 {}이(가) 아닙니다.
+
+With its baselines the project would be larger than SAM keeps. Delete a baseline first, or add the file as a copy.
+기준공정까지 포함하면 프로젝트가 SAM이 보관하는 크기보다 커집니다. 먼저 기준공정을 하나 삭제하거나 파일을 사본으로 추가하십시오.
 
 {} is not a project in the file, so it cannot be added as a copy.
 {}은(는) 파일의 프로젝트가 아니므로 사본으로 추가할 수 없습니다.
@@ -32120,6 +32111,9 @@ Conversion Preview mismatch. Preview the conversion again.
 
 SAM defaults for schedule options outside the enterprise database Preview profile
 전사 데이터베이스 미리 보기 프로필에 없는 일정 계산 옵션의 SAM 기본값
+
+Choose a project first.
+먼저 프로젝트를 선택하십시오.
 
 This kind of enterprise database has no test fingerprint, so it cannot be marked as a test database.
 이 종류의 전사 데이터베이스에는 테스트 지문이 없어 테스트 데이터베이스로 표시할 수 없습니다.
@@ -32399,9 +32393,6 @@ Remaining (days)
 
 The project's default calendar has no hours in a working day, so remaining days cannot be counted. Fix the calendar first.
 프로젝트 기본 달력에 근무일의 근무 시간이 없어 잔여 일수를 계산할 수 없습니다. 먼저 달력을 수정하십시오.
-
-Sheet
-시트
 
 The workbook could not be written: {}
 통합 문서를 기록할 수 없습니다: {}
@@ -35139,9 +35130,6 @@ Finish variance
 Milestones late
 지연 마일스톤
 
-{} of {}
-{} / {}
-
 Finish at this pace
 현재 속도의 종료일
 
@@ -37436,6 +37424,9 @@ Import action chosen for {}, which is not a project in the file.
 
 Project {} already exists in this workspace. Choose Create New Project (adds a copy as {}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {"{}": "replace"} (create_new, replace or exclude).
 프로젝트 {}이(가) 이 작업공간에 이미 있습니다. 이에 대해 새 프로젝트 만들기({}-1 사본 추가), 프로젝트 바꾸기 또는 가져오기에서 제외를 선택하십시오. 가져온 내용이 없습니다. 명령줄에서는 workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json을 사용하며, CHOICES.json에는 프로젝트 ID마다 선택을 하나씩 지정합니다. 예: {"{}": "replace"}(create_new, replace 또는 exclude).
+
+{} is already in this workspace, so this copy is added as a new project {}.
+{}은(는) 이미 이 작업공간에 있으므로 이 사본은 새 프로젝트 {}(으)로 추가됩니다.
 
 Project {} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import.
 프로젝트 {}이(가) 이 작업공간에 없어 바꿀 것이 없습니다. 새 프로젝트 만들기 또는 가져오기에서 제외를 선택하십시오.
@@ -44931,6 +44922,9 @@ This computer has no folder for SAM's settings.
 SAM could not write {}: {}
 SAM이 {}을(를) 쓸 수 없습니다: {}
 
+The Mac's keychain did not answer. Unlock it and try again.
+Mac의 키체인이 응답하지 않습니다. 잠금을 해제하고 다시 시도하십시오.
+
 The answer from Sam&Sain Cloud was not valid.
 Sam&Sain Cloud의 응답이 올바르지 않습니다.
 
@@ -45038,6 +45032,9 @@ shared:NAME 또는 personal:NAME을 사용하십시오.
 
 Excel catalog template {} was not found.
 Excel 카탈로그 템플릿 {}을(를) 찾을 수 없습니다.
+
+The server's address cannot be used.
+서버 주소를 사용할 수 없습니다.
 
 Read the layout file from the server: {}
 서버에서 레이아웃 파일 읽기: {}
@@ -45734,6 +45731,42 @@ This server has no project {}. Restore the whole backup into a new database to b
 
 Project revisions exhausted.
 프로젝트 리비전이 모두 사용되었습니다.
+
+Your projects are still on their way. Wait until they are here, then bring more.
+프로젝트가 아직 옮겨지는 중입니다. 도착할 때까지 기다린 다음 더 가져오십시오.
+
+A file has a name SAM cannot keep. Rename it and try again.
+SAM이 보관할 수 없는 이름의 파일이 있습니다. 이름을 바꾸고 다시 시도하십시오.
+
+At most {} files can be brought at once. Bring the rest afterwards.
+한 번에 파일을 최대 {}개까지 가져올 수 있습니다. 나머지는 나중에 가져오십시오.
+
+These files are larger together than SAM takes at once. Bring the rest afterwards.
+이 파일들의 전체 크기가 SAM이 한 번에 받는 크기보다 큽니다. 나머지는 나중에 가져오십시오.
+
+The server has another project with the ID of one of these. Bring it as a copy, or leave it out.
+서버에 이 중 하나와 같은 ID를 가진 다른 프로젝트가 있습니다. 복사본으로 가져오거나 제외하십시오.
+
+Projects that are tied to each other cannot be brought as copies.
+서로 연결된 프로젝트는 복사본으로 가져올 수 없습니다.
+
+Tick at least one project.
+프로젝트를 하나 이상 선택하십시오.
+
+There is no table in this file.
+이 파일에는 표가 없습니다.
+
+SAM could not read this file to its end.
+SAM이 이 파일을 끝까지 읽을 수 없었습니다.
+
+There is no project in it.
+그 안에 프로젝트가 없습니다.
+
+The same project is in {}, with the same data date.
+같은 프로젝트가 {}에 있으며 데이터 기준일도 같습니다.
+
+Dig
+굴착
 
 The saved Admin Categories failed their integrity check.
 저장된 관리자 범주가 무결성 검사에 실패했습니다.
@@ -47370,9 +47403,6 @@ Dana Reid
 Harbour Street
 하버 스트리트
 
-Dig
-굴착
-
 A project write came in on a route that needs no write privilege.
 쓰기 권한이 필요 없는 경로로 프로젝트 쓰기가 들어왔습니다.
 
@@ -48246,14 +48276,8 @@ Resource {} MaxUnits
 Resource {} StandardRate
 자원 {} StandardRate
 
-Resource {} ({}): calendar {} is not a calendar of the file
-자원 {}({}): 달력 {}은(는) 파일의 달력이 아닙니다
-
-Resource calendar {}: its base calendar {} is not a base calendar of the file
-자원 달력 {}: 기준 달력 {}은(는) 파일의 기본 달력이 아닙니다
-
-Resource calendar {}: base calendar {} is missing
-자원 달력 {}: 기본 달력 {}이(가) 없습니다
+SAM could not use the calendar of resource {}. It works in the project's calendar.
+리소스 {}의 캘린더를 사용할 수 없어 프로젝트 캘린더를 사용합니다.
 
 Resource {} ({}): {}
 자원 {}({}): {}
@@ -48731,9 +48755,6 @@ The file does not hold the calendar the project names; its first base calendar i
 
 The file does not hold the calendar of {}: {}. They use the project's calendar.
 파일에 {}의 달력이 없습니다: {}. 프로젝트 달력을 사용합니다.
-
-SAM could not use the calendar of resource {}. It works in the project's calendar.
-리소스 {}의 캘린더를 사용할 수 없어 프로젝트 캘린더를 사용합니다.
 
 {} left out with {} links: {}.{}
 {} {} 연결과 함께 제외되었습니다: {}.{}
@@ -51846,6 +51867,48 @@ Built-in: Classic schedule
 Choose an external application first; the project's name or identifier is typed in the box.
 먼저 외부 애플리케이션을 선택하십시오. 프로젝트 이름이나 식별자는 상자에 입력합니다.
 
+Commit (F10) saves it.
+반영(F10)하면 저장됩니다.
+
+Commit (F10) saves it;
+반영(F10)하면 저장됩니다;
+
+Commit (F10) saves them;
+반영(F10)하면 저장됩니다;
+
+Commit keeps it.
+반영하면 유지됩니다.
+
+Commit keeps them.
+반영하면 유지됩니다.
+
+Commit saves changes
+반영하면 변경 사항이 저장됩니다
+
+Commit saves it.
+반영하면 저장됩니다.
+
+Commit saves it;
+반영하면 저장됩니다;
+
+Commit saves the project.
+반영하면 프로젝트가 저장됩니다.
+
+Commit saves them.
+반영하면 저장됩니다.
+
+Commit saves them;
+반영하면 저장됩니다;
+
+Commit saves.
+반영하면 저장됩니다.
+
+Commit to keep it.
+유지하려면 반영하십시오.
+
+Commit to keep them.
+유지하려면 반영하십시오.
+
 Compared with: nothing (the first submission)\n
 비교 대상: 없음(첫 제출)\n
 
@@ -51909,6 +51972,21 @@ Microsoft Project {}을(를) 내보냈습니다(액티비티 {}개, 요약 작�
 External Project Name/Identifier Browse
 외부 프로젝트 이름/식별자 찾아보기
 
+F10 commits them together.
+F10으로 함께 반영합니다.
+
+F9 recalculates and F10 commits
+F9는 다시 계산하고 F10은 반영합니다
+
+F9 recalculates and your work is kept in this browser
+F9는 다시 계산하며 작업은 이 브라우저에 보관됩니다
+
+F9 recalculates; F10 commits.
+F9는 다시 계산하고, F10은 반영합니다.
+
+F9 recalculates; your work is kept in this browser.
+F9는 다시 계산하며, 작업은 이 브라우저에 보관됩니다.
+
 Finishing later than the baseline finish
 기준공정 종료일보다 늦게 종료
 
@@ -51926,6 +52004,12 @@ Help > Online Help opens the help location your administrator keeps in Administr
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 브라우저 체험판에서는 작업이 진행되는 대로 이 브라우저에 보관됩니다. 파일로 저장하려면 무료 SAM을 설치하거나 구독하십시오.
+
+It is kept in this browser.
+이 브라우저에 보관됩니다.
+
+It is kept in this browser;
+이 브라우저에 보관됩니다;
 
 Keep this project on your computer, or share it with your team.
 이 프로젝트를 컴퓨터에 보관하거나 팀과 공유하십시오.
@@ -52014,8 +52098,35 @@ Relationships: set them in Activity Details > Relationships.
 Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
 각 항목을 로직으로 바꾸십시오. 날짜가 계약 날짜이면 지정일 이전 종료(또는 지정일 이후 착수) 제약조건을 사용하여 지연이 음수 여유로 표시되게 하거나, 사유와 함께 의도적으로 표시하십시오.
 
+Resource calendar {}: base calendar {} is missing
+자원 달력 {}: 기본 달력 {}이(가) 없습니다
+
+Resource calendar {}: its base calendar {} is not a base calendar of the file
+자원 달력 {}: 기준 달력 {}은(는) 파일의 기본 달력이 아닙니다
+
+Resource {} ({}): calendar {} is not a calendar of the file
+자원 {}({}): 달력 {}은(는) 파일의 달력이 아닙니다
+
 Resources: assign them in Activity Details > Resources.
 자원: 액티비티 상세 > 자원에서 배정하십시오.
+
+Review Status, then F10 commits the results.
+상태를 검토한 다음 F10으로 결과를 반영합니다.
+
+Review Status; the results are kept in this browser.
+상태를 검토하십시오. 결과는 이 브라우저에 보관됩니다.
+
+Review it, then Commit saves it;
+검토한 후 반영하면 저장됩니다;
+
+Review it, then Commit saves.
+검토한 후 반영하면 저장됩니다.
+
+Review it; it is kept in this browser;
+검토하십시오. 이 브라우저에 보관됩니다;
+
+Review it; the change is kept in this browser.
+검토하십시오. 변경 사항은 이 브라우저에 보관됩니다.
 
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n브라우저 체험판
@@ -52137,6 +52248,9 @@ The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Ac
 The XER file for project {} is attached.\n\n
 프로젝트 {}의 XER 파일을 첨부합니다.\n\n
 
+The change is kept in this browser
+변경 사항은 이 브라우저에 보관됩니다
+
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 최장 경로를 사용할 수 없습니다. 이 프로젝트는 총여유로 주공정 액티비티를 찾습니다. 일정 계산 옵션 critical_method를 longest_path로 설정하고 일정을 다시 계산한 후 최장 경로를 읽으십시오.
 
@@ -52146,6 +52260,9 @@ The online help location is not known yet. An administrator sets it in Admin Pre
 The project has no Project Forecast Start Date.
 프로젝트에 프로젝트 예측 시작일이 없습니다.
 
+The project is kept in this browser.
+프로젝트는 이 브라우저에 보관됩니다.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 프로젝트가 종료일 기준으로 일정 계산되며 SAM은 이를 가져오지 않습니다. 가져온 내용이 없습니다.
 
@@ -52154,6 +52271,12 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 
 The request stopped before the server answered. Close this window and open it again.
 서버가 응답하기 전에 요청이 중단되었습니다. 이 창을 닫고 다시 여십시오.
+
+They are kept in this browser.
+이 브라우저에 보관됩니다.
+
+They are kept in this browser;
+이 브라우저에 보관됩니다;
 
 This report's definition is not available yet
 이 보고서의 정의는 아직 제공되지 않습니다
@@ -52260,17 +52383,5 @@ the published 14-point standard
 {} was downloaded.
 {} 파일을 다운로드했습니다.
 
-The Submission Pack holds SAM's own reports.
-제출 패키지에는 SAM 기본 보고서가 들어갑니다.
-
-Made for {}
-{} 전용
-
-Run asks where to save the .{} file.
-실행하면 .{} 파일을 저장할 위치를 묻습니다.
-
-Handed in. The page you came from has your schedule.
-제출했습니다. 처음 페이지에 일정이 전달되었습니다.
-
-The page you came from is closed. Open the exercise there again.
-처음 페이지가 닫혀 있습니다. 그 페이지에서 연습을 다시 여십시오.
+{}: the analysis is ready and {}.
+{}: 분석이 준비되었고 {}.

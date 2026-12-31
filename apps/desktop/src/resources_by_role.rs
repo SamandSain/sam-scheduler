@@ -127,15 +127,15 @@ impl App {
         let list = role.as_ref().map(|r| candidates(&doc, r, &w.activity)).unwrap_or_default();
         let (mut close, mut assign) = (false, false);
         let modal = crate::theme::Modal::new(egui::Id::new("compat-resources-by-role")).show(ctx, |ui| {
-            ui.set_min_width(680.);
+            crate::kit::set_min_width(ui, 680.);
             crate::theme::heading(ui, "Assign Resources by Role");
             ui.label(trs(format!("Activity {}", w.activity)));
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 ui.vertical(|ui| {
-                    ui.set_width(260.);
+                    crate::kit::set_width(ui, 260.);
                     crate::theme::strong(ui, tr("Roles"));
                     crate::layout::group_frame(ui).show(ui, |ui| {
-                    ui.set_min_width(240.);
+                    crate::kit::set_min_width(ui, 240.);
                     ui.set_min_height(120.);
                         for r in roles.iter().take(MAX_ROLE_ROWS) {
                             let resp = crate::file_grid::row(ui, w.role.as_deref() == Some(&r.id), format!("{}  {}", r.id, r.name));
@@ -178,7 +178,7 @@ impl App {
                 });
             });
             let chosen = w.resource.as_ref().and_then(|id| list.iter().find(|c| &c.resource_id == id));
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Planned Hours (new assignment)"));
                 ui.add_enabled(chosen.is_some_and(|c| !c.assigned), egui::TextEdit::singleline(&mut w.hours).desired_width(crate::layout::W_SHORT)).labelled_by(caption.id);
             });
@@ -189,7 +189,7 @@ impl App {
                 };
             }
             crate::kit::rule(ui);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 assign = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Assign"), |ui: &mut eframe::egui::Ui| ui.add_enabled(chosen.is_some_and(|c| !c.linked), crate::kit::cmd("Assign"))).clicked();
                 close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
             });

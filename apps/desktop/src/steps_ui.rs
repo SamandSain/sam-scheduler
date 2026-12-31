@@ -264,7 +264,7 @@ impl App {
         let (mut tb_add, mut tb_template, mut tb_delete, mut tb_up, mut tb_down) = (false, false, false, false, false);
         let mut note_act: Option<crate::html_notes::Act> = None;
         let mut toggled: Option<(String, bool, bool)> = None;
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.vertical(|ui| {
                 ui.set_width(300.);
                 crate::layout::table_grid(("steps-grid", activity_id)).striped(true).num_columns(2).show(ui, |ui| {
@@ -292,7 +292,7 @@ impl App {
                         ui.end_row();
                     }
                 }).as_grid(ui, "Steps");
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     tb_add = ui.add(crate::kit::cmd("Add")).clicked();
                     tb_template = ui.add(crate::kit::cmd("Add from Template")).clicked();
                     tb_delete = ui.add_enabled(selected_index.is_some() || selected_weighted.is_some(), crate::kit::cmd("Delete")).clicked();
@@ -409,7 +409,7 @@ impl App {
         crate::kit::rule(ui);
         let editing = self.step_draft.editing();
         ui.label(if editing { tr("Edit step") } else { tr("New step") });
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             let id_label = ui.label(tr("Step ID"));
             ui.add_enabled(
                 !editing,
@@ -427,7 +427,7 @@ impl App {
             let draft = &mut self.step_draft;
             crate::rich_editor::show(ui, "step_description_editor", &mut draft.editor, &mut draft.description, 3);
         }
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             if ui
 .button(if editing { tr("Replace step") } else { tr("Add step") })
 .clicked()

@@ -220,8 +220,8 @@ fn level_rows(ui: &mut egui::Ui, id: &str, levels: &mut Vec<Level>) {
     let mut remove = None;
     let can_remove = levels.len() > 2;
     for (index, level) in levels.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut level.label).desired_width(crate::layout::W_MEDIUM).id_salt((id, index, "label")));
+        crate::kit::row(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(&mut level.label).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).id_salt((id, index, "label")));
             ui.add(egui::DragValue::new(&mut level.value).range(1..=100).prefix("value "));
             let (amount, hint) = if id == "probability" { (&mut level.percent, "percent") } else { (&mut level.cost, "cost") };
             let mut text = amount.clone().unwrap_or_default();
@@ -366,7 +366,7 @@ impl App {
         }
         egui::ScrollArea::both().id_salt("risk-details").auto_shrink([false, false]).show(ui, |ui| match tab {
             0 => {
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     above(ui, "ID", |ui| compat_fields::shown_field(ui, &shown.id, "ID", 108.));
                     above(ui, "Name", |ui| {
                         if let Some(name) = compat_fields::commit_field(ui, ("risk-name", &shown.id), &shown.name, "Name", 486., on) {
@@ -376,7 +376,7 @@ impl App {
                     });
                 });
                 crate::kit::rule(ui);
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     crate::layout::form_grid("risk-general-1").num_columns(2).show(ui, |ui| {
                         ui.label(tr("Category"));
                         if let Some(c) = pick(ui, &shown.category.clone().unwrap_or_default(), "Risk Category", 124., on, || {
@@ -433,7 +433,7 @@ impl App {
                         }
                         ui.end_row();
                         ui.label(tr("Identified By"));
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             let by = shown.identified_by.clone().unwrap_or_default();
                             if let Some(text) = compat_fields::commit_field(ui, ("risk-identified-by", &shown.id), &by, "Identified By", 150., on) {
                                 draft.identified_by = text.trim().to_owned();
@@ -469,9 +469,9 @@ impl App {
                 // what enables them is unconfirmed (CAPTURE-QUEUE row 35), SAM enables them from the first Pre-Response level.
                 let pre_set = shown.probability.is_some() || shown.schedule_impact.is_some() || shown.cost_impact.is_some();
                 let response_on = on && (pre_set || shown.response_type.is_some() || shown.post_probability.is_some() || shown.post_schedule_impact.is_some() || shown.post_cost_impact.is_some());
-                ui.horizontal_top(|ui| {
+                crate::kit::beside(ui, |ui| {
                     crate::theme::group_box(ui, |ui| {
-                        ui.set_width(300.);
+                        crate::kit::set_width(ui, 300.);
                         crate::theme::strong(ui, tr("Pre-Response"));
                         crate::layout::form_grid("risk-impact-pre").num_columns(2).show(ui, |ui| {
                             ui.label(tr("Probability"));
@@ -499,9 +499,9 @@ impl App {
                         });
                     });
                     crate::theme::group_box(ui, |ui| {
-                        ui.set_width(280.);
+                        crate::kit::set_width(ui, 280.);
                         crate::theme::strong(ui, tr("Response"));
-                        ui.horizontal(|ui| {
+                        crate::kit::row(ui, |ui| {
                             ui.label(tr("Response Type"));
                             let current = shown.response_type.clone().unwrap_or_default();
                             let mut value = current.clone();
@@ -531,7 +531,7 @@ impl App {
                         }
                     });
                     crate::theme::group_box(ui, |ui| {
-                        ui.set_width(300.);
+                        crate::kit::set_width(ui, 300.);
                         crate::theme::strong(ui, tr("Post-Response"));
                         crate::layout::form_grid("risk-impact-post").num_columns(2).show(ui, |ui| {
                             ui.label(tr("Probability"));
@@ -588,7 +588,7 @@ impl App {
                         }
                     }).as_grid(ui, "Risk Activities");
                 });
-                ui.horizontal(|ui| {
+                crate::kit::row(ui, |ui| {
                     ui.add_enabled_ui(on, |ui| {
                         ui.menu_button(tr("Assign"), |ui| {
                             egui::ScrollArea::vertical().max_height(260.).show(ui, |ui| {
@@ -661,8 +661,8 @@ impl App {
             crate::theme::strong(ui, tr("Score bands"));
             let mut remove = None;
             for (index, band) in m.bands.iter_mut().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut band.label).desired_width(crate::layout::W_MEDIUM).id_salt(("band", index)));
+                crate::kit::row(ui, |ui| {
+                    ui.add(egui::TextEdit::singleline(&mut band.label).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM)).id_salt(("band", index)));
                     ui.add(egui::DragValue::new(&mut band.min_score).range(0..=10_000).prefix("from score "));
                     if ui.add(crate::kit::cmd("Remove")).clicked() { remove = Some(index); }
                 });
@@ -673,7 +673,7 @@ impl App {
                 m.bands.push(Band { label: format!("Band {}", m.bands.len() + 1), min_score: next });
             }
             if let Err(error) = m.validate() { ui.colored_label(crate::theme::CRITICAL, told(error)); }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 save = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), crate::kit::cmd("OK")).clicked();
                 close = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
             });

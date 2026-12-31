@@ -201,7 +201,9 @@ pub(crate) fn locked_kind(what: &str) -> crate::tryout_popups::Kind<'_> {
 }
 
 pub(crate) fn locked_line(what: &str) -> String {
-    format!("{}.", crate::tryout_popups::words(locked_kind(what)).title)
+    // The title of its pop-up is what the languages know; with a full stop after it nothing was found (31 Dec 2026).
+    let title = crate::lang::trs(crate::tryout_popups::words(locked_kind(what)).title);
+    format!("{title}{}", if matches!(crate::lang::spoken(), "zh-CN" | "ja") { "。" } else { "." })
 }
 
 /// What every "not part of the try-out" sentence contains (the pop-up is raised for a message that holds it).
@@ -232,42 +234,79 @@ pub(crate) fn mentions_workspace_or_server(text: &str) -> bool {
 .any(|marker| lower.contains(marker))
 }
 
-/// A status line in the try-out's words: the desktop's "F10 commits" and "Commit saves it" become "kept in this browser",
-/// since the try-out keeps the work as it goes and there is nothing to commit.
-pub(crate) fn tryout_words(text: &str) -> String {
-    const SWAPS: &[(&str, &str)] = &[
-        ("Review Status, then F10 commits the results.", "Review Status; the results are kept in this browser."),
-        ("F9 recalculates; F10 commits.", "F9 recalculates; your work is kept in this browser."),
-        ("F9 recalculates and F10 commits", "F9 recalculates and your work is kept in this browser"),
-        ("F10 commits them together.", "They are kept in this browser."),
-        ("Review it, then Commit saves it;", "Review it; it is kept in this browser;"),
-        ("Review it, then Commit saves.", "Review it; the change is kept in this browser."),
-        ("Commit (F10) saves it;", "It is kept in this browser;"),
-        ("Commit (F10) saves them;", "They are kept in this browser;"),
-        ("Commit (F10) saves it.", "It is kept in this browser."),
-        ("Commit saves it;", "It is kept in this browser;"),
-        ("Commit saves them;", "They are kept in this browser;"),
-        ("Commit saves it.", "It is kept in this browser."),
-        ("Commit saves them.", "They are kept in this browser."),
-        ("Commit saves the project.", "The project is kept in this browser."),
-        ("Commit saves changes", "The change is kept in this browser"),
-        ("Commit saves.", "It is kept in this browser."),
-        ("Commit to keep it.", "It is kept in this browser."),
-        ("Commit to keep them.", "They are kept in this browser."),
-        ("Commit keeps it.", "It is kept in this browser."),
-        ("Commit keeps them.", "They are kept in this browser."),
-        ("; Commit saves", "; it is kept in this browser"),
-        ("F10 commits", "your work is kept in this browser"),
-        ("Commit saves", "this browser keeps it"),
-        ("Commit keeps", "this browser keeps"),
-    ];
-    let mut out = text.to_owned();
-    for (from, to) in SWAPS {
-        if out.contains(from) {
-            out = out.replace(from, to);
+/// What a part of a sentence says about Commit, which the try-out has not: it keeps the work as it goes.
+const COMMITS: &[&str] = &["F10 commits", "F10 to commit", "Commit saves", "Commit keeps", "Commit to keep", "Commit (F10) saves", "Commit Changes (F10) saves", "Commit Changes (F10) to save"];
+
+/// What stands there instead, a sentence of its own after the others.
+pub(crate) const KEPT: &str = "Your work is kept in this browser.";
+
+/// A text cut after every sentence, and with `parts` after every part that ends in a semicolon. "Max. units" is no end.
+fn cut(text: &str, parts: bool) -> Vec<&str> {
+    let mut out = vec![];
+    let (mut from, mut chars) = (0, text.char_indices().peekable());
+    while let Some((at, c)) = chars.next() {
+        let rest = &text[at + c.len_utf8()..];
+        let next = rest.trim_start_matches(' ');
+        let ends = match c {
+            '。' | '！' | '？' => true,
+            '；' => parts,
+            '.' | '!' | '?' | '؟' => (rest.is_empty() || rest.starts_with(' ')) && !next.starts_with(char::is_lowercase),
+            ';' | '؛' => parts && (rest.is_empty() || rest.starts_with(' ')),
+            _ => false,
+        };
+        if ends {
+            let end = text.len() - next.len();
+            out.push(&text[from..end]);
+            from = end;
+            while chars.peek().is_some_and(|(at, _)| *at < end) { chars.next(); }
         }
     }
+    if from < text.len() { out.push(&text[from..]); }
     out
+}
+
+/// `told`, SAM's words for `english` in the language spoken, without what they say about Commit. Both have the same parts in the same order;
+/// where a language joins two of them, the whole sentence goes. None when the two cannot be laid beside each other.
+fn without_commit(english: &str, told: &str) -> Option<String> {
+    let commits = |part: &str| COMMITS.iter().any(|mark| part.contains(mark));
+    let (english_parts, told_parts) = [true, false].iter().map(|parts| (cut(english, *parts), cut(told, *parts))).find(|(a, b)| a.len() == b.len())?;
+    let mut out = String::new();
+    let mut begins = false;
+    for (part, words) in english_parts.iter().zip(told_parts) {
+        if commits(part) {
+            // What came before it ends here, or the next part begins the sentence.
+            begins = true;
+            continue;
+        }
+        if std::mem::take(&mut begins) && !out.trim_end().ends_with([';', '；', '؛']) {
+            let mut letters = words.chars();
+            match letters.next() {
+                Some('i') if crate::lang::spoken() == "tr" => out.push('İ'),
+                Some(first) => out.extend(first.to_uppercase()),
+                None => {}
+            }
+            out.push_str(letters.as_str());
+        } else {
+            out.push_str(words);
+        }
+    }
+    let kept = out.trim_end();
+    let bare = kept.trim_end_matches([';', '؛', '；']).trim_end();
+    let full = if kept.ends_with('；') { "。" } else if bare.len() < kept.len() || !kept.ends_with(['.', '!', '?', '。', '！', '？', '؟']) { "." } else { "" };
+    Some(if bare.is_empty() { String::new() } else { format!("{bare}{full}") })
+}
+
+/// A status line in the try-out's words and in the language spoken. The desktop's "F10 commits" and "Commit saves it" become one sentence
+/// at its end: the try-out keeps the work as it goes, and there is nothing to commit. (Until 31 Dec 2026 the English parts were
+/// exchanged one by one: "your work is kept in this browser their results together", and no language had words for what came out.)
+pub(crate) fn tryout_words(text: &str) -> String {
+    if !COMMITS.iter().any(|mark| text.contains(mark)) { return text.to_owned(); }
+    let told = crate::lang::answer(text);
+    match without_commit(text, &told) {
+        Some(kept) if kept.is_empty() => tr(KEPT).to_owned(),
+        Some(kept) => format!("{kept}{}{}", if kept.ends_with('。') { "" } else { " " }, tr(KEPT)),
+        None => told.into_owned(),
+    }
 }
 
 /// The commands the try-out leaves out, and what each is called in its sentence. None for a command that works.
@@ -1253,10 +1292,6 @@ mod web {
         if app.message.is_empty() {
             return;
         }
-        let kept_words = tryout_words(&app.message);
-        if kept_words != app.message {
-            app.message = kept_words;
-        }
         if mentions_workspace_or_server(&app.message) && !app.message.contains(LOCKED_MARK) {
             app.message = locked("Using this feature");
             app.failure = false;
@@ -1269,7 +1304,11 @@ mod web {
             raise(Popup::Locked(what), line.clone());
             app.message = line;
             app.failure = false;
+            return;
         }
+        // Last, because it is in the language spoken from here on.
+        let kept_words = tryout_words(&app.message);
+        if kept_words != app.message { app.message = kept_words; }
     }
 
     /// Gives the analyses (Window Analysis, Time Impact) the open project as it is now, when it has changed: with no
@@ -1481,11 +1520,57 @@ mod tests {
 
     #[test]
     fn the_desktops_commit_words_become_kept_in_this_browser() {
-        assert_eq!(tryout_words("Scheduled. Review Status, then F10 commits the results."), "Scheduled. Review Status; the results are kept in this browser.");
-        assert_eq!(tryout_words("Layout applied. Commit to keep it."), "Layout applied. It is kept in this browser.");
-        assert_eq!(tryout_words("Code changed. Commit saves it; Undo and Redo are available."), "Code changed. It is kept in this browser; Undo and Redo are available.");
-        assert!(!tryout_words("Calendar assigned. F9 recalculates; F10 commits.").contains("F10"));
-        assert_eq!(tryout_words("Nothing to say."), "Nothing to say.");
+        for (desktop, here) in [
+            ("Scheduled. Review Status, then F10 commits the results.", "Scheduled. Your work is kept in this browser."),
+            ("Layout applied. Commit to keep it.", "Layout applied. Your work is kept in this browser."),
+            ("Code changed. Commit saves it; Undo and Redo are available.", "Code changed. Undo and Redo are available. Your work is kept in this browser."),
+            ("Calendar assigned. F9 recalculates; F10 commits.", "Calendar assigned. F9 recalculates. Your work is kept in this browser."),
+            ("Document removed; Commit saves", "Document removed. Your work is kept in this browser."),
+            ("Commit saves the inputs; a preview changes nothing.", "A preview changes nothing. Your work is kept in this browser."),
+            ("Scheduled 3 projects. F10 commits their results together.", "Scheduled 3 projects. Your work is kept in this browser."),
+            ("Commit to keep it.", "Your work is kept in this browser."),
+            ("Nothing to say.", "Nothing to say."),
+        ] {
+            assert_eq!(tryout_words(desktop), here);
+        }
+    }
+
+    /// Every status line of SAM's that speaks of Commit, in every language: what is left of it is that language's, and so is what is said
+    /// instead. A line whose translation has other parts than the English one would tell the person to commit.
+    #[test]
+    fn what_the_tryout_says_instead_of_commit_is_said_in_every_language() {
+        let texts: Vec<String> = include_str!("../../../crates/lang/lang/es.txt").replace("\r\n", "\n").split("\n\n")
+.filter_map(|entry| entry.lines().find(|l| !l.is_empty() && !l.starts_with("# name: ")))
+            // The long ones are paragraphs of windows, not lines of the status bar.
+.filter(|l| l.len() < 200 && COMMITS.iter().any(|mark| l.contains(mark))).map(|l| l.replace("{}", "A1010").replace("\\n", "\n")).collect();
+        assert!(texts.len() > 120, "{}", texts.len());
+        let mut wrong = vec![];
+        for language in crate::lang::LANGUAGES.iter().filter(|l| **l != crate::lang::ENGLISH) {
+            crate::lang::speak(language.code);
+            if !crate::lang::has(KEPT) { wrong.push(format!("{}: {KEPT}", language.code)); }
+            for text in &texts {
+                let told = crate::lang::answer(text);
+                if told == *text || without_commit(text, &told).is_none() { wrong.push(format!("{}: {text} | {told}", language.code)); }
+            }
+        }
+        crate::lang::speak("en");
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    /// The sentences the try-out has of its own.
+    #[test]
+    fn the_tryouts_own_sentences_have_words_in_every_language() {
+        let own = [SAVE_LINE, WINDOW_LINE, OWN_PROJECT_LINE, STAYS_LINE, KEPT];
+        let locks = [SHARED_PROJECT, ACCOUNTS, ACCESS, UNDO_IMPORT, IMPORT_OBS, WEBSITE, DATABASE, OFFLINE, AGENT, COPY_DELETE, REFLECTIONS, TIMESHEETS, "Using this feature", "Using revision history", "Using the administration settings", "Setting user preferences", "Importing a file of several projects at once"];
+        let english: Vec<String> = locks.iter().map(|what| locked_line(what)).collect();
+        let mut wrong = vec![];
+        for language in crate::lang::LANGUAGES.iter().filter(|l| **l != crate::lang::ENGLISH) {
+            crate::lang::speak(language.code);
+            wrong.extend(own.iter().filter(|line| crate::lang::answer(line) == **line).map(|line| format!("{}: {line}", language.code)));
+            wrong.extend(locks.iter().zip(&english).filter(|(what, line)| { let said = locked_line(what); said == **line || said.contains(**what) }).map(|(_, line)| format!("{}: {line}", language.code)));
+        }
+        crate::lang::speak("en");
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     #[test]

@@ -143,15 +143,15 @@ impl App {
             _ => t,
         }).collect();
         let modal = crate::theme::Modal::new(egui::Id::new("compat-expenses-window")).show(ctx, |ui| {
-            ui.set_min_width(980_f32.min(ui.ctx().content_rect().width() - 90.));
+            crate::kit::set_min_width(ui, 980_f32.min(ui.ctx().content_rect().width() - 90.));
             crate::theme::heading(ui, "Expenses");
             match &w.report {
                 Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e.as_str())); }
                 Ok(r) => { ui.label(trs(format!("{} | Data Date {}", r.project_id, crate::gantt::display_date_time(&r.data_date, false)))); }
             }
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 let caption = ui.label(tr("Filter"));
-                ui.add(egui::TextEdit::singleline(&mut w.filter).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
+                ui.add(egui::TextEdit::singleline(&mut w.filter).desired_width(crate::kit::within(ui, crate::layout::W_MEDIUM))).labelled_by(caption.id);
                 ui.weak(trs(format!("{} of {} expenses", shown.len(), rows.len())));
             });
             let height = (ui.ctx().content_rect().height() - 300.).clamp(120., 420.);
@@ -182,7 +182,7 @@ impl App {
                 if rows.is_empty() && w.report.is_ok() { ui.label(tr("No expenses recorded.")); }
             });
             crate::kit::rule(ui);
-            ui.horizontal(|ui| {
+            crate::kit::row(ui, |ui| {
                 refresh = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Refresh"), crate::kit::cmd("Refresh")).clicked();
                 report = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Report..."), crate::kit::cmd("Report...")).clicked();
                 close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();

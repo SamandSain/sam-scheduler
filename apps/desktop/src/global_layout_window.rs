@@ -50,7 +50,7 @@ impl App {
         let Some(mut w) = self.global_layout_window.take() else { return };
         let (mut ok, mut cancel) = (false, false);
         let modal = crate::theme::Modal::new(egui::Id::new("compat-global-layout")).show(ctx, |ui| {
-            ui.set_min_width(720.);
+            crate::kit::set_min_width(ui, 720.);
             crate::theme::heading(ui, "Layouts");
             ui.weak(tr("No project is open: these Gantt chart settings are the workspace's layout, shown by every project that has no layout of its own."));
             egui::ScrollArea::vertical().id_salt("global-layout-body").max_height(420.).show(ui, |ui| {

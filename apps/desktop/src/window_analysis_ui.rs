@@ -166,7 +166,7 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
     let mut act = None;
     let chosen = state.chosen.min(report.windows.len().saturating_sub(1));
     // Heading line: the analysis, its span and what its numbers rest on.
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         theme::heading(ui, "Window Analysis");
         let (first, last) = (report.updates.first(), report.updates.last());
         let span = match (first, last) {
@@ -245,7 +245,7 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
     egui::ScrollArea::vertical().id_salt("wa-view").auto_shrink([false, true]).show(ui, |ui| {
         ui.spacing_mut().item_spacing.x = SP_SM;
         if beside {
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 let left = ui.vertical(|ui| {
                     window_table(ui, report, &rows, &total, &cols, chosen, &mut state.chosen, &mut act);
                     summary(ui, report, table_w);
@@ -256,7 +256,7 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
             });
         } else {
             window_table(ui, report, &rows, &total, &cols, chosen, &mut state.chosen, &mut act);
-            ui.horizontal_top(|ui| {
+            crate::kit::beside(ui, |ui| {
                 let width = (ui.available_width() * 0.42).clamp(320., 480.);
                 let left = ui.vertical(|ui| summary(ui, report, width));
                 let room = ui.available_width().max(300.);
@@ -306,9 +306,9 @@ fn window_table(ui: &mut egui::Ui, report: &Report, rows: &[[String; 9]], total:
 fn summary(ui: &mut egui::Ui, report: &Report, width: f32) {
     let s = &report.summary;
     egui::Frame::new().stroke(Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).inner_margin(egui::Margin::same(SP_SM as i8)).show(ui, |ui| {
-        ui.set_width(width - 2. * SP_SM - 2.);
+        crate::kit::set_width(ui, width - 2. * SP_SM - 2.);
         theme::strong(ui, tr("Summary"));
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.spacing_mut().item_spacing.x = SP_LG;
             let figure = |ui: &mut egui::Ui, value: String, colour: Color32, caption: String| {
                 ui.vertical(|ui| {
@@ -462,7 +462,7 @@ fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
         // The chart in words, for a screen reader and the window walk.
         let words = format!("Forecast finish from {} to {}", day(&report.summary.first_finish), day(&report.summary.last_finish));
         response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, told(words.clone())));
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             ui.add_space(SP_SM);
             let key = |ui: &mut egui::Ui, colour: Color32, text: &str| {
                 let (r, _) = ui.allocate_exact_size(egui::vec2(10., 10.), egui::Sense::hover());
@@ -555,7 +555,7 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
     let mut act = None;
     let mut tab = state.tab.min(TABS.len() - 1);
     kit::tab_page(ui, &TABS, &mut tab, |ui, shown| {
-        ui.horizontal(|ui| {
+        crate::kit::row(ui, |ui| {
             theme::strong(ui, note_heading(w));
         });
         match shown {
@@ -734,7 +734,7 @@ impl WaNote {
         let mut close = false;
         let mut outcome = None;
         theme::heading(ui, self.title.clone());
-        ui.horizontal_top(|ui| {
+        crate::kit::beside(ui, |ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.set_max_width(crate::dialogs::TEXT_MEASURE);
@@ -743,9 +743,9 @@ impl WaNote {
                 crate::layout::form_grid("wa-note").show(ui, |ui| {
                     // Each field is named by its caption, for a screen reader.
                     let caption = kit::label_cell(ui, "Cause code");
-                    ui.horizontal(|ui| {
+                    crate::kit::row(ui, |ui| {
                         let w = crate::layout::Width::Medium.points(ui);
-                        ui.add(egui::TextEdit::singleline(&mut self.code).desired_width(w).hint_text(tr("Your own code"))).labelled_by(caption.id);
+                        ui.add(egui::TextEdit::singleline(&mut self.code).desired_width(crate::kit::within(ui, w)).hint_text(tr("Your own code"))).labelled_by(caption.id);
                         if !self.codes.is_empty() {
                             egui::ComboBox::from_id_salt("wa-note-codes").selected_text(tr("Used")).show_ui(ui, |ui| {
                                 for c in &self.codes {
@@ -759,7 +759,7 @@ impl WaNote {
                     ui.end_row();
                     let caption = kit::label_cell(ui, "Note");
                     let w = crate::layout::Width::Long.points(ui);
-                    ui.add(egui::TextEdit::multiline(&mut self.text).desired_rows(6).desired_width(w)).labelled_by(caption.id);
+                    ui.add(egui::TextEdit::multiline(&mut self.text).desired_rows(6).desired_width(crate::kit::within(ui, w))).labelled_by(caption.id);
                     ui.end_row();
                 });
                 ui.add_space(SP_SM);

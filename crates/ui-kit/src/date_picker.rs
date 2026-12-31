@@ -754,6 +754,7 @@ impl egui::Widget for DateEdit<'_> {
     fn ui(self, ui: &mut egui::Ui) -> egui::Response {
         let DateEdit { value, kind, name, width, hint, open_on, default_time, text_color, format, relative, read_only } = self;
         // Inside a loop, the caller's push_id keeps each field's id apart, as it does for the text box this replaces.
+        crate::kit::whole_in_line(ui, width.unwrap_or(if kind.shows_time() { 146. } else { 100. }) + ui.spacing().interact_size.y);
         let base = ui.next_auto_id().with("sam-date");
         let (text_id, window_id, grid_id, hour_id) = (base.with("text"), base.with("calendar"), base.with("days"), base.with("hour"));
         let page_key = window_id.with("page");

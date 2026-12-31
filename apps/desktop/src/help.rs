@@ -386,9 +386,9 @@ pub fn online_help() -> (String, bool) {
 
 pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
     crate::theme::heading(ui, "SAM Scheduler Help");
-    ui.horizontal(|ui| {
+    crate::kit::row(ui, |ui| {
         ui.add(egui::Label::new(tr("Search")).selectable(false));
-        let first = ui.add(egui::TextEdit::singleline(&mut state.query).desired_width(crate::layout::W_LONG).hint_text(tr("a word or two"))).accessible_name(tr("Search"));
+        let first = ui.add(egui::TextEdit::singleline(&mut state.query).desired_width(crate::kit::within(ui, crate::layout::W_LONG)).hint_text(tr("a word or two"))).accessible_name(tr("Search"));
         crate::kit::first_field(ui, &first);
     });
     crate::kit::rule(ui);
@@ -401,9 +401,9 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
     let above = ui.cursor().top() - ui.min_rect().top();
     let pane_height = (crate::dialogs::dialog_room(ui).y - above - 2. * crate::layout::SP_SM).clamp(120., 520.);
     crate::dialog_help::solid_bars(ui);
-    ui.horizontal_top(|ui| {
+    crate::kit::beside(ui, |ui| {
         ui.vertical(|ui| {
-            ui.set_width(190.);
+            crate::kit::set_width(ui, 190.);
             egui::ScrollArea::vertical().id_salt("help-topics").max_height(pane_height).show(ui, |ui| {
                 if found.is_empty() { ui.label(tr("No topic matches.")); }
                 for t in &found {
@@ -432,7 +432,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
 }
 
 pub fn show_whats_new(ui: &mut egui::Ui, close: &mut bool) {
-    ui.set_width(460.);
+    crate::kit::set_width(ui, 460.);
     crate::theme::heading(ui, "What's New");
     ui.label(egui::RichText::new(trs(format!("SAM Scheduler {}", env!("CARGO_PKG_VERSION")))).color(crate::theme::SECONDARY));
     crate::kit::rule(ui);
