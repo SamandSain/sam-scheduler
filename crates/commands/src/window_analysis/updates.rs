@@ -101,6 +101,14 @@ fn load_file(source: &Source, path: &Path, context: &ImportContext) -> Result<Lo
     } else {
         raw
     };
+    let named = || path.file_name().and_then(|n| n.to_str()).unwrap_or("").to_owned();
+    // A file of Microsoft Project,.mpp, MPX or its XML (31 Dec 2026: an.mpp goes wherever an XER goes).
+    if let Some(format) = crate::msp_exchange::program_format(&unpacked) {
+        let (preview, session) = crate::msp_exchange::import_check(format, unpacked, context.clone()).map_err(|e| format!("{shown} is not a schedule SAM can read: {e}"))?;
+        let document = session.document().clone();
+        crate::validate(&document).map_err(|e| format!("{shown}: {e}"))?;
+        return Ok(Loaded { source: source.clone(), file_name: named(), sha256: digest, bytes, document, own_dates: crate::msp_exchange::dates_of(&preview) });
+    }
     let head = unpacked.iter().copied().skip_while(|b| b.is_ascii_whitespace() || *b == 0xEF || *b == 0xBB || *b == 0xBF).next();
     let document = if head == Some(b'<') {
         sam_exchange::xml_import::preview(unpacked, context.clone()).map_err(|e| format!("{shown} is not a schedule SAM can read: {e}"))?.document
@@ -122,8 +130,7 @@ fn load_file(source: &Source, path: &Path, context: &ImportContext) -> Result<Lo
     // Session::new reads the dates the file itself holds (the XER's TASK dates) before any calculation of ours.
     let session = Session::new(document.clone()).map_err(|e| format!("{shown}: {e}"))?;
     let own_dates = session.state().file_dates_v1.as_ref().map(|dates| (**dates).clone());
-    let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("").to_owned();
-    Ok(Loaded { source: source.clone(), file_name, sha256: digest, bytes, document, own_dates })
+    Ok(Loaded { source: source.clone(), file_name: named(), sha256: digest, bytes, document, own_dates })
 }
 
 /// Without the local store (the browser) the only saved state an analysis can name is the open project, held by the page.
@@ -195,4 +202,30 @@ fn load_baseline(source: &Source, store: Option<&Workspace>, project_id: &str, b
         document: baseline.document,
         own_dates: baseline.calculation,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The same update as an XER and as an.mpp: the same activities and, from either, the dates the file itself holds.
+    #[test]
+    fn an_update_may_be_an_mpp() {
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/course-mgcc");
+        let xer = std::fs::read_dir(folder).unwrap().filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|e| e == "xer")).min().unwrap();
+        let context = ImportContext { automatic_scheduling: false, level_during_scheduling: false, recalculate_assignment_costs: false, admin_use_assigned_calendar_conversions: true };
+        let source = |path: &Path| Source::File { path: path.display().to_string() };
+        let first = load(&source(&xer), None, &context).unwrap();
+        let mut session = Session::new(first.document.clone()).unwrap();
+        session.schedule().unwrap();
+        let mpp = std::env::temp_dir().join(format!("sam-update-{}.mpp", std::process::id()));
+        std::fs::write(&mpp, session.export_mpp_bytes().unwrap().0).unwrap();
+        let second = load(&source(&mpp), None, &context);
+        let _ = std::fs::remove_file(&mpp);
+        let second = second.unwrap();
+        assert_eq!(second.document.input.activities.len(), first.document.input.activities.len());
+        assert!(second.file_name.ends_with(".mpp"));
+        let dates = second.own_dates.expect("the dates of the .mpp");
+        assert_eq!(dates.activities.iter().filter(|a| a.values.contains_key("early_end_date")).count(), second.document.input.activities.len());
+    }
 }

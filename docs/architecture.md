@@ -12,7 +12,7 @@ crates/agent      the operation registry: one list of operations for the CLI and
 crates/lan-client transport shared by the desktop and the CLI when they talk to a server
         |
 crates/engine     scheduling calculation
-crates/exchange   XER, XML, MSP XML, MPX and XLSX reading and writing
+crates/exchange   XER, XML, MSP XML, MPX and XLSX reading and writing, MPP reading
 crates/storage    SQLite workspaces and the PostgreSQL store, revisions, backup
 crates/compare    exact comparison of calculated results
 crates/domain     the data model: projects, WBS, activities, relationships, calendars, resources, costs, layouts

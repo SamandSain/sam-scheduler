@@ -135,6 +135,17 @@ def part_of(literal):
     rest = s[m.end():].strip(); words = re.findall(r'[A-Za-z][a-z]+', re.sub(r'\{[^{}]*\}', ' ', rest))
     return rest if len(words) >= 2 and not rest.startswith('{}: ') else None
 
+# What a refusal is handed over in. Its text may begin with a quotation mark, a place or a small letter ('"a30" is not a duration:...'), so the
+# beginning says nothing about it there (31 Dec 2026: about a hundred of them stood in English in the middle of another language).
+REFUSED = {'Err', 'bail!', 'anyhow!', '.ok_or', '.ok_or_else', '.map_err', '.report'}
+# Refusals nobody reads in SAM's windows: other programs' databases, services and administration, and the parts of a longer technical line.
+INNER = {'database_configuration.rs', 'pmdb.rs', 'rest.rs', 'review.rs', 'soap.rs', 'compat_database.rs', 'project_checker_sql.rs', 'resource_writeback.rs', 'schd.rs', 'obs_import.rs', 'eppm.rs', 'record_commit.rs', 'criticality.rs', 'top_down.rs', 'api.rs', 'ldif.rs', 'plan.rs', 'own.rs', 'network.rs', 'offline_ui.rs', 'reflection_ui.rs', 'files.rs'}
+
+def refusal(l, calls, name, base):
+    if name == 'files' or base in INNER or not any(c in REFUSED for c in calls[-3:]): return False
+    s = re.sub(r'\{[^{}]*\}', '', text_of(l['text'])).strip()
+    return len(re.findall(r'[A-Za-z]{2,}', s)) >= 3 and not re.search(r'::|\w_\w', s)
+
 def text_of(literal):
     raw = re.match(r'b?r(#*)"(.*)"\1$', literal, re.S)
     if raw: return raw[2]
@@ -160,7 +171,7 @@ def texts(part=None):
                     if l['test'] or l['text'].startswith('b'): continue
                     calls = [c for c, _ in l['calls']]; shown = any(c in SHOWN for c in calls)
                     piece = None if shown or l['const'] or calls[-1:] and calls[-1] in ('println!', 'eprintln!', 'print!', 'include_str!', 'include_bytes!', '.find', '.split_once', '.replace', 'need', 'ask') else part_of(l['text'])
-                    if not shown and (not (piece or phrase(l['text']) or begins(l['text'])) or any(HIDDEN.search(c) for c in calls[-2:])): continue
+                    if not shown and (not (piece or phrase(l['text']) or begins(l['text']) or refusal(l, calls, name, base)) or any(HIDDEN.search(c) for c in calls[-2:])): continue
                     if l['next'] == '=>' and not shown: continue
                     made = calls[-1:] and calls[-1] in ('format!', 'write!', 'writeln!', 'bail!', 'anyhow!')
                     s = piece or text_of(l['text']); s = places(s) if made or shown and 'format!' in calls else s

@@ -130,7 +130,7 @@ pub(crate) static CONTROLS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's issues and baseline assignments through the reviewed controls route: save or remove an issue, assign a baseline to the project, primary, secondary or tertiary slot.",
     schema: || object(json!({
-        "changes": changes_schema("The controls changes: save_issue, remove_issue or assign_baseline."),
+        "changes": changes_schema::<sam_commands::controls_network::Request>("The controls changes: save_issue, remove_issue or assign_baseline."),
         "comparison_slot": one_of(&["project", "primary", "secondary", "tertiary"], "The slot the Preview compares with (default project)."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "remove_issue", "id": "ISS-1"}]}),
@@ -150,7 +150,7 @@ pub(crate) static RISKS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's risks through the reviewed risk route: save or remove a risk, save the risk matrix.",
     schema: || object(json!({
-        "changes": changes_schema("The risk changes: save_risk, remove_risk or save_risk_matrix."),
+        "changes": changes_schema::<sam_commands::risk_network::Request>("The risk changes: save_risk, remove_risk or save_risk_matrix."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "remove_risk", "id": "RISK-1"}]}),
     stage: stage_risks,
@@ -169,7 +169,7 @@ pub(crate) static THRESHOLDS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's thresholds through the reviewed threshold route: save or remove a threshold, run the threshold check (which writes the issues it finds).",
     schema: || object(json!({
-        "changes": changes_schema("The threshold changes: save_threshold, remove_threshold, check_thresholds or undo_latest."),
+        "changes": changes_schema::<sam_commands::thresholds::Request>("The threshold changes: save_threshold, remove_threshold, check_thresholds or undo_latest."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "remove_threshold", "id": "TH-1"}]}),
     stage: stage_thresholds,
@@ -188,7 +188,7 @@ pub(crate) static GLOBAL_CHANGE_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project through Global Change: save or remove a rule, apply a rule or a specification to the rows it plans (the Preview lists every value that changes), undo an application.",
     schema: || object(json!({
-        "changes": changes_schema("The Global Change steps: save_rule, remove_rule, apply_rule, apply_specification, undo_application or clear_undo_history."),
+        "changes": changes_schema::<sam_commands::global_change::Request>("The Global Change steps: save_rule, remove_rule, apply_rule, apply_specification, undo_application or clear_undo_history."),
         "schedule": boolean("Schedule the project in the same step (default false)."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "remove_rule", "id": "RULE-1"}]}),
@@ -243,7 +243,7 @@ pub(crate) static REFLECTIONS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's reflection (what-if copy) through the reviewed reflection route: create, edit, merge back into the source (with an explicit rule for each conflict), undo a merge or discard.",
     schema: || object(json!({
-        "changes": changes_schema("The reflection steps: create_reflection, edit_reflection, merge_reflection, undo_merge or discard_reflection."),
+        "changes": changes_schema::<sam_commands::reflections::Request>("The reflection steps: create_reflection, edit_reflection, merge_reflection, undo_merge or discard_reflection."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "create_reflection", "id": "WHATIF-1", "name": "Crane delay what-if"}]}),
     stage: stage_reflections,

@@ -205,7 +205,7 @@ pub(crate) static CODES_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's project, resource, role and assignment codes through the reviewed codes route: save or remove code types and values, move them, assign or clear codes, set defaults, copy an enterprise code type (the changes `workspace preview-codes` takes).",
     schema: || object(json!({
-        "changes": changes_schema("The code changes, for example save_code_type, save_code_value, assign_code, use_enterprise_code_type."),
+        "changes": changes_schema::<sam_commands::structure_codes::Request>("The code changes, for example save_code_type, save_code_value, assign_code, use_enterprise_code_type."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "save_code_type", "subject": "resource", "id": "TRADE", "name": "Trade", "max_length": 20, "replace": false}]}),
     stage: stage_codes,
@@ -227,7 +227,7 @@ pub(crate) static ACTIVITY_CODES_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's activity codes through the reviewed activity-code route: save or remove code definitions and values, set parents and colors, move values, assign or clear an activity's value.",
     schema: || object(json!({
-        "changes": changes_schema("The activity code changes, for example save_activity_code_definition, save_activity_code_value, assign_activity_code."),
+        "changes": changes_schema::<sam_commands::activity_code_definitions::Request>("The activity code changes, for example save_activity_code_definition, save_activity_code_value, assign_activity_code."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "save_activity_code_definition", "id": "PHASE", "name": "Phase", "max_length": 10, "replace": false}]}),
     stage: stage_activity_codes,
@@ -247,7 +247,7 @@ pub(crate) static UDFS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's user defined fields (project, WBS, resource, assignment, step subjects) through the reviewed UDF route: save or remove field definitions, set or clear values and defaults.",
     schema: || object(json!({
-        "changes": changes_schema("The UDF changes, for example save_field, set_value, clear_value, set_default."),
+        "changes": changes_schema::<sam_commands::subject_udf::Request>("The UDF changes, for example save_field, set_value, clear_value, set_default."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "save_field", "subject": "resource", "id": "BADGE", "name": "Badge number", "data_type": "text", "replace": false}]}),
     stage: stage_udfs,
@@ -266,7 +266,7 @@ pub(crate) static ACTIVITY_UDFS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's activity user defined fields through the reviewed activity-UDF route: save or remove field definitions and set or clear each activity's text, indicator, integer, number or exact value.",
     schema: || object(json!({
-        "changes": changes_schema("The activity field changes, for example save_activity_text_field, set_activity_field_text, clear_activity_field_text."),
+        "changes": changes_schema::<sam_commands::activity_udf_definitions::Request>("The activity field changes, for example save_activity_text_field, set_activity_field_text, clear_activity_field_text."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "save_activity_text_field", "id": "PERMIT", "name": "Permit number", "replace": false}]}),
     stage: stage_activity_udfs,

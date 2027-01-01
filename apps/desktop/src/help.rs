@@ -50,7 +50,7 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "display", title: "Text size and high contrast", keywords: "accessibility zoom text size scale contrast large font display",
         body: "View > Text Size makes the whole interface larger or smaller in steps from 75% to 200%: Increase, Decrease and Standard Size. Ctrl+Plus, Ctrl+Minus and Ctrl+0 do the same from the keyboard. View > High Contrast darkens outlines and text; schedule colours keep their meaning. Both settings are saved with the workspace. This is separate from View > Zoom, which changes the Gantt time scale." },
     Topic { id: "exchange", title: "Importing and exporting", keywords: "import export xer xml source file",
-        body: "File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out." },
+        body: "File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out." },
     Topic { id: "online", title: "Online Help", keywords: "online help url website f1 administrator",
         body: "Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on." },
     // The topics a dialog's own Help button shows. Every dialog carries one.
@@ -65,7 +65,7 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "dlg-layouts", title: "Layouts, bars, timescale and table look", keywords: "dialog layout bars gantt timescale time scale table font row columns filter group sort print page setup collapse",
         body: "A layout is how a window looks: its columns, grouping and sorting, filters, the Gantt chart's bars and timescale, and the table's row height and text size. Preview shows the layout in the window without saving it; Save new and Replace saved keep it, and a saved layout changes no project data. Printing uses the layout you see." },
     Topic { id: "dlg-exchange", title: "Import and export dialogs", keywords: "dialog import export xer xml file wizard send",
-        body: "Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one." },
+        body: "Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one." },
     Topic { id: "dlg-open", title: "Opening projects", keywords: "dialog open project portfolio multiple",
         body: "Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM." },
     Topic { id: "dlg-share", title: "Sharing a project", keywords: "dialog share link people viewer commenter editor access costs shared with me live",
@@ -257,7 +257,7 @@ pub(crate) fn extra_lines(id: &str) -> Vec<String> {
         ],
         "activities" | "dlg-activity" => vec![
             format!("Resources tab: {}", crate::assignments::SCOPE),
-            text("Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files."),
+            text("Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files."),
             format!("Feedback tab: {}", crate::feedback_tab::FEEDBACK_NOTE),
             text("Expenses tab: manual inputs, and a blank amount is unknown. Add and Replace make the edit; Undo, Redo and Commit are on the project toolbar."),
             text("Codes tab: codes and their values are added in Enterprise > Activity Codes; Assign greys when no code has a value left to assign, and an activity with no codes shows an empty table."),

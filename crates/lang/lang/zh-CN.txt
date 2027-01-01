@@ -6621,6 +6621,9 @@ Assignments that already use this curve keep their own copy of it.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 曲线已更改。请审阅，然后“提交”保存；可撤消和重做。
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+已更改 {} 条标准曲线。请检查；“提交”后保存，可撤消和重做。
+
 Profile of {}
 {} 的分布形状
 
@@ -6935,6 +6938,9 @@ No local application data folder.
 
 The command line failed: {}
 命令行失败：{}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+“{}”不是日期：请在日历中选择，或输入 YYYY-MM-DD HH:MM。
 
 Start On
 开始于
@@ -7832,9 +7838,6 @@ Export revision {}…
 
 Showing the newest {} of {} revisions.
 显示最新的 {} / {} 个版本。
-
-File encoding
-文件编码
 
 Global Data
 全局数据
@@ -11727,8 +11730,14 @@ Data type
 {} is not an hour from 0 to 23
 {} 不是 0 到 23 的小时
 
+{}: write each step as ID | Name | Weight
+{}：每个步骤写成 ID | 名称 | 权重
+
 {}: the weight is a whole number
 {}：权重为整数
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}：每个值写成 ID | 名称 | 说明 | 上级值 ID{}
 
 Activity field {}: activity fields take no default value
 作业字段 {}：作业字段不设默认值
@@ -12234,8 +12243,8 @@ View > Text Size makes the whole interface larger or smaller in steps from 75% t
 Importing and exporting
 导入和导出
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-“文件 > 导入”在显示内容摘要及 SAM 无法带入的内容后导入 XER 或 XML 文件。SAM 不支持的任何内容都会列出，绝不静默丢弃。“文件 > 导出”将文件写出。
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+“文件 > 导入”在显示内容摘要及 SAM 无法带入的内容后导入 MPP、XER 或 XML 文件。SAM 不支持的任何内容都会列出，绝不静默丢弃。“文件 > 导出”将文件写出。
 
 Online Help
 联机帮助
@@ -12276,8 +12285,8 @@ A layout is how a window looks: its columns, grouping and sorting, filters, the 
 Import and export dialogs
 导入和导出对话框
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-导入读取 XER 或 XML 文件，先显示其中内容以及 SAM 无法带入的内容，这些内容会列出而不是丢弃。确认导入前不保存任何内容。导出写出新文件，绝不替换现有文件。
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+导入读取 MPP、XER 或 XML 文件，先显示其中内容以及 SAM 无法带入的内容，这些内容会列出而不是丢弃。确认导入前不保存任何内容。导出写出新文件，绝不替换现有文件。
 
 Opening projects
 打开项目
@@ -12717,8 +12726,8 @@ A curve's preview on an assignment spreads Planned and Remaining units over the 
 Resources tab: {}
 “资源”选项卡：{}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-“步骤”选项卡：本地检查清单；完成步骤不改变作业的进展或进度计划，本地步骤不在 XER 或 XML 文件中交换。
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+“步骤”选项卡：本地检查清单；完成步骤不改变作业的进展或进度计划，本地步骤不在 MPP、XER 或 XML 文件中交换。
 
 Feedback tab: {}
 “反馈”选项卡：{}
@@ -13737,6 +13746,9 @@ Your edit is kept.
 Or merge your change with the latest revision in the window that opened.
 或者在打开的窗口中将您的更改与最新版本合并。
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}重试前请刷新以查看已保存的状态。{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 服务器回复与 SAM 预期不符。请刷新后重试。
 
@@ -14375,6 +14387,9 @@ Curtains shade a span of dates on the Gantt chart; text attachments place a note
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 每个作业框从上到下显示的内容，以及框之间的间距。“确定”或“应用”显示它们；“布局 > 保存”将其随布局保留。
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+已将 {} 应用到当前布局。“布局 > 保存”会将其一并保存。
 
 Save Layout As
 布局另存为
@@ -18425,6 +18440,15 @@ Windows 的打印设置返回了无法识别的应答。
 
 Windows' Print Setup returned no printer.
 Windows 的打印设置未返回打印机。
+
+it could not start: {}
+无法启动：{}
+
+its input could not be opened
+无法打开其输入
+
+it did not return: {}
+没有返回结果：{}
 
 The printer list is not read in this build.
 此版本不读取打印机列表。
@@ -23055,11 +23079,11 @@ Resolution Date of {} (blank)
 Go To
 转到
 
-Open a project, or choose an XER or XML file.
-请打开项目，或选择 XER 或 XML 文件。
+Open a project, or choose an MPP, XER or XML file.
+请打开项目，或选择 MPP、XER 或 XML 文件。
 
-Choose the XER or XML file of the update.
-请选择更新的 XER 或 XML 文件。
+Choose the MPP, XER or XML file of the update.
+请选择更新的 MPP、XER 或 XML 文件。
 
 Open the project whose baseline to use.
 请打开要使用其基线的项目。
@@ -23136,8 +23160,8 @@ Inserted into: the last update before the event
 The open project (none is open)
 打开的项目（未打开任何项目）
 
-An XER or XML file of the update (read only)
-更新的 XER 或 XML 文件（只读）
+An MPP, XER or XML file of the update (read only)
+更新的 MPP、XER 或 XML 文件（只读）
 
 Update file
 更新文件
@@ -23978,6 +24002,9 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 这是示例进度计划。您自己的文件会留在您的电脑上。
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+已下载 {}。请从打开的页面免费安装 SAM，然后用“文件 > 导入”打开该文件。
 
 Your project could not be downloaded: {}
 无法下载您的项目：{}
@@ -25068,6 +25095,9 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 第 3 步，共 3 步 · 各更新的计算方式和各窗口的拆分方式
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+已有名为“{}”的窗口分析，因此未替换任何内容。请换一个名称重新运行分析，或打开该分析再次运行
+
 {}: the analysis is ready and kept in this browser.
 {}：分析已就绪，并保存在此浏览器中。
 
@@ -25092,11 +25122,11 @@ Not used
 File's finish
 文件的完成时间
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-尚无更新。请添加同一项目的两个或更多进度更新：XER 或 XML 文件，或本工作区中项目的已保存版本。时间上相邻的每对更新构成一个窗口。
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+尚无更新。请添加同一项目的两个或更多进度更新：MPP、XER 或 XML 文件，或本工作区中项目的已保存版本。时间上相邻的每对更新构成一个窗口。
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-尚无更新。请添加同一项目的两个或更多进度更新：XER 或 XML 文件（示例在“文件 > 示例”下），或项目当前状态。时间上相邻的每对更新构成一个窗口。
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+尚无更新。请添加同一项目的两个或更多进度更新：MPP、XER 或 XML 文件（示例在“文件 > 示例”下），或项目当前状态。时间上相邻的每对更新构成一个窗口。
 
 Add &Files...
 添加文件...
@@ -25149,8 +25179,8 @@ windows
 Next stays off until two updates are listed.
 列出两个更新前“下一步”保持禁用。
 
-Add a schedule update (XER or XML)
-添加进度更新（XER 或 XML）
+Add a schedule update (MPP, XER or XML)
+添加进度更新（MPP、XER 或 XML）
 
 Between each pair of updates next to each other in time ({})
 时间上相邻的每对更新之间（{}）
@@ -25412,6 +25442,9 @@ Recent workspaces
 
 No workspaces opened yet.
 尚未打开过工作区。
+
+File encoding
+文件编码
 
 SAM reads {} in this file.
 SAM 在此文件中读到的是{}。
@@ -25706,6 +25739,9 @@ The activity's calendar is unavailable. Nothing was changed.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 作业尚无计算日期；请先进行进度计算。未做任何更改。
+
+{}. Nothing was changed.
+{}。未做任何更改。
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 已开始作业的开始即其实际开始；拖动其右端可更改尚需工作。未做任何更改。
@@ -26691,8 +26727,8 @@ Your company is in File > Open Project there, beside the projects of this comput
 Check your schedule
 检查您的进度计划
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-拖入 XER 或 XML 文件，即可查看 14 项标准检查、应优先修复的问题，以及可打印的报告。
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+拖入 MPP、XER 或 XML 文件，即可查看 14 项标准检查、应优先修复的问题，以及可打印的报告。
 
 Drop your file here
 将文件拖到这里
@@ -26700,8 +26736,8 @@ Drop your file here
 Choose a File
 选择文件
 
-XER, or XML from a planning program
-XER，或计划软件导出的 XML
+MPP, XER, or XML from a planning program
+MPP、XER，或计划软件导出的 XML
 
 It stays on your computer. Nothing is uploaded.
 文件只留在您的电脑上，不会上传任何内容。
@@ -26769,8 +26805,8 @@ How to fix it
 Try the example
 试用示例
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-这不是 XER 或 XML 进度计划。请从您的计划软件中导出后重试。
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+这不是 MPP、XER 或 XML 进度计划。请从您的计划软件中导出后重试。
 
 The file holds no project.
 该文件中没有项目。
@@ -27162,6 +27198,12 @@ Date identified
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 除非里程碑设置为“自动计算实际值”，否则“应用实际值”不会更新其进展（否则来源保持其“未开始”状态；“更新进展”会完成任何到期的里程碑）。“应用实际值”按截至新数据日期的上次计算日期设置进展：在该日期前到期的作业设为已开始（如已开始则推进），以该日期之后剩余的工作时间作为尚需工期，或在其计划完成日期完成；分配工时按相同比例从尚需转为实际，其他费用按其应计类型计提（开始时全部计提、完成前不计提，或均匀计提时按相同比例）。它不读取工时表、费用或按百分比的数量；配合作业和 WBS 汇总作业留给随后的进度计算处理（按来源规则时，进度计算会根据其逻辑关系和成员设置其进展、日期和汇总工期；SAM 自身的规则不计算它们，因此在此跳过）；它跳过依赖资源作业，并拒绝进展流程拒绝的任何情况（指明作业，不写入任何内容）。
 
+its actual and remaining cost use different currencies
+其实际费用和尚需费用使用不同的货币
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+费用 {1} 的尚需费用 {0} 无法按已完成工作精确拆分（超过 12 位小数）
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 日期 {} 无效；请使用 YYYY-MM-DD HH:MM
 
@@ -27171,11 +27213,32 @@ Dates must use YYYY-MM-DD HH:MM in years 1900..2200
 Invalid work interval time
 工作时段时间无效
 
+shifts that differ by weekday need the source calculation rules
+按星期几变化的班次需要源计算规则
+
+an unrecognized calendar exception is retained
+保留了一个无法识别的日历例外
+
+a calendar exception date is invalid
+某个日历例外日期无效
+
+the span exceeds the calculation horizon
+时间跨度超出计算范围
+
+calendar date overflow
+日历日期超出范围
+
+the working time holds part of an hour
+工作时间包含不足一小时的部分
+
 {} has more digits than Apply Actuals splits exactly (30)
 {} 的位数超过“应用实际值”可精确拆分的位数（30）
 
 {} is not unsigned decimal hours
 {} 不是无符号十进制小时数
+
+its calendar {} is unknown
+其日历 {} 未知
 
 Activity {}: {}
 作业 {}：{}
@@ -27207,11 +27270,38 @@ Resource Dependent: enter its assignments' actual and remaining units with assig
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 依赖资源：其日期随分配而定；“应用实际值”不更新其进展
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+该作业或其周围的逻辑关系和日历在导入后已更改，导入文件的日期不再适用；请先对项目进行进度计算（进度计算，F9）。
+
+it has no calculated dates; Schedule the project again.
+它没有计算日期；请重新对项目进行进度计算。
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 里程碑：除非设置为“自动计算实际值”，否则“应用实际值”不更新其进展（“更新进展”会完成到期的里程碑）
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 计划在数据日期之前的里程碑：“更新进展”的覆盖期间从数据日期开始，故保持其“未开始”状态
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+它是里程碑，里程碑的进展只能在源规则下录入（SAM 自身的规则不接受）。请将项目改用源规则，或选择更早的数据日期。
+
+its Remaining Duration is not whole hours.
+其尚需工期不是整小时。
+
+its Original Duration is not whole hours.
+其原定工期不是整小时。
+
+its remaining working time after the Data Date cannot be counted ({}).
+无法计算数据日期之后的尚需工作时间（{}）。
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+数据日期之后的尚需工作时间为 {} 分钟，不是整小时；请手动录入其进展。
+
+its remaining duration is out of range.
+其尚需工期超出范围。
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+数据日期之后的尚需工作时间为 {} 小时，而尚需工期为 {}；计算日期与其日历不符。
 
 Activity {} is unknown
 作业 {} 未知
@@ -27231,6 +27321,9 @@ Preferences say to ask: choose the price/unit of the resource or of the role.
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 首选项设置为询问：请选择使用当前分配的还是新资源的单位时间用量和加班系数。
 
+"{}" is not an unsigned decimal
+“{}”不是无符号小数
+
 The activity has no recognized Duration Type
 作业没有可识别的工期类型
 
@@ -27239,6 +27332,12 @@ Recalculating existing assignments needs a Not Started activity; use Edit progre
 
 Duration holds part of an hour; recalculation needs whole hours
 工期包含不足一小时的部分；重新计算需要整小时
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}：数量 {} 除以工期 {} 小时得不到精确的数量/时间；SAM 从不对其取整
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}：数量/时间 {} x 工期 {} 小时得不到精确的数量；SAM 从不对其取整
 
 Resource is not assigned to this activity
 资源未分配给此作业
@@ -29088,6 +29187,9 @@ A baseline named {} already exists; rename or remove it before importing
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 导入的基线将超出 16 MiB 工作区数据安全上限；未暂存任何更改
 
+with them the project would be larger than SAM keeps
+加上它们，项目将超出 SAM 可保存的大小
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 本项目没有标识为 {} 的已保存基线。可用 `workspace baselines DB ID` 列出基线。
 
@@ -29162,6 +29264,9 @@ Unknown baseline snapshot ID {}: this project has no baseline with that ID. work
 
 {}: the archive cannot be opened ({}).
 {}：无法打开压缩包（{}）。
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}：压缩包中的文件超过 {} 个。请解压后选择文件夹。
 
 {}: the archive cannot be read ({}).
 {}：无法读取压缩包（{}）。
@@ -30852,6 +30957,15 @@ Rule condition names unknown WBS {}
 WBS hierarchy exceeds 128 levels
 WBS 层次超过 128 层
 
+the field has no value to add to or subtract from
+该字段没有可加减的值
+
+the field value is not numeric
+字段值不是数字
+
+the value is not numeric
+该值不是数字
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {} 超出字段范围；未做任何更改
 
@@ -30876,6 +30990,15 @@ Expression {} gives a blank value; use clear for optional fields
 Expression {} gives empty text; use clear for optional fields
 表达式 {} 得出空文本；可选字段请使用清除
 
+the field has no value to change
+该字段没有可更改的值
+
+subtracting {} from {} would make it negative
+从 {1} 中减去 {0} 会得到负值
+
+subtracting {} h from {} h would make the original duration negative
+从 {1} 小时中减去 {0} 小时会使原定工期为负
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {} h {} {} 不是整数分钟；未做任何更改
 
@@ -30888,6 +31011,12 @@ Activity {} assignment {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 作业 {} 分配 {}：其资源按分时段费率定价，或按费率不同的班次定价，因此 SAM 无法以单一价格给出其预算费用；未做任何更改。
 
+choose the resource the Then row assigns
+请选择“那么”行要分配的资源
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+它没有角色；资源代码更改的是与角色绑定的分配的资源（请添加角色代码条件）
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {} 已分配给此作业；源文件可以保留同一资源的第二个分配，而 SAM 只保留一个，因此未做任何更改
 
@@ -30896,6 +31025,9 @@ Expense {} names unknown activity {}
 
 Expense {}: {}
 其他费用 {}：{}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+它没有可编辑的日期限制条件；全局更改只更改现有限制条件的日期
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {} 不是作业代码（1-40 个 ASCII 字母、数字、点、下划线或连字符）
@@ -31214,6 +31346,9 @@ The layout uses {} "{}", which this project does not have. Choose one the projec
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 作业字段 "{}" 在本项目中按 {} 比较，而非 {}。请从该字段重新生成栏位或规则。
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} 字段“{}”在本项目中按 {} 比较，而不是 {}。请用该字段重新建立列或规则。
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 布局按作业分类码 "{}" 分组，但本项目没有该分类码。请选择项目中包含的分类码。
@@ -31853,6 +31988,9 @@ Reflections need recognized expense records: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler 尚无法将 {} 旁文件夹中保存的工作复制到工作区（{e}）。旧文件未更改。
+
+{} "{}" is not readable ({}).
+{}“{}”无法读取（{}）。
 
 The record
 记录
@@ -33141,6 +33279,9 @@ Malformed code value key
 The calendar record cannot be merged: {}
 无法合并日历记录：{}
 
+activity field type {} cannot be merged
+作业字段类型 {} 无法合并
+
 The field value cannot be merged: {}
 无法合并字段值：{}
 
@@ -33288,6 +33429,15 @@ This project has no reflection to discard
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 带上此映像后项目将达 {} 字节，超过 16 MiB（{} 字节）的存储上限。未写入任何内容
 
+a record with more than one constraint cannot be merged
+含有多个限制条件的记录无法合并
+
+a retained constraint record cannot be merged
+保留的限制条件记录无法合并
+
+constraint kind {} cannot be merged
+限制条件类型 {} 无法合并
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 本项目中已有 WBS 编码 {}；一个 WBS 编码只指向一个元素。未做任何更改。
 
@@ -33401,6 +33551,9 @@ Activity {} already requests {}; nothing was changed.
 
 Activity {} already has {} filled; nothing was changed.
 作业 {} 已填补 {}；未做任何更改。
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{0} 在 {2} 上担任 {1}，但不具备 {3}。请先为该资源添加此角色；未做任何更改。
 
 Activity {} has no request or filled link for {}.
 作业 {} 没有针对 {} 的请求或已填补关联。
@@ -34524,6 +34677,24 @@ Finish moves with 600 days on the path
 The test could not run: {}.
 无法运行测试：{}。
 
+nothing on the longest path is unfinished
+最长路径上没有未完成的作业
+
+600 working days are too long to add to this activity's duration
+600 个工作日过长，无法加到该作业的工期上
+
+the tested activity is missing
+缺少被测试的作业
+
+the copy could not be calculated ({})
+副本无法计算（{}）
+
+the copy produced no calculation
+副本没有产生计算结果
+
+the copy has no finish date
+副本没有完成日期
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 SAM 在副本中向 {1}（通向最长路径起点 {2} 的工作中第一个未完成作业）增加了 {0} 个工作日并重新计算。
 
@@ -35364,6 +35535,9 @@ A layout named "{}" already exists here. Choose another name.
 Copy a layout to another scope or give the copy another name.
 请将布局复制到其他范围，或给副本另取名称。
 
+{} can hold at most {} layouts. Delete one first.
+{} 最多可保存 {} 个布局。请先删除一个。
+
 Columns: {}
 栏位：{}
 
@@ -35469,6 +35643,12 @@ Name the record with 1 to 256 characters and no control, hidden, text-direction 
 {} must be a JSON object. Nothing was saved.
 {} 必须是 JSON 对象。未保存任何内容。
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{} 为 {}；{} 最多保存 {}。未保存任何内容。
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{} 由更新版本的 SAM Scheduler 保存（版本 {}）；当前程序读取版本 {}。请更新 SAM Scheduler 后打开。未做任何更改。
+
 Someone else changed this since you opened it
 自您打开后，他人已更改此内容
 
@@ -35489,6 +35669,9 @@ Changed {} "{}" ({}), now revision {}.
 
 Removed {} "{}" ({}).
 已移除 {} "{}"（{}）。
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+共享项目中的 {}“{}”无法由此 SAM Scheduler 读取（{}）。
 
 The records are busy.
 记录正忙。
@@ -35724,11 +35907,20 @@ The pack name {} cannot be used: {} Nothing was written.
 XER version {} is not one of the supported export versions ({}).
 XER 版本 {} 不是受支持的导出版本之一（{}）。
 
+"{}" is not a file name for a layout PDF.
+“{}”不能作为布局 PDF 的文件名。
+
 Two layouts would be saved as {}. Name them differently.
 两个布局将保存为 {}。请使用不同名称。
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {} 是文件而非文件夹。请为资料包选择文件夹。未生成任何内容。
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+“{}”不是 Windows 接受的文件夹名：其中含有 < > : " | ? * 之一。请选择其他文件夹。未生成任何内容。
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+“{}”是 Windows 为设备保留的名称，不能用作文件夹。请选择其他文件夹。未生成任何内容。
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 资料包中的两个文件都将保存为 {}。请为布局或资料包使用不同名称。
@@ -36404,6 +36596,12 @@ Revision {} of {} is not in this workspace.
 
 Revision {} of {} is not what the analysis read.
 {1} 的版本 {0} 与分析读取的内容不同。
+
+"{}" is not a saved Time Impact Analysis.
+“{}”不是已保存的时间影响分析。
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+“{}”由更新版本的 SAM Scheduler 保存（版本 {}）。请更新 SAM Scheduler 后打开；未做任何更改。
 
 There is no saved analysis named "{}".
 没有名为 "{}" 的已保存分析。
@@ -37314,8 +37512,8 @@ The source holds no dates of its own to use as they are
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 各更新的项目代码不同（{}）；由于相邻更新至少共享一半作业，它们按同一个项目读取。
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-窗口分析至少需要两次更新。请添加要比较的进度计划文件（XER 或 XML）或工作区版本。
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+窗口分析至少需要两次更新。请添加要比较的进度计划文件（MPP、XER 或 XML）或工作区版本。
 
 An update left out of the analysis needs a reason.
 从分析中排除某次更新需要说明原因。
@@ -37325,6 +37523,9 @@ The update name
 
 The reason an update is left out
 排除某次更新的原因
+
+{} update(s) could not be read:\n{}
+有 {} 个更新无法读取：\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 有 {} 个文件无法使用：{}。请移除它们，或添加同一项目在其他数据日期的更新。
@@ -37436,6 +37637,9 @@ Name the analysis with 1 to 80 letters, digits, spaces, dashes, underscores or d
 
 Window Analyses are saved in your own workspace, not on the shared server.
 窗口分析保存在您自己的工作区中，而不是共享服务器上。
+
+"{}" is not a saved Window Analysis.
+“{}”不是已保存的窗口分析。
 
 There is no saved Window Analysis named "{}".
 没有名为 "{}" 的已保存窗口分析。
@@ -37971,6 +38175,9 @@ Cost account ID
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 请按“管理首选项 > 代码长度”的设置输入 1 到 {} 个字符、首尾无空格的项目代码。未保存任何内容。
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {} 有 {} 个字符；管理首选项的“代码长度”允许 {} 个（最多 {} 个字符）。未保存任何内容。
+
 List at most {} source test databases.
 最多列出 {} 个源测试数据库。
 
@@ -38018,6 +38225,9 @@ Maximum baselines copied with project cannot exceed the maximum baselines per pr
 
 Hours per day, week, month and year must not shrink from one period to the next.
 每日、每周、每月和每年的小时数不得从一个周期到下一个周期递减。
+
+{} abbreviation "{}" is already used by another time period.
+{} 缩写“{}”已被另一个时间周期使用。
 
 Select at least one summarization period: by calendar or by financial period.
 请至少选择一个汇总周期：按日历或按财务期间。
@@ -38579,6 +38789,15 @@ Verification / Validation
 
 WBS Description
 WBS 说明
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{}“{}”须为 1 到 {} 字节，首尾不能有空格，且不能含控制字符。
+
+{} "{}" is listed twice (ignoring case).
+{}“{}”重复列出（不区分大小写）。
+
+{} lists more than {} rows.
+{} 超过 {} 行。
 
 {}: change the order of the rows.
 {}：更改行的顺序。
@@ -39468,6 +39687,9 @@ A budget change amount must not be zero
 Budget arithmetic supports nine fractional places
 预算运算支持九位小数
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{} 填写时须为 1-{} 个 UTF-8 字节且不含控制字符
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 预算分布引用了未知财务期间 {}；删除前请清除该分布
 
@@ -39716,6 +39938,9 @@ Identity values cannot have outer whitespace
 
 Expression assignments require an expression
 表达式赋值需要一个表达式
+
+{} accepts at most {} statements
+{} 最多接受 {} 条语句
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 全局更改代码需要 1-40 个 ASCII 字母、数字、点、下划线或连字符
@@ -40182,8 +40407,14 @@ A layout shows at most {} activity code and field columns.
 {} is shown twice; each code or field is one column.
 {} 显示了两次；每个分类码或字段占一列。
 
+{} cannot be filtered with "{}". Offered: {}.
+{} 不能用“{}”筛选。可用：{}。
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 只有“介于”和“不介于”需要上限值；请从 {} {} 中移除。
+
+"{}" on {} takes no value.
+{1} 的“{0}”不需要值。
 
 Give a value for {} {}.
 请为 {} {} 给出一个值。
@@ -40350,6 +40581,9 @@ A layout keeps at most {} band levels.
 {} has a width but is not a column of this layout.
 {} 设置了宽度但不是此布局的栏位。
 
+{} width must be between {} and {}.
+{} 的宽度必须在 {} 到 {} 之间。
+
 Freeze fewer columns than the layout shows, so some can scroll.
 冻结的栏位数应少于布局显示的栏位数，以便部分栏位可滚动。
 
@@ -40382,6 +40616,12 @@ Choose Yes or No for {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {} 需要非负小时数，例如 7.5 或 22/3。
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{} 按整分钟比较：请以数字给出小时，如 8 或 7.5（须为整分钟，最多六位小数）；“{}”不符合。
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{} 按分钟比较日期：请给出 YYYY-MM-DD 或 YYYY-MM-DD HH:MM；“{}”不是有效日期。
 
 The highlight colour "{}" is not #RRGGBB.
 高亮颜色 "{}" 不是 #RRGGBB。
@@ -41925,6 +42165,9 @@ Ungrouped
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 报表组最多由 "{}" 连接的 4 个名称组成，每个名称 1 到 40 字节，首尾无空格且不含斜杠或控制字符（合计 {} 字节）。
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+“{}”是列表中表示无分组报表的方式；请将分组留空。
+
 A report needs a title without outer whitespace.
 报表需要一个首尾无空白的标题。
 
@@ -42231,11 +42474,26 @@ Medium
 Very High
 很高
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{}“{}”须为 1 到 64 字节，首尾不能有空格，且不能含控制字符
+
+{} level "{}" holds an amount of the other axis
+{} 等级“{}”含有另一坐标轴的数值
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} 等级“{}”：{} 必须是非负数，最多 2 位小数
+
 Probability level "{}": the percent must be from 0.01 to 100
 概率等级 "{}"：百分比必须为 0.01 到 100
 
 {} levels need between 2 and 9 entries
 {}等级需要 2 到 9 个条目
+
+{} level "{}" is listed twice (ignoring case)
+{} 等级“{}”重复列出（不区分大小写）
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+{} 的等级值为 1 到 100，并沿列表向下递增；请检查“{}”
 
 The score bands need between 1 and 8 entries
 评分区间需要 1 到 8 个条目
@@ -43069,7 +43327,7 @@ Show as units/duration (4h/d)
 以数量/工期显示 (4h/d)
 
 Gregorian (27-Dec-26)
-公历 (27-12月-26)
+公历 (2026/12/27)
 
 Persian (1405/10/06)
 波斯历 (1405/10/06)
@@ -43281,20 +43539,38 @@ A time unit's conversion factor must be positive.
 The value is too large to show.
 该值过大，无法显示。
 
+"{}" is not an exact number of hours.
+“{}”不是精确的小时数。
+
 Enter units, such as 8h or 1d.
 请输入数量，例如 8h 或 1d。
 
 Units cannot be negative.
 数量不能为负数。
 
+"{}" is not units: type a number, then a unit such as h or d.
+“{}”不是数量：请输入数字，再加单位，如 h 或 d。
+
+"{}" is not a time unit. Use {}.
+“{}”不是时间单位。请使用 {}。
+
+"{}" has too many digits.
+“{}”的位数过多。
+
 The units are too large.
 数量过大。
+
+"{}" is not an exact number of hours; type it in hours.
+“{}”不是精确的小时数；请以小时输入。
 
 A duration cannot be negative.
 工期不能为负数。
 
 Enter a duration, such as 5d or 40h.
 请输入工期，例如 5d 或 40h。
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+“{}”不是工期：请输入数字，再加单位，如 d 或 h。
 
 The duration has too many digits.
 工期位数过多。
@@ -43310,6 +43586,9 @@ The duration is too large.
 
 The date or time is out of range.
 日期或时间超出范围。
+
+"{}" is not an exact decimal amount.
+“{}”不是精确的小数金额。
 
 The WBS hierarchy contains a cycle
 WBS 层次存在循环
@@ -44751,6 +45030,9 @@ Provide exactly one explicit fixed rate for every selected activity assignment
 Unknown assignment Resource ID
 未知分配资源代码
 
+{} exceeds the {}-day preview horizon from Data Date
+{0} 超出从数据日期起 {1} 天的预览范围
+
 Missing explicit fixed rate
 缺少明确的固定费率
 
@@ -44927,6 +45209,9 @@ Closed-peer scheduling requires a retained relationship
 
 An extra assignment names an unknown activity
 多余的分配指定了未知作业
+
+its activity calendar does not resolve
+找不到其作业的日历
 
 Invalid derived schedule amount
 派生进度金额无效

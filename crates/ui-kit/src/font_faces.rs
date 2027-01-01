@@ -147,6 +147,57 @@ pub fn ui_faces() -> UiFaces {
     }
 }
 
+/// A face's own measures as parts of its size: above the line its letters stand on, below it, and the space it wants between two lines.
+#[derive(Clone, Copy, Debug)]
+struct Measures { above: f32, below: f32, between: f32 }
+
+impl Measures {
+    fn height(self) -> f32 { self.above + self.below + self.between }
+
+    /// Read from the font's tables in the order epaint reads them: OS/2 where it says so, else hhea, else OS/2 again.
+    fn of(data: &egui::FontData) -> Option<Self> {
+        let bytes: &[u8] = (*data.font).as_ref();
+        let long = |at: usize| Some(u32::from_be_bytes(bytes.get(at..at + 4)?.try_into().ok()?) as usize);
+        let short = |at: usize| Some(i16::from_be_bytes(bytes.get(at..at + 2)?.try_into().ok()?));
+        let start = if bytes.get(..4)? == b"ttcf" { long(12 + 4 * data.index as usize)? } else { 0 };
+        let tables = usize::try_from(short(start + 4)?).ok()?;
+        let table = |tag: &[u8]| (0..tables).map(|n| start + 12 + 16 * n).find(|at| bytes.get(*at..at + 4) == Some(tag)).and_then(|at| long(at + 8));
+        let size = f32::from(u16::from_be_bytes(bytes.get(table(b"head")? + 18..)?.get(..2)?.try_into().ok()?));
+        let three = |at: usize| Some([short(at)?, short(at + 2)?, short(at + 4)?].map(f32::from));
+        let (line, os2) = (table(b"hhea").and_then(|at| three(at + 4)), table(b"OS/2"));
+        let typographic = os2.and_then(|at| three(at + 68));
+        let told = os2.and_then(|at| short(at + 62)).is_some_and(|chosen| chosen & 0x80 != 0);
+        let [above, below, between] = if told { typographic } else { line.filter(|m| m[0] != 0. || m[1] != 0.).or(typographic) }?;
+        (size > 0.).then(|| Self { above: above / size, below: -below / size, between: between / size })
+    }
+
+    /// Of the face the letters of `family` stand beside: SAM's own, or the one a layout names.
+    fn beside(family: &FontFamily) -> Option<Self> {
+        let named = match family {
+            FontFamily::Name(name) => name.strip_prefix("sam-face:").and_then(|face| canonical(face.trim_end_matches(":bold"))),
+            _ => None,
+        };
+        if let Some(own) = named.and_then(|face| load_first(face.regular)) { return Self::of(&own); }
+        static SAMS: OnceLock<Option<Measures>> = OnceLock::new();
+        *SAMS.get_or_init(|| match ui_faces().regular {
+            Some(face) => Self::of(&face),
+            None => egui::FontDefinitions::default().font_data.get("Ubuntu-Light").and_then(|face| Self::of(face)),
+        })
+    }
+}
+
+/// Letters of another script stand on the same line as the ones beside them. egui puts the middle of both faces on one height, with the
+/// space a face wants between two lines counted in: Yu Gothic wants half its size, so Japanese stood a third of its size too high (1 Jan
+/// 2027). What is less than half a pixel stays.
+fn on_the_line(mut data: egui::FontData, beside: Option<Measures>) -> egui::FontData {
+    if let (Some(own), Some(beside)) = (Measures::of(&data), beside) {
+        let lower = beside.above - own.above - (beside.height() - own.height()) / 2.;
+        if lower.abs() > HALF_A_PIXEL { data.tweak.y_offset_factor = lower; }
+    }
+    data
+}
+const HALF_A_PIXEL: f32 = 0.04;
+
 /// Finds this machine's font for a character SAM's own faces lack (Chinese, Japanese, Korean, Thai, Hindi...) the first time one is
 /// drawn, so nobody loads a script's font who never meets the script. Han characters differ between the languages that use them,
 /// so their font follows the language SAM speaks. In the browser eframe draws such letters with the computer's own fonts; only the
@@ -165,14 +216,16 @@ impl egui::epaint::text::FontProvider for ScriptFonts {
             let bold = family.contains(crate::theme::SEMIBOLD);
             let name = if bold { "NotoSansArabic-Bold" } else { "NotoSansArabic-Regular" };
             let first = self.given.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert((family.clone(), name));
-            if first { return Some(egui::FontInsert { name: name.into(), data: crisp(egui::FontData::from_static(sam_commands::report_page::arabic_font(bold))), families: Vec::new() }); }
+            if first { return Some(egui::FontInsert { name: name.into(), data: on_the_line(crisp(egui::FontData::from_static(sam_commands::report_page::arabic_font(bold))), Measures::beside(request.family)), families: Vec::new() }); }
         }
         #[cfg(target_arch = "wasm32")]
         browser::met(request.cluster.chars().next()?);
         for &(file, index) in script_files(request.cluster.chars().next()?, crate::lang::spoken()) {
             if !self.given.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert((family.clone(), file)) { continue; }
             if let Some(data) = load_first(&[(file, index)]) {
-                return Some(egui::FontInsert { name: format!("system:{file}"), data, families: Vec::new() });
+                // Beside a face a layout names the same font has a place of its own.
+                let name = if family.contains("sam-face:") { format!("system:{file} {family}") } else { format!("system:{file}") };
+                return Some(egui::FontInsert { name, data: on_the_line(data, Measures::beside(request.family)), families: Vec::new() });
             }
         }
         None
@@ -364,6 +417,27 @@ mod tests {
             let start = file.split(['-', '.']).nth(1).unwrap();
             assert!(script.lines().any(|line| line.starts_with(&format!("bring {file} ")) && line.rsplit(' ').next().unwrap().starts_with(start)), "{file}");
         }
+    }
+
+    /// Every font this machine has for another script stands where SAM's own letters stand, and where a layout's face does.
+    #[test]
+    fn a_letter_of_another_script_stands_on_the_line_of_its_neighbours() {
+        let mut moved = vec![];
+        for family in [FontFamily::Proportional, FontFamily::Name(family_name("Arial", false).into())] {
+            let Some(beside) = Measures::beside(&family) else { continue };
+            for (letter, language) in [('\u{3042}', "ja"), ('\u{6708}', "ja"), ('\u{ac00}', "ko"), ('\u{4e2d}', "zh-CN"), ('\u{4e2d}', "zh-TW"), ('\u{0e01}', "en"), ('\u{0905}', "en")] {
+                for &(file, index) in script_files(letter, language) {
+                    let Some(data) = load_first(&[(file, index)]) else { continue };
+                    let own = Measures::of(&data).unwrap_or_else(|| panic!("{file}"));
+                    let data = on_the_line(data, Some(beside));
+                    // As epaint places it (text_layout.rs): the middles of both faces on one height, then the tweak.
+                    let stands = (beside.height() - own.height()) / 2. + own.above + data.tweak.y_offset_factor;
+                    assert!((stands - beside.above).abs() <= HALF_A_PIXEL, "{file} {family:?}: {stands} beside {}", beside.above);
+                    if data.tweak.y_offset_factor != 0. { moved.push(file); }
+                }
+            }
+        }
+        assert!(!have_file("YuGothR.ttc") || moved.contains(&"YuGothR.ttc"));
     }
 
     #[test]

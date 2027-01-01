@@ -6621,6 +6621,9 @@ Assignments that already use this curve keep their own copy of it.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 منحنی تغییر کرد. آن را بررسی کنید، سپس «ثبت» آن را ذخیره می‌کند؛ «واگرد» و «ازنو» در دسترس‌اند.
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+{} منحنی استاندارد تغییر کرد. آن‌ها را بررسی کنید؛ «ثبت» ذخیره می‌کند و «واگرد» و «ازنو» در دسترس‌اند.
+
 Profile of {}
 پروفایل {}
 
@@ -6935,6 +6938,9 @@ No local application data folder.
 
 The command line failed: {}
 خط فرمان ناموفق بود: {}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+«{}» تاریخ نیست: یکی را در تقویم انتخاب کنید یا به شکل YYYY-MM-DD HH:MM بنویسید.
 
 Start On
 شروع در
@@ -7832,9 +7838,6 @@ Export revision {}…
 
 Showing the newest {} of {} revisions.
 نمایش جدیدترین {} از {} بازنگری.
-
-File encoding
-کدگذاری فایل
 
 Global Data
 داده‌های سراسری
@@ -11724,8 +11727,14 @@ Data type
 {} is not an hour from 0 to 23
 {} ساعتی از 0 تا 23 نیست
 
+{}: write each step as ID | Name | Weight
+{}: هر گام را به شکل شناسه | نام | وزن بنویسید
+
 {}: the weight is a whole number
 {}: وزن عددی صحیح است
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}: هر مقدار را به شکل شناسه | نام | شرح | شناسه مقدار بالاتر{} بنویسید
 
 Activity field {}: activity fields take no default value
 فیلد فعالیت {}: فیلدهای فعالیت مقدار پیش‌فرض نمی‌پذیرند
@@ -12231,8 +12240,8 @@ View > Text Size makes the whole interface larger or smaller in steps from 75% t
 Importing and exporting
 وارد کردن و خروجی گرفتن
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-فایل > وارد کردن، فایل XER یا XML را پس از نمایش خلاصه‌ای از محتوای آن و آنچه SAM نمی‌تواند نگه دارد وارد می‌کند. هر چیزی که SAM پشتیبانی نمی‌کند فهرست می‌شود و هرگز بی‌صدا حذف نمی‌شود. فایل > خروجی گرفتن دوباره فایلی می‌نویسد.
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+فایل > وارد کردن، فایل MPP، XER یا XML را پس از نمایش خلاصه‌ای از محتوای آن و آنچه SAM نمی‌تواند نگه دارد وارد می‌کند. هر چیزی که SAM پشتیبانی نمی‌کند فهرست می‌شود و هرگز بی‌صدا حذف نمی‌شود. فایل > خروجی گرفتن دوباره فایلی می‌نویسد.
 
 Online Help
 راهنمای برخط
@@ -12273,8 +12282,8 @@ A layout is how a window looks: its columns, grouping and sorting, filters, the 
 Import and export dialogs
 پنجره‌های وارد کردن و خروجی گرفتن
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-وارد کردن، فایل XER یا XML را می‌خواند و ابتدا محتوای آن و هر چیزی را که SAM نمی‌تواند نگه دارد نشان می‌دهد؛ این موارد فهرست می‌شوند و حذف نمی‌شوند. تا وارد کردن را تأیید نکنید چیزی ذخیره نمی‌شود. خروجی گرفتن فایل جدیدی می‌نویسد و هرگز فایل موجود را جایگزین نمی‌کند.
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+وارد کردن، فایل MPP، XER یا XML را می‌خواند و ابتدا محتوای آن و هر چیزی را که SAM نمی‌تواند نگه دارد نشان می‌دهد؛ این موارد فهرست می‌شوند و حذف نمی‌شوند. تا وارد کردن را تأیید نکنید چیزی ذخیره نمی‌شود. خروجی گرفتن فایل جدیدی می‌نویسد و هرگز فایل موجود را جایگزین نمی‌کند.
 
 Opening projects
 باز کردن پروژه‌ها
@@ -12714,8 +12723,8 @@ A curve's preview on an assignment spreads Planned and Remaining units over the 
 Resources tab: {}
 زبانه منابع: {}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-زبانه گام‌ها: یک فهرست وارسی محلی؛ تکمیل گام، پیشرفت یا زمان‌بندی فعالیت را تغییر نمی‌دهد و گام‌های محلی در فایل‌های XER یا XML تبادل نمی‌شوند.
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+زبانه گام‌ها: یک فهرست وارسی محلی؛ تکمیل گام، پیشرفت یا زمان‌بندی فعالیت را تغییر نمی‌دهد و گام‌های محلی در فایل‌های MPP، XER یا XML تبادل نمی‌شوند.
 
 Feedback tab: {}
 زبانه بازخورد: {}
@@ -13734,6 +13743,9 @@ Your edit is kept.
 Or merge your change with the latest revision in the window that opened.
 یا تغییر خود را در پنجره‌ای که باز شد با آخرین بازنگری ادغام کنید.
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}پیش از تلاش دوباره، برای دیدن وضعیت ذخیره‌شده تازه‌سازی کنید.{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 پاسخ سرور آن چیزی نبود که SAM انتظار داشت. پیش از تلاش دوباره، تازه‌سازی کنید.
 
@@ -14372,6 +14384,9 @@ Curtains shade a span of dates on the Gantt chart; text attachments place a note
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 آنچه هر کادر فعالیت از بالا به پایین نشان می‌دهد و فاصله کادرها از هم. «تأیید» یا «اعمال» آن‌ها را نشان می‌دهد؛ چیدمان > ذخیره آن‌ها را همراه چیدمان نگه می‌دارد.
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+{} روی چیدمان نمایش‌داده‌شده اعمال شد. «چیدمان > ذخیره» آن را همراه چیدمان نگه می‌دارد.
 
 Save Layout As
 ذخیره چیدمان با نام
@@ -18422,6 +18437,15 @@ Windows' Print Setup returned an unrecognized answer.
 
 Windows' Print Setup returned no printer.
 «تنظیم چاپ» Windows چاپگری برنگرداند.
+
+it could not start: {}
+آغاز نشد: {}
+
+its input could not be opened
+ورودی آن باز نشد
+
+it did not return: {}
+پاسخی نداد: {}
 
 The printer list is not read in this build.
 فهرست چاپگرها در این نسخه خوانده نمی‌شود.
@@ -23052,11 +23076,11 @@ Resolution Date of {} (blank)
 Go To
 رفتن به
 
-Open a project, or choose an XER or XML file.
-یک پروژه باز کنید یا یک فایل XER یا XML انتخاب کنید.
+Open a project, or choose an MPP, XER or XML file.
+یک پروژه باز کنید یا یک فایل MPP، XER یا XML انتخاب کنید.
 
-Choose the XER or XML file of the update.
-فایل XER یا XML به‌روزرسانی را انتخاب کنید.
+Choose the MPP, XER or XML file of the update.
+فایل MPP، XER یا XML به‌روزرسانی را انتخاب کنید.
 
 Open the project whose baseline to use.
 پروژه‌ای را که خط مبنایش استفاده می‌شود باز کنید.
@@ -23133,8 +23157,8 @@ Inserted into: the last update before the event
 The open project (none is open)
 پروژه باز (هیچ پروژه‌ای باز نیست)
 
-An XER or XML file of the update (read only)
-فایل XER یا XML به‌روزرسانی (فقط خواندنی)
+An MPP, XER or XML file of the update (read only)
+فایل MPP، XER یا XML به‌روزرسانی (فقط خواندنی)
 
 Update file
 فایل به‌روزرسانی
@@ -23975,6 +23999,9 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 این یک برنامه زمان‌بندی نمونه است. فایل خودتان روی رایانه‌تان می‌ماند.
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+{} دریافت شد. SAM را از صفحه‌ای که باز شد رایگان نصب کنید، سپس فایل را با «فایل > وارد کردن» باز کنید.
 
 Your project could not be downloaded: {}
 پروژه شما دانلود نشد: {}
@@ -25065,6 +25092,9 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 مرحله 3 از 3 · هر به‌روزرسانی چگونه محاسبه و هر پنجره چگونه تفکیک می‌شود
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+یک تحلیل پنجره‌ای ذخیره‌شده با نام «{}» از پیش هست، پس چیزی جایگزین نشد. تحلیل را با نام دیگری دوباره اجرا کنید، یا همان را باز کنید تا دوباره اجرا شود
+
 {}: the analysis is ready and kept in this browser.
 {}: تحلیل آماده است و در این مرورگر نگه داشته می‌شود.
 
@@ -25089,11 +25119,11 @@ Not used
 File's finish
 پایان فایل
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-هنوز به‌روزرسانی‌ای نیست. دو به‌روزرسانی زمان‌بندی یا بیشتر از یک پروژه بیفزایید: فایل‌های XER یا XML، یا بازنگری‌های ذخیره‌شده پروژه در این فضای کار. هر دو به‌روزرسانی که از نظر زمان کنار هم باشند یک پنجره می‌شوند.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+هنوز به‌روزرسانی‌ای نیست. دو به‌روزرسانی زمان‌بندی یا بیشتر از یک پروژه بیفزایید: فایل‌های MPP، XER یا XML، یا بازنگری‌های ذخیره‌شده پروژه در این فضای کار. هر دو به‌روزرسانی که از نظر زمان کنار هم باشند یک پنجره می‌شوند.
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-هنوز به‌روزرسانی‌ای نیست. دو به‌روزرسانی زمان‌بندی یا بیشتر از یک پروژه بیفزایید: فایل‌های XER یا XML (نمونه‌ها در فایل > نمونه‌ها هستند)، یا پروژه باز به شکل فعلی. هر دو به‌روزرسانی که از نظر زمان کنار هم باشند یک پنجره می‌شوند.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+هنوز به‌روزرسانی‌ای نیست. دو به‌روزرسانی زمان‌بندی یا بیشتر از یک پروژه بیفزایید: فایل‌های MPP، XER یا XML (نمونه‌ها در فایل > نمونه‌ها هستند)، یا پروژه باز به شکل فعلی. هر دو به‌روزرسانی که از نظر زمان کنار هم باشند یک پنجره می‌شوند.
 
 Add &Files...
 افزودن فایل‌ها...
@@ -25146,8 +25176,8 @@ windows
 Next stays off until two updates are listed.
 «بعدی» تا وقتی دو به‌روزرسانی فهرست نشده باشد غیرفعال می‌ماند.
 
-Add a schedule update (XER or XML)
-افزودن یک به‌روزرسانی زمان‌بندی (XER یا XML)
+Add a schedule update (MPP, XER or XML)
+افزودن یک به‌روزرسانی زمان‌بندی (MPP، XER یا XML)
 
 Between each pair of updates next to each other in time ({})
 بین هر دو به‌روزرسانی که از نظر زمان کنار هم‌اند ({})
@@ -25409,6 +25439,9 @@ Recent workspaces
 
 No workspaces opened yet.
 هنوز فضای کاری باز نشده است.
+
+File encoding
+کدگذاری فایل
 
 SAM reads {} in this file.
 SAM در این فایل {} می‌خواند.
@@ -25703,6 +25736,9 @@ The activity's calendar is unavailable. Nothing was changed.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 فعالیت هنوز تاریخ محاسبه‌شده ندارد؛ ابتدا «زمان‌بندی» را اجرا کنید. چیزی تغییر نکرد.
+
+{}. Nothing was changed.
+{}. چیزی تغییر نکرد.
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 شروع فعالیت شروع‌شده همان شروع واقعی آن است؛ برای تغییر کار باقی‌مانده، انتهای راست آن را بکشید. چیزی تغییر نکرد.
@@ -26688,8 +26724,8 @@ Your company is in File > Open Project there, beside the projects of this comput
 Check your schedule
 برنامه زمان‌بندی خود را کنترل کنید
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-یک فایل XER یا XML رها کنید و 14 کنترل استاندارد، آنچه باید اول اصلاح شود و گزارشی برای چاپ را ببینید.
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+یک فایل MPP، XER یا XML رها کنید و 14 کنترل استاندارد، آنچه باید اول اصلاح شود و گزارشی برای چاپ را ببینید.
 
 Drop your file here
 فایل خود را اینجا رها کنید
@@ -26697,8 +26733,8 @@ Drop your file here
 Choose a File
 انتخاب فایل
 
-XER, or XML from a planning program
-XER، یا XML از یک برنامه برنامه‌ریزی
+MPP, XER, or XML from a planning program
+MPP، XER، یا XML از یک برنامه برنامه‌ریزی
 
 It stays on your computer. Nothing is uploaded.
 روی رایانه خودتان می‌ماند. چیزی بارگذاری نمی‌شود.
@@ -26766,8 +26802,8 @@ How to fix it
 Try the example
 مثال را امتحان کنید
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-این نه برنامه زمان‌بندی XER است و نه XML. یکی را از برنامه برنامه‌ریزی خود خروجی بگیرید و دوباره تلاش کنید.
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+این برنامه زمان‌بندی MPP، XER یا XML نیست. یکی را از برنامه برنامه‌ریزی خود خروجی بگیرید و دوباره تلاش کنید.
 
 The file holds no project.
 فایل هیچ پروژه‌ای ندارد.
@@ -27159,6 +27195,12 @@ Date identified
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 «اعمال مقادیر واقعی» برای مایلستون پیشرفت ثبت نمی‌کند مگر اینکه روی «محاسبه خودکار مقادیر واقعی» تنظیم شده باشد (در غیر این صورت مبدأ آن را «شروع‌نشده» می‌گذارد؛ «به‌روزرسانی پیشرفت» هر مایلستون موعدرسیده را تمام می‌کند). «اعمال مقادیر واقعی» پیشرفت را از آخرین تاریخ‌های محاسبه‌شده تا تاریخ داده‌های جدید تعیین می‌کند: فعالیتی که موعدش پیش از آن است «شروع‌شده» (یا اگر از قبل شروع شده، «پیشرفته») می‌شود و زمان کاری باقی‌مانده پس از آن تاریخ به عنوان مدت باقی‌مانده در نظر گرفته می‌شود، یا در پایان برنامه‌ریزی‌شده «پایان‌یافته» می‌شود؛ ساعت‌های تخصیص به همان نسبت از باقی‌مانده به واقعی منتقل می‌شوند و هزینه‌های جانبی بر اساس نوع تعلق خود تحقق می‌یابند (همه در شروع، هیچ تا پایان، یا در حالت یکنواخت به همان نسبت). برگه‌های ساعت کار، هزینه‌ها یا واحدها را بر اساس درصد نمی‌خواند، فعالیت‌های سطح تلاش و خلاصه WBS را به زمان‌بندی بعدی می‌سپارد (در قواعد مبدأ، پیشرفت، تاریخ‌ها و مدت‌های خلاصه آن‌ها را از روابط و اعضایشان تعیین می‌کند؛ قواعد داخلی SAM آن‌ها را محاسبه نمی‌کند، بنابراین آنجا رد می‌شوند)، فعالیت‌های وابسته به منبع را رد می‌کند و هر آنچه مسیر پیشرفت نپذیرد، نمی‌پذیرد (نام فعالیت را می‌گوید و چیزی نمی‌نویسد).
 
+its actual and remaining cost use different currencies
+هزینه واقعی و هزینه باقی‌مانده آن ارزهای متفاوتی دارند
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+هزینه باقی‌مانده {} از هزینه {} بر پایه کار انجام‌شده دقیق تقسیم نمی‌شود (بیش از ۱۲ رقم اعشار)
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 تاریخ نامعتبر {}؛ از YYYY-MM-DD HH:MM استفاده کنید
 
@@ -27168,11 +27210,32 @@ Dates must use YYYY-MM-DD HH:MM in years 1900..2200
 Invalid work interval time
 زمان بازه کاری نامعتبر
 
+shifts that differ by weekday need the source calculation rules
+شیفت‌هایی که در روزهای هفته متفاوت‌اند به قواعد محاسبه منبع نیاز دارند
+
+an unrecognized calendar exception is retained
+یک استثنای ناشناخته تقویم نگه داشته شده است
+
+a calendar exception date is invalid
+تاریخ یکی از استثناهای تقویم معتبر نیست
+
+the span exceeds the calculation horizon
+بازه از افق محاسبه فراتر می‌رود
+
+calendar date overflow
+تاریخ تقویم خارج از محدوده است
+
+the working time holds part of an hour
+زمان کار بخشی از یک ساعت را در بر دارد
+
 {} has more digits than Apply Actuals splits exactly (30)
 {} ارقامی بیشتر از آنچه «اعمال مقادیر واقعی» دقیق تقسیم می‌کند دارد (30)
 
 {} is not unsigned decimal hours
 {} ساعت اعشاری بدون علامت نیست
+
+its calendar {} is unknown
+تقویم آن، {}، ناشناخته است
 
 Activity {}: {}
 فعالیت {}: {}
@@ -27204,11 +27267,38 @@ Resource Dependent: enter its assignments' actual and remaining units with assig
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 وابسته به منبع: تاریخ‌هایش تابع تخصیص‌هایش است؛ «اعمال مقادیر واقعی» برای آن پیشرفت ثبت نمی‌کند
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+این فعالیت یا روابط و تقویم‌های پیرامون آن پس از وارد کردن تغییر کرده‌اند، پس تاریخ‌های فایل واردشده دیگر آن را توصیف نمی‌کنند؛ ابتدا پروژه را زمان‌بندی کنید (زمان‌بندی، F9).
+
+it has no calculated dates; Schedule the project again.
+تاریخ محاسبه‌شده ندارد؛ پروژه را دوباره زمان‌بندی کنید.
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 مایلستون: «اعمال مقادیر واقعی» برای آن پیشرفت ثبت نمی‌کند مگر روی «محاسبه خودکار مقادیر واقعی» تنظیم شده باشد («به‌روزرسانی پیشرفت» مایلستون موعدرسیده را تمام می‌کند)
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 مایلستون برنامه‌ریزی‌شده پیش از تاریخ داده‌ها: «به‌روزرسانی پیشرفت» دوره از تاریخ داده‌ها را پوشش می‌دهد و آن را «شروع‌نشده» می‌گذارد
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+این یک نقطه عطف است و پیشرفت نقطه عطف فقط با قواعد منبع وارد می‌شود (قواعد خود SAM آن را نمی‌پذیرد). پروژه را به قواعد منبع منتقل کنید یا تاریخ داده‌های زودتری انتخاب کنید.
+
+its Remaining Duration is not whole hours.
+مدت باقی‌مانده آن ساعت کامل نیست.
+
+its Original Duration is not whole hours.
+مدت اولیه آن ساعت کامل نیست.
+
+its remaining working time after the Data Date cannot be counted ({}).
+زمان کاری باقی‌مانده آن پس از تاریخ داده‌ها شمرده نمی‌شود ({}).
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+زمان کاری باقی‌مانده آن پس از تاریخ داده‌ها {} دقیقه است، نه ساعت کامل؛ پیشرفت آن را دستی وارد کنید.
+
+its remaining duration is out of range.
+مدت باقی‌مانده آن خارج از محدوده است.
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+زمان کاری باقی‌مانده آن پس از تاریخ داده‌ها {} ساعت است و باقی‌مانده {}؛ تاریخ‌های محاسبه‌شده با تقویم آن جور نیستند.
 
 Activity {} is unknown
 فعالیت {} ناشناخته است
@@ -27228,6 +27318,9 @@ Preferences say to ask: choose the price/unit of the resource or of the role.
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 تنظیمات می‌گوید بپرسید: واحد در زمان و ضریب اضافه‌کاری تخصیص فعلی یا منبع جدید را انتخاب کنید.
 
+"{}" is not an unsigned decimal
+«{}» عدد اعشاری بدون علامت نیست
+
 The activity has no recognized Duration Type
 فعالیت نوع مدت شناخته‌شده‌ای ندارد
 
@@ -27236,6 +27329,12 @@ Recalculating existing assignments needs a Not Started activity; use Edit progre
 
 Duration holds part of an hour; recalculation needs whole hours
 مدت بخشی از یک ساعت را دارد؛ محاسبه مجدد به ساعت کامل نیاز دارد
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}: واحدها {} بر مدت {} ساعت، واحد/زمان دقیقی نمی‌دهد؛ SAM هرگز آن را گرد نمی‌کند
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}: واحد/زمان {} در مدت {} ساعت، مقدار دقیقی برای واحدها نمی‌دهد؛ SAM هرگز آن را گرد نمی‌کند
 
 Resource is not assigned to this activity
 منبع به این فعالیت تخصیص نیافته است
@@ -29085,6 +29184,9 @@ A baseline named {} already exists; rename or remove it before importing
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 خطوط مبنای واردشده از حد ایمنی 16 MiB محتوای فضای کار فراتر می‌روند؛ تغییری آماده نشد
 
+with them the project would be larger than SAM keeps
+با آن‌ها پروژه بزرگ‌تر از اندازه‌ای می‌شود که SAM نگه می‌دارد
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 این پروژه خط مبنای ذخیره‌شده‌ای با شناسه {} ندارد. `workspace baselines DB ID` آن‌ها را فهرست می‌کند.
 
@@ -29159,6 +29261,9 @@ Unknown baseline snapshot ID {}: this project has no baseline with that ID. work
 
 {}: the archive cannot be opened ({}).
 {}: بایگانی باز نمی‌شود ({}).
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}: بایگانی بیش از {} فایل دارد. آن را باز کنید و پوشه را انتخاب کنید.
 
 {}: the archive cannot be read ({}).
 {}: بایگانی خوانده نمی‌شود ({}).
@@ -30846,6 +30951,15 @@ Rule condition names unknown WBS {}
 WBS hierarchy exceeds 128 levels
 سلسله‌مراتب WBS از 128 سطح بیشتر است
 
+the field has no value to add to or subtract from
+فیلد مقداری ندارد که به آن افزوده یا از آن کم شود
+
+the field value is not numeric
+مقدار فیلد عدد نیست
+
+the value is not numeric
+مقدار عدد نیست
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {} خارج از محدوده فیلد است؛ چیزی تغییر نکرد
 
@@ -30870,6 +30984,15 @@ Expression {} gives a blank value; use clear for optional fields
 Expression {} gives empty text; use clear for optional fields
 عبارت {} متن خالی می‌دهد؛ برای فیلدهای اختیاری از پاک کردن استفاده کنید
 
+the field has no value to change
+فیلد مقداری برای تغییر ندارد
+
+subtracting {} from {} would make it negative
+کم کردن {} از {} آن را منفی می‌کند
+
+subtracting {} h from {} h would make the original duration negative
+کم کردن {} ساعت از {} ساعت مدت اولیه را منفی می‌کند
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {} h {} {} تعداد کاملی از دقیقه نیست؛ چیزی تغییر نکرد
 
@@ -30882,6 +31005,12 @@ Activity {} assignment {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 فعالیت {} تخصیص {}: قیمت منبع آن با نرخ‌های تاریخ‌دار یا با شیفتی با نرخ‌های متفاوت تعیین می‌شود، بنابراین SAM نمی‌تواند هزینه بودجه‌شده آن را از یک قیمت تعیین کند؛ چیزی تغییر نکرد.
 
+choose the resource the Then row assigns
+منبعی را که ردیف «آنگاه» تخصیص می‌دهد انتخاب کنید
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+نقشی ندارد؛ «شناسه منبع» منبع تخصیصی را تغییر می‌دهد که به یک نقش وابسته است (یک شرط «شناسه نقش» بیفزایید)
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {} از پیش به این فعالیت تخصیص داده شده است؛ فایل منبع می‌تواند تخصیص دوم همان منبع را نگه دارد ولی SAM یکی نگه می‌دارد، بنابراین چیزی تغییر نکرد
 
@@ -30890,6 +31019,9 @@ Expense {} names unknown activity {}
 
 Expense {}: {}
 هزینه جانبی {}: {}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+قید تاریخ قابل ویرایش ندارد؛ تغییر سراسری تاریخ یک قید موجود را تغییر می‌دهد
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {} شناسه فعالیت نیست (1 تا 40 حرف ASCII، رقم، نقطه، زیرخط یا خط تیره)
@@ -31208,6 +31340,9 @@ The layout uses {} "{}", which this project does not have. Choose one the projec
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 فیلد فعالیت «{}» در این پروژه به‌صورت {} مقایسه می‌شود، نه {}. ستون یا قاعده را دوباره از روی فیلد بسازید.
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} فیلد «{}» در این پروژه به صورت {} مقایسه می‌شود، نه {}. ستون یا قاعده را دوباره از همین فیلد بسازید.
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 چیدمان بر اساس کد فعالیت «{}» گروه‌بندی می‌کند که این پروژه ندارد. کدی را که پروژه دارد انتخاب کنید.
@@ -31847,6 +31982,9 @@ Reflections need recognized expense records: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler هنوز نتوانست کار ذخیره‌شده در پوشه‌های کنار {} را در فضای کار کپی کند ({e}). فایل‌های قدیمی تغییر نکرده‌اند.
+
+{} "{}" is not readable ({}).
+{} «{}» خواندنی نیست ({}).
 
 The record
 سابقه
@@ -33135,6 +33273,9 @@ Malformed code value key
 The calendar record cannot be merged: {}
 سابقه تقویم قابل ادغام نیست: {}
 
+activity field type {} cannot be merged
+نوع فیلد فعالیت {} قابل ادغام نیست
+
 The field value cannot be merged: {}
 مقدار فیلد قابل ادغام نیست: {}
 
@@ -33282,6 +33423,15 @@ This project has no reflection to discard
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 با این بازتاب، پروژه {} بایت می‌شد که از سقف ذخیره‌سازی 16 MiB ({} بایت) بیشتر است. چیزی نوشته نشد
 
+a record with more than one constraint cannot be merged
+رکوردی با بیش از یک قید قابل ادغام نیست
+
+a retained constraint record cannot be merged
+رکورد قید نگه‌داشته‌شده قابل ادغام نیست
+
+constraint kind {} cannot be merged
+نوع قید {} قابل ادغام نیست
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 کد WBS {} از پیش در این پروژه وجود دارد؛ هر کد WBS یک عنصر را نام می‌برد. چیزی تغییر نکرد.
 
@@ -33395,6 +33545,9 @@ Activity {} already requests {}; nothing was changed.
 
 Activity {} already has {} filled; nothing was changed.
 فعالیت {} از پیش {} را تأمین‌شده دارد؛ چیزی تغییر نکرد.
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{} نقش {} را در {} پر می‌کند ولی {} را ندارد. ابتدا آن نقش را به منبع بیفزایید؛ چیزی تغییر نکرد.
 
 Activity {} has no request or filled link for {}.
 فعالیت {} هیچ پیوند درخواست یا تأمین‌شده‌ای برای {} ندارد.
@@ -34518,6 +34671,24 @@ Finish moves with 600 days on the path
 The test could not run: {}.
 آزمون اجرا نشد: {}.
 
+nothing on the longest path is unfinished
+روی طولانی‌ترین مسیر چیزی ناتمام نیست
+
+600 working days are too long to add to this activity's duration
+۶۰۰ روز کاری برای افزودن به مدت این فعالیت بیش از اندازه است
+
+the tested activity is missing
+فعالیت آزموده‌شده موجود نیست
+
+the copy could not be calculated ({})
+نسخه محاسبه نشد ({})
+
+the copy produced no calculation
+نسخه محاسبه‌ای به دست نداد
+
+the copy has no finish date
+نسخه تاریخ پایان ندارد
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 SAM در یک کپی، {} روز کاری به {}، اولین فعالیت پایان‌نیافته کاری که به {}، محل آغاز طولانی‌ترین مسیر، منتهی می‌شود افزود و دوباره محاسبه کرد.
 
@@ -35358,6 +35529,9 @@ A layout named "{}" already exists here. Choose another name.
 Copy a layout to another scope or give the copy another name.
 چیدمان را در دامنه دیگری کپی کنید یا به کپی نام دیگری بدهید.
 
+{} can hold at most {} layouts. Delete one first.
+{} حداکثر {} چیدمان نگه می‌دارد. ابتدا یکی را حذف کنید.
+
 Columns: {}
 ستون‌ها: {}
 
@@ -35463,6 +35637,12 @@ Name the record with 1 to 256 characters and no control, hidden, text-direction 
 {} must be a JSON object. Nothing was saved.
 {} باید یک شیء JSON باشد. چیزی ذخیره نشد.
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{} برابر {} است؛ {} تا {} نگه می‌دارد. چیزی ذخیره نشد.
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{} با نسخه تازه‌تری از SAM Scheduler ذخیره شده است (نسخه {})؛ این یکی نسخه {} را می‌خواند. برای باز کردن آن SAM Scheduler را به‌روز کنید. چیزی تغییر نکرد.
+
 Someone else changed this since you opened it
 از وقتی آن را باز کرده‌اید، شخص دیگری آن را تغییر داده است
 
@@ -35483,6 +35663,9 @@ Changed {} "{}" ({}), now revision {}.
 
 Removed {} "{}" ({}).
 {} «{}» برداشته شد ({}).
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+{} «{}» در پروژه اشتراکی با این SAM Scheduler خواندنی نیست ({}).
 
 The records are busy.
 رکوردها مشغول‌اند.
@@ -35718,11 +35901,20 @@ The pack name {} cannot be used: {} Nothing was written.
 XER version {} is not one of the supported export versions ({}).
 نسخه XER {} از نسخه‌های خروجی پشتیبانی‌شده نیست ({}).
 
+"{}" is not a file name for a layout PDF.
+«{}» نام فایل مناسبی برای PDF چیدمان نیست.
+
 Two layouts would be saved as {}. Name them differently.
 دو چیدمان با نام {} ذخیره می‌شوند. نام آنها را متفاوت بگذارید.
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {} فایل است، نه پوشه. برای بسته پوشه‌ای انتخاب کنید. چیزی ساخته نشد.
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+«{}» نام پوشه‌ای نیست که ویندوز بپذیرد: یکی از < > : " | ? * را در خود دارد. پوشه دیگری انتخاب کنید. چیزی ساخته نشد.
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+«{}» نامی است که ویندوز برای یک دستگاه نگه داشته است، پس نمی‌تواند پوشه باشد. پوشه دیگری انتخاب کنید. چیزی ساخته نشد.
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 دو فایل بسته هر دو با نام {} ذخیره می‌شوند. نام چیدمان‌ها یا بسته را متفاوت بگذارید.
@@ -36398,6 +36590,12 @@ Revision {} of {} is not in this workspace.
 
 Revision {} of {} is not what the analysis read.
 بازنگری {} از {} همان چیزی نیست که تحلیل خوانده است.
+
+"{}" is not a saved Time Impact Analysis.
+«{}» یک تحلیل اثر زمانی ذخیره‌شده نیست.
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+«{}» با نسخه تازه‌تری از SAM Scheduler ذخیره شده است (نسخه {}). برای باز کردن آن SAM Scheduler را به‌روز کنید؛ چیزی تغییر نکرد.
 
 There is no saved analysis named "{}".
 تحلیل ذخیره‌شده‌ای با نام «{}» نیست.
@@ -37311,8 +37509,8 @@ The source holds no dates of its own to use as they are
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 شناسه پروژه به‌روزرسانی‌ها متفاوت است ({})؛ آنها یک پروژه خوانده می‌شوند، چون به‌روزرسانی‌های پیاپی دست‌کم نیمی از فعالیت‌هایشان مشترک است.
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-تحلیل پنجره‌ای دست‌کم دو به‌روزرسانی لازم دارد. فایل‌های زمان‌بندی (XER یا XML) یا بازنگری‌های فضای کار را برای مقایسه اضافه کنید.
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+تحلیل پنجره‌ای دست‌کم دو به‌روزرسانی لازم دارد. فایل‌های زمان‌بندی (MPP، XER یا XML) یا بازنگری‌های فضای کار را برای مقایسه اضافه کنید.
 
 An update left out of the analysis needs a reason.
 به‌روزرسانی کنارگذاشته‌شده از تحلیل دلیل لازم دارد.
@@ -37322,6 +37520,9 @@ The update name
 
 The reason an update is left out
 دلیل کنار گذاشتن یک به‌روزرسانی
+
+{} update(s) could not be read:\n{}
+{} به‌روزرسانی خوانده نشد:\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 {} فایل قابل استفاده نیست: {}. آنها را بردارید، یا به‌روزرسانی‌های همان پروژه در تاریخ داده‌های دیگر اضافه کنید.
@@ -37433,6 +37634,9 @@ Name the analysis with 1 to 80 letters, digits, spaces, dashes, underscores or d
 
 Window Analyses are saved in your own workspace, not on the shared server.
 تحلیل‌های پنجره‌ای در فضای کار خودتان ذخیره می‌شوند، نه روی سرور مشترک.
+
+"{}" is not a saved Window Analysis.
+«{}» یک تحلیل پنجره‌ای ذخیره‌شده نیست.
 
 There is no saved Window Analysis named "{}".
 تحلیل پنجره‌ای ذخیره‌شده‌ای با نام «{}» نیست.
@@ -37968,6 +38172,9 @@ Cost account ID
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 شناسه پروژه‌ای با 1 تا {} نویسه بدون فاصله بیرونی، طبق «تنظیمات مدیریتی، طول شناسه‌ها»، وارد کنید. چیزی ذخیره نشد.
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {} دارای {} نویسه است؛ «تنظیمات مدیریتی، طول شناسه‌ها» {} نویسه را می‌پذیرد (حداکثر {} نویسه). چیزی ذخیره نشد.
+
 List at most {} source test databases.
 حداکثر {} پایگاه داده آزمایشی مبدأ فهرست کنید.
 
@@ -38015,6 +38222,9 @@ Maximum baselines copied with project cannot exceed the maximum baselines per pr
 
 Hours per day, week, month and year must not shrink from one period to the next.
 ساعت در روز، هفته، ماه و سال نباید از یک دوره به دوره بعد کاهش یابد.
+
+{} abbreviation "{}" is already used by another time period.
+کوته‌نوشت {} «{}» را دوره زمانی دیگری به کار می‌برد.
 
 Select at least one summarization period: by calendar or by financial period.
 دست‌کم یک دوره خلاصه‌سازی انتخاب کنید: بر اساس تقویم یا دوره مالی.
@@ -38576,6 +38786,15 @@ Verification / Validation
 
 WBS Description
 شرح WBS
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{} «{}» باید ۱ تا {} بایت باشد، بدون فاصله در آغاز و پایان و بدون نویسه کنترلی.
+
+{} "{}" is listed twice (ignoring case).
+{} «{}» دو بار آمده است (بدون توجه به بزرگی و کوچکی حروف).
+
+{} lists more than {} rows.
+{} بیش از {} ردیف دارد.
 
 {}: change the order of the rows.
 {}: ترتیب ردیف‌ها را تغییر دهید.
@@ -39465,6 +39684,9 @@ A budget change amount must not be zero
 Budget arithmetic supports nine fractional places
 محاسبه بودجه نه رقم اعشار را پشتیبانی می‌کند
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{} اگر وارد شود باید ۱ تا {} بایت UTF-8 بدون نویسه کنترلی باشد
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 توزیع بودجه به دوره مالی ناشناخته {} ارجاع می‌دهد؛ پیش از حذف، توزیع را پاک کنید
 
@@ -39713,6 +39935,9 @@ Identity values cannot have outer whitespace
 
 Expression assignments require an expression
 تخصیص‌های عبارتی به عبارت نیاز دارند
+
+{} accepts at most {} statements
+{} حداکثر {} دستور می‌پذیرد
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 شناسه‌های تغییر سراسری 1-40 حرف ASCII، رقم، نقطه، زیرخط یا خط تیره لازم دارند
@@ -40179,8 +40404,14 @@ A layout shows at most {} activity code and field columns.
 {} is shown twice; each code or field is one column.
 {} دو بار نشان داده شده است؛ هر کد یا فیلد یک ستون است.
 
+{} cannot be filtered with "{}". Offered: {}.
+{} را نمی‌توان با «{}» پالایش کرد. گزینه‌ها: {}.
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 فقط «بین است» و «بین نیست» مقدار بالا می‌گیرند؛ آن را از {} {} بردارید.
+
+"{}" on {} takes no value.
+«{}» برای {} مقداری نمی‌گیرد.
 
 Give a value for {} {}.
 برای {} {} یک مقدار وارد کنید.
@@ -40347,6 +40578,9 @@ A layout keeps at most {} band levels.
 {} has a width but is not a column of this layout.
 {} عرض دارد ولی ستون این چیدمان نیست.
 
+{} width must be between {} and {}.
+پهنای {} باید بین {} و {} باشد.
+
 Freeze fewer columns than the layout shows, so some can scroll.
 ستون‌های کمتری از تعداد ستون‌های چیدمان را ثابت کنید تا برخی قابل پیمایش باشند.
 
@@ -40379,6 +40613,12 @@ Choose Yes or No for {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {} به ساعت‌های نامنفی نیاز دارد، مانند 7.5 یا 22/3.
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{} دقیقه‌های کامل را مقایسه می‌کند: ساعت را به صورت عددی مانند 8 یا 7.5 بدهید (شمار کامل دقیقه‌ها، حداکثر شش رقم اعشار)؛ «{}» چنین نیست.
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{} تاریخ‌ها را تا دقیقه مقایسه می‌کند: YYYY-MM-DD یا YYYY-MM-DD HH:MM بدهید؛ «{}» تاریخ معتبری نیست.
 
 The highlight colour "{}" is not #RRGGBB.
 رنگ برجسته‌سازی «{}» به شکل #RRGGBB نیست.
@@ -41922,6 +42162,9 @@ Ungrouped
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 گروه گزارش حداکثر 4 نام پیوسته با «{}» است، هر کدام 1 تا 40 بایت، بدون فاصله در ابتدا و انتها، ممیز یا نویسه کنترلی (در مجموع {} بایت).
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+«{}» شیوه نشان دادن گزارش‌های بدون گروه در فهرست است؛ به جای آن گروه را خالی بگذارید.
+
 A report needs a title without outer whitespace.
 گزارش به عنوانی بدون فاصله در ابتدا و انتها نیاز دارد.
 
@@ -42228,11 +42471,26 @@ Medium
 Very High
 خیلی زیاد
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{} «{}» باید ۱ تا ۶۴ بایت باشد، بدون فاصله در آغاز و پایان و بدون نویسه کنترلی
+
+{} level "{}" holds an amount of the other axis
+{} سطح «{}» مقداری از محور دیگر دارد
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} سطح «{}»: {} باید مقداری نامنفی با حداکثر ۲ رقم اعشار باشد
+
 Probability level "{}": the percent must be from 0.01 to 100
 سطح احتمال «{}»: درصد باید از 0.01 تا 100 باشد
 
 {} levels need between 2 and 9 entries
 سطوح {} به 2 تا 9 مورد نیاز دارند
+
+{} level "{}" is listed twice (ignoring case)
+{} سطح «{}» دو بار آمده است (بدون توجه به بزرگی و کوچکی حروف)
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+مقدارهای سطح {} از ۱ تا ۱۰۰ هستند و در فهرست رو به پایین افزایش می‌یابند؛ «{}» را بررسی کنید
 
 The score bands need between 1 and 8 entries
 بازه‌های امتیاز به 1 تا 8 مورد نیاز دارند
@@ -43278,20 +43536,38 @@ A time unit's conversion factor must be positive.
 The value is too large to show.
 این مقدار بزرگ‌تر از آن است که نشان داده شود.
 
+"{}" is not an exact number of hours.
+«{}» شمار دقیقی از ساعت‌ها نیست.
+
 Enter units, such as 8h or 1d.
 واحدها را وارد کنید، مانند 8h یا 1d.
 
 Units cannot be negative.
 واحدها نمی‌توانند منفی باشند.
 
+"{}" is not units: type a number, then a unit such as h or d.
+«{}» واحد نیست: یک عدد بنویسید و سپس یک یکا مانند h یا d.
+
+"{}" is not a time unit. Use {}.
+«{}» یکای زمان نیست. از {} استفاده کنید.
+
+"{}" has too many digits.
+«{}» رقم‌های بیش از اندازه دارد.
+
 The units are too large.
 واحدها بیش از حد بزرگ‌اند.
+
+"{}" is not an exact number of hours; type it in hours.
+«{}» شمار دقیقی از ساعت‌ها نیست؛ آن را به ساعت بنویسید.
 
 A duration cannot be negative.
 مدت نمی‌تواند منفی باشد.
 
 Enter a duration, such as 5d or 40h.
 یک مدت وارد کنید، مانند 5d یا 40h.
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+«{}» مدت نیست: یک عدد بنویسید و سپس یک یکا مانند d یا h.
 
 The duration has too many digits.
 رقم‌های مدت بیش از حد است.
@@ -43307,6 +43583,9 @@ The duration is too large.
 
 The date or time is out of range.
 تاریخ یا زمان خارج از محدوده است.
+
+"{}" is not an exact decimal amount.
+«{}» مبلغ اعشاری دقیقی نیست.
 
 The WBS hierarchy contains a cycle
 سلسله‌مراتب WBS حلقه دارد
@@ -44748,6 +45027,9 @@ Provide exactly one explicit fixed rate for every selected activity assignment
 Unknown assignment Resource ID
 شناسه منبع تخصیص ناشناخته است
 
+{} exceeds the {}-day preview horizon from Data Date
+{} از افق پیش‌نمایش {} روزه پس از تاریخ داده‌ها فراتر می‌رود
+
 Missing explicit fixed rate
 نرخ ثابت صریح موجود نیست
 
@@ -44924,6 +45206,9 @@ Closed-peer scheduling requires a retained relationship
 
 An extra assignment names an unknown activity
 یک تخصیص اضافی نام فعالیتی ناشناخته را دارد
+
+its activity calendar does not resolve
+تقویم فعالیت آن پیدا نشد
 
 Invalid derived schedule amount
 مقدار مشتق‌شده زمان‌بندی نامعتبر است

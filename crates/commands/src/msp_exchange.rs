@@ -8,6 +8,22 @@ use std::path::Path;
 /// Read a Microsoft Project XML or MPX file's bytes as a SAM project and prove the session accepts it; nothing is
 /// written. The typed project must also be accepted as a SAM project, so a preview never succeeds on a file the
 /// import then refuses.
+/// What a file of Microsoft Project is, by what stands in it; None for a file of any other program.
+pub fn program_format(bytes: &[u8]) -> Option<msp_xml::Format> {
+    match msp_xml::Format::of_file(bytes, msp_xml::Format::Xml) {
+        msp_xml::Format::Xml => crate::bring::is_microsoft(bytes).then_some(msp_xml::Format::Xml),
+        other => Some(other),
+    }
+}
+/// The dates a file of Microsoft Project holds itself, as the dates of an XER are kept (`file_dates`).
+pub(crate) fn dates_of(preview: &msp_xml::MspPreview) -> Option<sam_domain::workspace::CalculatedSchedule> {
+    let project = &preview.document.input.project.id;
+    let rows: Vec<_> = preview.dates.rows().map(|(id, start, finish)| sam_domain::ActivityResult {
+        key: sam_domain::ActivityKey { project: project.clone(), activity: id.to_owned() },
+        values: [("early_start_date", start), ("early_end_date", finish)].into_iter().filter(|(_, date)| !date.is_empty()).map(|(name, date)| (name.to_owned(), date.to_owned())).collect(),
+    }).collect();
+    (!rows.is_empty()).then(|| crate::file_dates::held(rows))
+}
 pub fn import_check(format: msp_xml::Format, bytes: Vec<u8>, context: ImportContext) -> Result<(msp_xml::MspPreview, Session)> {
     let mut imported = msp_xml::preview(format, bytes, context)?;
     crate::validation::validate_new_ids(&imported.document).map_err(|e| format!("Microsoft Project: {}. The file was not imported.", e.trim_end_matches('.')))?;

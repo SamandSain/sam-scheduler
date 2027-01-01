@@ -6,7 +6,7 @@
 use super::measure::{CalcView, recalculate};
 use super::report::HalfStepSchedule;
 use crate::Result;
-use sam_domain::workspace::ProjectDocument;
+use sam_domain::{assignments::ResourceAssignment, schedule::Activity, workspace::ProjectDocument};
 use std::collections::BTreeMap;
 
 /// What the construction did, for the Half-Step tab.
@@ -15,6 +15,32 @@ pub(super) struct Built {
     pub progress_applied: usize,
     pub left_out_added: usize,
     pub kept_deleted: usize,
+}
+
+/// What a status update tells of an activity's people and machines goes with its progress: the hours worked, what they cost, their own
+/// actual dates, and no hours left once the activity is finished. What a planner decides (planned units, Units/Time, prices) stays the
+/// earlier update's. Without it a started activity whose assignments have hours of their own could not be calculated (31 Dec 2026, two.mpp).
+fn take_work_done(activity: &mut Activity, update: &Activity) {
+    let told: Vec<ResourceAssignment> = update.resources.iter().filter_map(|value| ResourceAssignment::read(value).ok()).collect();
+    let (started, finished) = (activity.status != "not_started", activity.status == "completed");
+    for value in &mut activity.resources {
+        let Ok(mut row) = ResourceAssignment::read(value) else { continue };
+        match told.iter().find(|later| later.resource_id == row.resource_id) {
+            Some(later) => {
+                row.actual_units_hours.clone_from(&later.actual_units_hours);
+                row.actual_overtime_units_hours.clone_from(&later.actual_overtime_units_hours);
+                row.actual_cost.clone_from(&later.actual_cost);
+                row.actual_start.clone_from(&later.actual_start);
+                row.actual_finish.clone_from(&later.actual_finish);
+            }
+            // The later update dropped it: the revision's doing. It stays here, with the hours it had.
+            None if started => {}
+            None => (row.actual_units_hours, row.actual_overtime_units_hours, row.actual_cost, row.actual_start, row.actual_finish) = (None, None, None, None, None),
+        }
+        if started && row.actual_units_hours.is_none() { row.actual_units_hours = Some("0".into()); }
+        if finished { row.remaining_units_hours = "0".into(); }
+        if let Ok(row) = serde_json::to_value(row) { *value = row; }
+    }
 }
 
 /// The progress fields of an activity (everything a status update changes and nothing a planner revises):
@@ -50,6 +76,7 @@ pub(super) fn build(earlier: &ProjectDocument, later: &ProjectDocument) -> Built
         activity.physical_percent_complete.clone_from(&update.physical_percent_complete);
         activity.suspend_date.clone_from(&update.suspend_date);
         activity.resume_date.clone_from(&update.resume_date);
+        take_work_done(activity, update);
         // R26-UNITS: the activity's assignments follow its new Remaining Duration by its duration type; one the types' rule cannot
         // follow (an assignment the earlier update typed differently) is left as it was and the calculation names it.
         let _ = crate::assignments::follow_duration_change(activity, activity.duration_hours, old_remaining);
@@ -106,4 +133,33 @@ pub(super) fn schedules(
         row("Half-step".to_owned(), to_date, from_label, to_label, half_finish, built),
         row(format!("{to_label} as it was"), to_date, to_label, to_label, end_finish, None),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Session, msp_exchange};
+    use sam_exchange::{TextEncoding, msp_xml::Format, project_import::ImportContext};
+
+    /// The course's three updates as XER and as the.mpp files made from them: every window splits the same way.
+    #[test]
+    fn updates_from_mpp_files_split_like_their_xer_files() {
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/course-mgcc/");
+        let context = || ImportContext { automatic_scheduling: false, level_during_scheduling: false, recalculate_assignment_costs: false, admin_use_assigned_calendar_conversions: true };
+        let mut read: Vec<(ProjectDocument, ProjectDocument)> = Vec::new();
+        for name in ["MGCC update 0 baseline.xer", "MGCC update 1.xer", "MGCC update 2.xer"] {
+            let xer = sam_exchange::project_import::preview_source(std::fs::read(format!("{folder}{name}")).unwrap(), TextEncoding::Utf8, context()).unwrap().document;
+            let mut session = Session::new(xer.clone()).unwrap();
+            session.schedule().unwrap();
+            let (_, back) = msp_exchange::import_check(Format::Mpp, session.export_mpp_bytes().unwrap().0, context()).unwrap();
+            read.push((xer, back.document().clone()));
+        }
+        assert!(read[1].1.input.activities.iter().any(|a| a.status != "not_started" && !a.resources.is_empty()), "the later .mpp has started work with people on it");
+        for pair in read.windows(2) {
+            let (from_xer, _) = run(&pair[0].0, &pair[1].0).unwrap();
+            let (from_mpp, built) = run(&pair[0].1, &pair[1].1).unwrap();
+            assert!(built.progress_applied > 0);
+            assert_eq!(from_mpp.finish, from_xer.finish);
+        }
+    }
 }

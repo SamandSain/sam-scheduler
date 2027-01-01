@@ -79,6 +79,8 @@ pub(crate) struct Wizard {
     /// Whether the open project is ticked in the page of projects.
     export_current: bool,
     path: String,
+    /// What an XER is written in, as Import's own page takes it (xer_letters.rs).
+    encoding: String,
     suggested_path: String,
     /// The wizard's last refusal, shown under the page.
     error: Option<String>,
@@ -110,6 +112,7 @@ impl Wizard {
             export_current: true,
             suggested_path: path.clone(),
             path,
+            encoding: crate::xer_letters::CHOICES[0].to_owned(),
             error: None,
         }
     }
@@ -217,7 +220,7 @@ impl Wizard {
             }
             (Direction::Import, Choice::PmXer) => Dialog::ImportXer {
                 path: path.clone(),
-                encoding: "windows1252".into(),
+                encoding: self.encoding.clone(),
                 context: crate::exchange_formats_ui::default_context(),
                 manager_policy: None,
                 globals: Default::default(),
@@ -425,6 +428,7 @@ impl Wizard {
             Direction::Export => crate::file_picker::Kind::Save,
         };
         crate::dialogs::path_text(ui, &mut self.path, kind);
+        if (self.direction, self.choice, self.kind) == (Direction::Import, Choice::PmXer, Kind::Project) { crate::xer_letters::ask(ui, self.path.trim(), &mut self.encoding); }
         if self.choice == Choice::Sam && self.direction == Direction::Export { crate::schd_ui::along(ui, along); }
         if !self.has_options() { return false; }
         ui.add_space(crate::layout::SP_SM);
@@ -441,6 +445,8 @@ impl Wizard {
             "xer" | "zip" => Choice::PmXer,
             "xml" => Choice::CompatXml,
             "mpp" | "mpx" => Choice::Msp,
+            "xlsx" => Choice::Xlsx,
+            "sdef" => Choice::Sdef,
             _ => return None,
         };
         let mut wizard = Self::new(Direction::Import, workspace);
@@ -451,6 +457,10 @@ impl Wizard {
         Some(wizard)
     }
 }
+
+/// The browser's file chooser of "Open your own file" (file_picker.rs keeps what was chosen under this number).
+#[cfg(target_arch = "wasm32")]
+pub(crate) const OWN_FILE: u64 = 0x4f57_4e46_494c_45;
 
 #[cfg(target_arch = "wasm32")]
 thread_local! {
@@ -470,6 +480,7 @@ impl App {
         {
             self.open_dialog(Dialog::FileWizard(Box::new(wizard)));
         }
+        self.open_own_file(ctx);
         let Some(file) = ctx.input(|i| i.raw.dropped_files.iter().find(|f| Wizard::for_dropped(std::path::Path::new(""), f.path()).is_some()).cloned()) else { return };
         if self.lan.active() || self.dialog.is_some() {
             return;
@@ -499,6 +510,20 @@ impl App {
         } else if let Some(wizard) = dropped.iter().find_map(|file| Wizard::for_dropped(&self.workspace_path, file)) {
             self.open_dialog(Dialog::FileWizard(Box::new(wizard)));
         }
+    }
+
+    /// "Open your own file" over the sample: the file chosen opens as a dropped one does; one whose ending says nothing asks what it is.
+    #[cfg(target_arch = "wasm32")]
+    fn open_own_file(&mut self, ctx: &egui::Context) {
+        if let Some(note) = crate::file_picker::upload_status(OWN_FILE) { self.message = note; }
+        let Some(path) = crate::file_picker::take_upload(OWN_FILE) else { return };
+        let name = path.strip_prefix("upload/").unwrap_or(&path).to_owned();
+        match (crate::tryout::opens_at_once(&name), crate::files::read(&path), Wizard::for_dropped(&self.workspace_path, std::path::Path::new(&path))) {
+            (true, Ok(bytes), _) => crate::tryout::bring(name, bytes),
+            (_, _, Some(wizard)) => self.open_dialog(Dialog::FileWizard(Box::new(wizard))),
+            _ => self.open_file_wizard(Direction::Import),
+        }
+        ctx.request_repaint();
     }
 
     /// File > Import and File > Export: The standard wizard.

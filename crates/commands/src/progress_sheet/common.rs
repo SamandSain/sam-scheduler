@@ -55,10 +55,10 @@ pub(super) fn from_serial(serial: f64) -> Option<NaiveDate> {
     base.checked_add_signed(chrono::Duration::days(serial.floor() as i64))
 }
 
-/// A date typed as text: 21-May-27, 21-May-2027, 2027-05-21 (and 21 May 27).
+/// A date typed as text: 21-May-27, 21-May-2027, 2027-05-21, 2027/05/21 (and 21 May 27).
 pub(super) fn parse_date_text(text: &str) -> Option<NaiveDate> {
     let t = text.trim();
-    for format in ["%d-%b-%y", "%d-%b-%Y", "%Y-%m-%d", "%d %b %y", "%d %b %Y", "%d-%B-%y", "%d-%B-%Y"] {
+    for format in ["%d-%b-%y", "%d-%b-%Y", "%Y-%m-%d", "%Y/%m/%d", "%Y.%m.%d", "%d %b %y", "%d %b %Y", "%d-%B-%y", "%d-%B-%Y"] {
         if let Ok(date) = NaiveDate::parse_from_str(t, format) {
             return Some(date);
         }

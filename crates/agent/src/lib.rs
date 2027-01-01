@@ -14,6 +14,7 @@ mod error;
 mod ops;
 mod registry;
 mod review;
+mod takes;
 pub mod schema;
 pub mod mcp;
 pub use context::PreviewCache;

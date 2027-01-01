@@ -57,7 +57,11 @@ pub fn show_days_in(other: Option<Calendar>) {
     { *CALENDAR.write().unwrap_or_else(PoisonError::into_inner) = other; }
     #[cfg(any(test, feature = "test-state"))]
     CALENDAR.with(|now| now.set(other));
-    // The sentences looked up before have the dates of the other calendar in them.
+    forget_sentences();
+}
+
+/// The sentences looked up before have dates in them as they were written then.
+fn forget_sentences() {
     for words in READ.lock().unwrap_or_else(PoisonError::into_inner).values().copied().chain(OWN.get().copied().flatten()) {
         for known in words.known.lock().unwrap_or_else(PoisonError::into_inner).iter_mut() { known.clear(); }
     }
@@ -93,6 +97,79 @@ pub fn signed_html(page: String) -> String {
     match page.rfind("</body>") { Some(at) => format!("{}{line}{}", &page[..at], &page[at + "</body>".len()..]), None => page }
 }
 
+/// Where people write the year first, what stands between the numbers of a date: "2027/03/02" in Japanese and Chinese, "2027-03-02" in
+/// Korean ("02-3月-27" is no date there; 31 Dec 2026). The tables have it from sam_domain::user_preferences::year_first, the same.
+fn year_first(code: &str) -> Option<&'static str> {
+    match code { "ja" | "zh-CN" => Some("/"), "ko" => Some("-"), _ => None }
+}
+
+#[cfg(not(any(test, feature = "test-state")))]
+static KEPT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+#[cfg(any(test, feature = "test-state"))]
+thread_local! {
+    static KEPT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+#[cfg(not(any(test, feature = "test-state")))]
+fn kept() -> bool { KEPT.load(std::sync::atomic::Ordering::Relaxed) }
+#[cfg(any(test, feature = "test-state"))]
+fn kept() -> bool { KEPT.with(std::cell::Cell::get) }
+
+/// Somebody chose to have the day or the month first in a language that has the year first: SAM's dates stay "02-3月-27" there.
+pub fn keep_days(on: bool) {
+    #[cfg(not(any(test, feature = "test-state")))]
+    KEPT.store(on, std::sync::atomic::Ordering::Relaxed);
+    #[cfg(any(test, feature = "test-state"))]
+    KEPT.with(|now| now.set(on));
+    forget_sentences();
+}
+
+/// Year, month and day of a text that `is_day`; SAM writes two digits for the years 1970 to 2069.
+fn day_parts(text: &str) -> Option<(i32, u32, u32)> {
+    let number = |at: std::ops::Range<usize>| text[at].parse::<u32>().ok();
+    let year = number(7..9)? as i32;
+    Some((if year < 70 { 2000 + year } else { 1900 + year }, MONTHS.iter().position(|m| *m == &text[3..6])? as u32 + 1, number(0..2)?))
+}
+
+/// "02-Mar-26", "02-Mar-26 A", "02-Mar-26 17:00" where the year stands first: "2026/03/02 A".
+fn year_first_day(text: &str) -> Option<String> {
+    let between = year_first(spoken()).filter(|_| !kept() && is_day(text))?;
+    let (year, month, day) = day_parts(text)?;
+    Some(format!("{year}{between}{month:02}{between}{day:02}{}", &text[9..]))
+}
+
+/// A heading of more than one part where the year stands first: "March 2027" is "2027年3月", "01 Mar" is "3月1日", "Mon 01 Mar"
+/// is "3月1日 (月)", "Monday 1 March 2027" is "2027年3月1日月曜日". None for everything else, and in every other language.
+fn year_first_heading(text: &str) -> Option<String> {
+    let korean = match spoken() { "ko" => true, code => { year_first(code)?; false } };
+    let (mut weekday, mut day, mut month, mut year, mut whole) = (None, None, None, None, None);
+    for (n, word) in text.split(' ').enumerate() {
+        let digits = !word.is_empty() && word.bytes().all(|b| b.is_ascii_digit());
+        if n == 0 && WEEKDAYS.iter().any(|(short, long)| word == *short || word == *long) { weekday = Some(word); }
+        else if digits && word.len() <= 2 && day.is_none() && month.is_none() && whole.is_none() { day = word.parse::<u32>().ok(); }
+        else if digits && word.len() == 4 && month.is_some() && year.is_none() { year = Some(word); }
+        else if month.is_none() && whole.is_none() && let Some(at) = MONTHS.iter().zip(LONG_MONTHS).position(|(short, long)| word == *short || word == long) { month = Some(at); }
+        else if weekday.is_some() && n == 1 && word.len() == 9 && is_day(word) { whole = Some(year_first_day(word)?); }
+        else { return None; }
+    }
+    let date = match (whole, month) {
+        (Some(date), _) => date,
+        // The month alone is said like every other word.
+        (None, Some(_)) if year.is_none() && day.is_none() => return None,
+        (None, Some(month)) => {
+            let (after_year, before_day, after_day) = if korean { ("\u{b144} ", " ", "\u{c77c}") } else { ("\u{5e74}", "", "\u{65e5}") };
+            let year = year.map_or_else(String::new, |year| format!("{year}{after_year}"));
+            let day = day.map_or_else(String::new, |day| format!("{before_day}{day}{after_day}"));
+            format!("{year}{}{day}", tr(MONTHS[month]))
+        }
+        _ => return None,
+    };
+    Some(match weekday {
+        None => date,
+        Some(short) if short.len() == 3 => format!("{date} ({})", tr(short)),
+        Some(long) => format!("{date}{}{}", if korean { " " } else { "" }, tr(long)),
+    })
+}
+
 /// Whether dates are shown in another calendar than the Gregorian one: the Persian one, the only other SAM has.
 pub fn persian_days() -> bool { calendar().is_some() }
 
@@ -117,15 +194,14 @@ fn sayers() -> Option<&'static Words> {
     })
 }
 
-/// "02-Mar-26", "02-Mar-26 A", "2027-05-28 17:00" in the calendar chosen, what stands after the day kept; None when it is no date or the
-/// calendar is the Gregorian one.
+/// "02-Mar-26", "02-Mar-26 A", "2027-05-28 17:00" in the calendar chosen, what stands after the day kept. In the Gregorian calendar only
+/// where the year stands first (`year_first_day`). None when it is no date or stays as it is.
 fn in_calendar(text: &str) -> Option<String> {
-    let calendar = calendar()?;
+    let Some(calendar) = calendar() else { return year_first_day(text) };
     let number = |at: std::ops::Range<usize>| text[at].parse::<u32>().ok();
     let (year, month, day, end) = if is_day(text) {
-        // SAM writes two digits for the years 1970 to 2069.
-        let year = number(7..9)? as i32;
-        (if year < 70 { 2000 + year } else { 1900 + year }, MONTHS.iter().position(|m| *m == &text[3..6])? as u32 + 1, number(0..2)?, 9)
+        let (year, month, day) = day_parts(text)?;
+        (year, month, day, 9)
     } else if is_iso(text) {
         (number(0..4)? as i32, number(5..7)?, number(8..10)?, 10)
     } else {
@@ -285,6 +361,7 @@ pub fn answer(text: &str) -> Cow<'_, str> {
 /// A cell that may be a date as files hold it ("2027-05-28 17:00"): in the calendar chosen. Everything else, and every date in the
 /// Gregorian calendar, stays as it is.
 pub fn stored(text: &str) -> Cow<'_, str> {
+    if calendar().is_none() { return Cow::Borrowed(text); }
     in_calendar(text).map_or(Cow::Borrowed(text), Cow::Owned)
 }
 
@@ -307,11 +384,11 @@ pub fn has(text: &str) -> bool {
     words().is_none_or(|w| w.say(text, true).is_some() || prefix.is_some_and(|p| w.exact.contains_key(p)))
 }
 
-/// Month and weekday names, long and short, as they stand in a heading ("March 2026", "Mon 02").
-pub fn dated(text: String) -> String { month_names(text, false) }
+/// Month and weekday names, long and short, as they stand in a heading ("March 2026", "Mon 02"), in the order of the language.
+pub fn dated(text: String) -> String { year_first_heading(&text).unwrap_or_else(|| month_names(text, false)) }
 
 /// A date with the short month name ("02-Mar-26"). date_picker::parse_typed reads it back in the same language.
-pub fn day(text: String) -> String { in_calendar(&text).unwrap_or_else(|| month_names(text, true)) }
+pub fn day(text: String) -> String { in_calendar(&text).or_else(|| year_first_heading(&text)).unwrap_or_else(|| month_names(text, true)) }
 
 /// "May" is the one month whose short name is its whole name in English: elsewhere the short one is its first three letters.
 pub fn short_may() -> String {
@@ -457,6 +534,8 @@ impl Pattern {
 }
 
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const LONG_MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAYS: [(&str, &str); 7] = [("Mon", "Monday"), ("Tue", "Tuesday"), ("Wed", "Wednesday"), ("Thu", "Thursday"), ("Fri", "Friday"), ("Sat", "Saturday"), ("Sun", "Sunday")];
 
 /// A date as SAM's reports write it: "02-Mar-26", also with its hour and with the "A" of an actual date.
 fn is_day(text: &str) -> bool {
@@ -467,11 +546,11 @@ fn is_day(text: &str) -> bool {
     rest.is_empty() || rest.len() == 6 && rest[0] == b' ' && rest[3] == b':' && [1, 2, 4, 5].iter().all(|n| rest[*n].is_ascii_digit())
 }
 
-/// "2027-05-28", also with its hour.
+/// "2027-05-28", also with its hour, and as SAM says when a report was made: "2027-01-01 03:40 UTC".
 fn is_iso(text: &str) -> bool {
     let b = text.as_bytes();
     let like = |shape: &[u8]| b.len() == shape.len() && b.iter().zip(shape).all(|(b, s)| if *s == b'0' { b.is_ascii_digit() } else { b == s });
-    like(b"0000-00-00") || like(b"0000-00-00 00:00")
+    like(b"0000-00-00") || like(b"0000-00-00 00:00") || like(b"0000-00-00 00:00 UTC")
 }
 
 /// The parts of a message that is put together, each from where to where: its sentences, what stands between "; " and " \u{b7} ", and a
@@ -584,6 +663,7 @@ mod tests {
         assert_eq!((day("1405/03/02".into()), day("02-Dec-26".into()), day("Mar".into())), ("1405/03/02".into(), "02-Dec-26".into(), "Mar".into()), "said once, or a day the calendar does not have, or no date");
         assert_eq!(said("Saved Update 02-Mar-26"), "Enregistré : Update 02-Mar-26", "a name with a date in it stays");
         assert_eq!((said("Saved 2026-03-02 17:00"), stored("2026-03-02").into_owned(), stored("Bridge").into_owned()), ("Enregistré : 1405/03/02 17:00".into(), "1405/03/02".into(), "Bridge".into()));
+        assert_eq!(stored("2026-03-02 03:40 UTC"), "1405/03/02 03:40 UTC", "the moment a report was made");
         // English: the same, with the sentences known from a language that is packed.
         assert_eq!((trs("Data date 02-Mar-26".into()), with_date("Mandatory Finish 28-May-27").into_owned()), ("Data date 1405/03/02".into(), "Mandatory Finish 1406/05/28".into()));
         assert_eq!((tr("Finish"), spoken()), ("Finish", "en"));
@@ -592,9 +672,50 @@ mod tests {
     }
 
     #[test]
+    fn the_year_stands_first_where_people_write_it_so() {
+        let own = |text: &str| dated(text.to_owned());
+        for (code, date, month, short, weekday, long) in [
+            ("ja", "2027/03/01", "2027\u{5e74}3\u{6708}", "3\u{6708}1\u{65e5}", "3\u{6708}1\u{65e5} (\u{6708})", "2027\u{5e74}3\u{6708}1\u{65e5}\u{6708}\u{66dc}\u{65e5}"),
+            ("zh-CN", "2027/03/01", "2027\u{5e74}3\u{6708}", "3\u{6708}1\u{65e5}", "3\u{6708}1\u{65e5} (\u{5468}\u{4e00})", "2027\u{5e74}3\u{6708}1\u{65e5}\u{661f}\u{671f}\u{4e00}"),
+            ("ko", "2027-03-01", "2027\u{b144} 3\u{c6d4}", "3\u{c6d4} 1\u{c77c}", "3\u{c6d4} 1\u{c77c} (\u{c6d4})", "2027\u{b144} 3\u{c6d4} 1\u{c77c} \u{c6d4}\u{c694}\u{c77c}"),
+        ] {
+            speak(code);
+            assert_eq!((own("March 2027"), day("Mar 2027".into()), day("01 Mar".into())), (month.into(), month.into(), short.into()), "{code}");
+            assert_eq!((own("Mon 01 Mar"), own("Monday 1 March 2027")), (weekday.into(), long.into()), "{code}");
+            assert_eq!((day("01-Mar-27".into()), day("01-Mar-27 08:00".into()), day("01-Mar-27 A".into())), (date.into(), format!("{date} 08:00"), format!("{date} A")), "{code}");
+            assert!(day("Mon 01-Mar-27".into()).starts_with(&format!("{date} (")), "{code}");
+            assert!(trs("Data date 01-Mar-27".into()).contains(date), "{code}: {}", trs("Data date 01-Mar-27".into()));
+            // A month alone, a year alone, a quarter and what is no date are as in every language; a stored cell stays.
+            assert_eq!((own("March"), own("2027"), own("Q1 2027"), own("Bridge 2027")), (tr("March").into(), "2027".into(), "Q1 2027".into(), "Bridge 2027".into()), "{code}");
+            assert_eq!((stored("2027-03-01 08:00"), stored("01-Mar-27"), persian_days()), ("2027-03-01 08:00".into(), "01-Mar-27".into(), false), "{code}");
+            // Chosen otherwise: as they come, with the month's name.
+            keep_days(true);
+            assert_eq!(day("01-Mar-27".into()), format!("01-{}-27", tr("Mar")), "{code}");
+            keep_days(false);
+        }
+        speak("de");
+        assert_eq!((own("March 2027"), day("01 Mar".into()), day("01-Mar-27".into())), (format!("{} 2027", tr("March")), format!("01 {}", tr("Mar")), format!("01-{}-27", tr("Mar"))));
+        speak("en");
+        assert_eq!((own("March 2027"), day("01-Mar-27".into())), ("March 2027".into(), "01-Mar-27".into()));
+    }
+
+    #[test]
     fn a_computer_gets_its_own_language_or_english() {
         for (locale, code) in [("en-CA", "en"), ("xx-YY", "en"), ("", "en")] { assert_eq!(for_locale(locale).code, code, "{locale}"); }
         for language in LANGUAGES { assert_eq!(for_locale(language.code), *language); }
+    }
+
+    /// 31 Dec 2026: these stood in English in the French browser version, because they begin with a quotation mark, a place or a small letter.
+    #[test]
+    fn a_refusal_is_said_in_every_language_whatever_it_begins_with() {
+        for language in LANGUAGES.iter().filter(|l| l.code != ENGLISH.code) {
+            let w = read(language.code).expect("the language reads");
+            for (text, kept) in [("\"a30\" is not a duration: type a number, then a unit such as d or h.", "a30"), ("\"x\" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.", "x"),
+                ("its remaining working time after the Data Date is 90 minutes, not whole hours; enter its progress by hand.", "90"), ("Bids.zip: the archive holds more than 500 files. Unpack it and choose the folder.", "Bids.zip")] {
+                let said = w.say(text, false).unwrap_or_else(|| panic!("{}: {text}", language.code));
+                assert!(said != text && said.contains(kept), "{}: {said}", language.code);
+            }
+        }
     }
 
     #[test]

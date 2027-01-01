@@ -9,7 +9,7 @@ Thank you for helping. The most useful contributions, in order: a calculation di
 
 ## Reporting a calculation difference
 
-Use the "Calculation difference" issue template. Give: the smallest XER or XML that shows it, the setting that matters (for example the schedule option or calendar), the value you expected and the value SAM gave. One difference per report.
+Use the "Calculation difference" issue template. Give: the smallest MPP, XER or XML that shows it, the setting that matters (for example the schedule option or calendar), the value you expected and the value SAM gave. One difference per report.
 
 ## Reporting a bug
 

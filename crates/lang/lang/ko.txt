@@ -6621,6 +6621,9 @@ Assignments that already use this curve keep their own copy of it.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 곡선이 변경되었습니다. 검토한 후 반영하면 저장되며, 실행 취소와 다시 실행을 사용할 수 있습니다.
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+표준 곡선 {}개를 변경했습니다. 검토하십시오. 반영하면 저장되며, 실행 취소와 다시 실행을 사용할 수 있습니다.
+
 Profile of {}
 {}의 분포 형태
 
@@ -6935,6 +6938,9 @@ No local application data folder.
 
 The command line failed: {}
 명령줄이 실패했습니다: {}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+"{}"은(는) 날짜가 아닙니다. 달력에서 선택하거나 YYYY-MM-DD HH:MM으로 입력하십시오.
 
 Start On
 지정일 착수
@@ -7832,9 +7838,6 @@ Export revision {}…
 
 Showing the newest {} of {} revisions.
 리비전 {1}개 중 최신 {0}개를 표시합니다.
-
-File encoding
-파일 인코딩
 
 Global Data
 전역 데이터
@@ -11727,8 +11730,14 @@ Data type
 {} is not an hour from 0 to 23
 {}은(는) 0에서 23 사이의 시각이 아닙니다
 
+{}: write each step as ID | Name | Weight
+{}: 각 단계를 ID | 이름 | 가중치로 쓰십시오
+
 {}: the weight is a whole number
 {}: 가중치는 정수입니다
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}: 각 값을 ID | 이름 | 설명 | 상위 값 ID{}(으)로 쓰십시오
 
 Activity field {}: activity fields take no default value
 액티비티 필드 {}: 액티비티 필드는 기본값을 사용하지 않습니다
@@ -12234,8 +12243,8 @@ View > Text Size makes the whole interface larger or smaller in steps from 75% t
 Importing and exporting
 가져오기와 내보내기
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-파일 > 가져오기는 파일에 든 내용과 SAM이 옮길 수 없는 내용을 요약하여 보여 준 다음 XER 또는 XML 파일을 가져옵니다. SAM이 지원하지 않는 항목은 모두 나열하며, 아무 알림 없이 버리지 않습니다. 파일 > 내보내기는 파일을 다시 씁니다.
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+파일 > 가져오기는 파일에 든 내용과 SAM이 옮길 수 없는 내용을 요약하여 보여 준 다음 MPP, XER 또는 XML 파일을 가져옵니다. SAM이 지원하지 않는 항목은 모두 나열하며, 아무 알림 없이 버리지 않습니다. 파일 > 내보내기는 파일을 다시 씁니다.
 
 Online Help
 온라인 도움말
@@ -12276,8 +12285,8 @@ A layout is how a window looks: its columns, grouping and sorting, filters, the 
 Import and export dialogs
 가져오기 및 내보내기 대화 상자
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-가져오기는 XER 또는 XML 파일을 읽어 먼저 파일의 내용과 SAM이 옮길 수 없는 항목을 표시합니다. 옮길 수 없는 항목은 버리지 않고 나열합니다. 가져오기를 확인하기 전까지는 아무것도 저장되지 않습니다. 내보내기는 새 파일을 쓰며 기존 파일을 덮어쓰지 않습니다.
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+가져오기는 MPP, XER 또는 XML 파일을 읽어 먼저 파일의 내용과 SAM이 옮길 수 없는 항목을 표시합니다. 옮길 수 없는 항목은 버리지 않고 나열합니다. 가져오기를 확인하기 전까지는 아무것도 저장되지 않습니다. 내보내기는 새 파일을 쓰며 기존 파일을 덮어쓰지 않습니다.
 
 Opening projects
 프로젝트 열기
@@ -12717,8 +12726,8 @@ A curve's preview on an assignment spreads Planned and Remaining units over the 
 Resources tab: {}
 자원 탭: {}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-단계 탭: 로컬 체크리스트입니다. 단계를 완료해도 액티비티의 진도나 공정표는 바뀌지 않으며, 로컬 단계는 XER 또는 XML 파일로 교환되지 않습니다.
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+단계 탭: 로컬 체크리스트입니다. 단계를 완료해도 액티비티의 진도나 공정표는 바뀌지 않으며, 로컬 단계는 MPP, XER 또는 XML 파일로 교환되지 않습니다.
 
 Feedback tab: {}
 피드백 탭: {}
@@ -13737,6 +13746,9 @@ Your edit is kept.
 Or merge your change with the latest revision in the window that opened.
 또는 열린 창에서 변경 내용을 최신 리비전과 병합하십시오.
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}다시 시도하기 전에 새로 고침하여 저장된 상태를 확인하십시오.{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 서버 응답이 SAM에서 예상한 것과 다릅니다. 다시 시도하기 전에 새로 고치십시오.
 
@@ -14375,6 +14387,9 @@ Curtains shade a span of dates on the Gantt chart; text attachments place a note
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 각 액티비티 상자에 위에서 아래로 표시할 항목과 상자 간격입니다. 확인 또는 적용하면 표시되며, 레이아웃 > 저장하면 레이아웃과 함께 보관됩니다.
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+표시된 레이아웃에 {}을(를) 적용했습니다. 레이아웃 > 저장을 누르면 함께 보관됩니다.
 
 Save Layout As
 다른 이름으로 레이아웃 저장
@@ -18425,6 +18440,15 @@ Windows 인쇄 설정에서 인식할 수 없는 응답을 반환했습니다.
 
 Windows' Print Setup returned no printer.
 Windows 인쇄 설정에서 프린터를 반환하지 않았습니다.
+
+it could not start: {}
+시작할 수 없습니다: {}
+
+its input could not be opened
+입력을 열 수 없습니다
+
+it did not return: {}
+응답이 없습니다: {}
 
 The printer list is not read in this build.
 이 빌드에서는 프린터 목록을 읽지 않습니다.
@@ -23055,11 +23079,11 @@ Resolution Date of {} (blank)
 Go To
 이동
 
-Open a project, or choose an XER or XML file.
-프로젝트를 열거나 XER 또는 XML 파일을 선택하십시오.
+Open a project, or choose an MPP, XER or XML file.
+프로젝트를 열거나 MPP, XER 또는 XML 파일을 선택하십시오.
 
-Choose the XER or XML file of the update.
-업데이트의 XER 또는 XML 파일을 선택하십시오.
+Choose the MPP, XER or XML file of the update.
+업데이트의 MPP, XER 또는 XML 파일을 선택하십시오.
 
 Open the project whose baseline to use.
 사용할 기준공정이 있는 프로젝트를 여십시오.
@@ -23136,8 +23160,8 @@ Inserted into: the last update before the event
 The open project (none is open)
 열린 프로젝트(열린 항목 없음)
 
-An XER or XML file of the update (read only)
-업데이트의 XER 또는 XML 파일(읽기 전용)
+An MPP, XER or XML file of the update (read only)
+업데이트의 MPP, XER 또는 XML 파일(읽기 전용)
 
 Update file
 업데이트 파일
@@ -23978,6 +24002,9 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 샘플 일정입니다. 내 파일은 내 컴퓨터에 그대로 있습니다.
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+{}을(를) 다운로드했습니다. 열린 페이지에서 SAM을 무료로 설치한 다음 파일 > 가져오기로 파일을 여십시오.
 
 Your project could not be downloaded: {}
 프로젝트를 다운로드할 수 없습니다: {}
@@ -25068,6 +25095,9 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 3/3단계 · 각 업데이트의 계산 방식과 윈도우 분할 방식
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+"{}"이라는 저장된 윈도우 분석이 이미 있어 아무것도 바꾸지 않았습니다. 다른 이름으로 분석을 다시 실행하거나, 해당 분석을 열어 다시 실행하십시오
+
 {}: the analysis is ready and kept in this browser.
 {}: 분석이 준비되었으며 이 브라우저에 보관됩니다.
 
@@ -25092,11 +25122,11 @@ Not used
 File's finish
 파일의 종료일
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-아직 업데이트가 없습니다. 같은 프로젝트의 공정표 업데이트를 두 개 이상 추가하십시오: XER 또는 XML 파일, 또는 이 작업공간에 저장된 프로젝트 리비전. 시간상 인접한 업데이트 쌍마다 윈도우 하나가 됩니다.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+아직 업데이트가 없습니다. 같은 프로젝트의 공정표 업데이트를 두 개 이상 추가하십시오: MPP, XER 또는 XML 파일, 또는 이 작업공간에 저장된 프로젝트 리비전. 시간상 인접한 업데이트 쌍마다 윈도우 하나가 됩니다.
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-아직 업데이트가 없습니다. 같은 프로젝트의 공정표 업데이트를 두 개 이상 추가하십시오: XER 또는 XML 파일(샘플은 파일 > 샘플에 있음), 또는 현재 상태의 열린 프로젝트. 시간상 인접한 업데이트 쌍마다 윈도우 하나가 됩니다.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+아직 업데이트가 없습니다. 같은 프로젝트의 공정표 업데이트를 두 개 이상 추가하십시오: MPP, XER 또는 XML 파일(샘플은 파일 > 샘플에 있음), 또는 현재 상태의 열린 프로젝트. 시간상 인접한 업데이트 쌍마다 윈도우 하나가 됩니다.
 
 Add &Files...
 파일 추가...
@@ -25149,8 +25179,8 @@ windows
 Next stays off until two updates are listed.
 업데이트가 두 개 나열될 때까지 다음은 사용할 수 없습니다.
 
-Add a schedule update (XER or XML)
-공정표 업데이트 추가(XER 또는 XML)
+Add a schedule update (MPP, XER or XML)
+공정표 업데이트 추가(MPP, XER 또는 XML)
 
 Between each pair of updates next to each other in time ({})
 시간상 인접한 업데이트 쌍 사이({})
@@ -25412,6 +25442,9 @@ Recent workspaces
 
 No workspaces opened yet.
 아직 연 작업공간이 없습니다.
+
+File encoding
+파일 인코딩
 
 SAM reads {} in this file.
 SAM은 이 파일을 {}(으)로 읽습니다.
@@ -25706,6 +25739,9 @@ The activity's calendar is unavailable. Nothing was changed.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 액티비티에 아직 계산된 날짜가 없습니다. 먼저 일정 계산을 실행하십시오. 변경된 내용은 없습니다.
+
+{}. Nothing was changed.
+{}. 변경된 내용이 없습니다.
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 착수한 액티비티의 시작은 실제 시작입니다. 오른쪽 끝을 끌어 잔여 작업을 변경하십시오. 변경된 내용은 없습니다.
@@ -26691,8 +26727,8 @@ Your company is in File > Open Project there, beside the projects of this comput
 Check your schedule
 공정표를 점검해 보세요
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-XER 또는 XML 파일을 끌어다 놓으면 14가지 표준 점검 결과, 먼저 고칠 부분, 인쇄용 보고서를 볼 수 있습니다.
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+MPP, XER 또는 XML 파일을 끌어다 놓으면 14가지 표준 점검 결과, 먼저 고칠 부분, 인쇄용 보고서를 볼 수 있습니다.
 
 Drop your file here
 여기에 파일을 끌어다 놓으세요
@@ -26700,8 +26736,8 @@ Drop your file here
 Choose a File
 파일 선택
 
-XER, or XML from a planning program
-XER 또는 공정관리 프로그램에서 내보낸 XML
+MPP, XER, or XML from a planning program
+MPP, XER 또는 공정관리 프로그램에서 내보낸 XML
 
 It stays on your computer. Nothing is uploaded.
 파일은 내 컴퓨터에만 있습니다. 아무것도 업로드되지 않습니다.
@@ -26769,8 +26805,8 @@ How to fix it
 Try the example
 예시로 해보기
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-XER이나 XML 공정표가 아닙니다. 사용 중인 공정관리 프로그램에서 내보낸 뒤 다시 시도해 주세요.
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+MPP, XER 또는 XML 공정표가 아닙니다. 사용 중인 공정관리 프로그램에서 내보낸 뒤 다시 시도해 주세요.
 
 The file holds no project.
 파일에 프로젝트가 없습니다.
@@ -27162,6 +27198,12 @@ Date identified
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 실적 적용은 실적 자동 계산으로 설정되지 않은 마일스톤의 진도를 반영하지 않습니다(그 밖의 경우 원본은 미착수로 두며, 진도 업데이트가 기한이 된 마일스톤을 완료합니다). 실적 적용은 마지막 계산 날짜를 기준으로 새 데이터 기준일까지의 진도를 설정합니다. 그 전에 기한이 된 액티비티는 착수(이미 착수한 경우 진행) 상태가 되고 해당 날짜 이후의 작업 시간이 잔여 기간이 되거나, 계획 종료일에 완료됩니다. 배정 시간은 같은 비율로 잔여에서 실적으로 이동하며, 경비는 발생 유형에 따라 계상됩니다(착수 시 전액, 완료 전까지 없음, 균등인 경우 같은 비율). 타임시트, 비용 또는 비율별 투입량은 읽지 않고, LOE 및 WBS 요약 액티비티는 뒤이어 실행되는 일정 계산에 맡기며(원본 규칙에서는 연결과 구성원을 바탕으로 진도, 날짜 및 요약 기간을 설정합니다. SAM 자체 규칙은 이를 계산하지 않으므로 해당 규칙에서는 건너뜁니다), 자원 종속 액티비티는 건너뛰고, 진도 처리에서 거부되는 항목은 모두 거부합니다(액티비티 이름을 알리고 아무것도 기록하지 않습니다).
 
+its actual and remaining cost use different currencies
+실제 비용과 잔여 비용의 통화가 다릅니다
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+경비 {1}의 잔여 비용 {0}은(는) 완료한 작업에 따라 정확히 나뉘지 않습니다(소수점 이하 12자리 초과)
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 잘못된 날짜 {}. YYYY-MM-DD HH:MM 형식을 사용하십시오
 
@@ -27171,11 +27213,32 @@ Dates must use YYYY-MM-DD HH:MM in years 1900..2200
 Invalid work interval time
 잘못된 작업 구간 시간
 
+shifts that differ by weekday need the source calculation rules
+요일마다 다른 근무 시간에는 원본 계산 규칙이 필요합니다
+
+an unrecognized calendar exception is retained
+인식할 수 없는 달력 예외가 보존되어 있습니다
+
+a calendar exception date is invalid
+달력 예외 날짜가 올바르지 않습니다
+
+the span exceeds the calculation horizon
+기간이 계산 범위를 벗어납니다
+
+calendar date overflow
+달력 날짜가 범위를 벗어났습니다
+
+the working time holds part of an hour
+작업 시간에 1시간 미만의 부분이 있습니다
+
 {} has more digits than Apply Actuals splits exactly (30)
 {}의 자릿수가 실적 적용에서 정확히 분할할 수 있는 한도(30)를 초과합니다
 
 {} is not unsigned decimal hours
 {}은(는) 부호 없는 십진 시간이 아닙니다
+
+its calendar {} is unknown
+달력 {}을(를) 알 수 없습니다
 
 Activity {}: {}
 액티비티 {}: {}
@@ -27207,11 +27270,38 @@ Resource Dependent: enter its assignments' actual and remaining units with assig
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 자원 종속: 날짜가 배정을 따르며 실적 적용은 진도를 반영하지 않습니다
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+이 액티비티 또는 주변의 관계와 달력이 가져온 뒤에 변경되어, 가져온 파일의 날짜가 더 이상 맞지 않습니다. 먼저 프로젝트의 일정을 계산하십시오(일정 계산, F9).
+
+it has no calculated dates; Schedule the project again.
+계산된 날짜가 없습니다. 프로젝트의 일정을 다시 계산하십시오.
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 마일스톤: 실적 자동 계산으로 설정되지 않으면 실적 적용이 진도를 반영하지 않습니다(진도 업데이트가 기한이 된 마일스톤을 완료합니다)
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 데이터 기준일 이전으로 계획된 마일스톤: 진도 업데이트는 데이터 기준일 이후 기간을 다루며 미착수로 둡니다
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+마일스톤이며, 마일스톤의 진척은 원본 규칙에서만 입력합니다(SAM 자체 규칙은 받지 않습니다). 프로젝트를 원본 규칙으로 전환하거나 더 이른 데이터 기준일을 선택하십시오.
+
+its Remaining Duration is not whole hours.
+잔여 기간이 정수 시간이 아닙니다.
+
+its Original Duration is not whole hours.
+당초 기간이 정수 시간이 아닙니다.
+
+its remaining working time after the Data Date cannot be counted ({}).
+데이터 기준일 이후의 잔여 작업 시간을 셀 수 없습니다({}).
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+데이터 기준일 이후의 잔여 작업 시간이 {}분으로 정수 시간이 아닙니다. 진척을 직접 입력하십시오.
+
+its remaining duration is out of range.
+잔여 기간이 범위를 벗어났습니다.
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+데이터 기준일 이후의 잔여 작업 시간은 {}시간인데 잔여는 {}입니다. 계산된 날짜가 달력과 맞지 않습니다.
 
 Activity {} is unknown
 액티비티 {}을(를) 알 수 없습니다
@@ -27231,6 +27321,9 @@ Preferences say to ask: choose the price/unit of the resource or of the role.
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 환경 설정이 확인하도록 되어 있습니다. 현재 배정 또는 새 자원의 시간당 투입량과 초과근무 계수를 선택하십시오.
 
+"{}" is not an unsigned decimal
+"{}"은(는) 부호 없는 소수가 아닙니다
+
 The activity has no recognized Duration Type
 액티비티에 인식할 수 있는 기간 유형이 없습니다
 
@@ -27239,6 +27332,12 @@ Recalculating existing assignments needs a Not Started activity; use Edit progre
 
 Duration holds part of an hour; recalculation needs whole hours
 기간에 1시간 미만이 포함되어 있습니다. 다시 계산하려면 정시 단위여야 합니다
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}: 투입량 {} ÷ 기간 {}시간은 정확한 투입량/시간이 되지 않습니다. SAM은 반올림하지 않습니다
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}: 투입량/시간 {} x 기간 {}시간은 정확한 투입량이 되지 않습니다. SAM은 반올림하지 않습니다
 
 Resource is not assigned to this activity
 자원이 이 액티비티에 배정되어 있지 않습니다
@@ -29088,6 +29187,9 @@ A baseline named {} already exists; rename or remove it before importing
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 가져온 기준공정이 작업공간 페이로드 안전 한도 16 MiB를 초과합니다. 준비된 변경이 없습니다
 
+with them the project would be larger than SAM keeps
+이를 더하면 프로젝트가 SAM이 보관하는 크기를 넘습니다
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 이 프로젝트에는 ID가 {}인 저장된 기준공정이 없습니다. `workspace baselines DB ID`로 목록을 볼 수 있습니다.
 
@@ -29162,6 +29264,9 @@ Unknown baseline snapshot ID {}: this project has no baseline with that ID. work
 
 {}: the archive cannot be opened ({}).
 {}: 압축 파일을 열 수 없습니다({}).
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}: 압축 파일에 파일이 {}개보다 많습니다. 압축을 풀고 폴더를 선택하십시오.
 
 {}: the archive cannot be read ({}).
 {}: 압축 파일을 읽을 수 없습니다({}).
@@ -30852,6 +30957,15 @@ Rule condition names unknown WBS {}
 WBS hierarchy exceeds 128 levels
 WBS 계층이 128단계를 초과합니다
 
+the field has no value to add to or subtract from
+필드에 더하거나 뺄 값이 없습니다
+
+the field value is not numeric
+필드 값이 숫자가 아닙니다
+
+the value is not numeric
+값이 숫자가 아닙니다
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {}은(는) 필드의 범위를 벗어나 아무것도 변경하지 않았습니다
 
@@ -30876,6 +30990,15 @@ Expression {} gives a blank value; use clear for optional fields
 Expression {} gives empty text; use clear for optional fields
 수식 {}의 결과가 빈 텍스트입니다. 선택 필드에는 지우기를 사용하십시오
 
+the field has no value to change
+필드에 변경할 값이 없습니다
+
+subtracting {} from {} would make it negative
+{1}에서 {0}을(를) 빼면 음수가 됩니다
+
+subtracting {} h from {} h would make the original duration negative
+{1}시간에서 {0}시간을 빼면 당초 기간이 음수가 됩니다
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {}시간 {} {}은(는) 분 단위의 정수가 아니어서 아무것도 변경하지 않았습니다
 
@@ -30888,6 +31011,12 @@ Activity {} assignment {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 액티비티 {} 배정 {}: 자원의 단가가 일자별 단가이거나 교대조별 단가가 달라 SAM이 하나의 단가로 예산 비용을 산정할 수 없습니다. 변경된 내용이 없습니다.
 
+choose the resource the Then row assigns
+Then 행이 배정할 자원을 선택하십시오
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+역할이 없습니다. 자원 ID는 역할에 연결된 배정의 자원을 변경합니다(역할 ID 조건을 추가하십시오)
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {}은(는) 이미 이 액티비티에 배정되어 있습니다. 원본 파일은 같은 자원의 두 번째 배정을 둘 수 있지만 SAM은 하나만 두므로 아무것도 변경하지 않았습니다
 
@@ -30896,6 +31025,9 @@ Expense {} names unknown activity {}
 
 Expense {}: {}
 경비 {}: {}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+편집할 수 있는 날짜 제약조건이 없습니다. 전체 변경은 기존 제약조건의 날짜를 변경합니다
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {}은(는) 액티비티 ID가 아닙니다(1~40자의 ASCII 문자, 숫자, 점, 밑줄 또는 하이픈)
@@ -31214,6 +31346,9 @@ The layout uses {} "{}", which this project does not have. Choose one the projec
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 이 프로젝트에서 액티비티 필드 "{}"은(는) {}(으)로 비교되며 {}이(가) 아닙니다. 필드에서 열 또는 규칙을 다시 만드십시오.
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} 필드 "{}"은(는) 이 프로젝트에서 {}(으)로 비교되며 {}이(가) 아닙니다. 이 필드로 열이나 규칙을 다시 만드십시오.
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 레이아웃이 이 프로젝트에 없는 액티비티 코드 "{}"(으)로 그룹을 만듭니다. 프로젝트에 있는 코드를 선택하십시오.
@@ -31853,6 +31988,9 @@ Reflections need recognized expense records: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler가 {} 옆 폴더에 보관된 저장 작업을 아직 작업공간으로 복사하지 못했습니다({e}). 이전 파일은 변경되지 않았습니다.
+
+{} "{}" is not readable ({}).
+{} "{}"을(를) 읽을 수 없습니다({}).
 
 The record
 레코드
@@ -33141,6 +33279,9 @@ Malformed code value key
 The calendar record cannot be merged: {}
 달력 레코드를 병합할 수 없습니다: {}
 
+activity field type {} cannot be merged
+액티비티 필드 유형 {}은(는) 병합할 수 없습니다
+
 The field value cannot be merged: {}
 필드 값을 병합할 수 없습니다: {}
 
@@ -33288,6 +33429,15 @@ This project has no reflection to discard
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 이 리플렉션을 포함하면 프로젝트가 {}바이트가 되어 저장 한도 16 MiB({}바이트)를 초과합니다. 기록된 내용이 없습니다
 
+a record with more than one constraint cannot be merged
+제약조건이 둘 이상인 레코드는 병합할 수 없습니다
+
+a retained constraint record cannot be merged
+보존된 제약조건 레코드는 병합할 수 없습니다
+
+constraint kind {} cannot be merged
+제약조건 종류 {}은(는) 병합할 수 없습니다
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 이 프로젝트에 WBS 코드 {}이(가) 이미 있습니다. WBS 코드는 요소 하나를 가리킵니다. 변경된 내용이 없습니다.
 
@@ -33401,6 +33551,9 @@ Activity {} already requests {}; nothing was changed.
 
 Activity {} already has {} filled; nothing was changed.
 액티비티 {}에는 이미 {}이(가) 채워져 있습니다. 변경된 내용이 없습니다.
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{0}이(가) {2}에서 {1}을(를) 맡고 있지만 {3}이(가) 없습니다. 먼저 자원에 그 역할을 추가하십시오. 변경된 내용이 없습니다.
 
 Activity {} has no request or filled link for {}.
 액티비티 {}에는 {}의 요청 또는 채운 연결이 없습니다.
@@ -34524,6 +34677,24 @@ Finish moves with 600 days on the path
 The test could not run: {}.
 테스트를 실행할 수 없습니다: {}.
 
+nothing on the longest path is unfinished
+최장 경로에 끝나지 않은 항목이 없습니다
+
+600 working days are too long to add to this activity's duration
+600 작업일은 이 액티비티의 기간에 더하기에 너무 깁니다
+
+the tested activity is missing
+시험한 액티비티가 없습니다
+
+the copy could not be calculated ({})
+사본을 계산할 수 없습니다({})
+
+the copy produced no calculation
+사본에서 계산 결과가 나오지 않았습니다
+
+the copy has no finish date
+사본에 종료 날짜가 없습니다
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 사본에서 SAM이 최장 경로가 시작되는 {2}(으)로 이어지는 작업의 첫 번째 미완료 액티비티 {1}에 근무일 {0}일을 더하고 다시 계산했습니다.
 
@@ -35364,6 +35535,9 @@ A layout named "{}" already exists here. Choose another name.
 Copy a layout to another scope or give the copy another name.
 레이아웃을 다른 범위로 복사하거나 사본에 다른 이름을 지정하십시오.
 
+{} can hold at most {} layouts. Delete one first.
+{}에는 레이아웃을 최대 {}개까지 보관할 수 있습니다. 먼저 하나를 삭제하십시오.
+
 Columns: {}
 열: {}
 
@@ -35469,6 +35643,12 @@ Name the record with 1 to 256 characters and no control, hidden, text-direction 
 {} must be a JSON object. Nothing was saved.
 {}은(는) JSON 객체여야 합니다. 저장된 내용이 없습니다.
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{}은(는) {}입니다. {}은(는) 최대 {}까지 보관합니다. 저장된 내용이 없습니다.
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{}은(는) 더 새로운 SAM Scheduler(버전 {})에서 저장되었습니다. 이 프로그램은 버전 {}을(를) 읽습니다. 열려면 SAM Scheduler를 업데이트하십시오. 변경된 내용이 없습니다.
+
 Someone else changed this since you opened it
 연 이후에 다른 사람이 변경했습니다
 
@@ -35489,6 +35669,9 @@ Changed {} "{}" ({}), now revision {}.
 
 Removed {} "{}" ({}).
 {} "{}"을(를) 제거했습니다({}).
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+공유 프로젝트의 {} "{}"은(는) 이 SAM Scheduler에서 읽을 수 없습니다({}).
 
 The records are busy.
 기록이 사용 중입니다.
@@ -35724,11 +35907,20 @@ The pack name {} cannot be used: {} Nothing was written.
 XER version {} is not one of the supported export versions ({}).
 XER 버전 {}은(는) 지원하는 내보내기 버전({})이 아닙니다.
 
+"{}" is not a file name for a layout PDF.
+"{}"은(는) 레이아웃 PDF의 파일 이름이 아닙니다.
+
 Two layouts would be saved as {}. Name them differently.
 두 레이아웃이 {}(으)로 저장됩니다. 이름을 다르게 지정하십시오.
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {}은(는) 폴더가 아니라 파일입니다. 패키지를 저장할 폴더를 선택하십시오. 만든 내용이 없습니다.
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+"{}"은(는) Windows에서 허용하는 폴더 이름이 아닙니다. < > : " | ? * 중 하나가 들어 있습니다. 다른 폴더를 선택하십시오. 만들어진 내용이 없습니다.
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+"{}"은(는) Windows가 장치용으로 예약한 이름이므로 폴더로 쓸 수 없습니다. 다른 폴더를 선택하십시오. 만들어진 내용이 없습니다.
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 패키지의 두 파일이 모두 {}(으)로 저장됩니다. 레이아웃이나 패키지의 이름을 다르게 지정하십시오.
@@ -36404,6 +36596,12 @@ Revision {} of {} is not in this workspace.
 
 Revision {} of {} is not what the analysis read.
 {1}의 리비전 {0}은(는) 분석이 읽은 것과 다릅니다.
+
+"{}" is not a saved Time Impact Analysis.
+"{}"은(는) 저장된 시간영향분석이 아닙니다.
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+"{}"은(는) 더 새로운 SAM Scheduler(버전 {})에서 저장되었습니다. 열려면 SAM Scheduler를 업데이트하십시오. 변경된 내용이 없습니다.
 
 There is no saved analysis named "{}".
 이름이 "{}"인 저장된 분석이 없습니다.
@@ -37314,8 +37512,8 @@ The source holds no dates of its own to use as they are
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 업데이트의 프로젝트 ID가 다릅니다({}). 연속한 업데이트가 액티비티의 절반 이상을 공유하므로 하나의 프로젝트로 읽습니다.
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-윈도우 분석에는 업데이트가 둘 이상 필요합니다. 비교할 공정표 파일(XER 또는 XML) 또는 작업공간 리비전을 추가하십시오.
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+윈도우 분석에는 업데이트가 둘 이상 필요합니다. 비교할 공정표 파일(MPP, XER 또는 XML) 또는 작업공간 리비전을 추가하십시오.
 
 An update left out of the analysis needs a reason.
 분석에서 제외한 업데이트에는 사유가 필요합니다.
@@ -37325,6 +37523,9 @@ The update name
 
 The reason an update is left out
 업데이트를 제외한 사유
+
+{} update(s) could not be read:\n{}
+업데이트 {}개를 읽을 수 없습니다:\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 파일 {}개를 사용할 수 없습니다: {}. 해당 파일을 제거하거나, 다른 데이터 기준일의 같은 프로젝트 업데이트를 추가하십시오.
@@ -37436,6 +37637,9 @@ Name the analysis with 1 to 80 letters, digits, spaces, dashes, underscores or d
 
 Window Analyses are saved in your own workspace, not on the shared server.
 윈도우 분석은 공유 서버가 아니라 자신의 작업공간에 저장됩니다.
+
+"{}" is not a saved Window Analysis.
+"{}"은(는) 저장된 윈도우 분석이 아닙니다.
 
 There is no saved Window Analysis named "{}".
 이름이 "{}"인 저장된 윈도우 분석이 없습니다.
@@ -37971,6 +38175,9 @@ Cost account ID
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 관리자 환경 설정의 ID 길이에 설정한 대로 앞뒤 공백 없이 1~{}자의 프로젝트 ID를 입력하십시오. 저장된 내용이 없습니다.
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {}은(는) {}자입니다. 관리자 환경 설정의 ID 길이는 {}자를 허용합니다(최대 {}자). 저장된 내용이 없습니다.
+
 List at most {} source test databases.
 원본 테스트 데이터베이스는 최대 {}개까지 나열하십시오.
 
@@ -38018,6 +38225,9 @@ Maximum baselines copied with project cannot exceed the maximum baselines per pr
 
 Hours per day, week, month and year must not shrink from one period to the next.
 일, 주, 월, 년당 시간은 기간이 길어질수록 줄어들 수 없습니다.
+
+{} abbreviation "{}" is already used by another time period.
+{} 약어 "{}"은(는) 다른 기간 단위에서 이미 사용 중입니다.
 
 Select at least one summarization period: by calendar or by financial period.
 요약 기간을 하나 이상 선택하십시오: 달력 기준 또는 회계 기간 기준.
@@ -38579,6 +38789,15 @@ Verification / Validation
 
 WBS Description
 WBS 설명
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{} "{}"은(는) 1~{}바이트여야 하며 앞뒤 공백과 제어 문자가 없어야 합니다.
+
+{} "{}" is listed twice (ignoring case).
+{} "{}"이(가) 두 번 나옵니다(대소문자 구분 없음).
+
+{} lists more than {} rows.
+{}의 행이 {}개보다 많습니다.
 
 {}: change the order of the rows.
 {}: 행의 순서를 변경하십시오.
@@ -39468,6 +39687,9 @@ A budget change amount must not be zero
 Budget arithmetic supports nine fractional places
 예산 산술은 소수 9자리까지 지원합니다
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{}은(는) 입력할 경우 제어 문자가 없는 1-{}바이트 UTF-8이어야 합니다
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 예산 분산이 알 수 없는 회계 기간 {}을(를) 참조합니다. 삭제하기 전에 분산을 지우십시오
 
@@ -39716,6 +39938,9 @@ Identity values cannot have outer whitespace
 
 Expression assignments require an expression
 수식 지정에는 수식이 필요합니다
+
+{} accepts at most {} statements
+{}은(는) 문을 최대 {}개까지 허용합니다
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 전체 변경 ID는 1~40자의 ASCII 문자, 숫자, 점, 밑줄 또는 하이픈이어야 합니다
@@ -40182,8 +40407,14 @@ A layout shows at most {} activity code and field columns.
 {} is shown twice; each code or field is one column.
 {}이(가) 두 번 표시됩니다. 코드나 필드는 각각 한 열입니다.
 
+{} cannot be filtered with "{}". Offered: {}.
+{}은(는) "{}"(으)로 필터링할 수 없습니다. 사용 가능: {}.
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 상한값은 "범위 내"와 "범위 밖"에만 사용합니다. {} {}에서 제거하십시오.
+
+"{}" on {} takes no value.
+{1}의 "{0}"에는 값이 필요 없습니다.
 
 Give a value for {} {}.
 {} {}의 값을 지정하십시오.
@@ -40350,6 +40581,9 @@ A layout keeps at most {} band levels.
 {} has a width but is not a column of this layout.
 {}에 너비가 있지만 이 레이아웃의 열이 아닙니다.
 
+{} width must be between {} and {}.
+{} 너비는 {}에서 {} 사이여야 합니다.
+
 Freeze fewer columns than the layout shows, so some can scroll.
 일부 열이 스크롤되도록 레이아웃에 표시한 열보다 적게 고정하십시오.
 
@@ -40382,6 +40616,12 @@ Choose Yes or No for {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {}에는 7.5나 22/3과 같은 0 이상의 시간이 필요합니다.
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{}은(는) 분 단위로 비교합니다. 시간을 8 또는 7.5와 같은 숫자로 입력하십시오(정수 분, 소수점 이하 최대 6자리). "{}"은(는) 해당하지 않습니다.
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{}은(는) 날짜를 분 단위로 비교합니다. YYYY-MM-DD 또는 YYYY-MM-DD HH:MM으로 입력하십시오. "{}"은(는) 올바른 날짜가 아닙니다.
 
 The highlight colour "{}" is not #RRGGBB.
 강조 색 "{}"은(는) #RRGGBB가 아닙니다.
@@ -41925,6 +42165,9 @@ Ungrouped
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 보고서 그룹은 "{}"(으)로 연결한 최대 4개의 이름이며, 각 이름은 앞뒤 공백, 슬래시, 제어 문자 없이 1~40바이트입니다(총 {}바이트).
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+"{}"은(는) 그룹이 없는 보고서를 목록에 표시하는 방식입니다. 그룹을 비워 두십시오.
+
 A report needs a title without outer whitespace.
 보고서에는 앞뒤 공백이 없는 제목이 필요합니다.
 
@@ -42231,11 +42474,26 @@ Medium
 Very High
 매우 높음
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{} "{}"은(는) 1~64바이트여야 하며 앞뒤 공백과 제어 문자가 없어야 합니다
+
+{} level "{}" holds an amount of the other axis
+{} 수준 "{}"에 다른 축의 값이 들어 있습니다
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} 수준 "{}": {}은(는) 소수점 이하 최대 2자리의 0 이상 값이어야 합니다
+
 Probability level "{}": the percent must be from 0.01 to 100
 발생 확률 수준 "{}": 백분율은 0.01에서 100 사이여야 합니다
 
 {} levels need between 2 and 9 entries
 {} 수준에는 2~9개의 항목이 필요합니다
+
+{} level "{}" is listed twice (ignoring case)
+{} 수준 "{}"이(가) 두 번 나옵니다(대소문자 구분 없음)
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+{} 수준 값은 1에서 100까지이며 목록 아래로 갈수록 커집니다. "{}"을(를) 확인하십시오
 
 The score bands need between 1 and 8 entries
 점수 구간에는 1~8개의 항목이 필요합니다
@@ -43069,7 +43327,7 @@ Show as units/duration (4h/d)
 투입량/기간으로 표시(4h/d)
 
 Gregorian (27-Dec-26)
-그레고리력 (27-12월-26)
+그레고리력 (2026-12-27)
 
 Persian (1405/10/06)
 페르시아력 (1405/10/06)
@@ -43281,20 +43539,38 @@ A time unit's conversion factor must be positive.
 The value is too large to show.
 값이 너무 커서 표시할 수 없습니다.
 
+"{}" is not an exact number of hours.
+"{}"은(는) 정확한 시간 수가 아닙니다.
+
 Enter units, such as 8h or 1d.
 8h 또는 1d와 같은 투입량을 입력하십시오.
 
 Units cannot be negative.
 투입량은 음수일 수 없습니다.
 
+"{}" is not units: type a number, then a unit such as h or d.
+"{}"은(는) 투입량이 아닙니다. 숫자를 입력한 다음 h 또는 d와 같은 단위를 입력하십시오.
+
+"{}" is not a time unit. Use {}.
+"{}"은(는) 시간 단위가 아닙니다. {}을(를) 사용하십시오.
+
+"{}" has too many digits.
+"{}"의 자릿수가 너무 많습니다.
+
 The units are too large.
 투입량이 너무 큽니다.
+
+"{}" is not an exact number of hours; type it in hours.
+"{}"은(는) 정확한 시간 수가 아닙니다. 시간으로 입력하십시오.
 
 A duration cannot be negative.
 기간은 음수일 수 없습니다.
 
 Enter a duration, such as 5d or 40h.
 5d 또는 40h와 같은 기간을 입력하십시오.
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+"{}"은(는) 기간이 아닙니다. 숫자를 입력한 다음 d 또는 h와 같은 단위를 입력하십시오.
 
 The duration has too many digits.
 기간의 자릿수가 너무 많습니다.
@@ -43310,6 +43586,9 @@ The duration is too large.
 
 The date or time is out of range.
 날짜 또는 시간이 범위를 벗어났습니다.
+
+"{}" is not an exact decimal amount.
+"{}"은(는) 정확한 소수 금액이 아닙니다.
 
 The WBS hierarchy contains a cycle
 WBS 계층에 순환이 있습니다
@@ -44751,6 +45030,9 @@ Provide exactly one explicit fixed rate for every selected activity assignment
 Unknown assignment Resource ID
 알 수 없는 배정 자원 ID
 
+{} exceeds the {}-day preview horizon from Data Date
+{}이(가) 데이터 기준일부터 {}일의 미리 보기 범위를 넘습니다
+
 Missing explicit fixed rate
 명시적인 고정 사용률이 없습니다
 
@@ -44927,6 +45209,9 @@ Closed-peer scheduling requires a retained relationship
 
 An extra assignment names an unknown activity
 추가 배정이 알 수 없는 액티비티를 지정합니다
+
+its activity calendar does not resolve
+해당 액티비티의 달력을 찾을 수 없습니다
 
 Invalid derived schedule amount
 잘못된 파생 일정 금액

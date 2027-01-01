@@ -64,8 +64,8 @@ const leave = (key, value) => new Promise((ok) => {
     db.onsuccess = () => { const put = db.result.transaction('kv', 'readwrite'); put.objectStore('kv').put(value, key); put.oncomplete = () => { db.result.close(); ok(true); }; put.onabort = () => ok(false); };
   } catch { ok(false); }
 });
-// SAM opens an XER file with one project by itself; anything else is brought in there with File > Import.
-const goes = () => !!last?.checks && !file.project && /\.xer$/i.test(file.name);
+// SAM and SAM Cloud take an XER or MPP file with one project this way; anything else is brought in there with File > Import.
+const goes = () => !!last?.checks && !file.project && /\.(xer|mpp|mpx)$/i.test(file.name);
 async function go(event, key) {
   if (!goes() || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault(); const to = event.currentTarget.href;

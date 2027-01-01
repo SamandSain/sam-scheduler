@@ -7,6 +7,7 @@ use crate::error::{AgentError, Code};
 use crate::registry::{Area, Builder, Effect, Read, ReadRun};
 use crate::review::{Ask, Reviewed, Staged};
 use crate::schema::{bounded_array, object, one_of, open_object, string};
+use crate::takes;
 use crate::target::{Opened, Project, Targets};
 use sam_commands::baseline_network::{self, Change};
 use sam_commands::lan::{PreviewCommit, ProjectRevision};
@@ -124,7 +125,7 @@ fn planned_value(project: &Project, request: &Value) -> Result<Value, AgentError
 fn request_of(ask: &Ask<'_>) -> Result<baseline_network::Request, AgentError> {
     let changes = ask.request.get("changes").and_then(Value::as_array).cloned().unwrap_or_default();
     let changes = changes.into_iter().enumerate().map(|(index, change)| {
-        serde_json::from_value::<Change>(change).map_err(|e| AgentError::invalid(format!("changes[{index}]: {e}")))
+        serde_json::from_value::<Change>(change.clone()).map_err(|e| AgentError::invalid(format!("changes[{index}]: {e}{}", takes::instead::<Change>(&change))))
     }).collect::<Result<Vec<_>, _>>()?;
     let mut request = baseline_network::Request { expected_revision: ask.expected_revision, changes };
     request.set_match_mode(ask.project.session.baseline_match_mode());

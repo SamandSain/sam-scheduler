@@ -16,7 +16,7 @@ body:
     id: input
     attributes:
       label: The smallest input that shows it
-      description: Attach the XER or XML (drag it in), or describe the activities, relationships and calendar.
+      description: Attach the MPP, XER or XML (drag it in), or describe the activities, relationships and calendar.
     validations:
       required: true
   - type: textarea

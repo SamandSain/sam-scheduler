@@ -6,6 +6,7 @@ use crate::error::AgentError;
 use crate::registry::{Area, Builder, Effect, Read, ReadRun};
 use crate::review::{Ask, Reviewed, Staged};
 use crate::schema::{bounded_array, boolean, object, open_object, string};
+use crate::takes;
 use crate::target::{Opened, Project, Targets};
 use sam_commands::lan::{PreviewCommit, ProjectRevision};
 use sam_commands::{Command, wbs};
@@ -116,7 +117,7 @@ fn request_of(ask: &Ask<'_>) -> Result<wbs::Request, AgentError> {
     let object = ask.request.as_object().ok_or_else(|| AgentError::invalid("The request is a JSON object."))?;
     let changes = object.get("changes").and_then(Value::as_array).cloned().unwrap_or_default();
     let changes = changes.into_iter().enumerate().map(|(index, change)| {
-        serde_json::from_value::<wbs::Change>(change).map_err(|e| AgentError::invalid(format!("changes[{index}]: {e}")))
+        serde_json::from_value::<wbs::Change>(change.clone()).map_err(|e| AgentError::invalid(format!("changes[{index}]: {e}{}", takes::instead::<wbs::Change>(&change))))
     }).collect::<Result<Vec<_>, _>>()?;
     let schedule = object.get("schedule").and_then(Value::as_bool).unwrap_or(false);
     Ok(wbs::Request { expected_revision: ask.expected_revision, changes, schedule })

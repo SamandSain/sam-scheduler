@@ -3071,13 +3071,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     let shared = self.import_server().is_some();
                     if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Xer,path,shared){replacement=Some(next);}
                     path_text(ui,path,crate::file_picker::Kind::Open);
-                    crate::layout::form_grid("xer-import").show(ui,|ui| {
-                        let label=ui.label(tr("File encoding"));
-                        let shown = |name: &str| crate::xer_letters::caption(name);
-                        egui::ComboBox::from_id_salt("encoding").width(crate::kit::within(ui, 310.)).selected_text(shown(encoding)).show_ui(ui,|ui| {
-                            for name in crate::xer_letters::CHOICES { ui.selectable_value(encoding, name.into(), shown(name)); }
-                        }).response.labelled_by(label.id);ui.end_row();
-                    });
+                    crate::xer_letters::choose(ui, encoding);
                     crate::xer_letters::names(ui, path, encoding);
                     // The browser try-out has no workspace lists to keep or update: no Global Data choices there.
                     if !crate::app::in_tryout() { ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, tr("Global Data")); }

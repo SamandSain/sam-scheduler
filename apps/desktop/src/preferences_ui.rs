@@ -414,10 +414,7 @@ fn dates(ui: &mut egui::Ui, stored: &mut Dates) {
     let before = stored.shown_in(language);
     let mut d = before.clone();
     dates_page(ui, &mut d);
-    if d != before {
-        if d.calendar == DateCalendar::of(language) { d.calendar = DateCalendar::Language; }
-        *stored = d;
-    }
+    if d != before { *stored = d.kept_from(language); }
 }
 
 fn dates_page(ui: &mut egui::Ui, d: &mut Dates) {

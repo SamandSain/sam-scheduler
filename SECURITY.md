@@ -19,6 +19,6 @@ We will acknowledge your report, keep you informed as we investigate, and credit
 
 ## Scope
 
-In scope: the desktop app, the command-line tool, the shared server (authentication, authorization, shared-edit integrity), file import (XER, XML, XLSX, MPX), and the installer.
+In scope: the desktop app, the command-line tool, the shared server (authentication, authorization, shared-edit integrity), file import (MPP, XER, XML, XLSX, MPX), and the installer.
 
 Out of scope: problems that need an attacker who already controls the machine or the workspace file, and findings in third-party dependencies that are not reachable from SAM (report those upstream).

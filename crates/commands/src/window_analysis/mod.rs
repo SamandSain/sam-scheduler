@@ -407,7 +407,7 @@ pub fn run_in(request: &Request, store: Option<&Workspace>, progress: &mut dyn F
     };
     let settings = &request.settings;
     if request.updates.len() < 2 {
-        return Err("A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.".into());
+        return Err("A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.".into());
     }
     for u in &request.updates {
         if !u.included && u.left_out_reason.as_deref().is_none_or(|r| r.trim().is_empty()) {

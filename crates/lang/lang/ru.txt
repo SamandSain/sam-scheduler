@@ -6621,6 +6621,9 @@ Assignments that already use this curve keep their own copy of it.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 Кривая изменена. Проверьте, затем фиксация сохранит это; доступны отмена и повтор.
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+Изменено стандартных кривых: {}. Проверьте их; фиксация сохранит изменения, доступны отмена и повтор.
+
 Profile of {}
 Профиль {}
 
@@ -6935,6 +6938,9 @@ No local application data folder.
 
 The command line failed: {}
 Ошибка командной строки: {}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+«{}» не является датой: выберите её в календаре или введите ГГГГ-ММ-ДД ЧЧ:ММ.
 
 Start On
 Начало в дату
@@ -7832,9 +7838,6 @@ Export revision {}…
 
 Showing the newest {} of {} revisions.
 Показаны {} новейших из {} ревизий.
-
-File encoding
-Кодировка файла
 
 Global Data
 Глобальные данные
@@ -11727,8 +11730,14 @@ Data type
 {} is not an hour from 0 to 23
 {} не является часом от 0 до 23
 
+{}: write each step as ID | Name | Weight
+{}: записывайте каждый шаг как ID | Название | Вес
+
 {}: the weight is a whole number
 {}: вес — целое число
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}: записывайте каждое значение как ID | Название | Описание | ID родительского значения{}
 
 Activity field {}: activity fields take no default value
 Поле работы {}: поля работ не принимают значения по умолчанию
@@ -12234,8 +12243,8 @@ View > Text Size makes the whole interface larger or smaller in steps from 75% t
 Importing and exporting
 Импорт и экспорт
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-Файл > Импорт загружает файл XER или XML после показа сводки о том, что в нём есть и что SAM не может перенести. Всё, что SAM не поддерживает, перечисляется и никогда не отбрасывается молча. Файл > Экспорт записывает файл обратно.
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+Файл > Импорт загружает файл MPP, XER или XML после показа сводки о том, что в нём есть и что SAM не может перенести. Всё, что SAM не поддерживает, перечисляется и никогда не отбрасывается молча. Файл > Экспорт записывает файл обратно.
 
 Online Help
 Онлайн-справка
@@ -12276,8 +12285,8 @@ A layout is how a window looks: its columns, grouping and sorting, filters, the 
 Import and export dialogs
 Окна импорта и экспорта
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-Импорт читает файл XER или XML и сначала показывает, что в нём есть и что SAM не может перенести: это перечисляется, а не отбрасывается. Пока вы не подтвердите импорт, ничего не сохраняется. Экспорт записывает новый файл и никогда не заменяет существующий.
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+Импорт читает файл MPP, XER или XML и сначала показывает, что в нём есть и что SAM не может перенести: это перечисляется, а не отбрасывается. Пока вы не подтвердите импорт, ничего не сохраняется. Экспорт записывает новый файл и никогда не заменяет существующий.
 
 Opening projects
 Открытие проектов
@@ -12717,8 +12726,8 @@ A curve's preview on an assignment spreads Planned and Remaining units over the 
 Resources tab: {}
 Вкладка «Ресурсы»: {}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-Вкладка «Шаги»: локальный контрольный список; выполнение шага не меняет прогресс и расчёт работы, а локальные шаги не передаются в файлах XER и XML.
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+Вкладка «Шаги»: локальный контрольный список; выполнение шага не меняет прогресс и расчёт работы, а локальные шаги не передаются в файлах MPP, XER и XML.
 
 Feedback tab: {}
 Вкладка «Отзывы»: {}
@@ -13737,6 +13746,9 @@ Your edit is kept.
 Or merge your change with the latest revision in the window that opened.
 Или объедините своё изменение с последней ревизией в открывшемся окне.
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}Обновите, чтобы проверить сохранённое состояние, прежде чем повторять.{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 Ответ сервера отличается от ожидаемого SAM. Обновите перед повторной попыткой.
 
@@ -14375,6 +14387,9 @@ Curtains shade a span of dates on the Gantt chart; text attachments place a note
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 Что показывает каждый блок работы сверху вниз и как далеко друг от друга расположены блоки. «ОК» или «Применить» показывает их; Макет > Сохранить сохраняет их вместе с макетом.
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+{} применено к показанному макету. Макет > Сохранить сохранит это вместе с ним.
 
 Save Layout As
 Сохранить макет как
@@ -18425,6 +18440,15 @@ Windows' Print Setup returned an unrecognized answer.
 
 Windows' Print Setup returned no printer.
 Настройка принтера Windows не вернула принтер.
+
+it could not start: {}
+не удалось запустить: {}
+
+its input could not be opened
+не удалось открыть его ввод
+
+it did not return: {}
+нет ответа: {}
 
 The printer list is not read in this build.
 В этой сборке список принтеров не читается.
@@ -23055,11 +23079,11 @@ Resolution Date of {} (blank)
 Go To
 Перейти
 
-Open a project, or choose an XER or XML file.
-Откройте проект или выберите файл XER или XML.
+Open a project, or choose an MPP, XER or XML file.
+Откройте проект или выберите файл MPP, XER или XML.
 
-Choose the XER or XML file of the update.
-Выберите файл XER или XML актуализации.
+Choose the MPP, XER or XML file of the update.
+Выберите файл MPP, XER или XML актуализации.
 
 Open the project whose baseline to use.
 Откройте проект, базовый план которого нужно использовать.
@@ -23136,8 +23160,8 @@ Inserted into: the last update before the event
 The open project (none is open)
 Открытый проект (ни один не открыт)
 
-An XER or XML file of the update (read only)
-Файл XER или XML актуализации (только чтение)
+An MPP, XER or XML file of the update (read only)
+Файл MPP, XER или XML актуализации (только чтение)
 
 Update file
 Файл актуализации
@@ -23978,6 +24002,9 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 Это пример графика. Ваш собственный файл остаётся на вашем компьютере.
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+{} скачан. Установите SAM бесплатно со страницы, которая открылась, затем откройте файл через Файл > Импорт.
 
 Your project could not be downloaded: {}
 Не удалось скачать ваш проект: {}
@@ -25068,6 +25095,9 @@ Calculation
 Step 3 of 3 · How each update is calculated and how each window is split
 Шаг 3 из 3 · Как рассчитывается каждая актуализация и как разделяется каждое окно
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+сохранённый оконный анализ с именем «{}» уже есть, поэтому ничего не заменено. Выполните анализ снова под другим именем или откройте тот, чтобы выполнить его ещё раз
+
 {}: the analysis is ready and kept in this browser.
 {}: анализ готов и хранится в этом браузере.
 
@@ -25092,11 +25122,11 @@ Not used
 File's finish
 Окончание по файлу
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-Актуализаций пока нет. Добавьте две актуализации графика одного проекта или более: файлы XER или XML или сохранённые ревизии проекта из этого рабочего пространства. Каждая пара соседних по времени актуализаций образует одно окно.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+Актуализаций пока нет. Добавьте две актуализации графика одного проекта или более: файлы MPP, XER или XML или сохранённые ревизии проекта из этого рабочего пространства. Каждая пара соседних по времени актуализаций образует одно окно.
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-Актуализаций пока нет. Добавьте две актуализации графика одного проекта или более: файлы XER или XML (примеры — в Файл > Примеры) или открытый проект в текущем виде. Каждая пара соседних по времени актуализаций образует одно окно.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+Актуализаций пока нет. Добавьте две актуализации графика одного проекта или более: файлы MPP, XER или XML (примеры — в Файл > Примеры) или открытый проект в текущем виде. Каждая пара соседних по времени актуализаций образует одно окно.
 
 Add &Files...
 Добавить &файлы...
@@ -25149,8 +25179,8 @@ windows
 Next stays off until two updates are listed.
 «Далее» недоступно, пока в списке нет двух актуализаций.
 
-Add a schedule update (XER or XML)
-Добавить актуализацию графика (XER или XML)
+Add a schedule update (MPP, XER or XML)
+Добавить актуализацию графика (MPP, XER или XML)
 
 Between each pair of updates next to each other in time ({})
 Между каждой парой соседних по времени актуализаций ({})
@@ -25412,6 +25442,9 @@ Recent workspaces
 
 No workspaces opened yet.
 Рабочие пространства ещё не открывались.
+
+File encoding
+Кодировка файла
 
 SAM reads {} in this file.
 SAM читает в этом файле: {}.
@@ -25706,6 +25739,9 @@ The activity's calendar is unavailable. Nothing was changed.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 У работы ещё нет расчётных дат; сначала рассчитайте график. Ничего не изменено.
+
+{}. Nothing was changed.
+{}. Ничего не изменено.
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 Начало начатой работы — это её фактическое начало; перетащите правый конец, чтобы изменить оставшуюся работу. Ничего не изменено.
@@ -26691,8 +26727,8 @@ Your company is in File > Open Project there, beside the projects of this comput
 Check your schedule
 Проверьте свой график
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-Перетащите сюда файл XER или XML — и вы увидите 14 стандартных проверок, что исправить в первую очередь, и отчёт для печати.
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Перетащите сюда файл MPP, XER или XML — и вы увидите 14 стандартных проверок, что исправить в первую очередь, и отчёт для печати.
 
 Drop your file here
 Перетащите файл сюда
@@ -26700,8 +26736,8 @@ Drop your file here
 Choose a File
 Выбрать файл
 
-XER, or XML from a planning program
-XER или XML из программы планирования
+MPP, XER, or XML from a planning program
+MPP, XER или XML из программы планирования
 
 It stays on your computer. Nothing is uploaded.
 Файл остаётся на вашем компьютере. Ничего никуда не загружается.
@@ -26769,8 +26805,8 @@ How to fix it
 Try the example
 Попробовать на примере
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-Это не график XER и не XML. Экспортируйте его из своей программы планирования и попробуйте ещё раз.
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+Это не график MPP, XER или XML. Экспортируйте его из своей программы планирования и попробуйте ещё раз.
 
 The file holds no project.
 В файле нет ни одного проекта.
@@ -27162,6 +27198,12 @@ Date identified
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 «Применить фактические данные» не продвигает веху, если для неё не задано «Автоматически вычислять факт» (иначе в источнике она остаётся «Не начата»; «Обновление прогресса» завершает любую веху, срок которой наступил). «Применить фактические данные» задаёт прогресс по последним рассчитанным датам до новой даты данных: работа, срок которой наступил раньше, получает состояние «Начата» (или продвигается, если уже начата) с оставшейся после даты рабочим временем в качестве оставшейся длительности, либо «Завершена» на плановом окончании; часы назначений переносятся из остатка в факт в той же доле, а прочие затраты начисляются по своему типу начисления (все в начале, ничего до окончания или в той же доле при равномерном). Табели, стоимость и объёмы по проценту не читаются; работы типов «Уровень усилий» и «Сводка ИСР» остаются для последующего расчёта графика (по правилам источника он задаёт их прогресс, даты и сводные длительности по их связям и составляющим; собственные правила SAM их не рассчитывают, поэтому там они пропускаются); зависящие от ресурсов работы пропускаются; всё, от чего отказывается порядок ввода прогресса, отклоняется (с указанием работы и без записи).
 
+its actual and remaining cost use different currencies
+фактическая и оставшаяся стоимость в разных валютах
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+оставшаяся стоимость {} расхода {} не делится точно по выполненной работе (больше 12 знаков после запятой)
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 Недопустимая дата {}; используйте формат YYYY-MM-DD HH:MM
 
@@ -27171,11 +27213,32 @@ Dates must use YYYY-MM-DD HH:MM in years 1900..2200
 Invalid work interval time
 Недопустимое время рабочего интервала
 
+shifts that differ by weekday need the source calculation rules
+сменам, которые зависят от дня недели, нужны правила расчёта источника
+
+an unrecognized calendar exception is retained
+сохранено нераспознанное исключение календаря
+
+a calendar exception date is invalid
+дата исключения календаря недействительна
+
+the span exceeds the calculation horizon
+период выходит за горизонт расчёта
+
+calendar date overflow
+дата календаря вне допустимых пределов
+
+the working time holds part of an hour
+рабочее время содержит часть часа
+
 {} has more digits than Apply Actuals splits exactly (30)
 {} содержит больше цифр, чем «Применить фактические данные» делит точно (30)
 
 {} is not unsigned decimal hours
 {} не является десятичным числом часов без знака
+
+its calendar {} is unknown
+её календарь {} неизвестен
 
 Activity {}: {}
 Работа {}: {}
@@ -27207,11 +27270,38 @@ Resource Dependent: enter its assignments' actual and remaining units with assig
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 Зависит от ресурсов: даты определяются назначениями; «Применить фактические данные» не задаёт прогресс этой работе
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+эта работа либо связи и календари вокруг неё изменились после импорта, поэтому даты из импортированного файла её больше не описывают; сначала рассчитайте проект (Рассчитать, F9).
+
+it has no calculated dates; Schedule the project again.
+у неё нет рассчитанных дат; рассчитайте проект снова.
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 Веха: «Применить фактические данные» не задаёт ей прогресс, если не включено «Автоматически вычислять факт» («Обновление прогресса» завершает веху, срок которой наступил)
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 Веха запланирована до даты данных: «Обновление прогресса» охватывает период от даты данных и оставляет её неначатой
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+это веха, а выполнение вех вводится только по правилам источника (собственные правила SAM его не принимают). Переведите проект на правила источника или выберите более раннюю дату данных.
+
+its Remaining Duration is not whole hours.
+её оставшаяся длительность не равна целому числу часов.
+
+its Original Duration is not whole hours.
+её исходная длительность не равна целому числу часов.
+
+its remaining working time after the Data Date cannot be counted ({}).
+её оставшееся рабочее время после даты данных не удаётся посчитать ({}).
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+её оставшееся рабочее время после даты данных составляет {} мин, а не целые часы; введите выполнение вручную.
+
+its remaining duration is out of range.
+её оставшаяся длительность вне допустимых пределов.
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+её оставшееся рабочее время после даты данных составляет {} ч против {} оставшихся; рассчитанные даты не соответствуют её календарю.
 
 Activity {} is unknown
 Работа {} неизвестна
@@ -27231,6 +27321,9 @@ Preferences say to ask: choose the price/unit of the resource or of the role.
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 По настройкам нужно спрашивать: выберите объём в ед. времени и коэффициент сверхурочных текущего назначения или нового ресурса.
 
+"{}" is not an unsigned decimal
+«{}» не является десятичным числом без знака
+
 The activity has no recognized Duration Type
 У работы нет распознанного типа длительности
 
@@ -27239,6 +27332,12 @@ Recalculating existing assignments needs a Not Started activity; use Edit progre
 
 Duration holds part of an hour; recalculation needs whole hours
 Длительность содержит неполный час; для пересчёта нужны целые часы
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}: Объём {} на Длительность {} ч не даёт точного значения Объём/Время; SAM его никогда не округляет
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}: Объём/Время {} x Длительность {} ч не даёт точного значения Объём; SAM его никогда не округляет
 
 Resource is not assigned to this activity
 Ресурс не назначен на эту работу
@@ -29088,6 +29187,9 @@ A baseline named {} already exists; rename or remove it before importing
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 Импортированные базовые планы превысили бы защитный предел данных рабочего пространства 16 МиБ; изменения не подготовлены
 
+with them the project would be larger than SAM keeps
+с ними проект был бы больше, чем хранит SAM
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 В этом проекте нет сохранённого базового плана с ID {}. Их список: `workspace baselines DB ID`.
 
@@ -29162,6 +29264,9 @@ Unknown baseline snapshot ID {}: this project has no baseline with that ID. work
 
 {}: the archive cannot be opened ({}).
 {}: не удаётся открыть архив ({}).
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}: в архиве больше {} файлов. Распакуйте его и выберите папку.
 
 {}: the archive cannot be read ({}).
 {}: не удаётся прочитать архив ({}).
@@ -30852,6 +30957,15 @@ Rule condition names unknown WBS {}
 WBS hierarchy exceeds 128 levels
 Иерархия ИСР превышает 128 уровней
 
+the field has no value to add to or subtract from
+в поле нет значения, к которому можно прибавить или из которого можно вычесть
+
+the field value is not numeric
+значение поля не является числом
+
+the value is not numeric
+значение не является числом
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {} выходит за диапазон поля; ничего не изменено
 
@@ -30876,6 +30990,15 @@ Expression {} gives a blank value; use clear for optional fields
 Expression {} gives empty text; use clear for optional fields
 Выражение {} даёт пустой текст; для необязательных полей используйте очистку
 
+the field has no value to change
+в поле нет значения для изменения
+
+subtracting {} from {} would make it negative
+если вычесть {} из {}, получится отрицательное значение
+
+subtracting {} h from {} h would make the original duration negative
+если вычесть {} ч из {} ч, исходная длительность станет отрицательной
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {} ч {} {} — не целое число минут; ничего не изменено
 
@@ -30888,6 +31011,12 @@ Activity {} assignment {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 Работа {}, назначение {}: цена ресурса задана датированными ставками или сменой с разными ставками, поэтому SAM не может вывести бюджетную стоимость из одной цены; ничего не изменено.
 
+choose the resource the Then row assigns
+выберите ресурс, который назначает строка «То»
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+у него нет роли; ID ресурса меняет ресурс назначения, связанного с ролью (добавьте условие по ID роли)
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {} уже назначен на эту работу; исходный файл может хранить второе назначение того же ресурса, а SAM хранит одно, поэтому ничего не изменено
 
@@ -30896,6 +31025,9 @@ Expense {} names unknown activity {}
 
 Expense {}: {}
 Затрата {}: {}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+у неё нет изменяемого ограничения по дате; глобальное изменение меняет дату существующего ограничения
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {} не является ID работы (1–40 букв ASCII, цифр, точек, подчёркиваний или дефисов)
@@ -31214,6 +31346,9 @@ The layout uses {} "{}", which this project does not have. Choose one the projec
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 Поле работы «{}» в этом проекте сравнивается как {}, а не {}. Постройте столбец или правило из этого поля заново.
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} поле «{}» в этом проекте сравнивается как {}, а не {}. Создайте столбец или правило из этого поля заново.
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 Макет группирует по коду работ «{}», которого нет в этом проекте. Выберите имеющийся в проекте код.
@@ -31853,6 +31988,9 @@ Reflections need recognized expense records: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler пока не смог скопировать в рабочее пространство сохранённые данные из папок рядом с {} ({e}). Старые файлы не изменены.
+
+{} "{}" is not readable ({}).
+{} «{}» не читается ({}).
 
 The record
 Запись
@@ -33141,6 +33279,9 @@ Malformed code value key
 The calendar record cannot be merged: {}
 Запись календаря нельзя объединить: {}
 
+activity field type {} cannot be merged
+тип поля работы {} нельзя объединить
+
 The field value cannot be merged: {}
 Значение поля нельзя объединить: {}
 
@@ -33288,6 +33429,15 @@ This project has no reflection to discard
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 С этим отражением проект занял бы {} байт, больше предела хранения 16 МиБ ({} байт). Ничего не записано
 
+a record with more than one constraint cannot be merged
+запись с несколькими ограничениями нельзя объединить
+
+a retained constraint record cannot be merged
+сохранённую запись ограничения нельзя объединить
+
+constraint kind {} cannot be merged
+вид ограничения {} нельзя объединить
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 Код ИСР {} уже существует в этом проекте; код ИСР обозначает один элемент. Ничего не изменено.
 
@@ -33401,6 +33551,9 @@ Activity {} already requests {}; nothing was changed.
 
 Activity {} already has {} filled; nothing was changed.
 В работе {} уже заполнена роль {}; ничего не изменено.
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{} занимает {} в {}, но не имеет {}. Сначала добавьте эту роль ресурсу; ничего не изменено.
 
 Activity {} has no request or filled link for {}.
 У работы {} нет ни запроса, ни заполненной связи для {}.
@@ -34524,6 +34677,24 @@ Finish moves with 600 days on the path
 The test could not run: {}.
 Проверку не удалось выполнить: {}.
 
+nothing on the longest path is unfinished
+на самом длинном пути нет незавершённых работ
+
+600 working days are too long to add to this activity's duration
+600 рабочих дней нельзя добавить к длительности этой работы: слишком много
+
+the tested activity is missing
+проверяемой работы нет
+
+the copy could not be calculated ({})
+копию не удалось рассчитать ({})
+
+the copy produced no calculation
+копия не дала расчёта
+
+the copy has no finish date
+у копии нет даты окончания
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 В копии SAM добавил {} рабочих дней к {}, первой незавершённой работе цепочки, ведущей в {}, где начинается самый длинный путь, и пересчитал.
 
@@ -35364,6 +35535,9 @@ A layout named "{}" already exists here. Choose another name.
 Copy a layout to another scope or give the copy another name.
 Скопируйте макет в другую область или задайте копии другое имя.
 
+{} can hold at most {} layouts. Delete one first.
+{} может содержать макетов не больше {}. Сначала удалите один.
+
 Columns: {}
 Столбцы: {}
 
@@ -35469,6 +35643,12 @@ Name the record with 1 to 256 characters and no control, hidden, text-direction 
 {} must be a JSON object. Nothing was saved.
 {} должно быть объектом JSON. Ничего не сохранено.
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{}: {}; {} хранит до {}. Ничего не сохранено.
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{}: сохранено в более новой версии SAM Scheduler (версия {}); эта читает версию {}. Обновите SAM Scheduler, чтобы открыть. Ничего не изменено.
+
 Someone else changed this since you opened it
 Кто-то другой изменил это после того, как вы открыли
 
@@ -35489,6 +35669,9 @@ Changed {} "{}" ({}), now revision {}.
 
 Removed {} "{}" ({}).
 Удалено: {} «{}» ({}).
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+{} «{}» в общем проекте не читается этой версией SAM Scheduler ({}).
 
 The records are busy.
 Записи заняты.
@@ -35724,11 +35907,20 @@ The pack name {} cannot be used: {} Nothing was written.
 XER version {} is not one of the supported export versions ({}).
 Версия XER {} не входит в поддерживаемые версии экспорта ({}).
 
+"{}" is not a file name for a layout PDF.
+«{}» не подходит как имя файла для PDF макета.
+
 Two layouts would be saved as {}. Name them differently.
 Два макета были бы сохранены как {}. Назовите их по-разному.
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {} — это файл, а не папка. Выберите папку для пакета. Ничего не собрано.
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+«{}» не подходит Windows как имя папки: в нём есть один из знаков < > : " | ? *. Выберите другую папку. Ничего не создано.
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+Имя «{}» Windows оставляет за устройством, поэтому папкой оно быть не может. Выберите другую папку. Ничего не создано.
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 Два файла пакета были бы сохранены как {}. Назовите макеты или пакет по-другому.
@@ -36404,6 +36596,12 @@ Revision {} of {} is not in this workspace.
 
 Revision {} of {} is not what the analysis read.
 Ревизия {} проекта {} не та, что читал анализ.
+
+"{}" is not a saved Time Impact Analysis.
+«{}» не является сохранённым анализом влияния на сроки.
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+«{}» сохранён в более новой версии SAM Scheduler (версия {}). Обновите SAM Scheduler, чтобы открыть; ничего не изменено.
 
 There is no saved analysis named "{}".
 Нет сохранённого анализа с именем «{}».
@@ -37314,8 +37512,8 @@ The source holds no dates of its own to use as they are
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 У актуализаций разные ID проектов ({}); они читаются как один проект, потому что у соседних актуализаций общих не менее половины работ.
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-Оконному анализу нужны не менее двух актуализаций. Добавьте для сравнения файлы графиков (XER или XML) или ревизии рабочего пространства.
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+Оконному анализу нужны не менее двух актуализаций. Добавьте для сравнения файлы графиков (MPP, XER или XML) или ревизии рабочего пространства.
 
 An update left out of the analysis needs a reason.
 Для актуализации, не включённой в анализ, нужна причина.
@@ -37325,6 +37523,9 @@ The update name
 
 The reason an update is left out
 Причина невключения актуализации
+
+{} update(s) could not be read:\n{}
+Не удалось прочитать обновлений: {}\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 Использовать нельзя файлов: {}: {}. Удалите их или добавьте актуализации того же проекта на других датах данных.
@@ -37436,6 +37637,9 @@ Name the analysis with 1 to 80 letters, digits, spaces, dashes, underscores or d
 
 Window Analyses are saved in your own workspace, not on the shared server.
 Оконные анализы сохраняются в вашем собственном рабочем пространстве, а не на общем сервере.
+
+"{}" is not a saved Window Analysis.
+«{}» не является сохранённым оконным анализом.
 
 There is no saved Window Analysis named "{}".
 Нет сохранённого оконного анализа с именем «{}».
@@ -37971,6 +38175,9 @@ ID статьи затрат
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 Введите ID проекта от 1 до {} символов без пробелов по краям, как задано в «Настройках администратора», «Длина идентификаторов». Ничего не сохранено.
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {}: знаков {}; Настройки администратора, Длина идентификаторов допускает {} (не больше {} знаков). Ничего не сохранено.
+
 List at most {} source test databases.
 Укажите не более {} исходных тестовых баз данных.
 
@@ -38018,6 +38225,9 @@ Maximum baselines copied with project cannot exceed the maximum baselines per pr
 
 Hours per day, week, month and year must not shrink from one period to the next.
 Часы в дне, неделе, месяце и году не должны убывать от одного периода к следующему.
+
+{} abbreviation "{}" is already used by another time period.
+Сокращение {} «{}» уже используется другим периодом.
 
 Select at least one summarization period: by calendar or by financial period.
 Выберите хотя бы один период сведения: по календарю или по финансовым периодам.
@@ -38579,6 +38789,15 @@ Verification / Validation
 
 WBS Description
 Описание ИСР
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{} «{}»: нужно от 1 до {} байт, без пробелов по краям и управляющих знаков.
+
+{} "{}" is listed twice (ignoring case).
+{} «{}» указано дважды (без учёта регистра).
+
+{} lists more than {} rows.
+{}: больше {} строк.
 
 {}: change the order of the rows.
 {}: изменить порядок строк.
@@ -39468,6 +39687,9 @@ A budget change amount must not be zero
 Budget arithmetic supports nine fractional places
 Бюджетная арифметика поддерживает девять знаков после запятой
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{}: если указано, от 1 до {} байт UTF-8 без управляющих знаков
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 Распределение бюджета ссылается на неизвестный финансовый период {}; перед удалением очистите распределение
 
@@ -39716,6 +39938,9 @@ Identity values cannot have outer whitespace
 
 Expression assignments require an expression
 Назначениям с выражением нужно выражение
+
+{} accepts at most {} statements
+{}: не больше {} инструкций
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 ID глобальных изменений должны содержать 1–40 букв ASCII, цифр, точек, подчёркиваний или дефисов
@@ -40182,8 +40407,14 @@ A layout shows at most {} activity code and field columns.
 {} is shown twice; each code or field is one column.
 {} показано дважды; каждый код или поле — это один столбец.
 
+{} cannot be filtered with "{}". Offered: {}.
+{} нельзя фильтровать условием «{}». Доступны: {}.
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 Верхнее значение принимают только «между» и «не между»; уберите его из {} {}.
+
+"{}" on {} takes no value.
+«{}» для {} не принимает значения.
 
 Give a value for {} {}.
 Задайте значение для {} {}.
@@ -40350,6 +40581,9 @@ A layout keeps at most {} band levels.
 {} has a width but is not a column of this layout.
 Для {} задана ширина, но это не столбец этого макета.
 
+{} width must be between {} and {}.
+Ширина {} должна быть от {} до {}.
+
 Freeze fewer columns than the layout shows, so some can scroll.
 Закрепите меньше столбцов, чем показывает макет, чтобы часть могла прокручиваться.
 
@@ -40382,6 +40616,12 @@ Choose Yes or No for {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {} требует неотрицательных часов, например 7.5 или 22/3.
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{} сравнивает целые минуты: укажите часы числом, например 8 или 7.5 (целое число минут, не больше шести знаков после точки); «{}» таким не является.
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{} сравнивает даты с точностью до минуты: укажите ГГГГ-ММ-ДД или ГГГГ-ММ-ДД ЧЧ:ММ; «{}» не является правильной датой.
 
 The highlight colour "{}" is not #RRGGBB.
 Цвет выделения «{}» не в формате #RRGGBB.
@@ -41925,6 +42165,9 @@ Ungrouped
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 Группа отчётов — до 4 имён, соединённых «{}», каждое от 1 до 40 байт без пробелов по краям, косых черт и управляющих символов (всего {} байт).
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+«{}» в списке обозначает отчёты без группы; оставьте группу пустой.
+
 A report needs a title without outer whitespace.
 Отчёту нужно название без пробелов по краям.
 
@@ -42231,11 +42474,26 @@ Medium
 Very High
 Очень высокий
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{} «{}»: нужно от 1 до 64 байт, без пробелов по краям и управляющих знаков
+
+{} level "{}" holds an amount of the other axis
+{} уровень «{}» содержит значение другой оси
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} уровень «{}»: {} должно быть неотрицательным, не больше 2 знаков после запятой
+
 Probability level "{}": the percent must be from 0.01 to 100
 Уровень вероятности «{}»: процент должен быть от 0.01 до 100
 
 {} levels need between 2 and 9 entries
 Уровни ({}) должны иметь от 2 до 9 записей
+
+{} level "{}" is listed twice (ignoring case)
+{} уровень «{}» указан дважды (без учёта регистра)
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+Значения уровней {} идут от 1 до 100 и растут вниз по списку; проверьте «{}»
 
 The score bands need between 1 and 8 entries
 Диапазоны баллов должны иметь от 1 до 8 записей
@@ -43281,20 +43539,38 @@ A time unit's conversion factor must be positive.
 The value is too large to show.
 Значение слишком велико для отображения.
 
+"{}" is not an exact number of hours.
+«{}» не является точным числом часов.
+
 Enter units, such as 8h or 1d.
 Введите объём, например 8h или 1d.
 
 Units cannot be negative.
 Объём не может быть отрицательным.
 
+"{}" is not units: type a number, then a unit such as h or d.
+«{}» не является объёмом: введите число, затем единицу, например h или d.
+
+"{}" is not a time unit. Use {}.
+«{}» не является единицей времени. Используйте {}.
+
+"{}" has too many digits.
+В «{}» слишком много цифр.
+
 The units are too large.
 Объём слишком велик.
+
+"{}" is not an exact number of hours; type it in hours.
+«{}» не является точным числом часов; введите значение в часах.
 
 A duration cannot be negative.
 Длительность не может быть отрицательной.
 
 Enter a duration, such as 5d or 40h.
 Введите длительность, например 5d или 40h.
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+«{}» не является длительностью: введите число, затем единицу, например d или h.
 
 The duration has too many digits.
 В длительности слишком много цифр.
@@ -43310,6 +43586,9 @@ The duration is too large.
 
 The date or time is out of range.
 Дата или время вне диапазона.
+
+"{}" is not an exact decimal amount.
+«{}» не является точной десятичной суммой.
 
 The WBS hierarchy contains a cycle
 В иерархии ИСР есть цикл
@@ -44751,6 +45030,9 @@ Provide exactly one explicit fixed rate for every selected activity assignment
 Unknown assignment Resource ID
 Неизвестный ID ресурса назначения
 
+{} exceeds the {}-day preview horizon from Data Date
+{} выходит за горизонт просмотра в {} дн. от даты данных
+
 Missing explicit fixed rate
 Отсутствует явная фиксированная ставка
 
@@ -44927,6 +45209,9 @@ Closed-peer scheduling requires a retained relationship
 
 An extra assignment names an unknown activity
 Дополнительное назначение называет неизвестную работу
+
+its activity calendar does not resolve
+календарь её работы не найден
 
 Invalid derived schedule amount
 Недопустимая производная сумма по срокам

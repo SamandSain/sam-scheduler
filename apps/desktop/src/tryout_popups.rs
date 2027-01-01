@@ -346,6 +346,10 @@ mod web {
                             act(app, ctx, Action::Cloud);
                         }
                         if mini_button(ui, Some(Action::Open), "Open your own file").clicked() {
+                            // The browser's file chooser at once: what the file is, its ending says (file_wizard.rs open_own_file).
+                            #[cfg(target_arch = "wasm32")]
+                            crate::file_picker::choose_upload(ctx, crate::file_wizard::OWN_FILE);
+                            #[cfg(not(target_arch = "wasm32"))]
                             app.run(crate::menus::Cmd::Import, ctx);
                         }
                     }

@@ -10,6 +10,7 @@ use crate::error::AgentError;
 use crate::registry::{Area, Builder, Effect, Read, ReadRun};
 use crate::review::{Ask, Reviewed, Staged};
 use crate::schema::{boolean, bounded_array, object, one_of, open_object, string};
+use crate::takes;
 use crate::target::{Opened, Project, Targets};
 use sam_commands::Command;
 use serde::Deserialize;
@@ -18,9 +19,14 @@ use serde_json::{Map, Value, json};
 /// The most changes one family request may carry.
 pub(crate) const MAX_CHANGES: usize = 500;
 
-/// The schema of a family request's `changes` list: each one names its command; its other fields are the command's
-/// own and are checked strictly when the request is staged.
-pub(crate) fn changes_schema(what: &str) -> Value {
+/// The schema of a family request's `changes` list: each one names its command, and the description says what every command of the
+/// family takes (`takes`), as its own reader has it.
+pub(crate) fn changes_schema<T: serde::de::DeserializeOwned>(what: &str) -> Value {
+    changes_said(&format!("{what} Each one is: {}", takes::commands::<T>()))
+}
+
+/// The same list for an operation whose description already says what its one command takes.
+fn changes_said(what: &str) -> Value {
     bounded_array(
         open_object(json!({"command": string("The change's command name (snake_case), for example add_resource.")}), &["command"],
             "One change; its other fields are the command's own (checked strictly)."),
@@ -32,7 +38,8 @@ pub(crate) fn changes_schema(what: &str) -> Value {
 pub(crate) fn family_request<T: serde::de::DeserializeOwned>(ask: &Ask<'_>) -> Result<T, AgentError> {
     let mut object = ask.request.as_object().cloned().ok_or_else(|| AgentError::invalid("The request is a JSON object."))?;
     object.insert("expected_revision".into(), json!(ask.expected_revision));
-    serde_json::from_value(Value::Object(object)).map_err(|e| AgentError::invalid(e.to_string()))
+    let request = Value::Object(object);
+    serde_json::from_value(request.clone()).map_err(|e| AgentError::invalid(takes::instead_in::<T>(&request).unwrap_or_else(|| e.to_string())))
 }
 
 /// The project as stored now, in the form the families' `stage` functions take.
@@ -288,7 +295,7 @@ pub(crate) static RESOURCES_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's resources through the reviewed resource route: add, edit, rename or delete resources, capacity, calendars, expenses and categories, cost accounts, replacements and merges (the changes `workspace preview-resources` takes).",
     schema: || object(json!({
-        "changes": changes_schema("The resource changes, applied in order as one reviewed step."),
+        "changes": changes_schema::<sam_commands::resource_network::Request>("The resource changes, applied in order as one reviewed step."),
         "schedule": boolean("Schedule the project in the same step (default false)."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "add_resource", "id": "R-CRANE", "name": "Mobile crane", "resource_type": "nonlabor"}]}),
@@ -306,7 +313,7 @@ pub(crate) static DISTRIBUTION_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Edit a project's resource distribution plans (curves and per-period units) through the reviewed distribution route.",
     schema: || object(json!({
-        "changes": changes_schema("Distribution edits, each {\"command\": \"edit_resource_distribution\", \"edit\": {\"operation\": \"set_curve\" (activity_id, resource_id, curve_id, replace) | \"set_manual\" (activity_id, resource_id, buckets, replace) | \"clear\" (activity_id, resource_id)}}."),
+        "changes": changes_said("Distribution edits, each {\"command\": \"edit_resource_distribution\", \"edit\": {\"operation\": \"set_curve\" (activity_id, resource_id, curve_id, replace) | \"set_manual\" (activity_id, resource_id, buckets, replace) | \"clear\" (activity_id, resource_id)}}."),
         "schedule": boolean("Schedule the project in the same step (default false)."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "edit_resource_distribution", "edit": {"operation": "clear", "activity_id": "A1010", "resource_id": "R-CRANE"}}]}),
@@ -326,7 +333,7 @@ pub(crate) static COSTS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's costs through the reviewed cost route: save or remove cost accounts, set an assignment's cost account, expenses and expense categories.",
     schema: || object(json!({
-        "changes": changes_schema("The cost changes, for example save_cost_account, remove_cost_account, set_resource_cost_account."),
+        "changes": changes_said(&format!("The cost changes. Each one is: {}", takes::commands_with::<sam_commands::cost_network::Request>("cost_account"))),
         "schedule": boolean("Schedule the project in the same step (default false)."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "set_resource_cost_account", "activity_id": "A1010", "resource_id": "R-CRANE", "account_id": null}]}),
@@ -346,7 +353,7 @@ pub(crate) static FINANCE_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's finance through the reviewed finance route: budget, funding, spending and benefit plans, period figures, performance, and an optional baseline capture or new data date.",
     schema: || object(json!({
-        "changes": changes_schema("Finance changes, each {\"command\": \"edit_finance\", \"edit\": {\"operation\": \"save\" (record, replace) | \"remove\" (key) | \"store_period\" (period_id, replace)}}; may be left out when another field is given."),
+        "changes": changes_said("Finance changes, each {\"command\": \"edit_finance\", \"edit\": {\"operation\": \"save\" (record, replace) | \"remove\" (key) | \"store_period\" (period_id, replace)}}; may be left out when another field is given."),
         "schedule": boolean("Schedule the project in the same step (default false)."),
         "data_date": string("A new data date, YYYY-MM-DD HH:MM."),
         "capture_baseline": string("Capture a baseline with this name in the same step."),

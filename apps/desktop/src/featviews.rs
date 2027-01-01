@@ -500,6 +500,9 @@ impl App {
     }
 }
 
+/// Whether the main screen is a phone's held upright.
+fn narrow(ui: &egui::Ui) -> bool { crate::kit::small(ui.ctx()) && ui.ctx().content_rect().width() < 600. }
+
 impl App {
     /// Project > Additional Activities View: opens (or closes) a second Activities view beside the first. Its layout is
     /// its own: pick any saved layout in the view's header; the first view keeps its layout.
@@ -528,6 +531,13 @@ impl App {
         if self.featviews.additional.is_none() || self.view != crate::app::View::Activities || self.session.is_none() {
             return;
         }
+        // A phone held upright has no room beside the first: there it stands under it, each with half of the screen.
+        if narrow(ui) {
+            let room = ui.available_height();
+            egui::Panel::bottom("additional-activities-below").default_size(room * 0.5).min_size(140.).max_size((room - 140.).max(140.)).resizable(true)
+.show(ui, |ui| self.additional_activities_ui(ui));
+            return;
+        }
         egui::Panel::right("additional-activities-view")
 .default_size((ui.available_width() * 0.45).max(300.))
 .min_size(220.)
@@ -539,8 +549,16 @@ impl App {
         let names: Vec<String> = self.session.as_ref().map(|s| s.state().activity_layouts.saved.keys().cloned().collect()).unwrap_or_default();
         let mut close = false;
         let mut changed = false;
+        let title = |ui: &mut egui::Ui| ui.colored_label(crate::theme::BLUE, egui::RichText::new(tr("Additional Activities View")).family(crate::theme::semibold_family()));
+        let narrow = narrow(ui);
+        if narrow {
+            ui.horizontal(|ui| {
+                title(ui);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| close = ui.add(crate::kit::cmd("Close")).clicked());
+            });
+        }
         crate::kit::row(ui, |ui| {
-            ui.colored_label(crate::theme::BLUE, egui::RichText::new(tr("Additional Activities View")).family(crate::theme::semibold_family()));
+            if !narrow { title(ui); }
             let current = self.featviews.additional.as_ref().and_then(|a| a.layout.clone());
             let mut layout = current.clone();
             egui::ComboBox::from_label(tr("Layout"))
@@ -553,7 +571,7 @@ impl App {
                 if let Some(a) = &mut self.featviews.additional { a.layout = layout; a.cache = None; }
                 changed = true;
             }
-            close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
+            if !narrow { close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(); }
         });
         if close {
             self.featviews.additional = None;

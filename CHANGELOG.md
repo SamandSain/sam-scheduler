@@ -2,6 +2,17 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.11]
+
+- **MPP beside XER.** The schedule check page, Window Analysis and Time Impact Analysis open `.mpp` and `.mpx` files too. An `.mpp` gets the same 14 checks as an `.xer`.
+- **Window Analysis with hours worked.** It separates progress from revisions also when the people on a started activity have hours of their own.
+- **See the names before you import.** The last step of File > Import shows the first names of a file in other letters, with the choice of letters beside them.
+- **Open your own file with one press.** In the browser version the button opens your computer's or phone's file chooser at once.
+- **More messages in your language.** 95 messages that were still in English are now in all 14 other languages.
+- **Dates in Japanese, Chinese and Korean** have the year first: 2027/03/01 in a table and 2027年3月 over the chart. User Preferences > Dates has the other orders. In the Windows app, Japanese letters now stand level with the numbers beside them.
+- **AI apps** see which details each change needs, before they make it.
+- **On a phone** the Additional Activities View stands under the first one, where all of it can be seen.
+
 ## [0.5.10]
 
 - **Names in other letters.** An `.xer` with Persian, Arabic, Cyrillic, Turkish, Greek, Hebrew, Chinese, Japanese or Korean names comes in as it was written. SAM recognizes the letters by itself and says which it read.

@@ -147,13 +147,13 @@ impl TiaWizard {
     fn source(&self) -> Result<Source, String> {
         match self.into {
             Into::Open => {
-                let (id, _, _) = self.project.as_ref().ok_or("Open a project, or choose an XER or XML file.")?;
+                let (id, _, _) = self.project.as_ref().ok_or("Open a project, or choose an MPP, XER or XML file.")?;
                 Ok(Source::Revision { project_id: id.clone(), revision: None })
             }
             Into::File => {
                 let path = self.file.trim();
                 if path.is_empty() {
-                    return Err("Choose the XER or XML file of the update.".into());
+                    return Err("Choose the MPP, XER or XML file of the update.".into());
                 }
                 Ok(Source::File { path: path.to_owned() })
             }
@@ -345,7 +345,7 @@ impl TiaWizard {
             ui.add_enabled_ui(self.project.is_some(), |ui| {
                 ui.radio_value(&mut self.into, Into::Open, told(open_words));
             });
-            ui.radio_value(&mut self.into, Into::File, tr("An XER or XML file of the update (read only)"));
+            ui.radio_value(&mut self.into, Into::File, tr("An MPP, XER or XML file of the update (read only)"));
             if self.into == Into::File {
                 crate::kit::row(ui, |ui| {
                     ui.add_space(22.);

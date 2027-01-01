@@ -215,8 +215,12 @@ mod display {
         tell_reports();
     }
 
-    /// The dates in reports and messages follow the calendar too; in the Gregorian one they stay as SAM writes them.
-    pub fn tell_reports() { sam_lang::show_days_in((calendar() == DateCalendar::Persian).then_some(day_as_chosen)); }
+    /// The dates in reports and messages follow the calendar too; in the Gregorian one they stay as SAM writes them, in Japanese, Chinese
+    /// and Korean with the year first unless the person has another order.
+    pub fn tell_reports() {
+        sam_lang::show_days_in((calendar() == DateCalendar::Persian).then_some(day_as_chosen));
+        sam_lang::keep_days(dates().is_some_and(|d| d.order != sam_domain::user_preferences::DateOrder::YearMonthDay));
+    }
 
     fn day_as_chosen(year: i32, month: u32, day: u32) -> Option<String> {
         sam_domain::user_preferences::format_date(sam_domain::user_preferences::DateParts { year, month, day, hour: 0, minute: 0 }, &dates()?, false).ok()

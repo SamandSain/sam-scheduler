@@ -1,4 +1,4 @@
-//! Check a schedule in the browser: a person drops an XER or XML
+//! Check a schedule in the browser: a person drops an MPP, XER or XML
 //! file on a page and gets the 14 checks of Schedule Health, what to fix first and a report to print. This program runs inside the
 //! page, in a worker of its own (web/worker.js). It has no way to send anything: it is handed bytes and answers with text.
 use sam_commands::{Session, schedule_health::{self, report::{self, Check, Contents, ExportFormat, Report, State}}};
@@ -12,7 +12,7 @@ const LISTED: usize = 50;
 
 /// What the page itself says, so it speaks the language the results are in.
 const PAGE: &[&str] = &[
-    "Check your schedule", "Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.", "Drop your file here", "Choose a File", "XER, or XML from a planning program",
+    "Check your schedule", "Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.", "Drop your file here", "Choose a File", "MPP, XER, or XML from a planning program",
     "It stays on your computer. Nothing is uploaded.", "How do I know?", "The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.",
     "Reading the check...", "Checking...", "Check", "Found", "Target", "Result", "Fix these first", "Nothing fails", "Print the Report", "Save the Report", "Save as Excel", "Check Another File", "Open SAM in Your Browser",
     "Open This Schedule in SAM", "SAM Cloud shows you when a check starts to fail", "Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.", "Save to SAM Cloud", "Get SAM Cloud", "This file could not be checked", "Which project?", "This file holds several projects. Choose the one to check.", "Language", "More are in the report.", "How to fix it",
@@ -25,22 +25,22 @@ fn context() -> ImportContext {
     ImportContext { automatic_scheduling: false, level_during_scheduling: false, recalculate_assignment_costs: false, admin_use_assigned_calendar_conversions: true }
 }
 
-/// The projects of a file, by what it holds and not by what it is called: an XER, or either kind of planning XML, packed or not.
+/// The projects of a file, by what it holds and not by what it is called: an.mpp or MPX, an XER, or either kind of planning XML, packed or not.
 fn read(bytes: Vec<u8>) -> Result<File, String> {
     let bytes = sam_exchange::xer_zip::unpack_if_zip(bytes)?;
     let start: String = String::from_utf8_lossy(&bytes[..bytes.len().min(2000)]).trim_start_matches('\u{feff}').trim_start().to_owned();
-    let documents = if start.starts_with("ERMHDR") {
+    let documents = if let Some(format) = sam_commands::msp_exchange::program_format(&bytes) {
+        vec![sam_commands::msp_exchange::import_check(format, bytes, context())?.0.document]
+    } else if start.starts_with("ERMHDR") {
         let (encoding, _) = TextEncoding::Windows1252.for_import(&bytes);
         sam_exchange::check_incoming_xer(&bytes, Some(encoding))?;
         let previews = sam_exchange::project_import::preview_workspace(bytes, encoding, context())?;
         for preview in &previews { sam_exchange::require_whole_file(&preview.report.notes)?; }
         previews.into_iter().map(|preview| preview.document).collect()
-    } else if start.starts_with('<') && start.contains("schemas.microsoft.com/project") {
-        vec![sam_commands::msp_exchange::import_check(sam_exchange::msp_xml::Format::Xml, bytes, context())?.0.document]
     } else if start.starts_with('<') {
         sam_exchange::xml_import::preview_packet(bytes, context())?.into_iter().map(|preview| preview.document).collect()
     } else {
-        return Err("This is neither an XER nor an XML schedule. Export one from your planning program and try again.".into());
+        return Err("This is not an MPP, XER or XML schedule. Export one from your planning program and try again.".into());
     };
     if documents.is_empty() { return Err("The file holds no project.".into()); }
     Ok(File { documents })
@@ -154,8 +154,21 @@ mod tests {
     }
 
     #[test]
+    fn an_mpp_is_checked_like_the_xer_it_was_made_from() {
+        let mut session = Session::new(read(example()).unwrap().documents.swap_remove(0)).unwrap();
+        session.schedule().unwrap();
+        let (answer, _) = check_bytes(session.export_mpp_bytes().unwrap().0, None).unwrap();
+        let (xer, _) = check_bytes(example(), None).unwrap();
+        assert_eq!(answer["activities"], xer["activities"]);
+        assert_eq!(answer["finish"], xer["finish"]);
+        let states = |of: &Value| of["checks"].as_array().unwrap().iter().map(|check| check["state"].clone()).collect::<Vec<_>>();
+        println!("xer {:?}\nmpp {:?}", states(&xer), states(&answer));
+        assert_eq!(states(&answer).len(), 14);
+    }
+
+    #[test]
     fn a_file_that_is_no_schedule_says_so() {
-        assert!(check_bytes(b"%PDF-1.7".to_vec(), None).unwrap_err().starts_with("This is neither"));
+        assert!(check_bytes(b"%PDF-1.7".to_vec(), None).unwrap_err().starts_with("This is not an MPP"));
         assert!(check_bytes(Vec::new(), None).is_err());
         let cut = example();
         assert!(check_bytes(cut[..cut.len() / 2].to_vec(), None).is_err(), "half a file is refused, not checked");

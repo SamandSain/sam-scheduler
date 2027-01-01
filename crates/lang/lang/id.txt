@@ -6621,6 +6621,9 @@ Penugasan yang sudah memakai kurva ini tetap memiliki salinannya sendiri.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 Kurva diubah. Tinjau, lalu Commit menyimpannya; Urungkan dan Ulangi tersedia.
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+{} kurva standar diubah. Tinjau dulu; Commit akan menyimpannya, Urungkan dan Ulangi tersedia.
+
 Profile of {}
 Profil {}
 
@@ -6935,6 +6938,9 @@ Tidak ada folder data aplikasi lokal.
 
 The command line failed: {}
 Baris perintah gagal: {}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+"{}" bukan tanggal: pilih di kalender atau ketik YYYY-MM-DD HH:MM.
 
 Start On
 Mulai Pada
@@ -7832,9 +7838,6 @@ Ekspor revisi {}…
 
 Showing the newest {} of {} revisions.
 Menampilkan {} dari {} revisi terbaru.
-
-File encoding
-Pengodean file
 
 Global Data
 Data Global
@@ -11727,8 +11730,14 @@ Tipe data
 {} is not an hour from 0 to 23
 {} bukan jam dari 0 sampai 23
 
+{}: write each step as ID | Name | Weight
+{}: tulis setiap langkah sebagai ID | Nama | Bobot
+
 {}: the weight is a whole number
 {}: bobot berupa bilangan bulat
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}: tulis setiap nilai sebagai ID | Nama | Deskripsi | ID nilai induk{}
 
 Activity field {}: activity fields take no default value
 Field aktivitas {}: field aktivitas tidak menerima nilai default
@@ -12234,8 +12243,8 @@ Tampilan > Ukuran Teks memperbesar atau memperkecil seluruh antarmuka secara ber
 Importing and exporting
 Mengimpor dan mengekspor
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-File > Impor memasukkan file XER atau XML setelah menampilkan ringkasan isinya dan apa yang tidak dapat dibawa SAM. Apa pun yang tidak didukung SAM dicantumkan, tidak pernah dibuang diam-diam. File > Ekspor menulis kembali file keluar.
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+File > Impor memasukkan file MPP, XER atau XML setelah menampilkan ringkasan isinya dan apa yang tidak dapat dibawa SAM. Apa pun yang tidak didukung SAM dicantumkan, tidak pernah dibuang diam-diam. File > Ekspor menulis kembali file keluar.
 
 Online Help
 Bantuan Online
@@ -12276,8 +12285,8 @@ Layout adalah rupa sebuah jendela: kolomnya, pengelompokan dan pengurutan, filte
 Import and export dialogs
 Dialog impor dan ekspor
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-Impor membaca file XER atau XML dan lebih dulu menampilkan isinya serta apa pun yang tidak dapat dibawa SAM, yang dicantumkan, bukan dibuang. Tidak ada yang disimpan sampai Anda mengonfirmasi impor. Ekspor menulis file baru dan tidak pernah mengganti yang sudah ada.
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+Impor membaca file MPP, XER atau XML dan lebih dulu menampilkan isinya serta apa pun yang tidak dapat dibawa SAM, yang dicantumkan, bukan dibuang. Tidak ada yang disimpan sampai Anda mengonfirmasi impor. Ekspor menulis file baru dan tidak pernah mengganti yang sudah ada.
 
 Opening projects
 Membuka proyek
@@ -12717,8 +12726,8 @@ Pratinjau kurva pada penugasan menyebarkan unit Rencana dan Sisa sepanjang jam k
 Resources tab: {}
 Tab Sumber Daya: {}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-Tab Langkah: daftar periksa lokal; menyelesaikan langkah tidak mengubah progres atau jadwal aktivitas, dan langkah lokal tidak dipertukarkan dalam file XER atau XML.
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+Tab Langkah: daftar periksa lokal; menyelesaikan langkah tidak mengubah progres atau jadwal aktivitas, dan langkah lokal tidak dipertukarkan dalam file MPP, XER atau XML.
 
 Feedback tab: {}
 Tab Umpan Balik: {}
@@ -13737,6 +13746,9 @@ Edit Anda dipertahankan.
 Or merge your change with the latest revision in the window that opened.
 Atau gabungkan perubahan Anda dengan revisi terbaru di jendela yang terbuka.
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}Segarkan untuk memeriksa keadaan tersimpan sebelum mencoba lagi.{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 Balasan server tidak seperti yang diharapkan SAM. Segarkan sebelum mencoba ulang.
 
@@ -14375,6 +14387,9 @@ Tirai mengarsir rentang tanggal di Gantt chart; lampiran teks menaruh catatan pa
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 Apa yang ditampilkan setiap kotak aktivitas, dari atas ke bawah, dan jarak antarkotak. OK atau Terapkan menampilkannya; Layout > Simpan menyimpannya bersama layout.
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+{} diterapkan ke layout yang ditampilkan. Layout > Simpan menyimpannya bersama layout itu.
 
 Save Layout As
 Simpan Layout Sebagai
@@ -18425,6 +18440,15 @@ Pengaturan Cetak Windows memberi jawaban yang tidak dikenali.
 
 Windows' Print Setup returned no printer.
 Pengaturan Cetak Windows tidak memberi printer.
+
+it could not start: {}
+tidak dapat dimulai: {}
+
+its input could not be opened
+masukannya tidak dapat dibuka
+
+it did not return: {}
+tidak ada jawaban: {}
 
 The printer list is not read in this build.
 Daftar printer tidak dibaca pada build ini.
@@ -23055,11 +23079,11 @@ Tanggal Penyelesaian {} (kosong)
 Go To
 Buka
 
-Open a project, or choose an XER or XML file.
-Buka proyek, atau pilih file XER atau XML.
+Open a project, or choose an MPP, XER or XML file.
+Buka proyek, atau pilih file MPP, XER atau XML.
 
-Choose the XER or XML file of the update.
-Pilih file XER atau XML pembaruan.
+Choose the MPP, XER or XML file of the update.
+Pilih file MPP, XER atau XML pembaruan.
 
 Open the project whose baseline to use.
 Buka proyek yang baselinenya akan dipakai.
@@ -23136,8 +23160,8 @@ Disisipkan ke: pembaruan terakhir sebelum kejadian
 The open project (none is open)
 Proyek terbuka (tidak ada yang terbuka)
 
-An XER or XML file of the update (read only)
-File XER atau XML pembaruan (hanya baca)
+An MPP, XER or XML file of the update (read only)
+File MPP, XER atau XML pembaruan (hanya baca)
 
 Update file
 File pembaruan
@@ -23978,6 +24002,9 @@ Hanya browser ini yang menyimpan proyek Anda.
 
 This is a sample schedule. Your own file stays on your computer.
 Ini jadwal contoh. File Anda sendiri tetap di komputer Anda.
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+{} sudah diunduh. Pasang SAM gratis dari halaman yang terbuka, lalu buka file dengan File > Impor.
 
 Your project could not be downloaded: {}
 Proyek Anda tidak dapat diunduh: {}
@@ -25068,6 +25095,9 @@ Perhitungan
 Step 3 of 3 · How each update is calculated and how each window is split
 Langkah 3 dari 3 · Cara setiap pembaruan dihitung dan cara setiap window dipisahkan
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+Window Analysis tersimpan bernama "{}" sudah ada, jadi tidak ada yang diganti. Jalankan lagi analisis dengan nama lain, atau buka yang itu untuk menjalankannya lagi
+
 {}: the analysis is ready and kept in this browser.
 {}: analisis siap dan disimpan di browser ini.
 
@@ -25092,11 +25122,11 @@ Tidak dipakai
 File's finish
 Selesai milik file
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-Belum ada pembaruan. Tambahkan dua pembaruan jadwal atau lebih dari proyek yang sama: file XER atau XML, atau revisi tersimpan proyek di ruang kerja ini. Setiap pasangan pembaruan yang berurutan menurut waktu menjadi satu window.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+Belum ada pembaruan. Tambahkan dua pembaruan jadwal atau lebih dari proyek yang sama: file MPP, XER atau XML, atau revisi tersimpan proyek di ruang kerja ini. Setiap pasangan pembaruan yang berurutan menurut waktu menjadi satu window.
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-Belum ada pembaruan. Tambahkan dua pembaruan jadwal atau lebih dari proyek yang sama: file XER atau XML (contoh ada di File > Contoh), atau proyek terbuka dalam keadaan sekarang. Setiap pasangan pembaruan yang berurutan menurut waktu menjadi satu window.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+Belum ada pembaruan. Tambahkan dua pembaruan jadwal atau lebih dari proyek yang sama: file MPP, XER atau XML (contoh ada di File > Contoh), atau proyek terbuka dalam keadaan sekarang. Setiap pasangan pembaruan yang berurutan menurut waktu menjadi satu window.
 
 Add &Files...
 Tambah &File...
@@ -25149,8 +25179,8 @@ window
 Next stays off until two updates are listed.
 Berikutnya tetap nonaktif sampai dua pembaruan dicantumkan.
 
-Add a schedule update (XER or XML)
-Tambah pembaruan jadwal (XER atau XML)
+Add a schedule update (MPP, XER or XML)
+Tambah pembaruan jadwal (MPP, XER atau XML)
 
 Between each pair of updates next to each other in time ({})
 Antara setiap pasangan pembaruan yang berurutan menurut waktu ({})
@@ -25412,6 +25442,9 @@ Ruang kerja terbaru
 
 No workspaces opened yet.
 Belum ada ruang kerja yang dibuka.
+
+File encoding
+Pengodean file
 
 SAM reads {} in this file.
 SAM membaca {} dalam file ini.
@@ -25706,6 +25739,9 @@ Kalender aktivitas tidak tersedia. Tidak ada yang diubah.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 Aktivitas belum memiliki tanggal terhitung; jalankan Jadwalkan dahulu. Tidak ada yang diubah.
+
+{}. Nothing was changed.
+{}. Tidak ada yang diubah.
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 Mulai aktivitas yang sudah dimulai adalah mulai aktualnya; seret ujung kanannya untuk mengubah sisa pekerjaan. Tidak ada yang diubah.
@@ -26691,8 +26727,8 @@ Perusahaan Anda ada di File > Buka Proyek di sana, di samping proyek-proyek komp
 Check your schedule
 Periksa jadwal Anda
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-Letakkan file XER atau XML untuk melihat 14 pemeriksaan standar, apa yang perlu diperbaiki dulu, dan laporan yang siap dicetak.
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Letakkan file MPP, XER atau XML untuk melihat 14 pemeriksaan standar, apa yang perlu diperbaiki dulu, dan laporan yang siap dicetak.
 
 Drop your file here
 Letakkan file Anda di sini
@@ -26700,8 +26736,8 @@ Letakkan file Anda di sini
 Choose a File
 Pilih File
 
-XER, or XML from a planning program
-XER, atau XML dari program perencanaan
+MPP, XER, or XML from a planning program
+MPP, XER, atau XML dari program perencanaan
 
 It stays on your computer. Nothing is uploaded.
 File tetap di komputer Anda. Tidak ada yang diunggah.
@@ -26769,8 +26805,8 @@ Cara memperbaikinya
 Try the example
 Coba contohnya
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-Ini bukan jadwal XER maupun XML. Ekspor dari program perencanaan Anda, lalu coba lagi.
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+Ini bukan jadwal MPP, XER, atau XML. Ekspor dari program perencanaan Anda, lalu coba lagi.
 
 The file holds no project.
 File ini tidak berisi proyek.
@@ -27162,6 +27198,12 @@ Tanggal diidentifikasi
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 Terapkan Aktual tidak memajukan milestone kecuali disetel ke Hitung Aktual Otomatis (sumber membiarkannya Belum Dimulai; Perbarui Progres menyelesaikan milestone yang jatuh tempo). Terapkan Aktual mengatur progres dari tanggal hasil perhitungan terakhir sampai Data Date baru: aktivitas yang jatuh tempo sebelumnya akan Dimulai (atau Dimajukan, jika sudah dimulai) dengan waktu kerja yang tersisa setelah tanggal itu sebagai Sisa Durasi, atau Selesai pada tanggal selesai rencananya; jam penugasan berpindah dari sisa ke aktual dengan porsi yang sama, dan pengeluaran diakrual menurut tipe akrualnya (seluruhnya di awal, tidak sama sekali sampai selesai, atau porsi yang sama jika merata). Ia tidak membaca timesheet, biaya, atau unit menurut persen, membiarkan aktivitas Level of Effort dan Ringkasan WBS ditangani Jadwalkan sesudahnya (pada aturan sumber, Jadwalkan mengatur progres, tanggal, dan durasi ringkasannya dari tautan dan anggotanya; aturan milik SAM tidak menghitungnya, sehingga dilewati), melewati aktivitas Resource Dependent, dan menolak (dengan menyebut aktivitasnya, tanpa menulis apa pun) semua yang ditolak oleh jalur progres.
 
+its actual and remaining cost use different currencies
+biaya aktual dan biaya sisanya memakai mata uang berbeda
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+biaya sisa {} dari pengeluaran {} tidak terbagi tepat menurut pekerjaan yang selesai (lebih dari 12 desimal)
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 Tanggal {} tidak valid; gunakan YYYY-MM-DD HH:MM
 
@@ -27171,11 +27213,32 @@ Tanggal harus memakai YYYY-MM-DD HH:MM pada tahun 1900..2200
 Invalid work interval time
 Waktu interval kerja tidak valid
 
+shifts that differ by weekday need the source calculation rules
+shift yang berbeda menurut hari memerlukan aturan perhitungan sumber
+
+an unrecognized calendar exception is retained
+pengecualian kalender yang tidak dikenal tetap disimpan
+
+a calendar exception date is invalid
+tanggal pengecualian kalender tidak valid
+
+the span exceeds the calculation horizon
+rentang melampaui horizon perhitungan
+
+calendar date overflow
+tanggal kalender di luar batas
+
+the working time holds part of an hour
+waktu kerja memuat sebagian jam
+
 {} has more digits than Apply Actuals splits exactly (30)
 {} memiliki lebih banyak digit daripada yang dapat dibagi Terapkan Aktual secara eksak (30)
 
 {} is not unsigned decimal hours
 {} bukan jam desimal tak bertanda
+
+its calendar {} is unknown
+kalendernya {} tidak dikenal
 
 Activity {}: {}
 Aktivitas {}: {}
@@ -27207,11 +27270,38 @@ Resource Dependent: masukkan unit aktual dan sisa penugasannya dengan progres pe
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 Resource Dependent: tanggalnya mengikuti penugasannya; Terapkan Aktual tidak memajukannya
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+aktivitas ini, atau hubungan dan kalender di sekitarnya, berubah sejak impor, jadi tanggal dari file yang diimpor tidak lagi menggambarkannya; jadwalkan proyek terlebih dahulu (Jadwalkan, F9).
+
+it has no calculated dates; Schedule the project again.
+tidak ada tanggal hasil perhitungan; jadwalkan proyek lagi.
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 Milestone: Terapkan Aktual tidak memajukannya kecuali disetel ke Hitung Aktual Otomatis (Perbarui Progres menyelesaikan milestone yang jatuh tempo)
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 Milestone direncanakan sebelum Data Date: Perbarui Progres mencakup periode sejak Data Date dan membiarkannya Belum Dimulai
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+ini milestone, dan progres milestone hanya diisi dengan aturan sumber (aturan SAM sendiri menolaknya). Pindahkan proyek ke aturan sumber atau pilih Data Date yang lebih awal.
+
+its Remaining Duration is not whole hours.
+Sisa Durasinya bukan jam utuh.
+
+its Original Duration is not whole hours.
+Durasi Awalnya bukan jam utuh.
+
+its remaining working time after the Data Date cannot be counted ({}).
+sisa waktu kerjanya setelah Data Date tidak dapat dihitung ({}).
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+sisa waktu kerjanya setelah Data Date adalah {} menit, bukan jam utuh; isi progresnya secara manual.
+
+its remaining duration is out of range.
+sisa durasinya di luar batas.
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+sisa waktu kerjanya setelah Data Date adalah {} jam sedangkan yang tersisa {}; tanggal hasil perhitungan tidak cocok dengan kalendernya.
 
 Activity {} is unknown
 Aktivitas {} tidak dikenal
@@ -27231,6 +27321,9 @@ Preferensi meminta untuk bertanya: pilih harga/unit sumber daya atau peran.
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 Preferensi meminta untuk bertanya: pilih Unit/Waktu dan faktor lembur dari penugasan saat ini atau dari sumber daya baru.
 
+"{}" is not an unsigned decimal
+"{}" bukan desimal tanpa tanda
+
 The activity has no recognized Duration Type
 Aktivitas tidak memiliki Tipe Durasi yang dikenali
 
@@ -27239,6 +27332,12 @@ Menghitung ulang penugasan yang ada memerlukan aktivitas Belum Dimulai; gunakan 
 
 Duration holds part of an hour; recalculation needs whole hours
 Durasi mengandung bagian dari satu jam; penghitungan ulang memerlukan jam penuh
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}: Unit {} per Durasi {} jam tidak menghasilkan Unit/Waktu yang tepat; SAM tidak pernah membulatkannya
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}: Unit/Waktu {} x Durasi {} jam tidak menghasilkan nilai Unit yang tepat; SAM tidak pernah membulatkannya
 
 Resource is not assigned to this activity
 Sumber daya tidak ditugaskan ke aktivitas ini
@@ -29088,6 +29187,9 @@ Baseline bernama {} sudah ada; ganti nama atau hapus sebelum mengimpor
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 Baseline yang diimpor akan melebihi batas aman payload ruang kerja 16 MiB; tidak ada perubahan yang disiapkan
 
+with them the project would be larger than SAM keeps
+dengan itu proyek akan lebih besar daripada yang disimpan SAM
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 Proyek ini tidak memuat baseline tersimpan dengan ID {}. `workspace baselines DB ID` mencantumkannya.
 
@@ -29162,6 +29264,9 @@ ID snapshot baseline {} tidak dikenal: proyek ini tidak memiliki baseline dengan
 
 {}: the archive cannot be opened ({}).
 {}: arsip tidak dapat dibuka ({}).
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}: arsip berisi lebih dari {} file. Ekstrak dan pilih foldernya.
 
 {}: the archive cannot be read ({}).
 {}: arsip tidak dapat dibaca ({}).
@@ -30852,6 +30957,15 @@ Kondisi aturan menyebut WBS tidak dikenal {}
 WBS hierarchy exceeds 128 levels
 Hierarki WBS melebihi 128 tingkat
 
+the field has no value to add to or subtract from
+kolom tidak memiliki nilai untuk ditambah atau dikurangi
+
+the field value is not numeric
+nilai kolom bukan angka
+
+the value is not numeric
+nilai bukan angka
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {} di luar rentang field; tidak ada yang diubah
 
@@ -30876,6 +30990,15 @@ Ekspresi {} menghasilkan nilai kosong; gunakan clear untuk field opsional
 Expression {} gives empty text; use clear for optional fields
 Ekspresi {} menghasilkan teks kosong; gunakan clear untuk field opsional
 
+the field has no value to change
+kolom tidak memiliki nilai untuk diubah
+
+subtracting {} from {} would make it negative
+mengurangkan {} dari {} akan membuatnya negatif
+
+subtracting {} h from {} h would make the original duration negative
+mengurangkan {} jam dari {} jam akan membuat durasi awal negatif
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {} j {} {} bukan jumlah menit yang bulat; tidak ada yang diubah
 
@@ -30888,6 +31011,12 @@ Aktivitas {} penugasan {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 Aktivitas {} penugasan {}: sumber dayanya diberi harga dengan tarif bertanggal atau shift yang tarifnya berbeda, sehingga SAM tidak dapat menyatakan Biaya Dianggarkannya dari satu harga; tidak ada yang diubah.
 
+choose the resource the Then row assigns
+pilih sumber daya yang ditugaskan oleh baris Maka
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+tidak ada peran; ID Sumber Daya mengubah sumber daya dari penugasan yang terikat peran (tambahkan syarat ID Peran)
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {} sudah ditugaskan ke aktivitas ini; file sumber dapat menyimpan penugasan kedua untuk sumber daya yang sama dan SAM hanya menyimpan satu, jadi tidak ada yang diubah
 
@@ -30896,6 +31025,9 @@ Pengeluaran {} menyebut aktivitas tidak dikenal {}
 
 Expense {}: {}
 Pengeluaran {}: {}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+tidak ada constraint tanggal yang dapat diubah; Perubahan Global mengubah tanggal constraint yang sudah ada
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {} bukan ID Aktivitas (1-40 huruf ASCII, angka, titik, garis bawah, atau tanda hubung)
@@ -31214,6 +31346,9 @@ Layout memakai {} "{}", yang tidak dimiliki proyek ini. Pilih yang ada di proyek
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 Field aktivitas "{}" dibandingkan sebagai {} di proyek ini, bukan {}. Buat ulang kolom atau aturan dari field itu.
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} kolom "{}" dibandingkan sebagai {} di proyek ini, bukan {}. Buat ulang kolom atau aturan dari kolom itu.
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 Layout mengelompokkan menurut kode aktivitas "{}", yang tidak dimiliki proyek ini. Pilih kode yang ada di proyek.
@@ -31853,6 +31988,9 @@ Refleksi memerlukan record pengeluaran yang dikenali: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler belum dapat menyalin pekerjaan tersimpan yang ada di folder di samping {} ke ruang kerja ({e}). File lama tidak diubah.
+
+{} "{}" is not readable ({}).
+{} "{}" tidak dapat dibaca ({}).
 
 The record
 Record
@@ -33141,6 +33279,9 @@ Kunci nilai kode tidak valid
 The calendar record cannot be merged: {}
 Record kalender tidak dapat digabungkan: {}
 
+activity field type {} cannot be merged
+jenis kolom aktivitas {} tidak dapat digabungkan
+
 The field value cannot be merged: {}
 Nilai field tidak dapat digabungkan: {}
 
@@ -33288,6 +33429,15 @@ Proyek ini tidak memiliki refleksi untuk dibuang
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Dengan refleksi ini proyek akan menjadi {} byte, melebihi batas penyimpanan 16 MiB ({} byte). Tidak ada yang ditulis
 
+a record with more than one constraint cannot be merged
+catatan dengan lebih dari satu constraint tidak dapat digabungkan
+
+a retained constraint record cannot be merged
+catatan constraint yang disimpan tidak dapat digabungkan
+
+constraint kind {} cannot be merged
+jenis constraint {} tidak dapat digabungkan
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 Kode WBS {} sudah ada di proyek ini; satu kode WBS menamai satu elemen. Tidak ada yang diubah.
 
@@ -33401,6 +33551,9 @@ Aktivitas {} sudah meminta {}; tidak ada yang diubah.
 
 Activity {} already has {} filled; nothing was changed.
 Aktivitas {} sudah memiliki {} yang terisi; tidak ada yang diubah.
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{} mengisi {} pada {} tetapi tidak memiliki {}. Tambahkan dulu peran itu ke sumber daya; tidak ada yang diubah.
 
 Activity {} has no request or filled link for {}.
 Aktivitas {} tidak memiliki permintaan atau tautan terisi untuk {}.
@@ -34524,6 +34677,24 @@ Selesai bergeser dengan 600 hari pada jalur
 The test could not run: {}.
 Tes tidak dapat dijalankan: {}.
 
+nothing on the longest path is unfinished
+tidak ada yang belum selesai di jalur terpanjang
+
+600 working days are too long to add to this activity's duration
+600 hari kerja terlalu panjang untuk ditambahkan ke durasi aktivitas ini
+
+the tested activity is missing
+aktivitas yang diuji tidak ada
+
+the copy could not be calculated ({})
+salinan tidak dapat dihitung ({})
+
+the copy produced no calculation
+salinan tidak menghasilkan perhitungan
+
+the copy has no finish date
+salinan tidak memiliki tanggal selesai
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 Pada sebuah salinan, SAM menambahkan {} hari kerja ke {}, aktivitas pertama yang belum selesai dari pekerjaan yang menuju {}, tempat jalur terpanjang dimulai, lalu menghitung ulang.
 
@@ -35364,6 +35535,9 @@ Layout bernama "{}" sudah ada di sini. Pilih nama lain.
 Copy a layout to another scope or give the copy another name.
 Salin layout ke lingkup lain atau beri salinan nama lain.
 
+{} can hold at most {} layouts. Delete one first.
+{} paling banyak memuat {} layout. Hapus satu dulu.
+
 Columns: {}
 Kolom: {}
 
@@ -35469,6 +35643,12 @@ Beri nama record dengan 1 sampai 256 karakter dan tanpa karakter kontrol, tersem
 {} must be a JSON object. Nothing was saved.
 {} harus berupa objek JSON. Tidak ada yang disimpan.
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{} adalah {}; {} menyimpan paling banyak {}. Tidak ada yang disimpan.
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{} disimpan oleh SAM Scheduler yang lebih baru (versi {}); yang ini membaca versi {}. Perbarui SAM Scheduler untuk membukanya. Tidak ada yang diubah.
+
 Someone else changed this since you opened it
 Orang lain mengubah ini sejak Anda membukanya
 
@@ -35489,6 +35669,9 @@ Mengubah {} "{}" ({}), sekarang revisi {}.
 
 Removed {} "{}" ({}).
 Menghapus {} "{}" ({}).
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+{} "{}" di proyek bersama tidak dapat dibaca oleh SAM Scheduler ini ({}).
 
 The records are busy.
 Record sedang sibuk.
@@ -35724,11 +35907,20 @@ Nama paket {} tidak dapat dipakai: {} Tidak ada yang ditulis.
 XER version {} is not one of the supported export versions ({}).
 XER versi {} bukan salah satu versi ekspor yang didukung ({}).
 
+"{}" is not a file name for a layout PDF.
+"{}" bukan nama file untuk PDF layout.
+
 Two layouts would be saved as {}. Name them differently.
 Dua layout akan disimpan sebagai {}. Beri nama berbeda.
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {} adalah file, bukan folder. Pilih folder untuk paket. Tidak ada yang dibuat.
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+"{}" bukan nama folder yang diterima Windows: berisi salah satu dari < > : " | ? *. Pilih folder lain. Tidak ada yang dibuat.
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+"{}" adalah nama yang dicadangkan Windows untuk perangkat, jadi tidak bisa menjadi folder. Pilih folder lain. Tidak ada yang dibuat.
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 Dua file dalam paket akan disimpan sebagai {}. Beri nama layout atau paket secara berbeda.
@@ -36404,6 +36596,12 @@ Revisi {} dari {} tidak ada di ruang kerja ini.
 
 Revision {} of {} is not what the analysis read.
 Revisi {} dari {} bukan yang dibaca analisis.
+
+"{}" is not a saved Time Impact Analysis.
+"{}" bukan Time Impact Analysis tersimpan.
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+"{}" disimpan oleh SAM Scheduler yang lebih baru (versi {}). Perbarui SAM Scheduler untuk membukanya; tidak ada yang diubah.
 
 There is no saved analysis named "{}".
 Tidak ada analisis tersimpan bernama "{}".
@@ -37314,8 +37512,8 @@ Sumber tidak memiliki tanggal sendiri untuk dipakai sebagaimana adanya
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 Pembaruan memiliki ID proyek berbeda ({}); dibaca sebagai satu proyek karena pembaruan berurutan berbagi setidaknya separuh aktivitasnya.
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-Window analysis memerlukan setidaknya dua pembaruan. Tambahkan file jadwal (XER atau XML) atau revisi ruang kerja untuk dibandingkan.
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+Window analysis memerlukan setidaknya dua pembaruan. Tambahkan file jadwal (MPP, XER atau XML) atau revisi ruang kerja untuk dibandingkan.
 
 An update left out of the analysis needs a reason.
 Pembaruan yang tidak disertakan dalam analisis memerlukan alasan.
@@ -37325,6 +37523,9 @@ Nama pembaruan
 
 The reason an update is left out
 Alasan pembaruan tidak disertakan
+
+{} update(s) could not be read:\n{}
+{} pembaruan tidak dapat dibaca:\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 {} file tidak dapat dipakai: {}. Hapus, atau tambahkan pembaruan proyek yang sama pada data date lain.
@@ -37436,6 +37637,9 @@ Beri nama analisis dengan 1 sampai 80 huruf, angka, spasi, tanda hubung, garis b
 
 Window Analyses are saved in your own workspace, not on the shared server.
 Window Analysis disimpan di ruang kerja Anda sendiri, bukan di server bersama.
+
+"{}" is not a saved Window Analysis.
+"{}" bukan Window Analysis tersimpan.
 
 There is no saved Window Analysis named "{}".
 Tidak ada Window Analysis tersimpan bernama "{}".
@@ -37971,6 +38175,9 @@ ID akun biaya
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 Masukkan ID Proyek 1 sampai {} karakter tanpa spasi di awal/akhir, seperti diatur di Preferensi Admin, Panjang ID. Tidak ada yang disimpan.
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {} memiliki {} karakter; Preferensi Admin, Panjang ID mengizinkan {} (paling banyak {} karakter). Tidak ada yang disimpan.
+
 List at most {} source test databases.
 Cantumkan paling banyak {} database tes sumber.
 
@@ -38018,6 +38225,9 @@ Jumlah maksimum baseline yang disalin bersama proyek tidak boleh melebihi jumlah
 
 Hours per day, week, month and year must not shrink from one period to the next.
 Jam per hari, minggu, bulan, dan tahun tidak boleh mengecil dari satu periode ke periode berikutnya.
+
+{} abbreviation "{}" is already used by another time period.
+Singkatan {} "{}" sudah dipakai oleh periode waktu lain.
 
 Select at least one summarization period: by calendar or by financial period.
 Pilih setidaknya satu periode peringkasan: menurut kalender atau menurut periode keuangan.
@@ -38579,6 +38789,15 @@ Verifikasi / Validasi
 
 WBS Description
 Deskripsi WBS
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{} "{}" memerlukan 1 sampai {} byte, tanpa spasi di awal atau akhir dan tanpa karakter kontrol.
+
+{} "{}" is listed twice (ignoring case).
+{} "{}" tercantum dua kali (tanpa membedakan huruf besar).
+
+{} lists more than {} rows.
+{} memuat lebih dari {} baris.
 
 {}: change the order of the rows.
 {}: ubah urutan barisnya.
@@ -39468,6 +39687,9 @@ Jumlah perubahan anggaran tidak boleh nol
 Budget arithmetic supports nine fractional places
 Aritmetika anggaran mendukung sembilan tempat pecahan
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{} berisi 1-{} byte UTF-8 tanpa karakter kontrol bila diisi
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 Sebaran anggaran merujuk ke periode keuangan tidak dikenal {}; kosongkan sebaran sebelum menghapus
 
@@ -39716,6 +39938,9 @@ Nilai identitas tidak boleh memiliki spasi di awal/akhir
 
 Expression assignments require an expression
 Penugasan ekspresi memerlukan ekspresi
+
+{} accepts at most {} statements
+{} menerima paling banyak {} pernyataan
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 ID perubahan global memerlukan 1-40 huruf ASCII, angka, titik, garis bawah, atau tanda hubung
@@ -40182,8 +40407,14 @@ Sebuah layout menampilkan paling banyak {} kolom kode aktivitas dan field.
 {} is shown twice; each code or field is one column.
 {} ditampilkan dua kali; tiap kode atau field adalah satu kolom.
 
+{} cannot be filtered with "{}". Offered: {}.
+{} tidak dapat difilter dengan "{}". Pilihan: {}.
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 Hanya "berada di antara" dan "tidak berada di antara" yang menerima nilai tinggi; hapus dari {} {}.
+
+"{}" on {} takes no value.
+"{}" pada {} tidak memakai nilai.
 
 Give a value for {} {}.
 Berikan nilai untuk {} {}.
@@ -40350,6 +40581,9 @@ Sebuah layout menyimpan paling banyak {} tingkat pita.
 {} has a width but is not a column of this layout.
 {} memiliki lebar tetapi bukan kolom layout ini.
 
+{} width must be between {} and {}.
+Lebar {} harus antara {} dan {}.
+
 Freeze fewer columns than the layout shows, so some can scroll.
 Bekukan lebih sedikit kolom daripada yang ditampilkan layout, agar sebagian dapat digulir.
 
@@ -40382,6 +40616,12 @@ Pilih Ya atau Tidak untuk {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {} memerlukan jam tidak negatif, seperti 7.5 atau 22/3.
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{} membandingkan menit utuh: berikan jam sebagai angka seperti 8 atau 7.5 (jumlah menit utuh, paling banyak enam desimal); "{}" bukan itu.
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{} membandingkan tanggal sampai menit: berikan YYYY-MM-DD atau YYYY-MM-DD HH:MM; "{}" bukan tanggal yang valid.
 
 The highlight colour "{}" is not #RRGGBB.
 Warna sorotan "{}" bukan #RRGGBB.
@@ -41925,6 +42165,9 @@ Tanpa grup
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 Grup laporan adalah sampai 4 nama yang digabung dengan "{}", masing-masing 1 sampai 40 byte tanpa spasi di awal/akhir, garis miring, atau karakter kontrol (seluruhnya {} byte).
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+"{}" adalah cara daftar menampilkan laporan tanpa grup; kosongkan saja grupnya.
+
 A report needs a title without outer whitespace.
 Laporan memerlukan judul tanpa spasi di awal/akhir.
 
@@ -42231,11 +42474,26 @@ Sedang
 Very High
 Sangat Tinggi
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{} "{}" memerlukan 1 sampai 64 byte, tanpa spasi di awal atau akhir dan tanpa karakter kontrol
+
+{} level "{}" holds an amount of the other axis
+{} tingkat "{}" berisi jumlah dari sumbu yang lain
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} tingkat "{}": {} harus berupa jumlah nonnegatif dengan paling banyak 2 desimal
+
 Probability level "{}": the percent must be from 0.01 to 100
 Tingkat probabilitas "{}": persen harus dari 0,01 sampai 100
 
 {} levels need between 2 and 9 entries
 Tingkat {} memerlukan antara 2 dan 9 entri
+
+{} level "{}" is listed twice (ignoring case)
+{} tingkat "{}" tercantum dua kali (tanpa membedakan huruf besar)
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+Nilai tingkat {} berkisar dari 1 sampai 100 dan naik ke bawah daftar; periksa "{}"
 
 The score bands need between 1 and 8 entries
 Rentang skor memerlukan antara 1 dan 8 entri
@@ -43281,20 +43539,38 @@ Faktor konversi satuan waktu harus positif.
 The value is too large to show.
 Nilai terlalu besar untuk ditampilkan.
 
+"{}" is not an exact number of hours.
+"{}" bukan jumlah jam yang tepat.
+
 Enter units, such as 8h or 1d.
 Masukkan unit, seperti 8h atau 1d.
 
 Units cannot be negative.
 Unit tidak boleh negatif.
 
+"{}" is not units: type a number, then a unit such as h or d.
+"{}" bukan unit: ketik angka, lalu satuan seperti h atau d.
+
+"{}" is not a time unit. Use {}.
+"{}" bukan satuan waktu. Gunakan {}.
+
+"{}" has too many digits.
+"{}" memiliki terlalu banyak digit.
+
 The units are too large.
 Unit terlalu besar.
+
+"{}" is not an exact number of hours; type it in hours.
+"{}" bukan jumlah jam yang tepat; ketik dalam jam.
 
 A duration cannot be negative.
 Durasi tidak boleh negatif.
 
 Enter a duration, such as 5d or 40h.
 Masukkan durasi, seperti 5d atau 40h.
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+"{}" bukan durasi: ketik angka, lalu satuan seperti d atau h.
 
 The duration has too many digits.
 Durasi memiliki terlalu banyak digit.
@@ -43310,6 +43586,9 @@ Durasi terlalu besar.
 
 The date or time is out of range.
 Tanggal atau waktu di luar rentang.
+
+"{}" is not an exact decimal amount.
+"{}" bukan jumlah desimal yang tepat.
 
 The WBS hierarchy contains a cycle
 Hierarki WBS memuat siklus
@@ -44751,6 +45030,9 @@ Berikan tepat satu tarif tetap eksplisit untuk setiap penugasan aktivitas terpil
 Unknown assignment Resource ID
 ID Sumber Daya penugasan tidak dikenal
 
+{} exceeds the {}-day preview horizon from Data Date
+{} melampaui horizon pratinjau {} hari dari Data Date
+
 Missing explicit fixed rate
 Tarif tetap eksplisit tidak ada
 
@@ -44927,6 +45209,9 @@ Penjadwalan peer tertutup memerlukan hubungan yang disimpan
 
 An extra assignment names an unknown activity
 Penugasan tambahan menyebut aktivitas tidak dikenal
+
+its activity calendar does not resolve
+kalender aktivitasnya tidak ditemukan
 
 Invalid derived schedule amount
 Jumlah jadwal turunan tidak valid

@@ -167,7 +167,7 @@ pub(crate) static CALENDARS_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's calendars through the reviewed calendar route: add, update, copy or delete a calendar, change the week and conversion factors, assign a calendar to an activity or a resource (the changes `workspace preview-calendars` takes).",
     schema: || object(json!({
-        "changes": changes_schema("The calendar changes: add_calendar, calendar_update, copy_calendar, copy_project_calendar, weekly_calendar, delete_calendar, assign_activity_calendar, assign_resource_calendar, calendar_conversions or assigned_calendar_conversions."),
+        "changes": changes_schema::<sam_commands::calendars::Request>("The calendar changes: add_calendar, calendar_update, copy_calendar, copy_project_calendar, weekly_calendar, delete_calendar, assign_activity_calendar, assign_resource_calendar, calendar_conversions or assigned_calendar_conversions. A calendar looks as calendars.list shows it: weekday 1 is Monday, work_intervals are [[\"08:00\", \"12:00\"], ...], and a day of its own is an exception {\"kind\": \"sam_dated_override_v1\", \"date\": \"2026-11-26\", \"work_intervals\": []} (empty: no work)."),
         "schedule": boolean("Schedule the project in the same step (default false; a calendar change schedules automatically when the project's settings say so)."),
     }), &["changes"]),
     example: || json!({"changes": [{"command": "assign_activity_calendar", "activity_id": "A1010", "calendar_id": "STD"}]}),

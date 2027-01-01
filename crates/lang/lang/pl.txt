@@ -6621,6 +6621,9 @@ Przydziały, które już używają tej krzywej, zachowują jej własną kopię.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 Zmieniono krzywą. Sprawdź ją, a następnie zapisz poleceniem Zatwierdź; dostępne są polecenia Cofnij i Ponów.
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+Zmieniono standardowe krzywe: {}. Sprawdź je; Zatwierdź je zapisuje, dostępne są polecenia Cofnij i Ponów.
+
 Profile of {}
 Profil: {}
 
@@ -6935,6 +6938,9 @@ Brak folderu lokalnych danych aplikacji.
 
 The command line failed: {}
 Polecenie nie powiodło się: {}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+„{}” to nie data: wybierz ją w kalendarzu albo wpisz RRRR-MM-DD GG:MM.
 
 Start On
 Rozpoczęcie w dniu
@@ -7832,9 +7838,6 @@ Eksportuj rewizję {}…
 
 Showing the newest {} of {} revisions.
 Wyświetlane najnowsze rewizje: {} z {}.
-
-File encoding
-Kodowanie pliku
 
 Global Data
 Dane globalne
@@ -11727,8 +11730,14 @@ od 1 do 255 znaków
 {} is not an hour from 0 to 23
 {} nie jest godziną od 0 do 23
 
+{}: write each step as ID | Name | Weight
+{}: zapisz każdy krok jako ID | Nazwa | Waga
+
 {}: the weight is a whole number
 {}: waga musi być liczbą całkowitą
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}: zapisz każdą wartość jako ID | Nazwa | Opis | ID wartości nadrzędnej{}
 
 Activity field {}: activity fields take no default value
 Pole zadania {}: pola zadań nie mają wartości domyślnej
@@ -12234,8 +12243,8 @@ Widok > Rozmiar tekstu powiększa lub zmniejsza cały interfejs skokowo od 75% d
 Importing and exporting
 Import i eksport
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-Plik > Importuj wczytuje plik XER lub XML po wyświetleniu podsumowania jego zawartości i tego, czego SAM nie może przenieść. Wszystko, czego SAM nie obsługuje, jest wymieniane, nigdy pomijane po cichu. Plik > Eksportuj zapisuje plik z powrotem.
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+Plik > Importuj wczytuje plik MPP, XER lub XML po wyświetleniu podsumowania jego zawartości i tego, czego SAM nie może przenieść. Wszystko, czego SAM nie obsługuje, jest wymieniane, nigdy pomijane po cichu. Plik > Eksportuj zapisuje plik z powrotem.
 
 Online Help
 Pomoc online
@@ -12276,8 +12285,8 @@ Układ określa wygląd okna: jego kolumny, grupowanie i sortowanie, filtry, pas
 Import and export dialogs
 Okna importu i eksportu
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-Import odczytuje plik XER lub XML i najpierw pokazuje jego zawartość oraz to, czego SAM nie może przenieść; jest to wymieniane, a nie pomijane. Nic nie jest zapisywane, dopóki nie potwierdzisz importu. Eksport zapisuje nowy plik i nigdy nie zastępuje istniejącego.
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+Import odczytuje plik MPP, XER lub XML i najpierw pokazuje jego zawartość oraz to, czego SAM nie może przenieść; jest to wymieniane, a nie pomijane. Nic nie jest zapisywane, dopóki nie potwierdzisz importu. Eksport zapisuje nowy plik i nigdy nie zastępuje istniejącego.
 
 Opening projects
 Otwieranie projektów
@@ -12717,8 +12726,8 @@ Podgląd krzywej na przydziale rozkłada jednostki planowane i pozostałe na god
 Resources tab: {}
 Karta Zasoby: {}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-Karta Kroki: lokalna lista kontrolna; ukończenie kroku nie zmienia postępu ani harmonogramu zadania, a lokalne kroki nie są wymieniane w plikach XER ani XML.
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+Karta Kroki: lokalna lista kontrolna; ukończenie kroku nie zmienia postępu ani harmonogramu zadania, a lokalne kroki nie są wymieniane w plikach MPP, XER ani XML.
 
 Feedback tab: {}
 Karta Informacje zwrotne: {}
@@ -13737,6 +13746,9 @@ Twoja edycja została zachowana.
 Or merge your change with the latest revision in the window that opened.
 Albo scal swoją zmianę z najnowszą rewizją w otwartym oknie.
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}Odśwież, aby sprawdzić zapisany stan, zanim spróbujesz ponownie.{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 Odpowiedź serwera była niezgodna z oczekiwaniem SAM. Przed ponowną próbą odśwież.
 
@@ -14375,6 +14387,9 @@ Kurtyny zacieniają zakres dat na wykresie Gantta; załączniki tekstowe umieszc
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 Co pokazuje każde pole zadania, od góry do dołu, i jak daleko od siebie są pola. OK lub Zastosuj to pokazuje; Układ > Zapisz zachowuje to w układzie.
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+Zastosowano {} do pokazanego układu. Układ > Zapisz zachowuje to razem z nim.
 
 Save Layout As
 Zapisz układ jako
@@ -18425,6 +18440,15 @@ Ustawienia drukarki systemu Windows zwróciły nierozpoznaną odpowiedź.
 
 Windows' Print Setup returned no printer.
 Ustawienia drukarki systemu Windows nie zwróciły drukarki.
+
+it could not start: {}
+nie udało się uruchomić: {}
+
+its input could not be opened
+nie udało się otworzyć jego wejścia
+
+it did not return: {}
+nie odpowiedział: {}
 
 The printer list is not read in this build.
 Ta wersja nie odczytuje listy drukarek.
@@ -23055,11 +23079,11 @@ Data rozwiązania {} (puste)
 Go To
 Przejdź do
 
-Open a project, or choose an XER or XML file.
-Otwórz projekt albo wybierz plik XER lub XML.
+Open a project, or choose an MPP, XER or XML file.
+Otwórz projekt albo wybierz plik MPP, XER lub XML.
 
-Choose the XER or XML file of the update.
-Wybierz plik XER lub XML aktualizacji.
+Choose the MPP, XER or XML file of the update.
+Wybierz plik MPP, XER lub XML aktualizacji.
 
 Open the project whose baseline to use.
 Otwórz projekt, którego planu bazowego użyć.
@@ -23136,8 +23160,8 @@ Wstawiony do: ostatniej aktualizacji przed zdarzeniem
 The open project (none is open)
 Otwarty projekt (żaden nie jest otwarty)
 
-An XER or XML file of the update (read only)
-Plik XER lub XML aktualizacji (tylko do odczytu)
+An MPP, XER or XML file of the update (read only)
+Plik MPP, XER lub XML aktualizacji (tylko do odczytu)
 
 Update file
 Plik aktualizacji
@@ -23978,6 +24002,9 @@ Twój projekt jest tylko w tej przeglądarce.
 
 This is a sample schedule. Your own file stays on your computer.
 To przykładowy harmonogram. Twój własny plik zostaje na Twoim komputerze.
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+Pobrano {}. Zainstaluj SAM za darmo ze strony, która się otworzyła, a potem otwórz plik poleceniem Plik > Importuj.
 
 Your project could not be downloaded: {}
 Nie można pobrać projektu: {}
@@ -25068,6 +25095,9 @@ Obliczenia
 Step 3 of 3 · How each update is calculated and how each window is split
 Krok 3 z 3 · Jak obliczana jest każda aktualizacja i jak dzielone jest każde okno
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+zapisana analiza okienkowa o nazwie „{}” już istnieje, więc niczego nie zastąpiono. Uruchom analizę ponownie pod inną nazwą albo otwórz tamtą, aby uruchomić ją jeszcze raz
+
 {}: the analysis is ready and kept in this browser.
 {}: analiza jest gotowa i przechowywana w tej przeglądarce.
 
@@ -25092,11 +25122,11 @@ Nieużywane
 File's finish
 Zakończenie z pliku
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-Nie ma jeszcze aktualizacji. Dodaj co najmniej dwie aktualizacje harmonogramu tego samego projektu: pliki XER lub XML albo zapisane rewizje projektu w tym obszarze roboczym. Każda para sąsiednich w czasie aktualizacji tworzy jedno okno.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+Nie ma jeszcze aktualizacji. Dodaj co najmniej dwie aktualizacje harmonogramu tego samego projektu: pliki MPP, XER lub XML albo zapisane rewizje projektu w tym obszarze roboczym. Każda para sąsiednich w czasie aktualizacji tworzy jedno okno.
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-Nie ma jeszcze aktualizacji. Dodaj co najmniej dwie aktualizacje harmonogramu tego samego projektu: pliki XER lub XML (przykłady są w Plik > Przykłady) albo otwarty projekt w obecnej postaci. Każda para sąsiednich w czasie aktualizacji tworzy jedno okno.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+Nie ma jeszcze aktualizacji. Dodaj co najmniej dwie aktualizacje harmonogramu tego samego projektu: pliki MPP, XER lub XML (przykłady są w Plik > Przykłady) albo otwarty projekt w obecnej postaci. Każda para sąsiednich w czasie aktualizacji tworzy jedno okno.
 
 Add &Files...
 Dodaj pli&ki...
@@ -25149,8 +25179,8 @@ okna
 Next stays off until two updates are listed.
 Dalej pozostaje nieaktywne, dopóki na liście nie będzie dwóch aktualizacji.
 
-Add a schedule update (XER or XML)
-Dodaj aktualizację harmonogramu (XER lub XML)
+Add a schedule update (MPP, XER or XML)
+Dodaj aktualizację harmonogramu (MPP, XER lub XML)
 
 Between each pair of updates next to each other in time ({})
 Między każdą parą sąsiednich w czasie aktualizacji ({})
@@ -25412,6 +25442,9 @@ Ostatnie obszary robocze
 
 No workspaces opened yet.
 Nie otwarto jeszcze obszarów roboczych.
+
+File encoding
+Kodowanie pliku
 
 SAM reads {} in this file.
 SAM odczytuje w tym pliku: {}.
@@ -25706,6 +25739,9 @@ Kalendarz zadania jest niedostępny. Niczego nie zmieniono.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 Zadanie nie ma jeszcze obliczonych dat; najpierw przelicz harmonogram. Niczego nie zmieniono.
+
+{}. Nothing was changed.
+{}. Niczego nie zmieniono.
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 Rozpoczęciem rozpoczętego zadania jest jego rzeczywiste rozpoczęcie; przeciągnij prawy koniec, aby zmienić pracę pozostałą. Niczego nie zmieniono.
@@ -26691,8 +26727,8 @@ Twoja firma jest tam w Plik > Otwórz projekt, obok projektów z tego komputera.
 Check your schedule
 Sprawdź swój harmonogram
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-Upuść plik XER lub XML, a zobaczysz 14 standardowych kontroli, co poprawić najpierw i raport do wydrukowania.
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Upuść plik MPP, XER lub XML, a zobaczysz 14 standardowych kontroli, co poprawić najpierw i raport do wydrukowania.
 
 Drop your file here
 Upuść tutaj swój plik
@@ -26700,8 +26736,8 @@ Upuść tutaj swój plik
 Choose a File
 Wybierz plik
 
-XER, or XML from a planning program
-XER albo XML z programu do planowania
+MPP, XER, or XML from a planning program
+MPP, XER albo XML z programu do planowania
 
 It stays on your computer. Nothing is uploaded.
 Plik zostaje na Twoim komputerze. Nic nie jest wysyłane.
@@ -26769,8 +26805,8 @@ Jak to poprawić
 Try the example
 Wypróbuj przykład
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-To nie jest harmonogram XER ani XML. Wyeksportuj go ze swojego programu do planowania i spróbuj ponownie.
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+To nie jest harmonogram MPP, XER ani XML. Wyeksportuj go ze swojego programu do planowania i spróbuj ponownie.
 
 The file holds no project.
 Ten plik nie zawiera żadnego projektu.
@@ -27162,6 +27198,12 @@ Data identyfikacji
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 Zastosuj dane rzeczywiste nie nalicza postępu kamienia milowego, chyba że ma on włączone automatyczne obliczanie wartości rzeczywistych (w źródle pozostaje nierozpoczęty; Aktualizuj postęp kończy każdy kamień milowy, którego termin nadszedł). Zastosuj dane rzeczywiste ustala postęp od ostatnich obliczonych dat do nowej daty stanu: zadanie z terminem przed tą datą zostaje rozpoczęte (lub posunięte, jeśli już trwa) z czasem roboczym po tej dacie jako pozostałym czasem trwania albo zakończone w planowanym dniu zakończenia; godziny przydziałów przechodzą z pozostałych do rzeczywistych w tej samej proporcji, a wydatki naliczają się według swojego typu naliczania (w całości na początku, nic do zakończenia albo w tej samej proporcji przy równomiernym). Nie czyta kart czasu pracy, kosztów ani jednostek według procentu, zadania typu Poziom nakładu pracy i Zbiorcze WBS pozostawia następującemu przeliczeniu (przy zasadach źródła ustala ono ich postęp, daty i zbiorcze czasy trwania na podstawie powiązań i elementów; własne zasady SAM ich nie obliczają, więc są tam pomijane), pomija zadania zależne od zasobów i odrzuca (podając zadanie, nic nie zapisując) wszystko, co odrzuca ścieżka postępu.
 
+its actual and remaining cost use different currencies
+koszt rzeczywisty i pozostały są w różnych walutach
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+pozostały koszt {} wydatku {} nie dzieli się dokładnie według wykonanej pracy (ponad 12 miejsc po przecinku)
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 Nieprawidłowa data {}; użyj RRRR-MM-DD GG:MM
 
@@ -27171,11 +27213,32 @@ Daty muszą mieć format RRRR-MM-DD GG:MM w latach 1900..2200
 Invalid work interval time
 Nieprawidłowy czas przedziału roboczego
 
+shifts that differ by weekday need the source calculation rules
+zmiany różne w zależności od dnia tygodnia wymagają zasad obliczeń źródła
+
+an unrecognized calendar exception is retained
+zachowano nierozpoznany wyjątek kalendarza
+
+a calendar exception date is invalid
+data wyjątku kalendarza jest nieprawidłowa
+
+the span exceeds the calculation horizon
+okres przekracza horyzont obliczeń
+
+calendar date overflow
+data kalendarza poza zakresem
+
+the working time holds part of an hour
+czas pracy zawiera część godziny
+
 {} has more digits than Apply Actuals splits exactly (30)
 {} ma więcej cyfr, niż Zastosuj dane rzeczywiste dzieli dokładnie (30)
 
 {} is not unsigned decimal hours
 {} to nie jest liczba godzin w zapisie dziesiętnym bez znaku
+
+its calendar {} is unknown
+jego kalendarz {} jest nieznany
 
 Activity {}: {}
 Zadanie {}: {}
@@ -27207,11 +27270,38 @@ Zależne od zasobów: wprowadź rzeczywiste i pozostałe jednostki przydziałów
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 Zależne od zasobów: jego daty wynikają z przydziałów; Zastosuj dane rzeczywiste nie nalicza mu postępu
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+to zadanie albo powiązania i kalendarze wokół niego zmieniły się od importu, więc daty z importowanego pliku już go nie opisują; najpierw przelicz projekt (Przelicz, F9).
+
+it has no calculated dates; Schedule the project again.
+nie ma obliczonych dat; przelicz projekt ponownie.
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 Kamień milowy: Zastosuj dane rzeczywiste nie nalicza mu postępu, chyba że ma włączone automatyczne obliczanie wartości rzeczywistych (Aktualizuj postęp kończy kamień milowy, którego termin nadszedł)
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 Kamień milowy zaplanowany przed datą stanu: Aktualizuj postęp obejmuje okres od daty stanu i pozostawia go nierozpoczętym
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+to kamień milowy, a postęp kamieni milowych wpisuje się tylko na zasadach źródła (własne zasady SAM go odrzucają). Przenieś projekt na zasady źródła albo wybierz wcześniejszą datę stanu.
+
+its Remaining Duration is not whole hours.
+jego pozostały czas trwania nie jest pełną liczbą godzin.
+
+its Original Duration is not whole hours.
+jego pierwotny czas trwania nie jest pełną liczbą godzin.
+
+its remaining working time after the Data Date cannot be counted ({}).
+nie można policzyć jego pozostałego czasu pracy po dacie stanu ({}).
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+jego pozostały czas pracy po dacie stanu to {} min, a nie pełne godziny; wpisz postęp ręcznie.
+
+its remaining duration is out of range.
+jego pozostały czas trwania jest poza zakresem.
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+jego pozostały czas pracy po dacie stanu to {} godz. wobec {} pozostałych; obliczone daty nie pasują do jego kalendarza.
 
 Activity {} is unknown
 Zadanie {} jest nieznane
@@ -27231,6 +27321,9 @@ Preferencje nakazują pytać: wybierz cenę jednostkową zasobu lub roli.
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 Preferencje nakazują pytać: wybierz jednostki/czas i współczynnik nadgodzin z bieżącego przydziału lub z nowego zasobu.
 
+"{}" is not an unsigned decimal
+„{}” to nie liczba dziesiętna bez znaku
+
 The activity has no recognized Duration Type
 Zadanie nie ma rozpoznanego typu czasu trwania
 
@@ -27239,6 +27332,12 @@ Ponowne obliczenie istniejących przydziałów wymaga zadania nierozpoczętego; 
 
 Duration holds part of an hour; recalculation needs whole hours
 Czas trwania zawiera część godziny; ponowne obliczenie wymaga pełnych godzin
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}: Jednostki {} na Czas trwania {} h nie dają dokładnej wartości Jednostki/Czas; SAM nigdy jej nie zaokrągla
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}: Jednostki/Czas {} x Czas trwania {} h nie dają dokładnej wartości Jednostki; SAM nigdy jej nie zaokrągla
 
 Resource is not assigned to this activity
 Zasób nie jest przypisany do tego zadania
@@ -29088,6 +29187,9 @@ Plan bazowy o nazwie {} już istnieje; przed importem zmień jego nazwę lub go 
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 Zaimportowane plany bazowe przekroczyłyby bezpieczny limit 16 MiB danych obszaru roboczego; nie przygotowano żadnych zmian
 
+with them the project would be larger than SAM keeps
+z nimi projekt byłby większy, niż SAM przechowuje
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 Ten projekt nie ma zapisanego planu bazowego o ID {}. Listę pokazuje `workspace baselines DB ID`.
 
@@ -29162,6 +29264,9 @@ Nieznane ID migawki planu bazowego {}: ten projekt nie ma planu bazowego o tym I
 
 {}: the archive cannot be opened ({}).
 {}: nie można otworzyć archiwum ({}).
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}: archiwum zawiera więcej plików niż {}. Rozpakuj je i wybierz folder.
 
 {}: the archive cannot be read ({}).
 {}: nie można odczytać archiwum ({}).
@@ -30852,6 +30957,15 @@ Warunek reguły wskazuje nieznany element WBS {}
 WBS hierarchy exceeds 128 levels
 Hierarchia WBS przekracza 128 poziomów
 
+the field has no value to add to or subtract from
+pole nie ma wartości, do której można dodać lub od której można odjąć
+
+the field value is not numeric
+wartość pola nie jest liczbą
+
+the value is not numeric
+wartość nie jest liczbą
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {} wykracza poza zakres pola; nic nie zostało zmienione
 
@@ -30876,6 +30990,15 @@ Wyrażenie {} daje pustą wartość; dla pól opcjonalnych użyj czyszczenia
 Expression {} gives empty text; use clear for optional fields
 Wyrażenie {} daje pusty tekst; dla pól opcjonalnych użyj czyszczenia
 
+the field has no value to change
+pole nie ma wartości do zmiany
+
+subtracting {} from {} would make it negative
+odjęcie {} od {} dałoby wartość ujemną
+
+subtracting {} h from {} h would make the original duration negative
+odjęcie {} h od {} h dałoby ujemny pierwotny czas trwania
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {} h {} {} to nie jest całkowita liczba minut; nic nie zostało zmienione
 
@@ -30888,6 +31011,12 @@ Zadanie {} przydział {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 Zadanie {} przydział {}: jego zasób jest wyceniany według datowanych stawek albo przez zmianę o różnych stawkach, więc SAM nie może podać jego kosztu budżetowego na podstawie jednej ceny; niczego nie zmieniono.
 
+choose the resource the Then row assigns
+wybierz zasób, który przypisuje wiersz Wtedy
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+nie ma roli; ID zasobu zmienia zasób przypisania związanego z rolą (dodaj warunek ID roli)
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {} jest już przydzielony do tego zadania; plik źródłowy może przechowywać drugi przydział tego samego zasobu, a SAM przechowuje jeden, więc nic nie zostało zmienione
 
@@ -30896,6 +31025,9 @@ Wydatek {} wskazuje nieznane zadanie {}
 
 Expense {}: {}
 Wydatek {}: {}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+nie ma edytowalnego ograniczenia daty; Zmiana globalna zmienia datę istniejącego ograniczenia
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {} to nie jest ID zadania (od 1 do 40 liter ASCII, cyfr, kropek, podkreśleń lub łączników)
@@ -31214,6 +31346,9 @@ Układ używa: {} „{}”, a tego projekt nie ma. Wybierz element, który jest 
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 Pole zadania „{}” porównuje się w tym projekcie jako {}, a nie {}. Utwórz kolumnę lub regułę na nowo z tego pola.
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} pole „{}” jest w tym projekcie porównywane jako {}, a nie {}. Utwórz kolumnę lub regułę ponownie z tego pola.
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 Układ grupuje według kodu zadania „{}”, którego ten projekt nie ma. Wybierz kod, który jest w projekcie.
@@ -31853,6 +31988,9 @@ Kopie robocze wymagają rozpoznanych rekordów wydatków: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler nie mógł jeszcze skopiować do obszaru roboczego zapisanych prac przechowywanych w folderach obok {} ({e}). Starych plików nie zmieniono.
+
+{} "{}" is not readable ({}).
+{} „{}” jest nieczytelne ({}).
 
 The record
 Rekord
@@ -33141,6 +33279,9 @@ Nieprawidłowo zbudowany klucz wartości kodu
 The calendar record cannot be merged: {}
 Nie można scalić rekordu kalendarza: {}
 
+activity field type {} cannot be merged
+typu pola zadania {} nie można scalić
+
 The field value cannot be merged: {}
 Nie można scalić wartości pola: {}
 
@@ -33288,6 +33429,15 @@ Ten projekt nie ma kopii roboczej do odrzucenia
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Z tą kopią roboczą projekt miałby {} bajtów, ponad limit przechowywania 16 MiB ({} bajtów). Nic nie zapisano
 
+a record with more than one constraint cannot be merged
+rekordu z więcej niż jednym ograniczeniem nie można scalić
+
+a retained constraint record cannot be merged
+zachowanego rekordu ograniczenia nie można scalić
+
+constraint kind {} cannot be merged
+rodzaju ograniczenia {} nie można scalić
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 Kod WBS {} już istnieje w tym projekcie; kod WBS oznacza jeden element. Niczego nie zmieniono.
 
@@ -33401,6 +33551,9 @@ Zadanie {} już żąda roli {}; niczego nie zmieniono.
 
 Activity {} already has {} filled; nothing was changed.
 Zadanie {} ma już obsadzoną rolę {}; niczego nie zmieniono.
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{} obsadza {} w {}, ale nie ma {}. Najpierw dodaj tę rolę do zasobu; niczego nie zmieniono.
 
 Activity {} has no request or filled link for {}.
 Zadanie {} nie ma żądania ani obsadzonego powiązania dla roli {}.
@@ -34524,6 +34677,24 @@ Zakończenie przesuwa się przy 600 dniach na ścieżce
 The test could not run: {}.
 Nie można uruchomić testu: {}.
 
+nothing on the longest path is unfinished
+na najdłuższej ścieżce nie ma nic nieukończonego
+
+600 working days are too long to add to this activity's duration
+600 dni roboczych to za dużo, aby dodać je do czasu trwania tego zadania
+
+the tested activity is missing
+brakuje badanego zadania
+
+the copy could not be calculated ({})
+nie udało się obliczyć kopii ({})
+
+the copy produced no calculation
+kopia nie dała żadnych obliczeń
+
+the copy has no finish date
+kopia nie ma daty zakończenia
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 W kopii SAM dodał dni robocze (liczba: {}) do {}, pierwszego niezakończonego zadania pracy prowadzącej do {}, gdzie zaczyna się najdłuższa ścieżka, i przeliczył ponownie.
 
@@ -35364,6 +35535,9 @@ Układ o nazwie „{}” już tu istnieje. Wybierz inną nazwę.
 Copy a layout to another scope or give the copy another name.
 Skopiuj układ do innego zakresu albo nadaj kopii inną nazwę.
 
+{} can hold at most {} layouts. Delete one first.
+{} może zawierać najwyżej tyle układów: {}. Najpierw usuń jeden.
+
 Columns: {}
 Kolumny: {}
 
@@ -35469,6 +35643,12 @@ Nazwa rekordu musi mieć od 1 do 256 znaków i nie może zawierać znaków steru
 {} must be a JSON object. Nothing was saved.
 {} musi być obiektem JSON. Nic nie zapisano.
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{} ma {}; {} przechowuje najwyżej {}. Niczego nie zapisano.
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{} zapisano w nowszym SAM Scheduler (wersja {}); ten odczytuje wersję {}. Zaktualizuj SAM Scheduler, aby to otworzyć. Niczego nie zmieniono.
+
 Someone else changed this since you opened it
 Ktoś inny zmienił to po otwarciu przez Ciebie
 
@@ -35489,6 +35669,9 @@ Zmieniono {} „{}” ({}), teraz rewizja {}.
 
 Removed {} "{}" ({}).
 Usunięto {} „{}” ({}).
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+{} „{}” we wspólnym projekcie jest nieczytelne dla tego SAM Scheduler ({}).
 
 The records are busy.
 Rekordy są zajęte.
@@ -35724,11 +35907,20 @@ Nie można użyć nazwy pakietu {}: {} Nic nie zapisano.
 XER version {} is not one of the supported export versions ({}).
 Wersja XER {} nie należy do obsługiwanych wersji eksportu ({}).
 
+"{}" is not a file name for a layout PDF.
+„{}” to nie nazwa pliku dla PDF układu.
+
 Two layouts would be saved as {}. Name them differently.
 Dwa układy zostałyby zapisane jako {}. Nazwij je inaczej.
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {} to plik, a nie folder. Wybierz folder na pakiet. Niczego nie zbudowano.
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+„{}” to nie nazwa folderu, którą przyjmuje Windows: zawiera jeden ze znaków < > : " | ? *. Wybierz inny folder. Niczego nie utworzono.
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+„{}” to nazwa, którą Windows zastrzega dla urządzenia, więc nie może być folderem. Wybierz inny folder. Niczego nie utworzono.
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 Dwa pliki pakietu zostałyby zapisane jako {}. Nazwij inaczej układy lub pakiet.
@@ -36404,6 +36596,12 @@ Rewizji {} projektu {} nie ma w tym obszarze roboczym.
 
 Revision {} of {} is not what the analysis read.
 Rewizja {} projektu {} nie jest tym, co czytała analiza.
+
+"{}" is not a saved Time Impact Analysis.
+„{}” to nie zapisana analiza wpływu czasowego.
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+„{}” zapisano w nowszym SAM Scheduler (wersja {}). Zaktualizuj SAM Scheduler, aby to otworzyć; niczego nie zmieniono.
 
 There is no saved analysis named "{}".
 Nie ma zapisanej analizy o nazwie „{}”.
@@ -37314,8 +37512,8 @@ The source holds no dates of its own to use as they are
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 Aktualizacje mają różne ID projektów ({}); są czytane jako jeden projekt, ponieważ kolejne aktualizacje mają wspólną co najmniej połowę zadań.
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-Analiza okienkowa wymaga co najmniej dwóch aktualizacji. Dodaj pliki harmonogramów (XER lub XML) albo rewizje obszaru roboczego do porównania.
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+Analiza okienkowa wymaga co najmniej dwóch aktualizacji. Dodaj pliki harmonogramów (MPP, XER lub XML) albo rewizje obszaru roboczego do porównania.
 
 An update left out of the analysis needs a reason.
 Aktualizacja pominięta w analizie wymaga powodu.
@@ -37325,6 +37523,9 @@ Nazwa aktualizacji
 
 The reason an update is left out
 Powód pominięcia aktualizacji
+
+{} update(s) could not be read:\n{}
+Nie udało się odczytać aktualizacji ({}):\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 Plików nie można użyć (liczba: {}): {}. Usuń je albo dodaj aktualizacje tego samego projektu o innych datach stanu.
@@ -37436,6 +37637,9 @@ Nazwij analizę, używając od 1 do 80 liter, cyfr, spacji, myślników, podkre�
 
 Window Analyses are saved in your own workspace, not on the shared server.
 Analizy okienkowe są zapisywane w Twoim obszarze roboczym, a nie na udostępnionym serwerze.
+
+"{}" is not a saved Window Analysis.
+„{}” to nie zapisana analiza okienkowa.
 
 There is no saved Window Analysis named "{}".
 Nie ma zapisanej analizy okienkowej o nazwie „{}”.
@@ -37971,6 +38175,9 @@ ID konta kosztowego
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 Wprowadź ID projektu o długości od 1 do {} znaków bez spacji na końcach, zgodnie z ustawieniem w Preferencjach administracyjnych, Długości ID. Nic nie zapisano.
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {} ma {} znaków; Preferencje administracyjne, Długości ID pozwala na {} (najwyżej {} znaków). Niczego nie zapisano.
+
 List at most {} source test databases.
 Wymień najwyżej {} testowych baz danych źródła.
 
@@ -38018,6 +38225,9 @@ Maksymalna liczba planów bazowych kopiowanych z projektem nie może przekracza�
 
 Hours per day, week, month and year must not shrink from one period to the next.
 Godziny na dzień, tydzień, miesiąc i rok nie mogą maleć od jednego okresu do następnego.
+
+{} abbreviation "{}" is already used by another time period.
+Skrótu {} „{}” używa już inny okres.
 
 Select at least one summarization period: by calendar or by financial period.
 Wybierz co najmniej jeden okres podsumowania: według kalendarza lub według okresu finansowego.
@@ -38579,6 +38789,15 @@ Weryfikacja / walidacja
 
 WBS Description
 Opis WBS
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{} „{}” wymaga od 1 do {} bajtów, bez spacji na początku i końcu i bez znaków sterujących.
+
+{} "{}" is listed twice (ignoring case).
+{} „{}” występuje dwa razy (bez rozróżniania wielkości liter).
+
+{} lists more than {} rows.
+{} zawiera więcej wierszy niż {}.
 
 {}: change the order of the rows.
 {}: zmień kolejność wierszy.
@@ -39468,6 +39687,9 @@ Kwota zmiany budżetu nie może być zerem
 Budget arithmetic supports nine fractional places
 Arytmetyka budżetu obsługuje dziewięć miejsc po przecinku
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{} ma, gdy jest podane, 1-{} bajtów UTF-8 bez znaków sterujących
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 Rozłożenie budżetu odwołuje się do nieznanego okresu finansowego {}; przed usunięciem wyczyść rozłożenie
 
@@ -39716,6 +39938,9 @@ Wartości tożsamości nie mogą mieć spacji na końcach
 
 Expression assignments require an expression
 Przypisania wyrażeń wymagają wyrażenia
+
+{} accepts at most {} statements
+{} przyjmuje najwyżej tyle instrukcji: {}
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 ID zmiany globalnej wymaga od 1 do 40 liter ASCII, cyfr, kropek, podkreśleń lub łączników
@@ -40182,8 +40407,14 @@ Układ pokazuje najwyżej {} kolumn kodów zadań i pól.
 {} is shown twice; each code or field is one column.
 {} pokazano dwa razy; każdy kod lub pole to jedna kolumna.
 
+{} cannot be filtered with "{}". Offered: {}.
+{} nie można filtrować za pomocą „{}”. Dostępne: {}.
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 Wartość górną przyjmują tylko „jest w przedziale” i „nie jest w przedziale”; usuń ją z {} {}.
+
+"{}" on {} takes no value.
+„{}” dla {} nie przyjmuje wartości.
 
 Give a value for {} {}.
 Podaj wartość dla {} {}.
@@ -40350,6 +40581,9 @@ Układ ma najwyżej {} poziomów pasm.
 {} has a width but is not a column of this layout.
 {} ma szerokość, ale nie jest kolumną tego układu.
 
+{} width must be between {} and {}.
+Szerokość {} musi być między {} a {}.
+
 Freeze fewer columns than the layout shows, so some can scroll.
 Zablokuj mniej kolumn, niż pokazuje układ, aby część mogła się przewijać.
 
@@ -40382,6 +40616,12 @@ Wybierz Tak lub Nie dla {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {} wymaga nieujemnej liczby godzin, np. 7.5 lub 22/3.
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{} porównuje pełne minuty: podaj godziny jako liczbę, na przykład 8 lub 7.5 (pełna liczba minut, najwyżej sześć miejsc po przecinku); „{}” nią nie jest.
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{} porównuje daty co do minuty: podaj RRRR-MM-DD lub RRRR-MM-DD GG:MM; „{}” to nie prawidłowa data.
 
 The highlight colour "{}" is not #RRGGBB.
 Kolor wyróżnienia „{}” nie ma postaci #RRGGBB.
@@ -41925,6 +42165,9 @@ Bez grupy
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 Grupa raportów to do 4 nazw połączonych przez „{}”, każda od 1 do 40 bajtów bez spacji na końcach, ukośników i znaków sterujących (łącznie bajtów: {}).
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+„{}” to sposób, w jaki lista pokazuje raporty bez grupy; zostaw grupę pustą.
+
 A report needs a title without outer whitespace.
 Raport wymaga tytułu bez spacji na końcach.
 
@@ -42231,11 +42474,26 @@ Medium
 Very High
 Bardzo wysokie
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{} „{}” wymaga od 1 do 64 bajtów, bez spacji na początku i końcu i bez znaków sterujących
+
+{} level "{}" holds an amount of the other axis
+{} poziom „{}” zawiera kwotę drugiej osi
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} poziom „{}”: {} musi być kwotą nieujemną z najwyżej 2 miejscami po przecinku
+
 Probability level "{}": the percent must be from 0.01 to 100
 Poziom prawdopodobieństwa „{}”: procent musi wynosić od 0,01 do 100
 
 {} levels need between 2 and 9 entries
 Poziomy ({}) wymagają od 2 do 9 pozycji
+
+{} level "{}" is listed twice (ignoring case)
+{} poziom „{}” występuje dwa razy (bez rozróżniania wielkości liter)
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+Wartości poziomów {} są od 1 do 100 i rosną w dół listy; sprawdź „{}”
 
 The score bands need between 1 and 8 entries
 Przedziały ocen wymagają od 1 do 8 pozycji
@@ -43281,20 +43539,38 @@ Współczynnik konwersji jednostki czasu musi być dodatni.
 The value is too large to show.
 Wartość jest zbyt duża, aby ją pokazać.
 
+"{}" is not an exact number of hours.
+„{}” to nie dokładna liczba godzin.
+
 Enter units, such as 8h or 1d.
 Wprowadź jednostki, np. 8h lub 1d.
 
 Units cannot be negative.
 Jednostki nie mogą być ujemne.
 
+"{}" is not units: type a number, then a unit such as h or d.
+„{}” to nie jednostki: wpisz liczbę, a potem jednostkę, na przykład h lub d.
+
+"{}" is not a time unit. Use {}.
+„{}” to nie jednostka czasu. Użyj {}.
+
+"{}" has too many digits.
+„{}” ma za dużo cyfr.
+
 The units are too large.
 Jednostki są zbyt duże.
+
+"{}" is not an exact number of hours; type it in hours.
+„{}” to nie dokładna liczba godzin; wpisz ją w godzinach.
 
 A duration cannot be negative.
 Czas trwania nie może być ujemny.
 
 Enter a duration, such as 5d or 40h.
 Wprowadź czas trwania, np. 5d lub 40h.
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+„{}” to nie czas trwania: wpisz liczbę, a potem jednostkę, na przykład d lub h.
 
 The duration has too many digits.
 Czas trwania ma zbyt wiele cyfr.
@@ -43310,6 +43586,9 @@ Czas trwania jest zbyt duży.
 
 The date or time is out of range.
 Data lub godzina poza zakresem.
+
+"{}" is not an exact decimal amount.
+„{}” to nie dokładna kwota dziesiętna.
 
 The WBS hierarchy contains a cycle
 Hierarchia WBS zawiera cykl
@@ -44751,6 +45030,9 @@ Podaj dokładnie jedną jawną stałą stawkę dla każdego przydziału wybraneg
 Unknown assignment Resource ID
 Nieznane ID zasobu przydziału
 
+{} exceeds the {}-day preview horizon from Data Date
+{} przekracza horyzont podglądu {} dni od daty stanu
+
 Missing explicit fixed rate
 Brak jawnej stałej stawki
 
@@ -44927,6 +45209,9 @@ Przeliczanie z zamkniętymi projektami powiązanymi wymaga zachowanej zależnoś
 
 An extra assignment names an unknown activity
 Dodatkowy przydział wskazuje nieznane zadanie
+
+its activity calendar does not resolve
+nie znaleziono kalendarza jego zadania
 
 Invalid derived schedule amount
 Nieprawidłowa wyliczona kwota harmonogramu

@@ -24,14 +24,43 @@ const START: usize = 4 << 20;
 #[derive(Clone, Default)]
 struct Seen { path: String, encoding: String, letters: Option<&'static str>, names: Vec<String> }
 
-/// The first names of the chosen file, when it holds letters its code page decides about. The file is read once for each choice.
-pub(crate) fn names(ui: &mut egui::Ui, path: &str, encoding: &str) {
+/// The letters to choose from, "File encoding" beside them.
+pub(crate) fn choose(ui: &mut egui::Ui, encoding: &mut String) {
+    crate::layout::form_grid("xer-import").show(ui, |ui| {
+        let label = ui.label(tr("File encoding"));
+        egui::ComboBox::from_id_salt("encoding").width(crate::kit::within(ui, 310.)).selected_text(caption(encoding)).show_ui(ui, |ui| {
+            for name in CHOICES { ui.selectable_value(encoding, name.into(), caption(name)); }
+        }).response.labelled_by(label.id);
+        ui.end_row();
+    });
+}
+
+/// The last step of File > Import, where everybody passes: nothing for most files; for one with letters its code page decides about, what
+/// SAM reads, the first names and the choice (0.5.10 showed them behind Options only).
+pub(crate) fn ask(ui: &mut egui::Ui, path: &str, encoding: &mut String) {
+    let seen = seen(ui, path, encoding);
+    // An English file with a curly quote or a dash in a name is nothing to ask about.
+    let letters = seen.names.iter().any(|name| name.chars().any(|c| c.is_alphabetic() && !c.is_ascii()));
+    if !letters && encoding.as_str() == CHOICES[0] { return; }
+    ui.add_space(crate::layout::SP_SM);
+    choose(ui, encoding);
+    names(ui, path, encoding);
+}
+
+/// The file is read once for each choice.
+fn seen(ui: &egui::Ui, path: &str, encoding: &str) -> Seen {
     let key = egui::Id::new("xer-first-names");
     let mut seen = ui.data(|d| d.get_temp::<Seen>(key)).unwrap_or_default();
     if (seen.path.as_str(), seen.encoding.as_str()) != (path, encoding) {
         seen = look(path, encoding);
         ui.data_mut(|d| d.insert_temp(key, seen.clone()));
     }
+    seen
+}
+
+/// The first names of the chosen file, when it holds letters its code page decides about.
+pub(crate) fn names(ui: &mut egui::Ui, path: &str, encoding: &str) {
+    let seen = seen(ui, path, encoding);
     if seen.names.is_empty() { return; }
     if let Some(letters) = seen.letters { ui.label(trs(format!("SAM reads {} in this file.", letters))); }
     // Each on a line of its own: names that run from right to left would change places in one line.

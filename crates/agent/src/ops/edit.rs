@@ -11,6 +11,7 @@ use crate::error::{AgentError, Code};
 use crate::registry::{Area, Builder, Effect};
 use crate::review::{Ask, Reviewed, RunFn, Staged};
 use crate::schema::{bounded_array, object, open_object, string};
+use crate::takes;
 use crate::target::{Opened, Targets};
 use sam_commands::{Command, activity_network, lan::PreviewCommit};
 use serde_json::{Value, json};
@@ -27,7 +28,7 @@ pub(crate) static PROJECT_EDIT: Reviewed = Reviewed {
     schema: || object(json!({
         "commands": bounded_array(
             open_object(json!({"command": string("The command name, for example upsert_activity_precise, add_relationship, set_activity_constraints.")}), &["command"],
-                "One SAM editing command; its other fields are the command's own (checked strictly)."),
+                "One SAM editing command; its other fields are the command's own (checked strictly: a refusal names the ones it takes)."),
             1, MAX_COMMANDS, "The changes, applied in order as one reviewed step."),
     }), &["commands"]),
     example: || json!({"commands": [{"command": "add_relationship", "predecessor": "A1000", "successor": "A1010",
@@ -42,7 +43,7 @@ pub(crate) fn register(builder: &mut Builder) {
 fn commands_of(ask: &Ask<'_>) -> Result<Vec<Command>, AgentError> {
     let commands = ask.request.get("commands").and_then(Value::as_array).cloned().unwrap_or_default();
     commands.into_iter().enumerate().map(|(index, command)| {
-        serde_json::from_value::<Command>(command).map_err(|e| AgentError::invalid(format!("commands[{index}]: {e}")))
+        serde_json::from_value::<Command>(command.clone()).map_err(|e| AgentError::invalid(format!("commands[{index}]: {e}{}", takes::instead::<Command>(&command))))
     }).collect()
 }
 

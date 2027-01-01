@@ -116,6 +116,11 @@ impl DateCalendar {
         match self { Self::Language | Self::Gregorian => "Gregorian (27-Dec-26)", Self::Persian => "Persian (1405/10/06)" }
     }
 }
+/// Where people write the year first, what stands between the numbers of a date: 2027/03/01 in Japanese and Chinese, 2027-03-01 in
+/// Korean. SAM's sentences and reports have it from sam_lang, the same.
+fn year_first(language: &str) -> Option<&'static str> {
+    match language { "ja" | "zh-CN" => Some("/"), "ko" => Some("-"), _ => None }
+}
 impl Dates {
     /// These choices as they are shown while SAM speaks `language` (its code): a calendar nobody chose is the language's own, and so is
     /// the way its dates are written while that is untouched too.
@@ -125,10 +130,21 @@ impl Dates {
         shown.calendar = DateCalendar::Gregorian;
         let untouched = self.order == DateOrder::DayMonthYear && self.month_names && self.year_digits == 2 && self.separator == "-";
         match DateCalendar::of(language) {
-            calendar if untouched => shown.choose_calendar(calendar),
+            calendar if untouched => {
+                shown.choose_calendar(calendar);
+                if let Some(between) = year_first(language) {
+                    (shown.order, shown.month_names, shown.year_digits, shown.separator) = (DateOrder::YearMonthDay, false, 4, between.into());
+                }
+            }
             calendar => shown.calendar = calendar,
         }
         shown
+    }
+    /// What is kept of a choice made while SAM speaks `language`: a calendar that is the language's own counts as nobody's choice, as long
+    /// as the dates are shown the same that way ("01-Mar-27" chosen in Japanese would come back as 2027/03/01).
+    pub fn kept_from(self, language: &str) -> Self {
+        let free = Self { calendar: DateCalendar::Language, ..self.clone() };
+        if free.shown_in(language) == self { free } else { self }
     }
     /// Choosing a calendar also sets how its dates are usually written: 1405/10/06, and SAM's 27-Dec-26. All of it can be changed after.
     pub fn choose_calendar(&mut self, calendar: DateCalendar) {
@@ -1351,6 +1367,15 @@ mod tests {
         let mut chosen = persian.clone();
         chosen.choose_calendar(DateCalendar::Gregorian);
         assert_eq!(chosen.shown_in("fa"), chosen);
+        // Japanese, Chinese and Korean have the year first, in the Gregorian calendar; whoever chooses SAM's way there keeps it.
+        for (code, between) in [("ja", "/"), ("zh-CN", "/"), ("ko", "-")] {
+            let shown = dates.shown_in(code);
+            assert_eq!((shown.calendar, shown.order, shown.month_names, shown.year_digits, shown.separator.as_str()), (DateCalendar::Gregorian, DateOrder::YearMonthDay, false, 4, between), "{code}");
+            assert!(shown.clone().kept_from(code).calendar.is_by_language() && shown.clone().kept_from(code).shown_in(code) == shown);
+            let sams = Dates { calendar: DateCalendar::Gregorian, ..dates.clone() };
+            assert_eq!(sams.clone().kept_from(code).shown_in(code), sams);
+        }
+        assert!(dates.shown_in("de").kept_from("de").calendar.is_by_language());
         let own = Dates { separator: ".".into(), ..dates };
         assert_eq!((own.shown_in("fa").calendar, own.shown_in("fa").separator.as_str()), (DateCalendar::Persian, "."));
     }

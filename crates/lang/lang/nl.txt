@@ -6621,6 +6621,9 @@ Toewijzingen die deze curve al gebruiken, behouden hun eigen kopie ervan.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 Curve gewijzigd. Controleer dit, daarna slaat Vastleggen het op; Ongedaan maken en Opnieuw zijn beschikbaar.
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+{} standaardcurven gewijzigd. Controleer ze; Vastleggen slaat ze op, Ongedaan maken en Opnieuw zijn beschikbaar.
+
 Profile of {}
 Profiel van {}
 
@@ -6935,6 +6938,9 @@ Geen lokale map voor toepassingsgegevens.
 
 The command line failed: {}
 De opdrachtregel is mislukt: {}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+"{}" is geen datum: kies er een in de kalender of typ JJJJ-MM-DD UU:MM.
 
 Start On
 Start op
@@ -7832,9 +7838,6 @@ Revisie {} exporteren…
 
 Showing the newest {} of {} revisions.
 De nieuwste {} van {} revisies worden getoond.
-
-File encoding
-Bestandscodering
 
 Global Data
 Globale gegevens
@@ -11727,8 +11730,14 @@ Gegevenstype
 {} is not an hour from 0 to 23
 {} is geen uur van 0 tot 23
 
+{}: write each step as ID | Name | Weight
+{}: schrijf elke stap als ID | Naam | Gewicht
+
 {}: the weight is a whole number
 {}: het gewicht is een geheel getal
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}: schrijf elke waarde als ID | Naam | Omschrijving | ID van de bovenliggende waarde{}
 
 Activity field {}: activity fields take no default value
 Activiteitsveld {}: activiteitsvelden krijgen geen standaardwaarde
@@ -12234,8 +12243,8 @@ Beeld > Tekstgrootte maakt de hele interface groter of kleiner in stappen van 75
 Importing and exporting
 Importeren en exporteren
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-Bestand > Importeren haalt een XER- of XML-bestand binnen na een samenvatting van wat het bevat en wat SAM niet kan overnemen. Alles wat SAM niet ondersteunt, wordt vermeld en nooit stilzwijgend weggelaten. Bestand > Exporteren schrijft weer een bestand weg.
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+Bestand > Importeren haalt een MPP-, XER- of XML-bestand binnen na een samenvatting van wat het bevat en wat SAM niet kan overnemen. Alles wat SAM niet ondersteunt, wordt vermeld en nooit stilzwijgend weggelaten. Bestand > Exporteren schrijft weer een bestand weg.
 
 Online Help
 Online help
@@ -12276,8 +12285,8 @@ Een lay-out is hoe een venster eruitziet: de kolommen, groepering en sortering, 
 Import and export dialogs
 Dialoogvensters voor import en export
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-Import leest een XER- of XML-bestand en toont eerst wat het bevat en alles wat SAM niet kan overnemen, dat wordt vermeld en niet weggelaten. Er wordt niets opgeslagen tot u de import bevestigt. Export schrijft een nieuw bestand en vervangt nooit een bestaand bestand.
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+Import leest een MPP-, XER- of XML-bestand en toont eerst wat het bevat en alles wat SAM niet kan overnemen, dat wordt vermeld en niet weggelaten. Er wordt niets opgeslagen tot u de import bevestigt. Export schrijft een nieuw bestand en vervangt nooit een bestaand bestand.
 
 Opening projects
 Projecten openen
@@ -12717,8 +12726,8 @@ Het voorbeeld van een curve op een toewijzing verdeelt de geplande en resterende
 Resources tab: {}
 Tabblad Resources: {}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-Tabblad Stappen: een lokale checklist; een stap voltooien wijzigt de voortgang of planning van de activiteit niet, en lokale stappen worden niet uitgewisseld in XER- of XML-bestanden.
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+Tabblad Stappen: een lokale checklist; een stap voltooien wijzigt de voortgang of planning van de activiteit niet, en lokale stappen worden niet uitgewisseld in MPP-, XER- of XML-bestanden.
 
 Feedback tab: {}
 Tabblad Feedback: {}
@@ -13737,6 +13746,9 @@ Uw bewerking is behouden.
 Or merge your change with the latest revision in the window that opened.
 Of voeg uw wijziging samen met de nieuwste revisie in het geopende venster.
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}Vernieuw om de opgeslagen stand te controleren voordat u het opnieuw probeert.{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 Het antwoord van de server was niet wat SAM verwachtte. Vernieuw voordat u het opnieuw probeert.
 
@@ -14375,6 +14387,9 @@ Gordijnen arceren een periode in het Gantt-diagram; tekstbijlagen plaatsen een n
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 Wat elk activiteitsvak toont, van boven naar beneden, en hoe ver de vakken uit elkaar staan. OK of Toepassen toont ze; Lay-out > Opslaan bewaart ze bij de lay-out.
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+{} toegepast op de getoonde lay-out. Lay-out > Opslaan bewaart het daarbij.
 
 Save Layout As
 Lay-out opslaan als
@@ -18425,6 +18440,15 @@ De Printerinstelling van Windows gaf een niet-herkend antwoord.
 
 Windows' Print Setup returned no printer.
 De Printerinstelling van Windows gaf geen printer terug.
+
+it could not start: {}
+het kon niet starten: {}
+
+its input could not be opened
+de invoer ervan kon niet worden geopend
+
+it did not return: {}
+het gaf geen antwoord: {}
 
 The printer list is not read in this build.
 De printerlijst wordt in deze build niet gelezen.
@@ -23055,11 +23079,11 @@ Oplossingsdatum van {} (leeg)
 Go To
 Ga naar
 
-Open a project, or choose an XER or XML file.
-Open een project, of kies een XER- of XML-bestand.
+Open a project, or choose an MPP, XER or XML file.
+Open een project, of kies een MPP-, XER- of XML-bestand.
 
-Choose the XER or XML file of the update.
-Kies het XER- of XML-bestand van de update.
+Choose the MPP, XER or XML file of the update.
+Kies het MPP-, XER- of XML-bestand van de update.
 
 Open the project whose baseline to use.
 Open het project waarvan u de basisplanning wilt gebruiken.
@@ -23136,8 +23160,8 @@ Ingevoegd in: de laatste update vóór de gebeurtenis
 The open project (none is open)
 Het geopende project (er is niets geopend)
 
-An XER or XML file of the update (read only)
-Een XER- of XML-bestand van de update (alleen-lezen)
+An MPP, XER or XML file of the update (read only)
+Een MPP-, XER- of XML-bestand van de update (alleen-lezen)
 
 Update file
 Updatebestand
@@ -23978,6 +24002,9 @@ Uw project staat alleen in deze browser.
 
 This is a sample schedule. Your own file stays on your computer.
 Dit is een voorbeeldplanning. Uw eigen bestand blijft op uw computer.
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+{} is gedownload. Installeer SAM gratis via de pagina die is geopend en open het bestand daarna met Bestand > Importeren.
 
 Your project could not be downloaded: {}
 Uw project kon niet worden gedownload: {}
@@ -25068,6 +25095,9 @@ Berekening
 Step 3 of 3 · How each update is calculated and how each window is split
 Stap 3 van 3 · Hoe elke update wordt berekend en hoe elk window wordt gesplitst
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+er bestaat al een opgeslagen window-analyse met de naam "{}", dus er is niets vervangen. Voer de analyse opnieuw uit onder een andere naam, of open die om haar opnieuw uit te voeren
+
 {}: the analysis is ready and kept in this browser.
 {}: de analyse is gereed en wordt in deze browser bewaard.
 
@@ -25092,11 +25122,11 @@ Niet gebruikt
 File's finish
 Einde van bestand
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-Nog geen updates. Voeg twee of meer planningsupdates van hetzelfde project toe: XER- of XML-bestanden, of de opgeslagen revisies van het project in deze werkruimte. Elk paar opeenvolgende updates wordt één window.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+Nog geen updates. Voeg twee of meer planningsupdates van hetzelfde project toe: MPP-, XER- of XML-bestanden, of de opgeslagen revisies van het project in deze werkruimte. Elk paar opeenvolgende updates wordt één window.
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-Nog geen updates. Voeg twee of meer planningsupdates van hetzelfde project toe: XER- of XML-bestanden (de voorbeelden staan onder Bestand > Voorbeelden), of het geopende project zoals het nu is. Elk paar opeenvolgende updates wordt één window.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+Nog geen updates. Voeg twee of meer planningsupdates van hetzelfde project toe: MPP-, XER- of XML-bestanden (de voorbeelden staan onder Bestand > Voorbeelden), of het geopende project zoals het nu is. Elk paar opeenvolgende updates wordt één window.
 
 Add &Files...
 &Bestanden toevoegen...
@@ -25149,8 +25179,8 @@ windows
 Next stays off until two updates are listed.
 Volgende blijft uit tot er twee updates in de lijst staan.
 
-Add a schedule update (XER or XML)
-Een planningsupdate toevoegen (XER of XML)
+Add a schedule update (MPP, XER or XML)
+Een planningsupdate toevoegen (MPP, XER of XML)
 
 Between each pair of updates next to each other in time ({})
 Tussen elk paar opeenvolgende updates ({})
@@ -25412,6 +25442,9 @@ Recente werkruimten
 
 No workspaces opened yet.
 Nog geen werkruimten geopend.
+
+File encoding
+Bestandscodering
 
 SAM reads {} in this file.
 SAM leest {} in dit bestand.
@@ -25706,6 +25739,9 @@ De kalender van de activiteit is niet beschikbaar. Er is niets gewijzigd.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 De activiteit heeft nog geen berekende datums; voer eerst Doorrekenen uit. Er is niets gewijzigd.
+
+{}. Nothing was changed.
+{}. Er is niets gewijzigd.
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 De start van een gestarte activiteit is de werkelijke start; sleep het rechteruiteinde om het resterende werk te wijzigen. Er is niets gewijzigd.
@@ -26691,8 +26727,8 @@ Uw bedrijf staat daar in Bestand > Project openen, naast de projecten van deze c
 Check your schedule
 Controleer uw planning
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-Sleep een XER- of XML-bestand hierheen en bekijk de 14 standaardcontroles, wat u het eerst moet herstellen en een rapport om af te drukken.
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Sleep een MPP-, XER- of XML-bestand hierheen en bekijk de 14 standaardcontroles, wat u het eerst moet herstellen en een rapport om af te drukken.
 
 Drop your file here
 Zet uw bestand hier neer
@@ -26700,8 +26736,8 @@ Zet uw bestand hier neer
 Choose a File
 Bestand kiezen
 
-XER, or XML from a planning program
-XER, of XML uit een planningsprogramma
+MPP, XER, or XML from a planning program
+MPP, XER, of XML uit een planningsprogramma
 
 It stays on your computer. Nothing is uploaded.
 Het blijft op uw computer. Er wordt niets geüpload.
@@ -26769,8 +26805,8 @@ Zo lost u het op
 Try the example
 Probeer het voorbeeld
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-Dit is geen XER- of XML-planning. Exporteer er een uit uw planningsprogramma en probeer het opnieuw.
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+Dit is geen MPP-, XER- of XML-planning. Exporteer er een uit uw planningsprogramma en probeer het opnieuw.
 
 The file holds no project.
 Het bestand bevat geen project.
@@ -27162,6 +27198,12 @@ Datum vastgesteld
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 Werkelijke waarden toepassen verwerkt geen voortgang van een mijlpaal, tenzij deze op Auto Compute Actuals staat (anders laat de bron haar op Niet gestart; Voortgang bijwerken rondt elke vervallen mijlpaal af). Werkelijke waarden toepassen stelt de voortgang in van de laatst berekende datums tot de nieuwe peildatum: een activiteit die daarvoor vervalt, wordt Gestart (of verder gevorderd, als ze al gestart is) met de werktijd die na de datum overblijft als resterende duur, of Gereed op haar geplande einde; toewijzingsuren gaan in dezelfde verhouding van resterend naar werkelijk, en onkosten lopen op volgens hun toerekeningstype (alles bij de start, niets tot het einde, of in dezelfde verhouding bij gelijkmatig). Urenstaten, kosten en eenheden per percentage worden niet gelezen, activiteiten Level of Effort en WBS-verzameling worden aan de volgende doorrekening overgelaten (volgens de bronregels stelt die hun voortgang, datums en verzamelduren in op basis van hun relaties en leden; de eigen regels van SAM berekenen ze niet, dus daar worden ze overgeslagen), resourceafhankelijke activiteiten worden overgeslagen en alles wat de voortgangsroute weigert, wordt geweigerd (met vermelding van de activiteit, zonder iets te schrijven).
 
+its actual and remaining cost use different currencies
+de werkelijke en resterende kosten gebruiken verschillende valuta's
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+de resterende kosten {} van uitgave {} zijn niet exact te verdelen naar het gedane werk (meer dan 12 decimalen)
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 Ongeldige datum {}; gebruik JJJJ-MM-DD UU:MM
 
@@ -27171,11 +27213,32 @@ Datums moeten JJJJ-MM-DD UU:MM gebruiken, in de jaren 1900..2200
 Invalid work interval time
 Ongeldige tijd in werkinterval
 
+shifts that differ by weekday need the source calculation rules
+diensten die per weekdag verschillen, hebben de rekenregels van de bron nodig
+
+an unrecognized calendar exception is retained
+een niet-herkende kalenderuitzondering is behouden
+
+a calendar exception date is invalid
+een datum van een kalenderuitzondering is ongeldig
+
+the span exceeds the calculation horizon
+de periode gaat voorbij de rekenhorizon
+
+calendar date overflow
+kalenderdatum buiten bereik
+
+the working time holds part of an hour
+de werktijd bevat een deel van een uur
+
 {} has more digits than Apply Actuals splits exactly (30)
 {} heeft meer cijfers dan Werkelijke waarden toepassen exact kan verdelen (30)
 
 {} is not unsigned decimal hours
 {} is geen aantal decimale uren zonder teken
+
+its calendar {} is unknown
+de kalender {} ervan is onbekend
 
 Activity {}: {}
 Activiteit {}: {}
@@ -27207,11 +27270,38 @@ Resourceafhankelijk: voer de werkelijke en resterende eenheden van de toewijzing
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 Resourceafhankelijk: de datums volgen de toewijzingen; Werkelijke waarden toepassen verwerkt hier geen voortgang
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+deze activiteit, of de relaties en kalenders eromheen, is sinds de import gewijzigd, dus de datums van het geïmporteerde bestand beschrijven haar niet meer; reken eerst het project door (Doorrekenen, F9).
+
+it has no calculated dates; Schedule the project again.
+ze heeft geen berekende datums; reken het project opnieuw door.
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 Mijlpaal: Werkelijke waarden toepassen verwerkt geen voortgang, tenzij deze op Auto Compute Actuals staat (Voortgang bijwerken rondt een vervallen mijlpaal af)
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 Mijlpaal gepland vóór de peildatum: Voortgang bijwerken bestrijkt de periode vanaf de peildatum en laat haar op Niet gestart
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+het is een mijlpaal, en voortgang van mijlpalen wordt alleen met de bronregels ingevoerd (SAM's eigen regels weigeren dit). Zet het project op de bronregels of kies een eerdere peildatum.
+
+its Remaining Duration is not whole hours.
+de resterende duur is geen heel aantal uren.
+
+its Original Duration is not whole hours.
+de oorspronkelijke duur is geen heel aantal uren.
+
+its remaining working time after the Data Date cannot be counted ({}).
+de resterende werktijd na de peildatum kan niet worden geteld ({}).
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+de resterende werktijd na de peildatum is {} minuten, geen hele uren; voer de voortgang met de hand in.
+
+its remaining duration is out of range.
+de resterende duur valt buiten het bereik.
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+de resterende werktijd na de peildatum is {} uur tegenover {} resterend; de berekende datums passen niet bij de kalender.
 
 Activity {} is unknown
 Activiteit {} is onbekend
@@ -27231,6 +27321,9 @@ Volgens de voorkeuren moet worden gevraagd: kies de prijs per eenheid van de res
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 Volgens de voorkeuren moet worden gevraagd: kies de eenheden/tijd en de overwerkfactor van de huidige toewijzing of van de nieuwe resource.
 
+"{}" is not an unsigned decimal
+"{}" is geen decimaal getal zonder teken
+
 The activity has no recognized Duration Type
 De activiteit heeft geen herkend duurtype
 
@@ -27239,6 +27332,12 @@ Bestaande toewijzingen herberekenen vereist een niet-gestarte activiteit; gebrui
 
 Duration holds part of an hour; recalculation needs whole hours
 De duur bevat een deel van een uur; herberekenen vereist hele uren
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}: Eenheden {} over Duur {} h geeft geen exacte Eenheden/Tijd; SAM rondt die nooit af
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}: Eenheden/Tijd {} x Duur {} h geeft geen exacte waarde voor Eenheden; SAM rondt die nooit af
 
 Resource is not assigned to this activity
 Resource is niet aan deze activiteit toegewezen
@@ -29088,6 +29187,9 @@ Er bestaat al een basisplanning met de naam {}; hernoem of verwijder deze vóór
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 De geïmporteerde basisplanningen zouden de veiligheidsgrens van 16 MiB voor de werkruimte overschrijden; er zijn geen wijzigingen klaargezet
 
+with them the project would be larger than SAM keeps
+hiermee zou het project groter worden dan SAM bewaart
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 Dit project heeft geen opgeslagen basisplanning met het ID {}. `workspace baselines DB ID` geeft ze weer.
 
@@ -29162,6 +29264,9 @@ Onbekend ID van momentopname {}: dit project heeft geen basisplanning met dat ID
 
 {}: the archive cannot be opened ({}).
 {}: het archief kan niet worden geopend ({}).
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}: het archief bevat meer dan {} bestanden. Pak het uit en kies de map.
 
 {}: the archive cannot be read ({}).
 {}: het archief kan niet worden gelezen ({}).
@@ -30852,6 +30957,15 @@ Voorwaarde van regel noemt onbekende WBS {}
 WBS hierarchy exceeds 128 levels
 De WBS-hiërarchie overschrijdt 128 niveaus
 
+the field has no value to add to or subtract from
+het veld heeft geen waarde om bij op te tellen of van af te trekken
+
+the field value is not numeric
+de veldwaarde is geen getal
+
+the value is not numeric
+de waarde is geen getal
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {} valt buiten het bereik van het veld; er is niets gewijzigd
 
@@ -30876,6 +30990,15 @@ Expressie {} geeft een lege waarde; gebruik wissen voor optionele velden
 Expression {} gives empty text; use clear for optional fields
 Expressie {} geeft een lege tekst; gebruik wissen voor optionele velden
 
+the field has no value to change
+het veld heeft geen waarde om te wijzigen
+
+subtracting {} from {} would make it negative
+{} aftrekken van {} zou een negatieve waarde geven
+
+subtracting {} h from {} h would make the original duration negative
+{} h aftrekken van {} h zou de oorspronkelijke duur negatief maken
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {} u {} {} is geen heel aantal minuten; er is niets gewijzigd
 
@@ -30888,6 +31011,12 @@ Activiteit {} toewijzing {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 Activiteit {} toewijzing {}: de resource is geprijsd met gedateerde tarieven of met een ploegendienst waarvan de tarieven verschillen, zodat SAM de begrote kosten niet uit één prijs kan bepalen; er is niets gewijzigd.
 
+choose the resource the Then row assigns
+kies de resource die de Dan-rij toewijst
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+ze heeft geen rol; Resource-ID wijzigt de resource van een toewijzing die aan een rol gebonden is (voeg een voorwaarde voor Rol-ID toe)
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {} is al aan deze activiteit toegewezen; het bronbestand kan een tweede toewijzing van dezelfde resource bewaren en SAM bewaart er één, dus er is niets gewijzigd
 
@@ -30896,6 +31025,9 @@ Onkostenpost {} noemt onbekende activiteit {}
 
 Expense {}: {}
 Onkostenpost {}: {}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+ze heeft geen bewerkbare datumbeperking; Globale wijziging wijzigt de datum van een bestaande beperking
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {} is geen activiteit-ID (1-40 ASCII-letters, cijfers, punten, onderstrepingstekens of koppeltekens)
@@ -31214,6 +31346,9 @@ De lay-out gebruikt {} "{}", dat dit project niet heeft. Kies er een die het pro
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 Activiteitsveld "{}" vergelijkt in dit project als {}, niet als {}. Bouw de kolom of regel opnieuw op vanuit het veld.
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} veld "{}" wordt in dit project vergeleken als {}, niet als {}. Maak de kolom of regel opnieuw vanuit het veld.
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 De lay-out groepeert op activiteitscode "{}", die dit project niet heeft. Kies een code die het project bevat.
@@ -31853,6 +31988,9 @@ Reflecties hebben herkende onkostenrecords nodig: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler kon het opgeslagen werk in mappen naast {} nog niet naar de werkruimte kopiëren ({e}). De oude bestanden zijn niet gewijzigd.
+
+{} "{}" is not readable ({}).
+{} "{}" is niet leesbaar ({}).
 
 The record
 Het record
@@ -33141,6 +33279,9 @@ Ongeldige sleutel van codewaarde
 The calendar record cannot be merged: {}
 Het kalenderrecord kan niet worden samengevoegd: {}
 
+activity field type {} cannot be merged
+het activiteitveldtype {} kan niet worden samengevoegd
+
 The field value cannot be merged: {}
 De veldwaarde kan niet worden samengevoegd: {}
 
@@ -33288,6 +33429,15 @@ Dit project heeft geen reflectie om te verwerpen
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Met deze reflectie zou het project {} bytes zijn, boven de opslaglimiet van 16 MiB ({} bytes). Er is niets geschreven
 
+a record with more than one constraint cannot be merged
+een record met meer dan één beperking kan niet worden samengevoegd
+
+a retained constraint record cannot be merged
+een behouden beperkingsrecord kan niet worden samengevoegd
+
+constraint kind {} cannot be merged
+de beperkingssoort {} kan niet worden samengevoegd
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 WBS-code {} bestaat al in dit project; een WBS-code duidt één element aan. Er is niets gewijzigd.
 
@@ -33401,6 +33551,9 @@ Activiteit {} vraagt {} al; er is niets gewijzigd.
 
 Activity {} already has {} filled; nothing was changed.
 Activiteit {} heeft {} al ingevuld; er is niets gewijzigd.
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{} vult {} in op {} maar heeft {} niet. Voeg die rol eerst toe aan de resource; er is niets gewijzigd.
 
 Activity {} has no request or filled link for {}.
 Activiteit {} heeft geen aangevraagde of ingevulde koppeling voor {}.
@@ -34524,6 +34677,24 @@ Einde verschuift met 600 dagen op het pad
 The test could not run: {}.
 De test kon niet worden uitgevoerd: {}.
 
+nothing on the longest path is unfinished
+op het langste pad is niets onvoltooid
+
+600 working days are too long to add to this activity's duration
+600 werkdagen is te lang om aan de duur van deze activiteit toe te voegen
+
+the tested activity is missing
+de geteste activiteit ontbreekt
+
+the copy could not be calculated ({})
+de kopie kon niet worden berekend ({})
+
+the copy produced no calculation
+de kopie leverde geen berekening op
+
+the copy has no finish date
+de kopie heeft geen einddatum
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 In een kopie heeft SAM {} werkdagen toegevoegd aan {}, de eerste onvoltooide activiteit van het werk dat naar {} leidt, waar het langste pad begint, en opnieuw berekend.
 
@@ -35364,6 +35535,9 @@ Er bestaat hier al een lay-out met de naam "{}". Kies een andere naam.
 Copy a layout to another scope or give the copy another name.
 Kopieer een lay-out naar een ander bereik of geef de kopie een andere naam.
 
+{} can hold at most {} layouts. Delete one first.
+{} kan hoogstens {} lay-outs bevatten. Verwijder er eerst een.
+
 Columns: {}
 Kolommen: {}
 
@@ -35469,6 +35643,12 @@ Geef het record een naam van 1 tot 256 tekens, zonder stuurtekens, verborgen tek
 {} must be a JSON object. Nothing was saved.
 {} moet een JSON-object zijn. Er is niets opgeslagen.
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{} is {}; {} bewaart er hoogstens {}. Er is niets opgeslagen.
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{} is opgeslagen door een nieuwere SAM Scheduler (versie {}); deze leest versie {}. Werk SAM Scheduler bij om het te openen. Er is niets gewijzigd.
+
 Someone else changed this since you opened it
 Iemand anders heeft dit gewijzigd sinds u het opende
 
@@ -35489,6 +35669,9 @@ Changed {} "{}" ({}), now revision {}.
 
 Removed {} "{}" ({}).
 {} "{}" verwijderd ({}).
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+{} "{}" in het gedeelde project is niet leesbaar met deze SAM Scheduler ({}).
 
 The records are busy.
 De records zijn bezet.
@@ -35724,11 +35907,20 @@ De pakketnaam {} kan niet worden gebruikt: {} Er is niets geschreven.
 XER version {} is not one of the supported export versions ({}).
 XER-versie {} is geen van de ondersteunde exportversies ({}).
 
+"{}" is not a file name for a layout PDF.
+"{}" is geen bestandsnaam voor de PDF van een lay-out.
+
 Two layouts would be saved as {}. Name them differently.
 Twee lay-outs zouden als {} worden opgeslagen. Geef ze verschillende namen.
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {} is een bestand, geen map. Kies een map voor het pakket. Er is niets gemaakt.
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+"{}" is geen mapnaam die Windows accepteert: er staat een van < > : " | ? * in. Kies een andere map. Er is niets gemaakt.
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+"{}" is een naam die Windows voor een apparaat reserveert, dus het kan geen map zijn. Kies een andere map. Er is niets gemaakt.
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 Twee bestanden van het pakket zouden beide als {} worden opgeslagen. Geef de lay-outs of het pakket andere namen.
@@ -36404,6 +36596,12 @@ Revisie {} van {} staat niet in deze werkruimte.
 
 Revision {} of {} is not what the analysis read.
 Revisie {} van {} is niet wat de analyse heeft gelezen.
+
+"{}" is not a saved Time Impact Analysis.
+"{}" is geen opgeslagen tijdsimpactanalyse.
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+"{}" is opgeslagen door een nieuwere SAM Scheduler (versie {}). Werk SAM Scheduler bij om het te openen; er is niets gewijzigd.
 
 There is no saved analysis named "{}".
 Er is geen opgeslagen analyse met de naam "{}".
@@ -37314,8 +37512,8 @@ De bron bevat geen eigen datums om ongewijzigd te gebruiken
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 De updates hebben verschillende project-ID's ({}); ze worden als één project gelezen omdat opeenvolgende updates ten minste de helft van hun activiteiten delen.
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-Een window-analyse heeft ten minste twee updates nodig. Voeg de planningsbestanden (XER of XML) of werkruimterevisies toe om te vergelijken.
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+Een window-analyse heeft ten minste twee updates nodig. Voeg de planningsbestanden (MPP, XER of XML) of werkruimterevisies toe om te vergelijken.
 
 An update left out of the analysis needs a reason.
 Een uit de analyse weggelaten update heeft een reden nodig.
@@ -37325,6 +37523,9 @@ De naam van de update
 
 The reason an update is left out
 De reden waarom een update is weggelaten
+
+{} update(s) could not be read:\n{}
+{} update(s) konden niet worden gelezen:\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 {} bestand(en) kan/kunnen niet worden gebruikt: {}. Verwijder ze, of voeg updates van hetzelfde project op andere peildatums toe.
@@ -37436,6 +37637,9 @@ Geef de analyse een naam van 1 tot 80 letters, cijfers, spaties, streepjes, onde
 
 Window Analyses are saved in your own workspace, not on the shared server.
 Window-analyses worden in uw eigen werkruimte opgeslagen, niet op de gedeelde server.
+
+"{}" is not a saved Window Analysis.
+"{}" is geen opgeslagen window-analyse.
 
 There is no saved Window Analysis named "{}".
 Er is geen opgeslagen window-analyse met de naam "{}".
@@ -37971,6 +38175,9 @@ Kostenrekening-ID
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 Voer een project-ID van 1 tot {} tekens in, zonder spaties aan de randen, zoals ingesteld in Beheervoorkeuren, ID-lengten. Er is niets opgeslagen.
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {} heeft {} tekens; Beheervoorkeuren, ID-lengten staat er {} toe (hoogstens {} tekens). Er is niets opgeslagen.
+
 List at most {} source test databases.
 Vermeld hoogstens {} bron-testdatabases.
 
@@ -38018,6 +38225,9 @@ Het maximum aantal basisplanningen dat met een project wordt gekopieerd, mag nie
 
 Hours per day, week, month and year must not shrink from one period to the next.
 Uren per dag, week, maand en jaar mogen van de ene periode naar de volgende niet afnemen.
+
+{} abbreviation "{}" is already used by another time period.
+De afkorting {} "{}" wordt al door een andere tijdsperiode gebruikt.
 
 Select at least one summarization period: by calendar or by financial period.
 Selecteer ten minste één samenvattingsperiode: per kalender of per financiële periode.
@@ -38579,6 +38789,15 @@ Verificatie / validatie
 
 WBS Description
 WBS-beschrijving
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{} "{}" heeft 1 tot {} bytes nodig, zonder spaties aan het begin of eind en zonder besturingstekens.
+
+{} "{}" is listed twice (ignoring case).
+{} "{}" staat er twee keer in (hoofdletters tellen niet).
+
+{} lists more than {} rows.
+{} bevat meer dan {} rijen.
 
 {}: change the order of the rows.
 {}: wijzig de volgorde van de rijen.
@@ -39468,6 +39687,9 @@ Een bedrag van een budgetwijziging mag niet nul zijn
 Budget arithmetic supports nine fractional places
 Budgetberekening ondersteunt negen decimalen
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{} is 1-{} UTF-8-bytes zonder besturingstekens als het is ingevuld
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 Budgetspreiding verwijst naar onbekende financiële periode {}; wis de spreiding vóór het verwijderen
 
@@ -39716,6 +39938,9 @@ Identiteitswaarden mogen geen spaties aan de randen hebben
 
 Expression assignments require an expression
 Toekenningen met een expressie vereisen een expressie
+
+{} accepts at most {} statements
+{} accepteert hoogstens {} instructies
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 ID's van globale wijzigingen vereisen 1-40 ASCII-letters, cijfers, punten, onderstrepingstekens of koppeltekens
@@ -40182,8 +40407,14 @@ Een lay-out toont hoogstens {} kolommen voor activiteitscodes en velden.
 {} is shown twice; each code or field is one column.
 {} wordt twee keer getoond; elke code of elk veld is één kolom.
 
+{} cannot be filtered with "{}". Offered: {}.
+{} kan niet worden gefilterd met "{}". Mogelijk: {}.
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 Alleen "ligt tussen" en "ligt niet tussen" nemen een hoge waarde; verwijder deze uit {} {}.
+
+"{}" on {} takes no value.
+"{}" op {} neemt geen waarde aan.
 
 Give a value for {} {}.
 Geef een waarde voor {} {}.
@@ -40350,6 +40581,9 @@ Een lay-out bewaart hoogstens {} bandniveaus.
 {} has a width but is not a column of this layout.
 {} heeft een breedte, maar is geen kolom van deze lay-out.
 
+{} width must be between {} and {}.
+De breedte van {} moet tussen {} en {} liggen.
+
 Freeze fewer columns than the layout shows, so some can scroll.
 Zet minder kolommen vast dan de lay-out toont, zodat er enkele kunnen schuiven.
 
@@ -40382,6 +40616,12 @@ Kies Ja of Nee voor {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {} vereist niet-negatieve uren, zoals 7.5 of 22/3.
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{} vergelijkt hele minuten: geef uren als getal zoals 8 of 7.5 (een heel aantal minuten, hoogstens zes decimalen); "{}" is dat niet.
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{} vergelijkt datums op de minuut: geef JJJJ-MM-DD of JJJJ-MM-DD UU:MM; "{}" is geen geldige datum.
 
 The highlight colour "{}" is not #RRGGBB.
 De markeerkleur "{}" is niet #RRGGBB.
@@ -41925,6 +42165,9 @@ Niet gegroepeerd
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 Een rapportgroep is tot 4 namen verbonden met "{}", elk 1 tot 40 bytes, zonder spaties aan de randen, schuine strepen of stuurtekens ({} bytes in totaal).
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+"{}" is hoe de lijst rapporten zonder groep toont; laat de groep leeg.
+
 A report needs a title without outer whitespace.
 Een rapport heeft een titel zonder spaties aan de randen nodig.
 
@@ -42231,11 +42474,26 @@ Gemiddeld
 Very High
 Zeer hoog
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{} "{}" heeft 1 tot 64 bytes nodig, zonder spaties aan het begin of eind en zonder besturingstekens
+
+{} level "{}" holds an amount of the other axis
+{} niveau "{}" bevat een bedrag van de andere as
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} niveau "{}": {} moet een niet-negatief bedrag met hoogstens 2 decimalen zijn
+
 Probability level "{}": the percent must be from 0.01 to 100
 Waarschijnlijkheidsniveau "{}": het percentage moet van 0,01 tot 100 zijn
 
 {} levels need between 2 and 9 entries
 {} niveaus hebben 2 tot 9 vermeldingen nodig
+
+{} level "{}" is listed twice (ignoring case)
+{} niveau "{}" staat er twee keer in (hoofdletters tellen niet)
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+De waarden van de niveaus van {} lopen van 1 tot 100 en stijgen naar beneden in de lijst; controleer "{}"
 
 The score bands need between 1 and 8 entries
 De scorebanden hebben 1 tot 8 vermeldingen nodig
@@ -43281,20 +43539,38 @@ De omrekenfactor van een tijdseenheid moet positief zijn.
 The value is too large to show.
 De waarde is te groot om te tonen.
 
+"{}" is not an exact number of hours.
+"{}" is geen exact aantal uren.
+
 Enter units, such as 8h or 1d.
 Voer eenheden in, zoals 8h of 1d.
 
 Units cannot be negative.
 Eenheden mogen niet negatief zijn.
 
+"{}" is not units: type a number, then a unit such as h or d.
+"{}" zijn geen eenheden: typ een getal en dan een eenheid zoals h of d.
+
+"{}" is not a time unit. Use {}.
+"{}" is geen tijdseenheid. Gebruik {}.
+
+"{}" has too many digits.
+"{}" heeft te veel cijfers.
+
 The units are too large.
 De eenheden zijn te groot.
+
+"{}" is not an exact number of hours; type it in hours.
+"{}" is geen exact aantal uren; typ het in uren.
 
 A duration cannot be negative.
 Een duur mag niet negatief zijn.
 
 Enter a duration, such as 5d or 40h.
 Voer een duur in, zoals 5d of 40h.
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+"{}" is geen duur: typ een getal en dan een eenheid zoals d of h.
 
 The duration has too many digits.
 De duur heeft te veel cijfers.
@@ -43310,6 +43586,9 @@ De duur is te groot.
 
 The date or time is out of range.
 De datum of tijd is buiten bereik.
+
+"{}" is not an exact decimal amount.
+"{}" is geen exact decimaal bedrag.
 
 The WBS hierarchy contains a cycle
 De WBS-hiërarchie bevat een kring
@@ -44751,6 +45030,9 @@ Geef precies één uitdrukkelijk vast tarief op voor elke geselecteerde activite
 Unknown assignment Resource ID
 Onbekend resource-ID van toewijzing
 
+{} exceeds the {}-day preview horizon from Data Date
+{} gaat voorbij de voorbeeldhorizon van {} dagen vanaf de peildatum
+
 Missing explicit fixed rate
 Uitdrukkelijk vast tarief ontbreekt
 
@@ -44927,6 +45209,9 @@ Doorrekenen met gesloten gekoppelde projecten vereist een bewaarde relatie
 
 An extra assignment names an unknown activity
 Een extra toewijzing noemt een onbekende activiteit
+
+its activity calendar does not resolve
+de kalender van de activiteit is niet te vinden
 
 Invalid derived schedule amount
 Ongeldig afgeleid planningsbedrag

@@ -4,7 +4,7 @@ SAM Scheduler speaks English and these languages: Chinese (Simplified), Dutch, F
 
 - **Choose one:** View > Language. The first time you start SAM, it uses your computer's language if it has it.
 - **Your own words stay as you wrote them.** SAM translates its menus, windows, messages, column headings, reports and printed pages. It never changes your project names, activity names, codes or notes.
-- **Files stay the same.** XER, XML and the other files SAM reads and writes do not depend on the language.
+- **Files stay the same.** MPP, XER, XML and the other files SAM reads and writes do not depend on the language.
 - **Dates** show the month name in your language. You can type dates with your own month names or the English ones.
 - **Not translated yet:** some messages about reading files, and the command line. Data files (CSV, JSON, XER) stay in English, because other programs read them.
 - **Persian** starts at the right edge, in the windows, the prints and the report pages, with Shamsi dates and weeks that begin on Saturday. User Preferences > Dates changes the calendar in any language.

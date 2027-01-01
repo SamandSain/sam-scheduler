@@ -77,7 +77,12 @@ fn read(doc: &ProjectDocument, bytes: &[u8], encoding: &str) -> Option<Calculate
     if activities.iter().all(|a| !a.values.contains_key("early_start_date") && !a.values.contains_key("target_start_date")) {
         return None;
     }
-    Some(CalculatedSchedule {
+    Some(held(activities))
+}
+
+/// Dates of a file, marked as such.
+pub(crate) fn held(activities: Vec<ActivityResult>) -> CalculatedSchedule {
+    CalculatedSchedule {
         input_sha256: String::new(),
         settings_sha256: String::new(),
         engine_source_sha256: String::new(),
@@ -89,5 +94,5 @@ fn read(doc: &ProjectDocument, bytes: &[u8], encoding: &str) -> Option<Calculate
         closed_links_v1: None,
         compat_conversion_v1: None,
         project_finish_v1: None, leveled_v1: false,
-    })
+    }
 }

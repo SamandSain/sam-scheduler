@@ -6621,6 +6621,9 @@ Bu eğriyi zaten kullanan atamalar kendi kopyalarını tutar.
 Curve changed. Review it, then Commit saves it; Undo and Redo are available.
 Eğri değişti. İnceleyin, ardından İşle kaydeder; Geri Al ve Yinele kullanılabilir.
 
+{} standard curves changed. Review them, then Commit saves it; Undo and Redo are available.
+{} standart eğri değişti. Gözden geçirin; İşle kaydeder, Geri Al ve Yinele kullanılabilir.
+
 Profile of {}
 {} profili
 
@@ -6935,6 +6938,9 @@ Yerel uygulama verisi klasörü yok.
 
 The command line failed: {}
 Komut satırı başarısız oldu: {}
+
+"{}" is not a date: choose one in the calendar, or type YYYY-MM-DD HH:MM.
+"{}" bir tarih değil: takvimden bir tarih seçin veya YYYY-AA-GG SS:DD yazın.
 
 Start On
 Şu Tarihte Başla
@@ -7832,9 +7838,6 @@ Export revision {}…
 
 Showing the newest {} of {} revisions.
 {1} revizyondan en yeni {0} tanesi gösteriliyor.
-
-File encoding
-Dosya kodlaması
 
 Global Data
 Genel Veriler
@@ -11727,8 +11730,14 @@ Veri türü
 {} is not an hour from 0 to 23
 {}, 0 ile 23 arasında bir saat değil
 
+{}: write each step as ID | Name | Weight
+{}: her adımı ID | Ad | Ağırlık olarak yazın
+
 {}: the weight is a whole number
 {}: ağırlık bir tam sayıdır
+
+{}: write each value as ID | Name | Description | Parent value ID{}
+{}: her değeri ID | Ad | Açıklama | Üst değer ID{} olarak yazın
 
 Activity field {}: activity fields take no default value
 Aktivite alanı {}: aktivite alanları varsayılan değer almaz
@@ -12234,8 +12243,8 @@ Görünüm > Metin Boyutu tüm arayüzü %75 ile %200 arasında adım adım büy
 Importing and exporting
 İçe ve dışa aktarma
 
-File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
-Dosya > İçe Aktar, içerdiklerinin ve SAM'in taşıyamadıklarının özetini gösterdikten sonra bir XER veya XML dosyasını alır. SAM'in desteklemediği her şey listelenir, asla sessizce atılmaz. Dosya > Dışa Aktar bir dosyayı geri yazar.
+File > Import brings in an MPP, XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out.
+Dosya > İçe Aktar, içerdiklerinin ve SAM'in taşıyamadıklarının özetini gösterdikten sonra bir MPP, XER veya XML dosyasını alır. SAM'in desteklemediği her şey listelenir, asla sessizce atılmaz. Dosya > Dışa Aktar bir dosyayı geri yazar.
 
 Online Help
 Çevrimiçi Yardım
@@ -12276,8 +12285,8 @@ Yerleşim, bir pencerenin nasıl göründüğüdür: sütunları, gruplama ve s�
 Import and export dialogs
 İçe ve dışa aktarma iletişim kutuları
 
-Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
-İçe aktarma bir XER veya XML dosyasını okur ve önce içeriğini ve SAM'in taşıyamadıklarını gösterir; bunlar atılmaz, listelenir. İçe aktarmayı onaylayana kadar hiçbir şey kaydedilmez. Dışa aktarma yeni bir dosya yazar ve mevcut dosyanın üzerine asla yazmaz.
+Import reads an MPP, XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one.
+İçe aktarma bir MPP, XER veya XML dosyasını okur ve önce içeriğini ve SAM'in taşıyamadıklarını gösterir; bunlar atılmaz, listelenir. İçe aktarmayı onaylayana kadar hiçbir şey kaydedilmez. Dışa aktarma yeni bir dosya yazar ve mevcut dosyanın üzerine asla yazmaz.
 
 Opening projects
 Projeleri açma
@@ -12717,8 +12726,8 @@ Eğrinin bir atama üzerindeki önizlemesi, Planlanan ve Kalan birimleri aktivit
 Resources tab: {}
 Kaynaklar sekmesi: {}
 
-Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files.
-Adımlar sekmesi: yerel bir kontrol listesi; bir adımı tamamlamak aktivitenin ilerlemesini veya programını değiştirmez ve yerel adımlar XER veya XML dosyalarında aktarılmaz.
+Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in MPP, XER or XML files.
+Adımlar sekmesi: yerel bir kontrol listesi; bir adımı tamamlamak aktivitenin ilerlemesini veya programını değiştirmez ve yerel adımlar MPP, XER veya XML dosyalarında aktarılmaz.
 
 Feedback tab: {}
 Geri Bildirim sekmesi: {}
@@ -13737,6 +13746,9 @@ Düzenlemeniz tutuldu.
 Or merge your change with the latest revision in the window that opened.
 Ya da değişikliğinizi açılan pencerede en son revizyonla birleştirin.
 
+{} {}Refresh to check the saved state before retrying.{}
+{} {}Yeniden denemeden önce kayıtlı durumu görmek için yenileyin.{}
+
 The server's reply was not what SAM expected. Refresh before retrying.
 Sunucunun yanıtı SAM'in beklediği gibi değil. Yeniden denemeden önce yenileyin.
 
@@ -14375,6 +14387,9 @@ Perdeler Gantt şemasında bir tarih aralığını gölgeler; metin ekleri bir a
 
 What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.
 Her aktivite kutusunun yukarıdan aşağıya ne gösterdiği ve kutuların ne kadar aralıklı durduğu. Tamam veya Uygula gösterir; Yerleşim > Kaydet yerleşimle birlikte tutar.
+
+{} applied to the layout shown. Layout > Save keeps them with it.
+{} gösterilen yerleşime uygulandı. Yerleşim > Kaydet bunu onunla birlikte saklar.
 
 Save Layout As
 Yerleşimi Farklı Kaydet
@@ -18425,6 +18440,15 @@ Windows Yazdırma Ayarları tanınmayan bir yanıt döndürdü.
 
 Windows' Print Setup returned no printer.
 Windows Yazdırma Ayarları yazıcı döndürmedi.
+
+it could not start: {}
+başlatılamadı: {}
+
+its input could not be opened
+girdisi açılamadı
+
+it did not return: {}
+yanıt vermedi: {}
 
 The printer list is not read in this build.
 Yazıcı listesi bu derlemede okunmuyor.
@@ -23055,11 +23079,11 @@ Resolution Date of {} (blank)
 Go To
 Git
 
-Open a project, or choose an XER or XML file.
-Bir proje açın veya XER ya da XML dosyası seçin.
+Open a project, or choose an MPP, XER or XML file.
+Bir proje açın veya MPP, XER ya da XML dosyası seçin.
 
-Choose the XER or XML file of the update.
-Güncellemenin XER veya XML dosyasını seçin.
+Choose the MPP, XER or XML file of the update.
+Güncellemenin MPP, XER veya XML dosyasını seçin.
 
 Open the project whose baseline to use.
 Temel planı kullanılacak projeyi açın.
@@ -23136,8 +23160,8 @@ Eklendiği yer: olaydan önceki son güncelleme
 The open project (none is open)
 Açık proje (açık proje yok)
 
-An XER or XML file of the update (read only)
-Güncellemenin XER veya XML dosyası (salt okunur)
+An MPP, XER or XML file of the update (read only)
+Güncellemenin MPP, XER veya XML dosyası (salt okunur)
 
 Update file
 Güncelleme dosyası
@@ -23978,6 +24002,9 @@ Projeniz yalnızca bu tarayıcıda saklanıyor.
 
 This is a sample schedule. Your own file stays on your computer.
 Bu örnek bir iş programıdır. Kendi dosyanız bilgisayarınızda kalır.
+
+{} was downloaded. Install SAM free from the page that opened, then open the file with File > Import.
+{} indirildi. Açılan sayfadan SAM'i ücretsiz kurun, sonra dosyayı Dosya > İçe aktar ile açın.
 
 Your project could not be downloaded: {}
 Projeniz indirilemedi: {}
@@ -25068,6 +25095,9 @@ Hesaplama
 Step 3 of 3 · How each update is calculated and how each window is split
 Adım 3 / 3 · Her güncellemenin nasıl hesaplandığı ve her pencerenin nasıl ayrıldığı
 
+a saved Window Analysis named "{}" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again
+"{}" adlı kayıtlı bir Pencere Analizi zaten var, bu yüzden hiçbir şey değiştirilmedi. Analizi başka bir adla yeniden çalıştırın veya yeniden çalıştırmak için onu açın
+
 {}: the analysis is ready and kept in this browser.
 {}: analiz hazır ve bu tarayıcıda tutuluyor.
 
@@ -25092,11 +25122,11 @@ Kullanılmıyor
 File's finish
 Dosyanın bitişi
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
-Henüz güncelleme yok. Aynı projenin iki veya daha fazla program güncellemesini ekleyin: XER veya XML dosyaları ya da projenin bu çalışma alanındaki kayıtlı revizyonları. Zaman içinde yan yana her güncelleme çifti bir pencere olur.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.
+Henüz güncelleme yok. Aynı projenin iki veya daha fazla program güncellemesini ekleyin: MPP, XER veya XML dosyaları ya da projenin bu çalışma alanındaki kayıtlı revizyonları. Zaman içinde yan yana her güncelleme çifti bir pencere olur.
 
-No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
-Henüz güncelleme yok. Aynı projenin iki veya daha fazla program güncellemesini ekleyin: XER veya XML dosyaları (örnekler Dosya > Örnekler altında) ya da açık projenin şimdiki hali. Zaman içinde yan yana her güncelleme çifti bir pencere olur.
+No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window.
+Henüz güncelleme yok. Aynı projenin iki veya daha fazla program güncellemesini ekleyin: MPP, XER veya XML dosyaları (örnekler Dosya > Örnekler altında) ya da açık projenin şimdiki hali. Zaman içinde yan yana her güncelleme çifti bir pencere olur.
 
 Add &Files...
 &Dosya Ekle...
@@ -25149,8 +25179,8 @@ pencere
 Next stays off until two updates are listed.
 İki güncelleme listelenene kadar İleri kapalı kalır.
 
-Add a schedule update (XER or XML)
-Program güncellemesi ekle (XER veya XML)
+Add a schedule update (MPP, XER or XML)
+Program güncellemesi ekle (MPP, XER veya XML)
 
 Between each pair of updates next to each other in time ({})
 Zaman içinde yan yana her güncelleme çifti arasında ({})
@@ -25412,6 +25442,9 @@ Son çalışma alanları
 
 No workspaces opened yet.
 Henüz açılmış çalışma alanı yok.
+
+File encoding
+Dosya kodlaması
 
 SAM reads {} in this file.
 SAM bu dosyayı şöyle okuyor: {}.
@@ -25706,6 +25739,9 @@ Aktivitenin takvimi kullanılamıyor. Hiçbir şey değiştirilmedi.
 
 The activity has no calculated dates yet; run Schedule first. Nothing was changed.
 Aktivitenin henüz hesaplanmış tarihi yok; önce Programla'yı çalıştırın. Hiçbir şey değiştirilmedi.
+
+{}. Nothing was changed.
+{}. Hiçbir şey değiştirilmedi.
 
 A started activity's start is its actual start; drag its right end to change the remaining work. Nothing was changed.
 Başlamış aktivitenin başlangıcı fiili başlangıcıdır; kalan işi değiştirmek için sağ ucunu sürükleyin. Hiçbir şey değiştirilmedi.
@@ -26691,8 +26727,8 @@ Your company is in File > Open Project there, beside the projects of this comput
 Check your schedule
 Programınızı kontrol edin
 
-Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
-Bir XER veya XML dosyasını bırakın; 14 standart kontrolü, önce neyi düzeltmeniz gerektiğini ve yazdırabileceğiniz bir raporu görün.
+Drop an MPP, XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Bir MPP, XER veya XML dosyasını bırakın; 14 standart kontrolü, önce neyi düzeltmeniz gerektiğini ve yazdırabileceğiniz bir raporu görün.
 
 Drop your file here
 Dosyanızı buraya bırakın
@@ -26700,8 +26736,8 @@ Dosyanızı buraya bırakın
 Choose a File
 Dosya Seç
 
-XER, or XML from a planning program
-XER veya bir planlama programından XML
+MPP, XER, or XML from a planning program
+MPP, XER veya bir planlama programından XML
 
 It stays on your computer. Nothing is uploaded.
 Dosya bilgisayarınızda kalır. Hiçbir şey yüklenmez.
@@ -26769,8 +26805,8 @@ Nasıl düzeltilir
 Try the example
 Örneği deneyin
 
-This is neither an XER nor an XML schedule. Export one from your planning program and try again.
-Bu bir XER veya XML programı değil. Planlama programınızdan bir tane dışa aktarıp yeniden deneyin.
+This is not an MPP, XER or XML schedule. Export one from your planning program and try again.
+Bu bir MPP, XER veya XML programı değil. Planlama programınızdan bir tane dışa aktarıp yeniden deneyin.
 
 The file holds no project.
 Dosyada hiç proje yok.
@@ -27162,6 +27198,12 @@ Belirlenme tarihi
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
 Fiili Değerleri Uygula, Fiili Değerleri Otomatik Hesapla olarak ayarlanmamış bir kilometre taşını ilerletmez (aksi halde kaynak dosyada Başlamadı kalır; İlerlemeyi Güncelle vadesi gelen her kilometre taşını bitirir). Fiili Değerleri Uygula, ilerlemeyi son hesaplanan tarihlerden yeni Veri Tarihine kadar ayarlar: ondan önce vadesi gelen bir aktivite, o tarihten sonra kalan çalışma süresi Kalan Süre olacak şekilde Başladı (veya zaten başlamışsa İlerletilmiş) ya da planlanan bitişinde Bitti olur; atama saatleri aynı oranda kalandan fiiliye geçer, giderler de tahakkuk tipine göre tahakkuk eder (tamamı başlangıçta, bitişe kadar hiç, ya da eşit dağıtımda aynı oranda). Zaman çizelgelerini, maliyetleri veya yüzdeye göre birimleri okumaz; Efor Düzeyi ve WBS Özeti aktivitelerini ardından gelen Programlamaya bırakır (kaynak dosya kurallarında bunların ilerlemesini, tarihlerini ve özet sürelerini bağlantılarından ve üyelerinden ayarlar; SAM'in kendi kuralları bunları hesaplamadığından orada atlanırlar), Kaynağa Bağlı aktiviteleri atlar ve ilerleme yolunun reddettiği her şeyi (aktiviteyi belirterek, hiçbir şey yazmadan) reddeder.
 
+its actual and remaining cost use different currencies
+fiili ve kalan maliyeti farklı para birimlerinde
+
+the remaining cost {} of expense {} does not split exactly by the work done (more than 12 decimals)
+{1} giderinin kalan maliyeti {0}, yapılan işe göre tam bölünmüyor (12'den fazla ondalık)
+
 Invalid date {}; use YYYY-MM-DD HH:MM
 Geçersiz tarih {}; YYYY-MM-DD HH:MM biçimini kullanın
 
@@ -27171,11 +27213,32 @@ Tarihler 1900..2200 yıllarında YYYY-MM-DD HH:MM biçiminde olmalıdır
 Invalid work interval time
 Geçersiz çalışma aralığı saati
 
+shifts that differ by weekday need the source calculation rules
+haftanın gününe göre değişen vardiyalar kaynak dosya hesaplama kurallarını gerektirir
+
+an unrecognized calendar exception is retained
+tanınmayan bir takvim istisnası saklanıyor
+
+a calendar exception date is invalid
+bir takvim istisnasının tarihi geçersiz
+
+the span exceeds the calculation horizon
+aralık hesaplama ufkunu aşıyor
+
+calendar date overflow
+takvim tarihi sınırların dışında
+
+the working time holds part of an hour
+çalışma süresi bir saatin bir bölümünü içeriyor
+
 {} has more digits than Apply Actuals splits exactly (30)
 {} değerinde Fiili Değerleri Uygula'nın tam bölebildiğinden fazla basamak var (30)
 
 {} is not unsigned decimal hours
 {} işaretsiz ondalık saat değil
+
+its calendar {} is unknown
+{} takvimi bilinmiyor
 
 Activity {}: {}
 {} aktivitesi: {}
@@ -27207,11 +27270,38 @@ Kaynağa Bağlı: atamalarının fiili ve kalan birimlerini atama ilerlemesiyle 
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
 Kaynağa Bağlı: tarihleri atamalarını izler; Fiili Değerleri Uygula onu ilerletmez
 
+it, or the links and calendars around it, changed since the import, so the imported file's dates no longer describe it; Schedule the project first (Schedule, F9).
+bu aktivite ya da çevresindeki ilişkiler ve takvimler içe aktarmadan sonra değişti, bu yüzden içe aktarılan dosyanın tarihleri artık onu anlatmıyor; önce projeyi programlayın (Programla, F9).
+
+it has no calculated dates; Schedule the project again.
+hesaplanmış tarihi yok; projeyi yeniden programlayın.
+
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 Kilometre taşı: Fiili Değerleri Otomatik Hesapla olarak ayarlanmadıkça Fiili Değerleri Uygula onu ilerletmez (İlerlemeyi Güncelle vadesi gelen kilometre taşını bitirir)
 
 Milestone planned before the Data Date: Update Progress covers the period from the Data Date and leaves it Not Started
 Veri Tarihinden önce planlanan kilometre taşı: İlerlemeyi Güncelle Veri Tarihinden sonraki dönemi kapsar ve onu Başlamadı bırakır
+
+it is a milestone, and milestone progress is entered only on the source rules (SAM's own rules refuse it). Move the project to the source rules or choose an earlier Data Date.
+bu bir kilometre taşı ve kilometre taşı ilerlemesi yalnızca kaynak dosya kurallarıyla girilir (SAM'in kendi kuralları bunu kabul etmez). Projeyi kaynak dosya kurallarına taşıyın veya daha erken bir Veri Tarihi seçin.
+
+its Remaining Duration is not whole hours.
+Kalan Süresi tam saat değil.
+
+its Original Duration is not whole hours.
+Orijinal Süresi tam saat değil.
+
+its remaining working time after the Data Date cannot be counted ({}).
+Veri Tarihinden sonra kalan çalışma süresi sayılamıyor ({}).
+
+its remaining working time after the Data Date is {} minutes, not whole hours; enter its progress by hand.
+Veri Tarihinden sonra kalan çalışma süresi {} dakika, tam saat değil; ilerlemesini elle girin.
+
+its remaining duration is out of range.
+kalan süresi sınırların dışında.
+
+its remaining working time after the Data Date is {} hours against {} remaining; the calculated dates do not fit its calendar.
+Veri Tarihinden sonra kalan çalışma süresi {} saat, kalan ise {}; hesaplanan tarihler takvimine uymuyor.
 
 Activity {} is unknown
 {} aktivitesi bilinmiyor
@@ -27231,6 +27321,9 @@ Tercihler sorulmasını istiyor: kaynağın veya rolün birim fiyatını seçin.
 Preferences say to ask: choose the Units/Time and overtime factor of the current assignment or of the new resource.
 Tercihler sorulmasını istiyor: geçerli atamanın veya yeni kaynağın Birim/Zaman ve fazla mesai katsayısını seçin.
 
+"{}" is not an unsigned decimal
+"{}" işaretsiz bir ondalık sayı değil
+
 The activity has no recognized Duration Type
 Aktivitenin tanınan bir Süre Tipi yok
 
@@ -27239,6 +27332,12 @@ Mevcut atamaları yeniden hesaplamak için Başlamadı durumunda bir aktivite ge
 
 Duration holds part of an hour; recalculation needs whole hours
 Süre saatin bir kısmını içeriyor; yeniden hesaplama tam saat gerektirir
+
+{}: Units {} over Duration {} h is not an exact Units/Time; SAM never rounds it
+{}: Birim {} / Süre {} sa tam bir Birim/Zaman vermiyor; SAM bunu asla yuvarlamaz
+
+{}: Units/Time {} x Duration {} h is not an exact Units value; SAM never rounds it
+{}: Birim/Zaman {} x Süre {} sa tam bir Birim değeri vermiyor; SAM bunu asla yuvarlamaz
 
 Resource is not assigned to this activity
 Kaynak bu aktiviteye atanmamış
@@ -29088,6 +29187,9 @@ A baseline named {} already exists; rename or remove it before importing
 The imported baselines would exceed the 16 MiB workspace payload safety bound; no changes staged
 İçe aktarılan temel planlar 16 MiB çalışma alanı veri güvenlik sınırını aşar; hiçbir değişiklik hazırlanmadı
 
+with them the project would be larger than SAM keeps
+bunlarla proje SAM'in sakladığından büyük olurdu
+
 This project holds no saved baseline with the ID {}. `workspace baselines DB ID` lists them.
 Bu projede {} ID'li kayıtlı temel plan yok. `workspace baselines DB ID` bunları listeler.
 
@@ -29162,6 +29264,9 @@ Bilinmeyen temel plan anlık görüntü ID'si {}: bu projede o ID'li temel plan 
 
 {}: the archive cannot be opened ({}).
 {}: arşiv açılamıyor ({}).
+
+{}: the archive holds more than {} files. Unpack it and choose the folder.
+{}: arşivde {} dosyadan fazlası var. Arşivi açın ve klasörü seçin.
 
 {}: the archive cannot be read ({}).
 {}: arşiv okunamıyor ({}).
@@ -30852,6 +30957,15 @@ Kural koşulu bilinmeyen {} WBS'sini belirtiyor
 WBS hierarchy exceeds 128 levels
 WBS hiyerarşisi 128 düzeyi aşıyor
 
+the field has no value to add to or subtract from
+alanda eklenecek veya çıkarılacak bir değer yok
+
+the field value is not numeric
+alan değeri sayı değil
+
+the value is not numeric
+değer sayı değil
+
 {} {} {} is out of the field's range; nothing was changed
 {} {} {} alanın aralığı dışında; hiçbir şey değiştirilmedi
 
@@ -30876,6 +30990,15 @@ Expression {} gives a blank value; use clear for optional fields
 Expression {} gives empty text; use clear for optional fields
 {} ifadesi boş metin veriyor; isteğe bağlı alanlar için temizle'yi kullanın
 
+the field has no value to change
+alanda değiştirilecek bir değer yok
+
+subtracting {} from {} would make it negative
+{1} değerinden {0} çıkarmak onu negatif yapar
+
+subtracting {} h from {} h would make the original duration negative
+{1} saatten {0} saat çıkarmak orijinal süreyi negatif yapar
+
 {} h {} {} is not a whole number of minutes; nothing was changed
 {} sa {} {} tam bir dakika sayısı değil; hiçbir şey değiştirilmedi
 
@@ -30888,6 +31011,12 @@ Activity {} assignment {}: {}
 Activity {} assignment {}: its resource is priced by dated rates or by a shift whose rates differ, so SAM cannot state its Budgeted Cost from one price; nothing was changed.
 {} aktivitesi {} ataması: kaynağı tarihli birim fiyatlarla veya birim fiyatları farklı bir vardiyayla fiyatlandırılmış, bu yüzden SAM Bütçelenen Maliyetini tek bir fiyattan belirtemez; hiçbir şey değiştirilmedi.
 
+choose the resource the Then row assigns
+O zaman satırının atadığı kaynağı seçin
+
+it has no role; Resource ID changes the resource of a role-bound assignment (add a Role ID condition)
+rolü yok; Kaynak ID, role bağlı bir atamanın kaynağını değiştirir (bir Rol ID koşulu ekleyin)
+
 {} is already assigned to this activity; the source file can keep a second assignment of the same resource and SAM keeps one, so nothing was changed
 {} zaten bu aktiviteye atanmış; kaynak dosya aynı kaynağın ikinci bir atamasını tutabilir, SAM ise bir tane tutar, bu yüzden hiçbir şey değiştirilmedi
 
@@ -30896,6 +31025,9 @@ Expense {} names unknown activity {}
 
 Expense {}: {}
 {} gideri: {}
+
+it has no editable date constraint; Global Change changes the date of an existing constraint
+düzenlenebilir bir tarih kısıtı yok; Toplu Değişiklik mevcut bir kısıtın tarihini değiştirir
 
 {} is not an Activity ID (1-40 ASCII letters, digits, dots, underscores or hyphens)
 {} bir Aktivite ID değil (1-40 ASCII harf, rakam, nokta, alt çizgi veya kısa çizgi)
@@ -31214,6 +31346,9 @@ Yerleşim, bu projede olmayan {} "{}" kullanıyor. Projede bulunan birini seçin
 
 Activity field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
 "{}" aktivite alanı bu projede {} olarak karşılaştırılır, {} olarak değil. Sütunu veya kuralı alandan yeniden oluşturun.
+
+{} field "{}" compares as {} in this project, not {}. Rebuild the column or rule from the field.
+{} alanı "{}" bu projede {} olarak karşılaştırılıyor, {} olarak değil. Sütunu veya kuralı alandan yeniden oluşturun.
 
 The layout groups by activity code "{}", which this project does not have. Choose a code the project holds.
 Yerleşim, bu projede olmayan "{}" aktivite koduna göre grupluyor. Projede bulunan bir kod seçin.
@@ -31853,6 +31988,9 @@ Yansımalar tanınan gider kayıtları gerektirir: {}
 
 SAM Scheduler could not copy the saved work kept in folders beside {} into the workspace yet ({e}). The old files were not changed.
 SAM Scheduler, {} yanındaki klasörlerde tutulan kayıtlı çalışmayı henüz çalışma alanına kopyalayamadı ({e}). Eski dosyalar değiştirilmedi.
+
+{} "{}" is not readable ({}).
+{} "{}" okunamıyor ({}).
 
 The record
 Kayıt
@@ -33141,6 +33279,9 @@ Hatalı biçimli kod değeri anahtarı
 The calendar record cannot be merged: {}
 Takvim kaydı birleştirilemiyor: {}
 
+activity field type {} cannot be merged
+{} aktivite alanı türü birleştirilemez
+
 The field value cannot be merged: {}
 Alan değeri birleştirilemiyor: {}
 
@@ -33288,6 +33429,15 @@ Bu projede atılacak yansıma yok
 With this reflection the project would be {} bytes, over the 16 MiB ({}-byte) storage limit. Nothing was written
 Bu yansımayla proje {} bayt olur; bu, 16 MiB ({} bayt) depolama sınırının üzerinde. Hiçbir şey yazılmadı
 
+a record with more than one constraint cannot be merged
+birden fazla kısıtı olan bir kayıt birleştirilemez
+
+a retained constraint record cannot be merged
+saklanan bir kısıt kaydı birleştirilemez
+
+constraint kind {} cannot be merged
+{} kısıt türü birleştirilemez
+
 WBS code {} already exists in this project; a WBS code names one element. Nothing was changed.
 {} WBS kodu bu projede zaten var; bir WBS kodu tek bir öğeyi adlandırır. Hiçbir şey değiştirilmedi.
 
@@ -33401,6 +33551,9 @@ Activity {} already requests {}; nothing was changed.
 
 Activity {} already has {} filled; nothing was changed.
 {} aktivitesinde {} zaten dolu; hiçbir şey değiştirilmedi.
+
+{} fills {} on {} but does not hold {}. Add that role to the resource first; nothing was changed.
+{0}, {2} üzerinde {1} rolünü dolduruyor ama {3} rolü yok. Önce bu rolü kaynağa ekleyin; hiçbir şey değiştirilmedi.
 
 Activity {} has no request or filled link for {}.
 {} aktivitesinde {} için talep veya dolu bağlantı yok.
@@ -34524,6 +34677,24 @@ Yola 600 gün eklendiğinde bitiş kayar
 The test could not run: {}.
 Test çalıştırılamadı: {}.
 
+nothing on the longest path is unfinished
+en uzun yolda tamamlanmamış bir şey yok
+
+600 working days are too long to add to this activity's duration
+600 iş günü bu aktivitenin süresine eklenemeyecek kadar uzun
+
+the tested activity is missing
+denenen aktivite yok
+
+the copy could not be calculated ({})
+kopya hesaplanamadı ({})
+
+the copy produced no calculation
+kopya bir hesaplama üretmedi
+
+the copy has no finish date
+kopyanın bitiş tarihi yok
+
 In a copy, SAM added {} working days to {}, the first unfinished activity of the work leading into {}, where the longest path begins, and recalculated.
 SAM bir kopyada, en uzun yolun başladığı {2} aktivitesine giden işin ilk tamamlanmamış aktivitesi {1} için {0} iş günü ekledi ve yeniden hesapladı.
 
@@ -35364,6 +35535,9 @@ A layout named "{}" already exists here. Choose another name.
 Copy a layout to another scope or give the copy another name.
 Bir yerleşimi başka bir kapsama kopyalayın veya kopyaya başka bir ad verin.
 
+{} can hold at most {} layouts. Delete one first.
+{} en fazla {} yerleşim tutabilir. Önce birini silin.
+
 Columns: {}
 Sütunlar: {}
 
@@ -35469,6 +35643,12 @@ Kaydı 1 ile 256 karakterle ve denetim, gizli, metin yönü veya benzer görün�
 {} must be a JSON object. Nothing was saved.
 {} bir JSON nesnesi olmalıdır. Hiçbir şey kaydedilmedi.
 
+{} is {}; {} keeps up to {}. Nothing was saved.
+{} {}; {} en fazla {} saklar. Hiçbir şey kaydedilmedi.
+
+{} was saved by a newer SAM Scheduler (version {}); this one reads version {}. Update SAM Scheduler to open it. Nothing was changed.
+{} daha yeni bir SAM Scheduler ile kaydedildi (sürüm {}); bu, sürüm {} okuyor. Açmak için SAM Scheduler'ı güncelleyin. Hiçbir şey değiştirilmedi.
+
 Someone else changed this since you opened it
 Siz açtıktan sonra bunu başka biri değiştirdi
 
@@ -35489,6 +35669,9 @@ Changed {} "{}" ({}), now revision {}.
 
 Removed {} "{}" ({}).
 {} "{}" ({}) kaldırıldı.
+
+{} "{}" on the shared project is not readable by this SAM Scheduler ({}).
+Paylaşılan projedeki {} "{}" bu SAM Scheduler ile okunamıyor ({}).
 
 The records are busy.
 Kayıtlar meşgul.
@@ -35724,11 +35907,20 @@ The pack name {} cannot be used: {} Nothing was written.
 XER version {} is not one of the supported export versions ({}).
 XER sürümü {}, desteklenen dışa aktarma sürümlerinden biri değil ({}).
 
+"{}" is not a file name for a layout PDF.
+"{}" bir yerleşim PDF'i için dosya adı değil.
+
 Two layouts would be saved as {}. Name them differently.
 İki yerleşim {} olarak kaydedilirdi. Farklı adlar verin.
 
 {} is a file, not a folder. Choose a folder for the pack. Nothing was built.
 {} bir klasör değil, dosya. Paket için bir klasör seçin. Hiçbir şey oluşturulmadı.
+
+"{}" is not a folder name Windows accepts: it holds one of < > : " | ? *. Choose another folder. Nothing was built.
+"{}" Windows'un kabul ettiği bir klasör adı değil: şunlardan birini içeriyor < > : " | ? *. Başka bir klasör seçin. Hiçbir şey oluşturulmadı.
+
+"{}" is a name Windows keeps for a device, so it cannot be a folder. Choose another folder. Nothing was built.
+"{}" Windows'un bir aygıt için ayırdığı bir ad, bu yüzden klasör olamaz. Başka bir klasör seçin. Hiçbir şey oluşturulmadı.
 
 Two files of the pack would both be saved as {}. Name the layouts or the pack differently.
 Paketin iki dosyası da {} olarak kaydedilirdi. Yerleşimleri veya paketi farklı adlandırın.
@@ -36404,6 +36596,12 @@ Revision {} of {} is not in this workspace.
 
 Revision {} of {} is not what the analysis read.
 {1} projesinin {0} revizyonu analizin okuduğu revizyon değil.
+
+"{}" is not a saved Time Impact Analysis.
+"{}" kayıtlı bir Zaman Etki Analizi değil.
+
+"{}" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.
+"{}" daha yeni bir SAM Scheduler ile kaydedildi (sürüm {}). Açmak için SAM Scheduler'ı güncelleyin; hiçbir şey değiştirilmedi.
 
 There is no saved analysis named "{}".
 "{}" adlı kayıtlı analiz yok.
@@ -37314,8 +37512,8 @@ Kaynakta olduğu gibi kullanılacak kendi tarihleri yok
 The updates have different project IDs ({}); they are read as one project because consecutive updates share at least half of their activities.
 Güncellemelerin proje ID'leri farklı ({}); ardışık güncellemeler aktivitelerinin en az yarısını paylaştığından tek proje olarak okunur.
 
-A window analysis needs at least two updates. Add the schedule files (XER or XML) or workspace revisions to compare.
-Pencere analizi en az iki güncelleme gerektirir. Karşılaştırılacak program dosyalarını (XER veya XML) veya çalışma alanı revizyonlarını ekleyin.
+A window analysis needs at least two updates. Add the schedule files (MPP, XER or XML) or workspace revisions to compare.
+Pencere analizi en az iki güncelleme gerektirir. Karşılaştırılacak program dosyalarını (MPP, XER veya XML) veya çalışma alanı revizyonlarını ekleyin.
 
 An update left out of the analysis needs a reason.
 Analizin dışında bırakılan bir güncelleme için neden gerekir.
@@ -37325,6 +37523,9 @@ Güncelleme adı
 
 The reason an update is left out
 Bir güncellemenin dışarıda bırakılma nedeni
+
+{} update(s) could not be read:\n{}
+{} güncelleme okunamadı:\n{}
 
 {} file(s) cannot be used: {}. Remove them, or add updates of the same project at other data dates.
 {} dosya kullanılamıyor: {}. Bunları kaldırın veya aynı projenin başka veri tarihlerindeki güncellemelerini ekleyin.
@@ -37436,6 +37637,9 @@ Analizi 1 ile 80 arasında harf, rakam, boşluk, tire, alt çizgi veya noktayla 
 
 Window Analyses are saved in your own workspace, not on the shared server.
 Pencere Analizleri paylaşılan sunucuya değil, kendi çalışma alanınıza kaydedilir.
+
+"{}" is not a saved Window Analysis.
+"{}" kayıtlı bir Pencere Analizi değil.
 
 There is no saved Window Analysis named "{}".
 "{}" adlı kayıtlı Pencere Analizi yok.
@@ -37971,6 +38175,9 @@ Maliyet hesabı ID'si
 Enter a Project ID of 1 to {} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved.
 Yönetici Tercihleri, ID Uzunlukları'nda ayarlandığı gibi, başta ve sonda boşluk olmadan 1 ile {} karakter arasında bir Proje ID girin. Hiçbir şey kaydedilmedi.
 
+{} {} has {} characters; Admin Preferences, ID Lengths allows {} ({} maximum characters). Nothing was saved.
+{} {}, {} karakter uzunluğunda; Yönetici Tercihleri, ID Uzunlukları {} karaktere izin veriyor (en fazla {} karakter). Hiçbir şey kaydedilmedi.
+
 List at most {} source test databases.
 En fazla {} kaynak test veritabanı listeleyin.
 
@@ -38018,6 +38225,9 @@ Projeyle kopyalanan en fazla temel plan, proje başına en fazla temel planı a�
 
 Hours per day, week, month and year must not shrink from one period to the next.
 Gün, hafta, ay ve yıl başına saatler bir dönemden sonrakine küçülmemelidir.
+
+{} abbreviation "{}" is already used by another time period.
+{} kısaltması "{}" başka bir zaman dönemi tarafından zaten kullanılıyor.
 
 Select at least one summarization period: by calendar or by financial period.
 En az bir özetleme dönemi seçin: takvime veya mali döneme göre.
@@ -38579,6 +38789,15 @@ Doğrulama / Geçerli Kılma
 
 WBS Description
 WBS Açıklaması
+
+{} "{}" needs 1 to {} bytes, no outer spaces and no control characters.
+{} "{}" 1 ile {} bayt arasında olmalı, başında ve sonunda boşluk ve denetim karakteri olmamalı.
+
+{} "{}" is listed twice (ignoring case).
+{} "{}" iki kez geçiyor (büyük küçük harf ayrımı yapılmadan).
+
+{} lists more than {} rows.
+{} {} satırdan fazlasını içeriyor.
 
 {}: change the order of the rows.
 {}: satırların sırasını değiştir.
@@ -39468,6 +39687,9 @@ Bütçe değişikliği tutarı sıfır olamaz
 Budget arithmetic supports nine fractional places
 Bütçe aritmetiği dokuz ondalık basamağı destekler
 
+{} is 1-{} UTF-8 bytes without control characters when entered
+{} girildiğinde denetim karakteri içermeyen 1-{} UTF-8 bayttır
+
 Budget spread references unknown financial period {}; clear the spread before deleting
 Bütçe dağılımı bilinmeyen {} mali dönemine başvuruyor; silmeden önce dağılımı temizleyin
 
@@ -39716,6 +39938,9 @@ Kimlik değerlerinin başında veya sonunda boşluk olamaz
 
 Expression assignments require an expression
 İfade atamaları bir ifade gerektirir
+
+{} accepts at most {} statements
+{} en fazla {} deyim kabul eder
 
 Global change IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
 Toplu değişiklik ID'leri 1-40 ASCII harf, rakam, nokta, alt çizgi veya kısa çizgi gerektirir
@@ -40182,8 +40407,14 @@ Bir yerleşim en fazla {} aktivite kodu ve alan sütunu gösterir.
 {} is shown twice; each code or field is one column.
 {} iki kez gösteriliyor; her kod veya alan tek sütundur.
 
+{} cannot be filtered with "{}". Offered: {}.
+{} "{}" ile filtrelenemez. Seçenekler: {}.
+
 Only "is between" and "is not between" take a high value; remove it from {} {}.
 Yalnızca "arasındadır" ve "arasında değildir" üst değer alır; {} {} öğesinden kaldırın.
+
+"{}" on {} takes no value.
+{1} üzerinde "{0}" değer almaz.
 
 Give a value for {} {}.
 {} {} için bir değer verin.
@@ -40350,6 +40581,9 @@ Bir yerleşim en fazla {} bant düzeyi tutar.
 {} has a width but is not a column of this layout.
 {} öğesinin genişliği var ancak bu yerleşimin sütunu değil.
 
+{} width must be between {} and {}.
+{} genişliği {} ile {} arasında olmalı.
+
 Freeze fewer columns than the layout shows, so some can scroll.
 Bazıları kaydırılabilsin diye yerleşimin gösterdiğinden daha az sütun dondurun.
 
@@ -40382,6 +40616,12 @@ Choose Yes or No for {}.
 
 {} needs nonnegative hours, such as 7.5 or 22/3.
 {} 7.5 veya 22/3 gibi negatif olmayan saatler gerektirir.
+
+{} compares whole minutes: give hours as a number such as 8 or 7.5 (a whole number of minutes, at most six decimals); "{}" is not one.
+{} tam dakikaları karşılaştırır: saati 8 veya 7.5 gibi bir sayı olarak verin (tam sayıda dakika, en fazla altı ondalık); "{}" böyle değil.
+
+{} compares dates at the minute: give YYYY-MM-DD or YYYY-MM-DD HH:MM; "{}" is not a valid date.
+{} tarihleri dakikasına kadar karşılaştırır: YYYY-AA-GG veya YYYY-AA-GG SS:DD verin; "{}" geçerli bir tarih değil.
 
 The highlight colour "{}" is not #RRGGBB.
 "{}" vurgulama rengi #RRGGBB değil.
@@ -41925,6 +42165,9 @@ Gruplanmamış
 A report group is up to 4 names joined by "{}", each 1 to 40 bytes without outer spaces, slashes or control characters ({} bytes in all).
 Rapor grubu, "{}" ile birleştirilmiş en fazla 4 addır; her biri başta ve sonda boşluk, eğik çizgi veya denetim karakteri olmadan 1 ile 40 bayttır (toplam {} bayt).
 
+"{}" is how the list shows reports without a group; leave the group blank instead.
+"{}", listenin grubu olmayan raporları gösterme biçimidir; bunun yerine grubu boş bırakın.
+
 A report needs a title without outer whitespace.
 Rapor, başta ve sonda boşluk olmayan bir başlık gerektirir.
 
@@ -42231,11 +42474,26 @@ Orta
 Very High
 Çok Yüksek
 
+{} "{}" needs 1 to 64 bytes, no outer spaces and no control characters
+{} "{}" 1 ile 64 bayt arasında olmalı, başında ve sonunda boşluk ve denetim karakteri olmamalı
+
+{} level "{}" holds an amount of the other axis
+{} düzeyi "{}" diğer eksenin bir tutarını içeriyor
+
+{} level "{}": the {} must be a non-negative amount with up to 2 places
+{} düzeyi "{}": {} en fazla 2 ondalıklı, negatif olmayan bir tutar olmalı
+
 Probability level "{}": the percent must be from 0.01 to 100
 "{}" olasılık düzeyi: yüzde 0.01 ile 100 arasında olmalıdır
 
 {} levels need between 2 and 9 entries
 {} düzeyleri 2 ile 9 arasında girdi gerektirir
+
+{} level "{}" is listed twice (ignoring case)
+{} düzeyi "{}" iki kez geçiyor (büyük küçük harf ayrımı yapılmadan)
+
+{} level values run from 1 to 100 and rise down the list; check "{}"
+{} düzey değerleri 1 ile 100 arasındadır ve listede aşağı doğru artar; "{}" değerini kontrol edin
 
 The score bands need between 1 and 8 entries
 Puan bantları 1 ile 8 arasında girdi gerektirir
@@ -43281,20 +43539,38 @@ Zaman biriminin dönüştürme katsayısı pozitif olmalıdır.
 The value is too large to show.
 Değer gösterilemeyecek kadar büyük.
 
+"{}" is not an exact number of hours.
+"{}" tam bir saat sayısı değil.
+
 Enter units, such as 8h or 1d.
 8h veya 1d gibi birim girin.
 
 Units cannot be negative.
 Birimler negatif olamaz.
 
+"{}" is not units: type a number, then a unit such as h or d.
+"{}" birim değil: bir sayı, sonra h veya d gibi bir birim yazın.
+
+"{}" is not a time unit. Use {}.
+"{}" bir zaman birimi değil. {} kullanın.
+
+"{}" has too many digits.
+"{}" çok fazla basamak içeriyor.
+
 The units are too large.
 Birimler çok büyük.
+
+"{}" is not an exact number of hours; type it in hours.
+"{}" tam bir saat sayısı değil; saat olarak yazın.
 
 A duration cannot be negative.
 Süre negatif olamaz.
 
 Enter a duration, such as 5d or 40h.
 5d veya 40h gibi bir süre girin.
+
+"{}" is not a duration: type a number, then a unit such as d or h.
+"{}" bir süre değil: bir sayı, sonra d veya h gibi bir birim yazın.
 
 The duration has too many digits.
 Sürede çok fazla basamak var.
@@ -43310,6 +43586,9 @@ Süre çok büyük.
 
 The date or time is out of range.
 Tarih veya saat aralık dışında.
+
+"{}" is not an exact decimal amount.
+"{}" tam bir ondalık tutar değil.
 
 The WBS hierarchy contains a cycle
 WBS hiyerarşisi bir döngü içeriyor
@@ -44751,6 +45030,9 @@ Seçili her aktivite ataması için tam olarak bir açık sabit birim hız verin
 Unknown assignment Resource ID
 Bilinmeyen atama Kaynak ID'si
 
+{} exceeds the {}-day preview horizon from Data Date
+{} Veri Tarihinden itibaren {} günlük önizleme ufkunu aşıyor
+
 Missing explicit fixed rate
 Açık sabit birim hız eksik
 
@@ -44927,6 +45209,9 @@ Kapalı eşle programlama korunan bir ilişki gerektirir
 
 An extra assignment names an unknown activity
 Fazladan bir atama bilinmeyen bir aktivite belirtiyor
+
+its activity calendar does not resolve
+aktivitesinin takvimi bulunamıyor
 
 Invalid derived schedule amount
 Geçersiz türetilmiş program tutarı

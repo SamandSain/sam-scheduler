@@ -505,7 +505,7 @@ impl WaWizard {
         }).collect();
         let chosen = self.chosen.min(self.rows.len().saturating_sub(1));
         let empty = self.rows.is_empty().then_some(
-            crate::app::words_for("No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.", "No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window."),
+            crate::app::words_for("No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.", "No updates yet. Add two or more schedule updates of the same project: MPP, XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window."),
 );
         let any = !self.rows.is_empty();
         // 0.4: the open project's recorded Submission Packs, each as the update it submitted (the pack's own XER copy).
@@ -590,7 +590,7 @@ impl WaWizard {
                 }
                 self.read_all(app);
             }
-        } else if add_files && let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Add a schedule update (XER or XML)", "") {
+        } else if add_files && let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Add a schedule update (MPP, XER or XML)", "") {
             self.rows.push(Row { request: UpdateRequest::file(&path), read: None });
             self.read_all(app);
         }
