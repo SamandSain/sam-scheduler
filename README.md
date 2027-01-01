@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="SAM Scheduler. The free, open-source XER editor and scheduler." width="100%">
+  <img src="docs/assets/banner.png" alt="SAM Scheduler. The free, open-source scheduler for MPP and XER files." width="100%">
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 
 # SAM Scheduler
 
-**SAM Scheduler is free, open-source CPM (critical path method) scheduling software for construction, and an XER editor.** Open an XER or XML schedule, see its Gantt chart and critical path, change it, calculate it and save it as an XER again. To only look at a file, use it as an XER viewer: nothing in the file changes.
+**SAM Scheduler is free, open-source CPM (critical path method) scheduling software for construction. It opens, edits and saves MPP and XER files.** Open an MPP, XER or XML schedule, see its Gantt chart and critical path, change it, calculate it and save it as MPP or XER. To only look at a file, use it as a viewer: nothing in the file changes.
 
 It is a critical-path scheduler for planners. It runs on your own machine with a local database and needs no account. It is written in Rust, runs natively on Windows and on Apple Silicon Macs, and is released under GPL-3.0. Built by [Sam&Sain Software](https://samandsain.com/software).
 
@@ -44,13 +44,13 @@ It is a critical-path scheduler for planners. It runs on your own machine with a
 
 Yes. SAM Scheduler is free, open-source CPM (critical path method) scheduling software for construction. It works out the critical path, total float and free float, and it handles calendars, baselines, progress, resources and costs. It runs on Windows, on Mac and in the browser.
 
-### What free software can open, edit and save XER files?
+### What free software can open, edit and save MPP and XER files?
 
-SAM Scheduler can. It opens an XER file, lets you change activities, dates and links, calculates the schedule again and saves it as an XER file. Your original file stays as it was.
+SAM Scheduler can. It opens an MPP or XER file, lets you change activities, dates and links, calculates the schedule again and saves it as MPP or XER. Your original file stays as it was, and you don't need Microsoft Project.
 
-### Is there a free XER editor for Mac?
+### Is there a free MPP and XER editor for Mac?
 
-Yes. SAM Scheduler has an app for Macs with an Apple chip. It edits XER files, recalculates the critical path and saves XER files again, offline and with no account. On any other Mac it works in the browser.
+Yes. SAM Scheduler has an app for Macs with an Apple chip. It edits MPP and XER files, recalculates the critical path and saves them again, offline and with no account. On any other Mac it works in the browser.
 
 ### Can AI check or change a construction schedule?
 
@@ -85,7 +85,7 @@ The app in this repository stays free and open source, and you can run the same 
 | **Schedule** | Forward and backward pass, all four relationship types with signed lag, constraints and mandatory dates, calendars and exceptions, resource calendars, Level of Effort and WBS summary activities, progress with retained logic or progress override, total and free float, longest path and multiple float paths |
 | **Resources and cost** | Resources and roles, assignments and spreads, rates and dated prices, expenses, cost accounts, baselines and planned value, earned value, resource leveling |
 | **Screens** | Projects, Activities with Gantt, WBS, Resource Assignments, Resources, Tracking, Reports, Trace Logic, network view, usage profile and spreadsheet, layouts, grouping and filters, Activity details tabs |
-| **Exchange** | Import and export XER and XML, .mpp, MSPDI XML, MPX, XLSX, and SDEF. Keep a whole project in one .schd file ([details](docs/SCHD-FILE.md)). Convert a whole folder at once with `sam-scheduler convert`. Bring all your projects in at once, from a folder or a database ([how](docs/BRING-PROJECTS.md)). Add your company's own reports to your build ([how](docs/OWN-REPORTS.md)). Unknown tables and columns are reported, not dropped silently. A file SAM writes as MSPDI XML or MPX comes back with its Activity IDs, links, calendars and dates; MPX has no field for an activity's calendar, so SAM keeps it in a text field its own reader understands ([details](docs/xer-xml-compatibility.md)) |
+| **Exchange** | Import and export MPP, XER and XML, MSPDI XML, MPX, XLSX, and SDEF. Keep a whole project in one .schd file ([details](docs/SCHD-FILE.md)). Convert a whole folder at once with `sam-scheduler convert`. Bring all your projects in at once, from a folder or a database ([how](docs/BRING-PROJECTS.md)). Add your company's own reports to your build ([how](docs/OWN-REPORTS.md)). Unknown tables and columns are reported, not dropped silently. A file SAM writes as MSPDI XML or MPX comes back with its Activity IDs, links, calendars and dates; MPX has no field for an activity's calendar, so SAM keeps it in a text field its own reader understands ([details](docs/xer-xml-compatibility.md)) |
 | **Output** | Print preview, page setup, PDF and report output |
 | **Languages** | English, Chinese (Simplified), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese (Brazil), Russian, Spanish and Turkish, in the windows and in the reports ([details](docs/LANGUAGES.md)) |
 | **Working together** | Several people in one schedule at the same time, on a shared server: see who is there and what they change, share a project with a link, look back through its history and bring an earlier version back ([details](docs/SHARED-PROJECTS.md)) |
@@ -139,7 +139,7 @@ Requirements: a Mac with Apple Silicon (M1 or later). Intel Macs are not support
 
 Download `SAM-Cloud-0.5.10-x64.exe` (Windows, no installer) or `SAM-Cloud-0.5.10-macos-arm64.dmg` (Mac), open it and sign in once in your browser. Your company's projects are then in **File > Open Project**. Without it, SAM shows nothing about the cloud.
 
-Your first session: **File > Import** an XER, review it, press **F9** to schedule, press **F10** to commit, then **File > Export > XER**. More in [docs/getting-started.md](docs/getting-started.md).
+Your first session: **File > Import** an MPP or XER file, review it, press **F9** to schedule, press **F10** to commit, then **File > Export** it as MPP or XER. More in [docs/getting-started.md](docs/getting-started.md).
 
 ## Build from source
 
